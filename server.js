@@ -80,6 +80,16 @@ function loadDB() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch (e) { db = seed(); saveDB(); }
   for (const k of ['users', 'levels', 'lessons', 'exams', 'attempts', 'sessions']) if (!db[k]) db[k] = k === 'users' || k === 'sessions' ? {} : [];
+  if (!Array.isArray(db.materials)) db.materials = [];
+  // Hai muc tai lieu mac dinh: chi tao khi db chua tung co danh sach muc
+  // (db moi hoac db tu truoc khi co tinh nang nay). Giao vien xoa het muc thi giu nguyen rong.
+  if (!Array.isArray(db.matcats)) {
+    db.matcats = [
+      { id: uid(), title: 'Tài liệu bài học', order: 1, lessonOrder: true },
+      { id: uid(), title: 'Tài liệu ôn tập', order: 2, lessonOrder: false }
+    ];
+    saveDB();
+  }
 }
 loadDB();
 
@@ -124,7 +134,7 @@ function upsertUser(profile) {
   if (!u) {
     const anyTeacher = Object.values(db.users).some(x => x.role === 'teacher');
     const role = (TEACHER_EMAILS.includes(email) || !anyTeacher) ? 'teacher' : 'student';
-    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, createdAt: now() };
+    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', createdAt: now() };
   } else { u.name = profile.name || u.name; u.picture = profile.picture || u.picture; }
   saveDB();
   return u;
@@ -134,6 +144,11 @@ function needLogin(req, res) { const u = sessionUser(req); if (!u) { sendJSON(re
 function needTeacher(req, res) { const u = needLogin(req, res); if (u && !isTeacher(u)) { sendJSON(res, 403, { error: 'teacher' }); return null; } return u; }
 
 // ---------- grading ----------
+// Cac kieu cham TAY (giao vien cham trong muc Ket qua): tu luan, dat cau, viet doan van.
+// Neu sau nay nguoi dung chot chuyen sang tu cham: chi can sua nhanh cham cua 2 kieu
+// make-sentence / write-para trong gradeAttempt (kiem tra co dung du tu da cho...) va
+// bo chung khoi HAND_TYPES.
+const HAND_TYPES = ['essay', 'make-sentence', 'write-para'];
 const normFill = s => String(s || '').trim().toLowerCase().replace(/[\s　]+/g, ' ').replace(/[。.．?？!！]+$/g, '');
 function gradeAttempt(at) {
   const exam = db.exams.find(e => e.id === at.examId);
@@ -142,7 +157,7 @@ function gradeAttempt(at) {
   for (const q of exam.questions) {
     at.maxScore += Number(q.points) || 0;
     const given = at.answers[q.id];
-    if (q.type === 'essay') {
+    if (HAND_TYPES.includes(q.type)) {
       const prev = (at.essayScores || {})[q.id];
       if (prev === undefined) { at.perQ[q.id] = { earned: 0, max: q.points, correct: null, given: given || '' }; at.pendingEssay = true; }
       else { at.perQ[q.id] = { earned: prev, max: q.points, correct: null, given: given || '' }; at.score += prev; }
@@ -150,6 +165,32 @@ function gradeAttempt(at) {
       const ok = given !== undefined && String(q.answer).split('|').map(normFill).includes(normFill(given));
       at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '' };
       at.score += ok ? q.points : 0;
+    } else if (q.type === 'order-words' || q.type === 'order-sentences') {
+      const orig = q.type === 'order-words' ? (q.words || []) : (q.sentences || []);
+      let ok = false;
+      try {
+        const arr = JSON.parse(given || '[]');
+        ok = Array.isArray(arr) && arr.length === orig.length && arr.every((x, i) => String(x) === String(orig[i]));
+      } catch (e) {}
+      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '' };
+      at.score += ok ? q.points : 0;
+    } else if (q.type === 'match') {
+      // Ghep cap cau: answers[qid] la JSON mang chi so bang chung da chon cho tung cau con.
+      // Tu cham theo tung cau con; perQ.subs giu chi tiet de giao vien/hoc vien xem lai.
+      let chosen = [];
+      try { const a = JSON.parse(given || '[]'); if (Array.isArray(a)) chosen = a; } catch (e) {}
+      let earned = 0;
+      const subs = (q.items || []).map((it, ii) => {
+        const g = chosen[ii];
+        const has = g !== undefined && g !== null && g !== '' && Number.isInteger(Number(g)) && Number(g) >= 0;
+        const ok = has && Number(g) === Number(it.answer);
+        const pts = Number(it.points) || 0;
+        if (ok) earned += pts;
+        return { given: has ? Number(g) : null, correct: ok, earned: ok ? pts : 0, max: pts };
+      });
+      const mTotal = subs.reduce((s, x) => s + x.max, 0);
+      at.perQ[q.id] = { earned, max: mTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
+      at.score += earned;
     } else {
       const ok = given !== undefined && String(given) === String(q.answer);
       at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given === undefined ? '' : given };
@@ -168,7 +209,27 @@ function sweepTimeouts() {
   for (const at of db.attempts) if (at.status === 'running' && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); changed = true; }
   if (changed) saveDB();
 }
-const stripAnswers = exam => ({ ...exam, questions: exam.questions.map(q => { const { answer, ...rest } = q; return rest; }) });
+const shuffleArr = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
+// Bo dap an khoi de truoc khi gui cho hoc vien; rieng 2 kieu sap xep phai XAO TRON
+// thu tu tu/cau (neu khong, mang words/sentences theo thu tu goc se lo dap an).
+// pools: neu attempt da luu san thu tu xao tron (luc start) thi dung lai dung thu tu do.
+function stripQ(q, pools) {
+  const { answer, ...rest } = q;
+  if (q.type === 'order-words') return { ...rest, words: (pools && pools[q.id]) || shuffleArr(q.words || []) };
+  if (q.type === 'order-sentences') return { ...rest, sentences: (pools && pools[q.id]) || shuffleArr(q.sentences || []) };
+  // Kieu match: dap an dung nam trong tung cau con (items[].answer) -> phai bo het.
+  if (q.type === 'match') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
+  return rest;
+}
+// Kieu match: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
+const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
+  if (q && q.type === 'match') {
+    const items = Array.isArray(q.items) ? q.items : [];
+    return { ...q, points: items.reduce((s, it) => s + (Number(it && it.points) || 0), 0) };
+  }
+  return q;
+});
+const stripAnswers = (exam, pools) => ({ ...exam, questions: exam.questions.map(q => stripQ(q, pools)) });
 const publicAttempt = at => { const { ...rest } = at; return rest; };
 
 // ---------- Google OAuth ----------
@@ -218,6 +279,8 @@ const kindOf = name => {
   if (ext === 'pdf') return 'pdf';
   if (['ppt', 'pptx', 'odp', 'key'].includes(ext)) return 'slide';
   if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return 'video';
+  if (['mp3', 'wav', 'ogg', 'm4a', 'aac'].includes(ext)) return 'audio';
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image';
   return 'file';
 };
 
@@ -242,7 +305,7 @@ async function tts(req, res, url) {
 }
 
 // ---------- uploads streaming (Range cho video/PDF) ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.pptx': 'application/octet-stream', '.ppt': 'application/octet-stream', '.odp': 'application/octet-stream' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pptx': 'application/octet-stream', '.ppt': 'application/octet-stream', '.odp': 'application/octet-stream' };
 function serveFile(req, res, file) {
   const ext = path.extname(file).toLowerCase();
   const stat = fs.statSync(file);
@@ -273,9 +336,36 @@ async function api(req, res, url) {
   }
   if (p === '/api/me') {
     const u = sessionUser(req);
-    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, picture: u.picture, role: u.role } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL) });
+    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL) });
+  }
+  if (p === '/api/me/name' && method === 'POST') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    const b = await readJSON(req);
+    const name = String(b.name || '').trim().slice(0, 80);
+    if (!name) return sendJSON(res, 400, { error: 'empty name' });
+    u.displayName = name; saveDB();
+    return sendJSON(res, 200, { email: u.email, name: u.name, displayName: u.displayName, picture: u.picture, role: u.role });
   }
   if (p === '/api/tts') return tts(req, res, url);
+
+  // Tai file len dung chung (giao vien): file nghe / hinh cho cau hoi kiem tra.
+  // Tra ve { stored, name, kind } de client gan vao cau hoi; file phat qua /uploads/.
+  if (p === '/api/uploads' && method === 'POST') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    if (!isTeacher(u)) return sendJSON(res, 403, { error: 'teacher' });
+    const ct = req.headers['content-type'] || '';
+    const bm = ct.match(/boundary=(.+)$/); if (!bm) return sendJSON(res, 400, { error: 'multipart' });
+    const buf = await readBody(req);
+    const parts = parseMultipart(buf, bm[1].trim());
+    const fp = parts.find(x => x.name === 'file' && x.filename);
+    if (!fp) return sendJSON(res, 400, { error: 'no file' });
+    const ext = (fp.filename.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const stored = uid() + '.' + ext;
+    fs.writeFileSync(path.join(UPL, stored), fp.data);
+    return sendJSON(res, 200, { stored, name: fp.filename.slice(0, 160), kind: kindOf(fp.filename), size: fp.data.length });
+  }
 
   const u = needLogin(req, res); if (!u) return;
 
@@ -359,7 +449,7 @@ async function api(req, res, url) {
   if (p === '/api/exams' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     const b = await readJSON(req);
-    const e = { id: uid(), title: String(b.title || 'Đề mới').slice(0, 160), levelId: b.levelId || '', minutes: Math.max(1, Number(b.minutes) || 10), published: !!b.published, questions: Array.isArray(b.questions) ? b.questions : [] };
+    const e = { id: uid(), title: String(b.title || 'Đề mới').slice(0, 160), levelId: b.levelId || '', minutes: Math.max(1, Number(b.minutes) || 10), published: !!b.published, questions: normalizeQuestions(b.questions) };
     db.exams.push(e); saveDB(); return sendJSON(res, 200, e);
   }
   if (seg[1] === 'exams' && seg[2] && method === 'PUT') {
@@ -370,7 +460,7 @@ async function api(req, res, url) {
     if (b.levelId !== undefined) e.levelId = b.levelId;
     if (b.minutes !== undefined) e.minutes = Math.max(1, Number(b.minutes) || 10);
     if (b.published !== undefined) e.published = !!b.published;
-    if (Array.isArray(b.questions)) e.questions = b.questions;
+    if (Array.isArray(b.questions)) e.questions = normalizeQuestions(b.questions);
     saveDB(); return sendJSON(res, 200, e);
   }
   if (seg[1] === 'exams' && seg[2] && method === 'DELETE') {
@@ -386,9 +476,16 @@ async function api(req, res, url) {
     sweepTimeouts();
     // Bai dang lam do ma vao lai = bai cu bi dung tai thoi diem do
     for (const at of db.attempts) if (at.examId === exam.id && at.email === u.email && at.status === 'running') finalize(at, 'stopped');
-    const at = { id: uid(), examId: exam.id, email: u.email, name: u.name, startedAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {} };
+    // Xao tron san thu tu tu/cau cho 2 kieu sap xep va luu vao attempt,
+    // de trong suot bai lam hoc vien thay dung mot thu tu xao tron do.
+    const pools = {};
+    for (const q of exam.questions) {
+      if (q.type === 'order-words') pools[q.id] = shuffleArr(q.words || []);
+      if (q.type === 'order-sentences') pools[q.id] = shuffleArr(q.sentences || []);
+    }
+    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools };
     db.attempts.push(at); saveDB();
-    return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam), serverNow: now() });
+    return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam, pools), serverNow: now() });
   }
   if (seg[1] === 'attempts' && seg[2] === 'mine' && method === 'GET') {
     sweepTimeouts();
@@ -400,7 +497,7 @@ async function api(req, res, url) {
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout' }); }
     const b = await readJSON(req);
-    if (b.qid) { at.answers[b.qid] = b.value === undefined ? '' : String(b.value).slice(0, 2000); saveDB(); }
+    if (b.qid) { at.answers[b.qid] = b.value === undefined ? '' : String(b.value).slice(0, 8000); saveDB(); }
     return sendJSON(res, 200, { status: 'running', saved: true });
   }
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'finish' && method === 'POST') {
@@ -421,7 +518,7 @@ async function api(req, res, url) {
     const at = db.attempts.find(a => a.id === seg[2]); if (!at) return sendJSON(res, 404, { error: 'not found' });
     const b = await readJSON(req);
     const exam = db.exams.find(e => e.id === at.examId);
-    const q = exam && exam.questions.find(x => x.id === b.qid && x.type === 'essay');
+    const q = exam && exam.questions.find(x => x.id === b.qid && HAND_TYPES.includes(x.type));
     if (!q) return sendJSON(res, 400, { error: 'no essay' });
     at.essayScores = at.essayScores || {};
     at.essayScores[b.qid] = Math.max(0, Math.min(Number(q.points) || 0, Number(b.earned) || 0));
@@ -429,10 +526,74 @@ async function api(req, res, url) {
     return sendJSON(res, 200, publicAttempt(at));
   }
 
+  // ----- tai lieu tham khao -----
+  // File vat ly tai truoc qua POST /api/uploads (chi giao vien), roi tao ban ghi o day.
+  // Sap xep: muc co lessonOrder=true (mac dinh "Tai lieu bai hoc") xep theo lessonNo tang dan
+  // o phia client; cac muc khac client xep theo createdAt moi nhat truoc.
+  if (p === '/api/materials' && method === 'GET') {
+    return sendJSON(res, 200, { categories: [...db.matcats].sort((a, b) => (a.order || 0) - (b.order || 0)), materials: db.materials });
+  }
+  if (p === '/api/matcats' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req);
+    const c = { id: uid(), title: String(b.title || 'Mục mới').slice(0, 120), order: db.matcats.length + 1, lessonOrder: false };
+    db.matcats.push(c); saveDB(); return sendJSON(res, 200, c);
+  }
+  if (seg[1] === 'matcats' && seg[2] && method === 'PUT') {
+    if (!needTeacher(req, res)) return;
+    const c = db.matcats.find(x => x.id === seg[2]); if (!c) return sendJSON(res, 404, { error: 'not found' });
+    const b = await readJSON(req);
+    if (b.title !== undefined) c.title = String(b.title).slice(0, 120);
+    saveDB(); return sendJSON(res, 200, c);
+  }
+  if (seg[1] === 'matcats' && seg[2] && method === 'DELETE') {
+    if (!needTeacher(req, res)) return;
+    // Xoa muc kem toan bo tai lieu thuoc muc (xoa ca file vat ly, nhu khi xoa bai hoc).
+    for (const m of db.materials.filter(x => x.categoryId === seg[2])) { try { fs.unlinkSync(path.join(UPL, m.file.stored)); } catch (e) {} }
+    db.materials = db.materials.filter(x => x.categoryId !== seg[2]);
+    db.matcats = db.matcats.filter(x => x.id !== seg[2]);
+    saveDB(); return sendJSON(res, 200, { ok: true });
+  }
+  if (p === '/api/materials' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req);
+    if (!b.stored) return sendJSON(res, 400, { error: 'no file' });
+    const fname = String(b.name || b.stored);
+    const m = {
+      id: uid(),
+      title: String(b.title || fname || 'Tài liệu').slice(0, 200),
+      categoryId: b.categoryId || (db.matcats[0] || {}).id || '',
+      levelId: b.levelId || '',
+      note: String(b.note || '').slice(0, 1000),
+      lessonNo: (b.lessonNo === '' || b.lessonNo === null || b.lessonNo === undefined) ? null : (Number(b.lessonNo) || null),
+      file: { stored: String(b.stored), name: fname.slice(0, 160), kind: String(b.kind || kindOf(fname)), size: Number(b.size) || 0 },
+      createdAt: now()
+    };
+    db.materials.push(m); saveDB(); return sendJSON(res, 200, m);
+  }
+  if (seg[1] === 'materials' && seg[2] && method === 'PUT') {
+    if (!needTeacher(req, res)) return;
+    const m = db.materials.find(x => x.id === seg[2]); if (!m) return sendJSON(res, 404, { error: 'not found' });
+    const b = await readJSON(req);
+    if (b.title !== undefined) m.title = String(b.title).slice(0, 200);
+    if (b.categoryId !== undefined) m.categoryId = b.categoryId;
+    if (b.levelId !== undefined) m.levelId = b.levelId;
+    if (b.note !== undefined) m.note = String(b.note).slice(0, 1000);
+    if (b.lessonNo !== undefined) m.lessonNo = (b.lessonNo === '' || b.lessonNo === null) ? null : (Number(b.lessonNo) || null);
+    saveDB(); return sendJSON(res, 200, m);
+  }
+  if (seg[1] === 'materials' && seg[2] && method === 'DELETE') {
+    if (!needTeacher(req, res)) return;
+    const m = db.materials.find(x => x.id === seg[2]);
+    if (m) { try { fs.unlinkSync(path.join(UPL, m.file.stored)); } catch (e) {} }
+    db.materials = db.materials.filter(x => x.id !== seg[2]);
+    saveDB(); return sendJSON(res, 200, { ok: true });
+  }
+
   // ----- users -----
   if (p === '/api/users' && method === 'GET') {
     if (!needTeacher(req, res)) return;
-    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, role: x.role, createdAt: x.createdAt })));
+    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, createdAt: x.createdAt })));
   }
   if (p === '/api/users/role' && method === 'POST') {
     if (!needTeacher(req, res)) return;

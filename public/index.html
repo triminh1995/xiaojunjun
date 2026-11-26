@@ -5,89 +5,162 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lớp Học Tiếng Trung</title>
 <style>
-:root{--red:#b03a2e;--red-d:#8e2f24;--teal:#17808a;--ink:#2b2320;--mut:#8a7a72;--bg:#faf5ef;--card:#fffdf9;--line:#eadfd2;--gold:#d9a441}
+:root{--red:#9e2b25;--red-d:#7c1f1a;--red-soft:#fdeeec;--teal:#0f766e;--teal-soft:#e6f4f2;--ink:#2b2320;--mut:#8a7a72;--bg:#f6f1e8;--card:#ffffff;--line:#eadfd2;--gold:#d9a441;--gold-soft:#fdf3dd;--shadow:0 2px 10px rgba(124,31,26,.06),0 10px 30px rgba(124,31,26,.05);--shadow-lg:0 18px 50px rgba(124,31,26,.16)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh}
+body{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer}
-input,select,textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
+input,select,textarea{font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(158,43,37,.12)}
 textarea{resize:vertical;min-height:64px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:11px 20px;background:var(--red);color:#fff;font-weight:600}
-.btn:active{background:var(--red-d)}
-.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}
-.btn.teal{background:var(--teal)}
-.btn.small{padding:7px 14px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:11px 22px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(158,43,37,.25);transition:transform .08s,background .15s}
+.btn:hover{background:var(--red-d)}
+.btn:active{transform:scale(.98);background:var(--red-d)}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red);box-shadow:none}
+.btn.ghost:hover{background:var(--red-soft)}
+.btn.teal{background:var(--teal);box-shadow:0 4px 14px rgba(15,118,110,.25)}
+.btn.teal:hover{background:#0b5f58}
+.btn.small{padding:7px 15px;font-size:14px}
+.btn.big-btn{width:100%;padding:14px 22px;font-size:16.5px;border-radius:14px}
 .btn:disabled{opacity:.5}
-header.app{position:sticky;top:0;z-index:30;background:rgba(250,245,239,.96);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px}
-header.app .logo{font-size:22px}
-header.app h1{font-size:17px;flex:1}
+/* ----- thanh dau trang kieu web khoa hoc ----- */
+header.app{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(124,31,26,.05)}
+header.app .logo{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;box-shadow:0 4px 12px rgba(158,43,37,.3)}
+header.app h1{font-size:17.5px;flex:1;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.app .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
-header.app .who img{width:28px;height:28px;border-radius:50%}
-.role-tag{background:var(--gold);color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
-nav.tabs{position:sticky;top:53px;z-index:29;background:rgba(250,245,239,.96);display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;white-space:nowrap;font-weight:600;color:var(--mut)}
-nav.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
-main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
-.card h3{font-size:16px;margin-bottom:6px}
+header.app .who>span:first-of-type{font-weight:700;color:var(--ink);max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.app .who img{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold-soft)}
+header.app .who a{color:var(--mut);text-decoration:none;font-weight:600;white-space:nowrap}
+header.app .who a:hover{color:var(--red)}
+.role-tag{background:var(--gold);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+nav.tabs{position:sticky;top:63px;z-index:29;background:rgba(255,255,255,.97);display:flex;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:1.5px solid transparent;background:transparent;border-radius:999px;padding:8px 16px;white-space:nowrap;font-weight:700;color:var(--mut);transition:all .15s}
+nav.tabs button:hover{color:var(--red);background:var(--red-soft)}
+nav.tabs button.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 12px rgba(158,43,37,.28)}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h3{font-size:16.5px;margin-bottom:6px}
 .mut{color:var(--mut);font-size:13px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
-h2.sec{font-size:19px;margin:18px 0 10px}
-.level-title{font-size:15px;font-weight:700;color:var(--red-d);margin:16px 0 8px}
-.lesson-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px}
+h2.sec{font-size:19px;margin:20px 0 10px}
+.level-title{font-size:16px;font-weight:800;color:var(--red-d);margin:18px 0 10px}
+/* ----- banner chao + the bai hoc (trang chu hoc vien) ----- */
+.hero{background:linear-gradient(120deg,#8e241d,#b03a2e 55%,#c8543f);border-radius:22px;padding:26px 24px;color:#fff;margin-bottom:22px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.hero::after{content:'漢';position:absolute;right:6px;top:-38px;font-size:170px;font-weight:800;color:rgba(255,255,255,.09);pointer-events:none}
+.hero .hero-sub{font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#ffd98a}
+.hero h2{font-size:26px;margin:6px 0 6px;font-weight:800}
+.hero p{font-size:14.5px;color:rgba(255,255,255,.88);max-width:520px;line-height:1.5}
+.level-head{display:flex;align-items:center;gap:12px;margin:22px 0 12px}
+.level-badge{flex:none;width:42px;height:42px;border-radius:13px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:20px}
+.level-title2{font-size:17.5px;font-weight:800;color:var(--ink)}
+.lesson-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.lesson-grid{grid-template-columns:1fr 1fr}}
+.lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.lesson-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.lesson-badge{align-self:flex-start;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 11px;letter-spacing:.4px}
+.lesson-name{font-size:16.5px;font-weight:800;line-height:1.35}
+.lesson-intro{font-size:13.5px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--mut);font-weight:600}
+.lesson-go{margin-top:2px;color:var(--red);font-weight:800;font-size:13.5px}
+.lesson-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
 .lesson-item .t{flex:1;font-weight:600}
-.pill{font-size:11px;border-radius:999px;padding:2px 8px;background:#f3e7d3;color:#8a6d1f;font-weight:700}
+.pill{font-size:11px;border-radius:999px;padding:2.5px 9px;background:var(--gold-soft);color:#8a6d1f;font-weight:700;white-space:nowrap}
 .pill.green{background:#dff2e2;color:#1d6b34}.pill.gray{background:#eee;color:#777}.pill.red{background:#fbe3df;color:var(--red-d)}
+/* ----- the de kiem tra ----- */
+.exam-card h3{font-size:18px}
+.info-chips{margin:8px 0 2px}
+.chip.info{cursor:default;background:var(--bg);border-color:var(--line);font-weight:700;color:var(--ink)}
+.chip.info:hover{border-color:var(--line)}
 /* login */
-.login-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#fdf3e3,#f7e3d3)}
-.login-card{background:#fff;border-radius:24px;padding:28px 24px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(120,60,30,.15);text-align:center}
+.login-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#fdf3e3,#f6ddcb)}
+.login-card{background:#fff;border-radius:26px;padding:32px 26px;max-width:390px;width:100%;box-shadow:var(--shadow-lg);text-align:center}
 .login-card .big{font-size:44px}
-.login-card h1{font-size:22px;margin:8px 0 4px}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:600;margin-top:18px;text-decoration:none;color:var(--ink)}
+.login-logo{width:70px;height:70px;margin:0 auto;border-radius:20px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;box-shadow:0 10px 26px rgba(158,43,37,.35)}
+.login-card h1{font-size:23px;margin:12px 0 4px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;margin-top:18px;text-decoration:none;color:var(--ink);transition:all .15s}
+.gbtn:hover{border-color:var(--red);box-shadow:var(--shadow)}
 .dev-box{margin-top:20px;border-top:1px dashed var(--line);padding-top:14px;text-align:left}
 .dev-box input{margin-bottom:8px}
 /* lesson */
 .lesson-body{position:relative}
 .lesson-body .nosc{-webkit-user-select:none;user-select:none}
 .wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
-.wm span{position:absolute;font-size:15px;color:rgba(176,58,46,.13);transform:rotate(-24deg);white-space:nowrap;font-weight:700}
-.vocab{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px dashed var(--line)}
+.wm span{position:absolute;font-size:15px;color:rgba(158,43,37,.12);transform:rotate(-24deg);white-space:nowrap;font-weight:700}
+.vocab{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px dashed var(--line)}
 .vocab .han{font-size:24px;font-weight:700;min-width:74px}
-.vocab .py{color:var(--teal);font-size:14px}
+.vocab .py{color:var(--teal);font-size:14px;font-weight:600}
 .vocab .mn{flex:1}
-.spk{border:none;background:#fdf0e6;border-radius:50%;width:38px;height:38px;font-size:17px;flex:none}
-.dlg{padding:9px 6px;border-bottom:1px dashed var(--line)}
+.spk{border:none;background:#fdf0e6;border-radius:50%;width:38px;height:38px;font-size:17px;flex:none;transition:background .15s}
+.spk:hover{background:#fbe0cd}
+.dlg{padding:10px 6px;border-bottom:1px dashed var(--line)}
 .dlg .who{font-weight:700;color:var(--red);margin-right:6px}
 .dlg .han{font-size:18px}
 .flash{perspective:800px;margin:10px 0}
-.flash .inner{background:linear-gradient(150deg,#fff,#fdf0e0);border:1.5px solid var(--gold);border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px;text-align:center;cursor:pointer}
+.flash .inner{background:linear-gradient(150deg,#fff,#fdf0e0);border:1.5px solid var(--gold);border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
 .flash .han{font-size:40px;font-weight:800}
 video.vid{width:100%;border-radius:14px;background:#000}
 iframe.pdf{width:100%;height:70dvh;border:1px solid var(--line);border-radius:14px;background:#fff}
-.file-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
-.file-row .nm{flex:1;font-weight:600;font-size:14px;word-break:break-all}
+.file-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;box-shadow:var(--shadow)}
+.file-row .nm{flex:1;font-weight:600;font-size:14.5px;word-break:break-word;line-height:1.45}
+.mat-ic{flex:none;width:44px;height:44px;border-radius:13px;background:var(--red-soft);display:flex;align-items:center;justify-content:center;font-size:21px}
 /* exam */
-.timer{position:sticky;top:106px;z-index:20;background:#2b2320;color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;font-size:17px;text-align:center;margin-bottom:12px}
-.timer.low{background:var(--red)}
-.q{margin-bottom:16px}
-.q .qt{font-weight:700;margin-bottom:8px}
-.q .pts{color:var(--mut);font-weight:400;font-size:13px}
-.opt{display:flex;gap:9px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;background:#fff;cursor:pointer}
+.timer{position:sticky;top:124px;z-index:20;background:linear-gradient(120deg,#33231d,#4a2c20);color:#fff;border-radius:16px;padding:13px 18px;font-weight:800;font-size:19px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow-lg);letter-spacing:.5px}
+.timer.low{background:linear-gradient(120deg,var(--red-d),var(--red));animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(158,43,37,.18)}}
+.q{margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.q .qt{font-weight:700;margin-bottom:9px;font-size:15.5px;line-height:1.5}
+.q .pts{color:var(--gold);font-weight:800;font-size:13px;white-space:nowrap}
+.opt{display:flex;gap:9px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:7px;background:#fff;cursor:pointer;transition:all .12s}
+.opt:hover{border-color:var(--gold)}
 .opt input{width:auto}
-.opt.sel{border-color:var(--teal);background:#eef7f7}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft)}
 .q input[type=text]{margin-top:2px}
-.saved-note{font-size:12px;color:var(--teal);text-align:right;min-height:16px}
-.score-big{font-size:38px;font-weight:800;color:var(--red-d);text-align:center}
-.review-q{border-bottom:1px dashed var(--line);padding:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:15.5px;cursor:pointer;font-weight:600;transition:all .12s}
+.chip:hover{border-color:var(--teal)}
+.chip.used{opacity:.32;pointer-events:none}
+.chip.picked{background:var(--red);border-color:var(--red);color:#fff}
+.ord-answer{min-height:46px;border:1.5px dashed var(--teal);border-radius:12px;padding:7px;background:#fbf7f1}
+.ord-answer:empty::before{content:'Chạm vào các thẻ bên dưới để xếp theo thứ tự…';color:var(--mut);font-size:13px}
+.sent-block{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:7px;font-size:16px;cursor:pointer}
+.sent-block.used{opacity:.32;pointer-events:none}
+.sent-picked{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--teal);background:var(--teal-soft);border-radius:12px;padding:11px 13px;margin-bottom:7px;cursor:pointer;font-size:16px;width:100%;text-align:left}
+.sent-picked .n{font-weight:800;color:var(--teal)}
+.pic-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pic-opt{border:2px solid var(--line);border-radius:14px;padding:7px;background:#fff;cursor:pointer;text-align:center}
+.pic-opt img{width:100%;height:110px;object-fit:cover;border-radius:9px;display:block}
+.pic-opt.sel{border-color:var(--teal);background:var(--teal-soft)}
+.pic-opt input{width:auto;margin-top:6px}
+.given-words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.given-words span{background:var(--gold-soft);color:#8a6d1f;border-radius:999px;padding:3px 11px;font-weight:700;font-size:14px}
+.match-pool{background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0 4px}
+.match-pool .mi{display:flex;gap:9px;padding:3px 0;font-size:16px;align-items:flex-start}
+.match-pool .mi b{color:var(--red-d);min-width:20px}
+.match-item{margin:12px 0 4px}
+.match-item .txt{font-size:16px;margin-bottom:2px}
+.qedit img.prev{max-width:110px;max-height:80px;border-radius:8px;border:1px solid var(--line);display:block;margin-top:4px}
+.saved-note{font-size:12px;color:var(--teal);text-align:right;min-height:16px;font-weight:700}
+.score-big{font-size:40px;font-weight:800;color:var(--red-d);text-align:center}
+.review-q{border-bottom:1px dashed var(--line);padding:11px 0}
 .review-q .ok{color:#1d6b34;font-weight:700}.review-q .bad{color:var(--red);font-weight:700}.review-q .wait{color:#8a6d1f;font-weight:700}
-table.tb{width:100%;border-collapse:collapse;font-size:13.5px}
-table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
-.qedit{border:1.5px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+table.tb th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.qedit{border:1.5px dashed var(--gold);border-radius:16px;padding:14px;margin-bottom:12px;background:#fffdf7}
 .qedit .row{margin-bottom:8px}
-label.lb{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:10px 0 4px}
+label.lb{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
 .hidden{display:none!important}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2320;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2320;color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:var(--shadow-lg)}
 .toast.show{opacity:1}
+@media(max-width:560px){
+  header.app h1{font-size:15.5px}
+  header.app .who>span:first-of-type{max-width:74px}
+  .hero{padding:22px 18px}
+  .hero h2{font-size:23px}
+  .timer{top:118px}
+  main{padding:16px 12px 60px}
+}
 </style>
 </head>
 <body>
@@ -109,7 +182,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -126,20 +199,50 @@ async function boot() {
   const m = await api('/api/me');
   S.me = m.user; S.devLogin = m.devLogin; S.googleConfigured = m.googleConfigured;
   if (!S.me) return renderLogin();
+  // Hoc vien chua co ten hien thi -> bat buoc nhap ten truoc khi vao hoc.
+  // Giao vien khong bi chan boi buoc nay.
+  if (S.me.role !== 'teacher' && !String(S.me.displayName || '').trim()) return renderNameGate();
   S.tab = S.me.role === 'teacher' ? 'giaotrinh' : 'hoc';
   await loadData();
   renderApp();
+}
+const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.name)) || '';
+function renderNameGate() {
+  $('#root').innerHTML = `
+  <div class="login-wrap"><div class="login-card">
+    <div class="login-logo">漢</div>
+    <h1>Bạn tên là gì?</h1>
+    <p class="mut">Nhập tên của bạn để hiển thị trong lớp học và trên bài kiểm tra. Giáo viên sẽ thấy tên này trong kết quả của bạn.</p>
+    <input id="gate-name" type="text" maxlength="80" placeholder="Ví dụ: Nguyễn Văn A" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveMyName()">
+    <button class="btn" style="width:100%;margin-top:12px" onclick="saveMyName()">Vào lớp học</button>
+    <p class="mut" style="margin-top:12px"><a href="/auth/logout" class="mut">Đăng xuất</a></p>
+  </div></div>`;
+  const inp = $('#gate-name'); if (inp) inp.focus();
+}
+async function saveMyName() {
+  const name = $('#gate-name').value.trim();
+  if (!name) return toast('Bạn nhập tên trước đã nhé');
+  try {
+    const u = await apiJSON('/api/me/name', 'POST', { name });
+    S.me.displayName = u.displayName;
+    S.tab = 'hoc';
+    await loadData();
+    renderApp();
+    toast('Chào ' + u.displayName + '!');
+  } catch (e) { toast('Chưa lưu được tên: ' + e.message); }
 }
 async function loadData() {
   const c = await api('/api/curriculum');
   S.levels = c.levels; S.lessons = c.lessons;
   S.exams = await api('/api/exams');
+  const mt = await api('/api/materials');
+  S.matcats = mt.categories; S.materials = mt.materials;
   if (S.me.role !== 'teacher') S.mine = await api('/api/attempts/mine');
 }
 function renderLogin() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <div class="big">🀄</div>
+    <div class="login-logo">漢</div>
     <h1>Lớp Học Tiếng Trung</h1>
     <p class="mut">Đăng nhập bằng tài khoản Google để vào lớp học.</p>
     ${S.googleConfigured ? '<a class="gbtn" href="/auth/google"><span style="font-weight:800;color:#4285f4">G</span> Đăng nhập bằng Google</a>' : '<p class="mut" style="margin-top:16px">Trang chưa được cấu hình khóa Google trên máy chủ.</p>'}
@@ -160,11 +263,11 @@ function devLogin() {
 function renderApp() {
   const t = S.me.role === 'teacher';
   const tabs = t
-    ? [['giaotrinh', '📚 Giáo trình'], ['de', '📝 Đề kiểm tra'], ['ketqua', '📊 Kết quả'], ['taikhoan', '👥 Tài khoản']]
-    : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['kq', '📊 Kết quả của tôi']];
+    ? [['giaotrinh', '📚 Giáo trình'], ['de', '📝 Đề kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['ketqua', '📊 Kết quả'], ['taikhoan', '👥 Tài khoản']]
+    : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['kq', '📊 Kết quả của tôi']];
   $('#root').innerHTML = `
-  <header class="app"><span class="logo">🀄</span><h1>Lớp Học Tiếng Trung</h1>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(S.me.name)}</span><span class="role-tag">${t ? 'Giáo viên' : 'Học viên'}</span><a href="/auth/logout" class="mut">Thoát</a></div>
+  <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span><span class="role-tag">${t ? 'Giáo viên' : 'Học viên'}</span><a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <nav class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${v}</button>`).join('')}</nav>
   <main id="view"></main>`;
@@ -172,7 +275,7 @@ function renderApp() {
 }
 function goTab(k) {
   if (S.examRun) return exitExamConfirm(() => { S.tab = k; renderApp(); });
-  S.tab = k; S.openLesson = null; S.reviewAttempt = null;
+  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null;
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   renderView();
 }
@@ -181,6 +284,7 @@ async function renderView() {
   if (S.tab === 'hoc') return viewLessons(v);
   if (S.tab === 'thi') return viewExams(v);
   if (S.tab === 'kq') return viewMyResults(v);
+  if (S.tab === 'tailieu') return viewMaterials(v);
   if (S.tab === 'giaotrinh') return viewCurriculumAdmin(v);
   if (S.tab === 'de') return viewExamAdmin(v);
   if (S.tab === 'ketqua') return viewResultsAdmin(v);
@@ -195,17 +299,29 @@ function lessonFilesHTML(l) {
     return `<div class="file-row"><span>📊</span><span class="nm">${esc(f.name)}</span><a class="btn small ghost" href="/uploads/${esc(f.stored)}" download>Tải về mở</a></div>`;
   }).join('');
 }
+function lessonCardHTML(l) {
+  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length;
+  return `<button class="lesson-card" onclick="openLesson('${l.id}')">
+    <span class="lesson-badge">Bài ${l.order || ''}</span>
+    <span class="lesson-name">${esc(l.title)}</span>
+    ${l.intro ? `<span class="lesson-intro">${esc(l.intro)}</span>` : ''}
+    <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}${(l.files || []).some(f => f.kind === 'video') ? '<span>🎬 Có video</span>' : ''}${(l.files || []).some(f => f.kind === 'slide') ? '<span>📊 Trình chiếu</span>' : ''}</span>
+    <span class="lesson-go">Vào học ›</span>
+  </button>`;
+}
 function viewLessons(v) {
   if (S.openLesson) return viewLessonDetail(v, S.openLesson);
-  v.innerHTML = S.levels.map(lv => `
-    <div class="level-title">${esc(lv.title)}</div>
-    ${S.lessons.filter(l => l.levelId === lv.id).map(l => `<button class="lesson-item" onclick="openLesson('${l.id}')"><span class="t">${esc(l.title)}</span>${(l.files || []).some(f => f.kind === 'video') ? '<span class="pill">🎬 Video</span>' : ''}${(l.files || []).some(f => f.kind === 'slide') ? '<span class="pill">📊 Trình chiếu</span>' : ''}<span>›</span></button>`).join('') || '<p class="mut">Chưa có bài học.</p>'}
-  `).join('') || '<p class="mut">Chưa có giáo trình.</p>';
+  const banner = `<div class="hero"><div class="hero-sub">Chào mừng bạn đến với lớp học</div><h2>Xin chào, ${esc(myLabel())} 👋</h2><p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p></div>`;
+  v.innerHTML = banner + (S.levels.map(lv => {
+    const ls = S.lessons.filter(l => l.levelId === lv.id);
+    return `<div class="level-head"><span class="level-badge">📚</span><span><span class="level-title2">${esc(lv.title)}</span><br><span class="mut">${ls.length} bài học</span></span></div>
+    <div class="lesson-grid">${ls.map(lessonCardHTML).join('') || '<p class="mut">Chưa có bài học.</p>'}</div>`;
+  }).join('') || '<p class="mut">Chưa có giáo trình.</p>');
 }
 function openLesson(id) { S.openLesson = S.lessons.find(l => l.id === id); renderView(); window.scrollTo(0, 0); }
 function viewLessonDetail(v, l) {
   const wm = [];
-  const label = esc(S.me.name + ' • ' + S.me.email);
+  const label = esc(myLabel() + ' • ' + S.me.email);
   for (let i = 0; i < 14; i++) wm.push(`<span style="left:${(i % 3) * 34}%;top:${Math.floor(i / 3) * 22 + 4}%">${label}</span>`);
   v.innerHTML = `
   <button class="btn small ghost" onclick="S.openLesson=null;renderView()">‹ Tất cả bài học</button>
@@ -242,10 +358,11 @@ function viewExams(v) {
   v.innerHTML = (S.exams || []).map(e => {
     const mine = S.mine.filter(a => a.examId === e.id);
     const last = mine[0];
-    return `<div class="card"><h3>${esc(e.title)}</h3>
-      <p class="mut">⏱ ${e.minutes} phút • ${e.questions.length} câu • Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</p>
-      ${last ? `<p class="mut" style="margin-top:4px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
-      <div style="margin-top:10px"><button class="btn" onclick="startExam('${e.id}')">Bắt đầu làm bài</button></div></div>`;
+    const lv = S.levels.find(x => x.id === e.levelId);
+    return `<div class="card exam-card"><h3>${esc(e.title)}</h3>
+      <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${e.questions.length} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
+      ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
+      <div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
   }).join('') || '<p class="mut">Chưa có đề kiểm tra.</p>';
 }
 async function startExam(examId) {
@@ -279,9 +396,9 @@ function viewExamRun(v) {
   const { exam, attempt } = S.examRun;
   v.innerHTML = `<div class="timer" id="timer">⏱ --:--</div>
   <div class="card"><h3>${esc(exam.title)}</h3><p class="mut">Đáp án được lưu ngay khi chọn. Thoát ra là bài dừng và khóa lại.</p>
-  <div class="saved-note" id="saved-note"></div>
-  ${exam.questions.map((q, i) => qHTML(q, i, attempt.answers[q.id])).join('')}
-  <div class="row" style="margin-top:14px"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>`;
+  <div class="saved-note" id="saved-note"></div></div>
+  ${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
+  <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>`;
   tickTimer();
 }
 function qHTML(q, i, given) {
@@ -289,14 +406,107 @@ function qHTML(q, i, given) {
   if (q.type === 'mc') return `<div class="q">${head}${(q.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${esc(op)}</label>`).join('')}</div>`;
   if (q.type === 'tf') return `<div class="q">${head}${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div>`;
   if (q.type === 'fill') return `<div class="q">${head}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
+  if (q.type === 'order-words' || q.type === 'order-sentences') return ordHTML(q, i, given);
+  if (q.type === 'listen-picture') return lpHTML(q, i, given);
+  if (q.type === 'match') return matchHTML(q, i, given);
+  if (q.type === 'write-para') return `<div class="q">${head}${(q.givenWords || '').trim() ? `<div class="mut">Dùng các từ đã cho:</div><div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết đoạn văn bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
+  if (q.type === 'make-sentence') return `<div class="q">${head}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Đặt câu bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
   return `<div class="q">${head}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết bài làm của bạn">${esc(given || '')}</textarea><p class="mut">Câu tự luận do giáo viên chấm.</p></div>`;
+}
+const splitGivenWords = s => String(s || '').split(/[、,，;；\s]+/).map(x => x.trim()).filter(Boolean);
+const parseArr = s => { try { const a = JSON.parse(s || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } };
+function ordHTML(q, i, given) {
+  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
+  const pool = q.type === 'order-words' ? (q.words || []) : (q.sentences || []);
+  const chosen = parseArr(given);
+  const usedCount = {};
+  for (const c of chosen) usedCount[c] = (usedCount[c] || 0) + 1;
+  const seen = {};
+  const isUsed = w => { seen[w] = (seen[w] || 0) + 1; return seen[w] <= (usedCount[w] || 0); };
+  if (q.type === 'order-words') {
+    return `<div class="q">${head}
+    <div class="ord-answer chips">${chosen.map((w, ci) => `<button type="button" class="chip picked" onclick="ordRemove('${q.id}', ${ci})">${esc(w)}</button>`).join('')}</div>
+    <div class="chips">${pool.map((w, pi) => `<button type="button" class="chip ${isUsed(w) ? 'used' : ''}" onclick="ordPickIdx('${q.id}', ${pi})">${esc(w)}</button>`).join('')}</div>
+    <p class="mut">Chạm vào từng từ để xếp thành câu; chạm vào từ đã xếp để bỏ ra.</p></div>`;
+  }
+  return `<div class="q">${head}
+  <div>${chosen.map((s2, ci) => `<button type="button" class="sent-picked" onclick="ordRemove('${q.id}', ${ci})"><span class="n">${ci + 1}.</span><span>${esc(s2)}</span></button>`).join('')}</div>
+  <div>${pool.map((s2, pi) => `<button type="button" class="sent-block ${isUsed(s2) ? 'used' : ''}" onclick="ordPickIdx('${q.id}', ${pi})">${esc(s2)}</button>`).join('')}</div>
+  <p class="mut">Chạm vào từng câu để xếp thành đoạn văn; chạm vào câu đã xếp để bỏ ra.</p></div>`;
+}
+function ordPickIdx(qid, pi) {
+  if (!S.examRun) return;
+  const q = S.examRun.exam.questions.find(x => x.id === qid);
+  const pool = q.type === 'order-words' ? (q.words || []) : (q.sentences || []);
+  const val = pool[pi];
+  if (val === undefined) return;
+  const chosen = parseArr(S.examRun.attempt.answers[qid]);
+  const inPool = pool.filter(x => x === val).length;
+  const inChosen = chosen.filter(x => x === val).length;
+  if (inChosen >= inPool) return;
+  chosen.push(val);
+  saveOrdAnswer(qid, chosen);
+}
+function ordRemove(qid, ci) {
+  if (!S.examRun) return;
+  const chosen = parseArr(S.examRun.attempt.answers[qid]);
+  chosen.splice(ci, 1);
+  saveOrdAnswer(qid, chosen);
+}
+function saveOrdAnswer(qid, chosen) {
+  answerQ(qid, JSON.stringify(chosen));
+  const wrap = document.getElementById('qwrap-' + qid);
+  if (wrap && S.examRun) {
+    const idx = S.examRun.exam.questions.findIndex(x => x.id === qid);
+    wrap.innerHTML = qHTML(S.examRun.exam.questions[idx], idx, S.examRun.attempt.answers[qid]);
+  }
+}
+function lpHTML(q, i, given) {
+  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Nghe và chọn hình đúng')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const player = q.audioStored
+    ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%;margin:6px 0"></audio>`
+    : (q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" onclick="speak('${esc(q.audioText).replace(/'/g, "\\'")}')">🔊 Bấm để nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : '');
+  return `<div class="q">${head}${player}
+  <div class="pic-grid">${(q.images || []).map((im, oi) => `<label class="pic-opt ${String(oi) === String(given) ? 'sel' : ''}"><img src="/uploads/${esc(im)}" alt="Hình ${oi + 1}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> Hình ${oi + 1}</label>`).join('')}</div></div>`;
+}
+const letterOf = k => String.fromCharCode(65 + (Number(k) || 0));
+function matchHTML(q, i, given) {
+  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Chọn câu trong bảng chung ghép đúng với mỗi câu sau')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const chosen = parseArr(given).map(x => (x === null || x === undefined || x === '' ? null : Number(x)));
+  return `<div class="q">${head}
+  <div class="match-pool">${(q.pool || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
+  ${(q.items || []).map((it, j) => `<div class="match-item"><div class="txt">${j + 1}. ${esc(it.text)}</div>
+    <div class="chips">${(q.pool || []).map((_, k) => `<button type="button" class="chip ${chosen[j] === k ? 'picked' : ''}" onclick="matchPick('${q.id}', ${j}, ${k})">${letterOf(k)}</button>`).join('')}</div></div>`).join('')}
+  <p class="mut">Chạm vào chữ cái của câu trong bảng chung ghép đúng với từng câu; chạm lại để bỏ chọn.</p></div>`;
+}
+function matchPick(qid, j, k) {
+  if (!S.examRun) return;
+  const q = S.examRun.exam.questions.find(x => x.id === qid);
+  if (!q) return;
+  const chosen = parseArr(S.examRun.attempt.answers[qid]).map(x => (x === null || x === undefined || x === '' ? null : Number(x)));
+  while (chosen.length < (q.items || []).length) chosen.push(null);
+  chosen[j] = (chosen[j] === k) ? null : k;
+  answerQ(qid, JSON.stringify(chosen));
+  const wrap = document.getElementById('qwrap-' + qid);
+  if (wrap && S.examRun) {
+    const idx = S.examRun.exam.questions.findIndex(x => x.id === qid);
+    wrap.innerHTML = qHTML(S.examRun.exam.questions[idx], idx, S.examRun.attempt.answers[qid]);
+  }
+}
+function matchReviewHTML(q, r, showKey) {
+  const subs = (r && r.subs) || [];
+  return `<div class="match-pool">${(q.pool || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
+  ${(q.items || []).map((it, j) => { const sb = subs[j] || {}; const g = sb.given;
+    return `<div style="margin:7px 0"><div>${j + 1}. ${esc(it.text)}</div>
+    <div class="mut">${showKey ? 'Học viên chọn' : 'Bạn chọn'}: <b>${g === null || g === undefined ? '—' : letterOf(g)}</b>${showKey ? ` • Đáp án đúng: <b>${letterOf(it.answer)}</b>` : ''}</div>
+    <div>${sb.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${sb.earned || 0}/${sb.max !== undefined ? sb.max : it.points} điểm)</span></div></div>`; }).join('')}`;
 }
 const debT = {};
 function answerQDeb(qid, val) { clearTimeout(debT[qid]); debT[qid] = setTimeout(() => answerQ(qid, val), 600); }
 async function answerQ(qid, val) {
   if (!S.examRun) return;
   S.examRun.attempt.answers[qid] = val;
-  $$(`.opt input[name="q-${qid}"]`).forEach(inp => inp.closest('.opt').classList.toggle('sel', inp.checked));
+  $$(`input[name="q-${qid}"]`).forEach(inp => { const lab = inp.closest('.opt, .pic-opt'); if (lab) lab.classList.toggle('sel', inp.checked); });
   try {
     const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/answer', 'POST', { qid, value: val });
     const n = $('#saved-note'); if (n) n.textContent = 'Đã lưu đáp án ✓';
@@ -342,9 +552,20 @@ function viewReview(v, at) {
     <p class="mut">Trạng thái: <b>${esc(STATUS_VI[at.status] || at.status)}</b> • Thời gian làm: ${at.finishedAt ? Math.max(0, Math.round((at.finishedAt - at.startedAt) / 1000)) + ' giây' : '—'}</p>
     <div class="score-big">${at.score}/${at.maxScore}</div>
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
-    ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = q.type === 'mc' ? (q.options && q.options[Number(r.given)] !== undefined ? q.options[Number(r.given)] : '(chưa trả lời)') : q.type === 'tf' ? (r.given === 'true' ? 'Đúng' : r.given === 'false' ? 'Sai' : '(chưa trả lời)') : (r.given || '(chưa trả lời)');
+    ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
+      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, false)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`;
       return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
   </div>`;
+}
+function givenTextOf(q, given) {
+  if (given === undefined || given === null || given === '') return '(chưa trả lời)';
+  if (q.type === 'mc') return (q.options && q.options[Number(given)] !== undefined) ? q.options[Number(given)] : '(chưa trả lời)';
+  if (q.type === 'tf') return given === 'true' ? 'Đúng' : given === 'false' ? 'Sai' : '(chưa trả lời)';
+  if (q.type === 'listen-picture') return 'Hình ' + (Number(given) + 1);
+  if (q.type === 'match') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.items || []).map((it, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]))).join(', '); }
+  if (q.type === 'order-words') { const a = parseArr(given); return a.length ? a.join(' ') : '(chưa trả lời)'; }
+  if (q.type === 'order-sentences') { const a = parseArr(given); return a.length ? a.join(' → ') : '(chưa trả lời)'; }
+  return String(given);
 }
 function viewMyResults(v) {
   if (S.reviewAttempt) return viewReview(v, S.reviewAttempt);
@@ -464,13 +685,33 @@ function viewExamEditor(v) {
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
     <div class="row"><select data-q="type" style="flex:1" onchange="chgQType(${i}, this.value)">
-      ${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ'], ['essay', 'Tự luận']].map(([val, lab]) => `<option value="${val}" ${q.type === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
+      ${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ'], ['order-words', 'Sắp xếp từ thành câu'], ['order-sentences', 'Sắp xếp câu thành đoạn'], ['listen-picture', 'Nghe — chọn hình'], ['match', 'Ghép cặp câu (bảng đáp án chung)'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận']].map(([val, lab]) => `<option value="${val}" ${q.type === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
-    <input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi">
+    <input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">
     ${q.type === 'mc' ? `<div style="margin-top:8px">${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-opt="${oi}" value="${esc((q.options || [])[oi] || '')}" placeholder="Đáp án ${oi + 1}"></div>`).join('')}<p class="mut">Chọn nút tròn ở đáp án đúng.</p></div>` : ''}
     ${q.type === 'tf' ? `<div class="row" style="margin-top:8px"><span class="mut">Đáp án đúng:</span><select data-q="answer" style="flex:1"><option value="true" ${q.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${q.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>` : ''}
     ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
+    ${q.type === 'order-words' ? `<input data-q="sentence" value="${esc((q.words || []).join(' '))}" placeholder="Câu đúng — các từ cách nhau bằng dấu cách, vd: 我 是 学生" style="margin-top:8px"><p class="mut" style="margin-top:4px">Nhập câu đúng với các từ cách nhau bằng <b>dấu cách</b> (hoặc dấu /). Khi làm bài, các từ sẽ bị xáo trộn thành thẻ cho học viên chạm xếp lại. Ô "Nội dung câu hỏi" phía trên là lời dẫn, vd: "Sắp xếp thành câu hoàn chỉnh".</p>` : ''}
+    ${q.type === 'order-sentences' ? `<textarea data-q="sentences" placeholder="Mỗi dòng một câu, theo đúng thứ tự đoạn văn" style="margin-top:8px">${esc((q.sentences || []).join('\n'))}</textarea><p class="mut" style="margin-top:4px">Mỗi dòng là một câu, nhập theo đúng thứ tự của đoạn văn. Khi làm bài, các câu sẽ bị xáo trộn cho học viên xếp lại.</p>` : ''}
+    ${q.type === 'listen-picture' ? `<div style="margin-top:8px">
+      <label class="lb">File nghe (MP3/WAV…) — hoặc để trống và dùng ô chữ bên dưới</label>
+      ${q.audioStored ? `<div class="row"><audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="flex:1"></audio><button type="button" class="btn small ghost" onclick="lpClearAudio(${i})">Bỏ file nghe</button></div>` : `<div class="row"><input type="file" accept="audio/*" data-media="audio" style="flex:1"><button type="button" class="btn small teal" onclick="lpUploadAudio(${i}, this)">Tải file nghe lên</button></div>`}
+      <label class="lb">Đoạn chữ để trang đọc thành tiếng (nếu không có file nghe)</label>
+      <input data-q="audiotext" value="${esc(q.audioText || '')}" placeholder="Vd: 我有一只猫">
+      <label class="lb">Các hình đáp án (3–4 hình) — tích vào hình đúng</label>
+      ${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="lp-correct-${i}" value="${oi}" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span style="flex:1">${(q.images || [])[oi] ? `<img class="prev" src="/uploads/${esc(q.images[oi])}">` : '<span class="mut">Chưa có hình ' + (oi + 1) + '</span>'}</span><input type="file" accept="image/*" data-media="img" data-slot="${oi}" style="flex:1.4"><button type="button" class="btn small teal" onclick="lpUploadImg(${i}, ${oi}, this)">Tải hình ${oi + 1}</button></div>`).join('')}
+    </div>` : ''}
+    ${q.type === 'match' ? `<div style="margin-top:8px">
+      <label class="lb">Bảng đáp án chung — mỗi dòng một câu, trang tự đánh chữ A, B, C… theo thứ tự dòng</label>
+      <textarea data-q="pool" placeholder="Mỗi dòng một câu của bảng chung">${esc((q.pool || []).join('\n'))}</textarea>
+      <label class="lb">Các câu con — mỗi câu con chọn chữ cái ghép đúng trong bảng chung và nhập điểm</label>
+      ${(q.items || []).map((it, j) => `<div class="row" data-mi="${j}" style="margin-bottom:6px"><input data-mi-text value="${esc(it.text || '')}" placeholder="Câu con ${j + 1}" style="flex:3"><select data-mi-answer style="flex:.8">${matchLetterOptions(q, it.answer)}</select><input data-mi-points type="number" min="0" step="0.5" value="${it.points !== undefined ? it.points : 1}" style="flex:.6" placeholder="Điểm"><button type="button" class="btn small ghost" onclick="matchDelItem(${i}, ${j})">✕</button></div>`).join('')}
+      <button type="button" class="btn small ghost" onclick="matchAddItem(${i})">+ Thêm câu con</button>
+      <p class="mut" style="margin-top:4px">Ô "Nội dung câu hỏi" phía trên là lời dẫn của cả nhóm (vd: "Chọn câu trong bảng chung ghép đúng với mỗi câu sau"). Điểm của cả nhóm = tổng điểm các câu con (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng câu con.</p>
+    </div>` : ''}
+    ${q.type === 'make-sentence' ? '<p class="mut" style="margin-top:8px">Đặt câu: ghi yêu cầu ở ô "Nội dung câu hỏi" (vd: Đặt câu với từ: 银行). Học viên gõ câu vào ô viết; bạn chấm tay trong mục Kết quả.</p>' : ''}
+    ${q.type === 'write-para' ? `<input data-q="givenwords" value="${esc(q.givenWords || '')}" placeholder="Các từ đã cho, cách nhau bằng dấu 、 hoặc dấu phẩy — vd: 学校、老师、朋友" style="margin-top:8px"><p class="mut" style="margin-top:4px">Viết đoạn văn: ghi yêu cầu ở ô "Nội dung câu hỏi", học viên viết đoạn văn dùng các từ đã cho; bạn chấm tay trong mục Kết quả.</p>` : ''}
     ${q.type === 'essay' ? '<p class="mut" style="margin-top:8px">Câu tự luận: bạn chấm tay trong mục Kết quả.</p>' : ''}
   </div>`;
   v.innerHTML = `<button class="btn small ghost" onclick="S.editExam=null;renderView()">‹ Quay lại</button>
@@ -490,13 +731,60 @@ function collectExam() {
   e.questions = $$('#ee-qs .qedit').map((box, i) => {
     const old = e.questions[i] || {};
     const type = $('[data-q="type"]', box).value;
-    const q = { id: old.id || ('q' + Math.random().toString(36).slice(2, 9)), type, text: $('[data-q="text"]', box).value, points: Number($('[data-q="points"]', box).value) || 0, options: [], answer: '' };
+    const q = { id: old.id || ('q' + Math.random().toString(36).slice(2, 9)), type, text: $('[data-q="text"]', box).value, points: Number($('[data-q="points"]', box).value) || 0, options: [], answer: '', words: old.words || [], sentences: old.sentences || [], images: old.images || [], audioStored: old.audioStored || '', audioText: '', givenWords: '', pool: old.pool || [], items: old.items || [] };
+    const gv = sel => { const el = $(sel, box); return el ? el.value : ''; };
     if (type === 'mc') { q.options = $$('[data-opt]', box).map(inp => inp.value); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : '0'; }
-    if (type === 'tf') q.answer = $('[data-q="answer"]', box).value;
-    if (type === 'fill') q.answer = $('[data-q="answer"]', box).value;
+    if (type === 'tf') q.answer = gv('[data-q="answer"]') || 'true';
+    if (type === 'fill') q.answer = gv('[data-q="answer"]');
+    if (type === 'order-words') { const sv = gv('[data-q="sentence"]'); if (sv) q.words = sv.split(/[\s\/]+/).map(s => s.trim()).filter(Boolean); q.answer = JSON.stringify(q.words); }
+    if (type === 'order-sentences') { const sv = gv('[data-q="sentences"]'); if (sv) q.sentences = sv.split(/\n+/).map(s => s.trim()).filter(Boolean); q.answer = JSON.stringify(q.sentences); }
+    if (type === 'listen-picture') { q.audioText = gv('[data-q="audiotext"]').trim(); const c = $(`input[name="lp-correct-${i}"]:checked`, box); q.answer = c ? c.value : (old.answer || '0'); }
+    if (type === 'match') {
+      q.pool = gv('[data-q="pool"]').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      q.items = $$('[data-mi]', box).map(row => ({ text: $('[data-mi-text]', row).value, answer: Number($('[data-mi-answer]', row).value) || 0, points: Number($('[data-mi-points]', row).value) || 0 }));
+      q.points = q.items.reduce((s, it) => s + (Number(it.points) || 0), 0);
+    }
+    if (type === 'write-para') q.givenWords = gv('[data-q="givenwords"]').trim();
     return q;
   });
 }
+async function uploadExamMedia(file) {
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch('/api/uploads', { method: 'POST', body: fd, credentials: 'same-origin' });
+  if (!r.ok) throw new Error('upload fail');
+  return r.json();
+}
+async function lpUploadAudio(i, btn) {
+  const box = btn.closest('.qedit');
+  const inp = $('input[data-media="audio"]', box);
+  if (!inp || !inp.files[0]) return toast('Chọn file nghe trước đã');
+  collectExam();
+  try {
+    const up = await uploadExamMedia(inp.files[0]);
+    S.editExam.questions[i].audioStored = up.stored;
+    toast('Đã tải file nghe lên'); renderView();
+  } catch (e) { toast('Tải file nghe thất bại'); }
+}
+function lpClearAudio(i) { collectExam(); S.editExam.questions[i].audioStored = ''; renderView(); }
+async function lpUploadImg(i, oi, btn) {
+  const box = btn.closest('.qedit');
+  const inp = $(`input[data-media="img"][data-slot="${oi}"]`, box);
+  if (!inp || !inp.files[0]) return toast('Chọn hình trước đã');
+  collectExam();
+  try {
+    const up = await uploadExamMedia(inp.files[0]);
+    const q = S.editExam.questions[i];
+    q.images = q.images || [];
+    q.images[oi] = up.stored;
+    toast('Đã tải hình ' + (oi + 1) + ' lên'); renderView();
+  } catch (e) { toast('Tải hình thất bại'); }
+}
+function matchLetterOptions(q, sel) {
+  const n = Math.max((q.pool || []).length, 8, (Number(sel) || 0) + 1);
+  return Array.from({ length: n }, (_, k) => `<option value="${k}" ${Number(sel) === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('');
+}
+function matchAddItem(i) { collectExam(); const q = S.editExam.questions[i]; q.items = q.items || []; q.items.push({ text: '', answer: 0, points: 1 }); renderView(); }
+function matchDelItem(i, j) { collectExam(); const q = S.editExam.questions[i]; if (q && q.items) q.items.splice(j, 1); renderView(); }
 function addQ() { collectExam(); S.editExam.questions.push({ type: 'mc', text: '', points: 1, options: ['', '', '', ''], answer: '0' }); renderView(); }
 function delQ(i) { collectExam(); S.editExam.questions.splice(i, 1); renderView(); }
 function chgQType(i, type) { collectExam(); const q = S.editExam.questions[i]; q.type = type; if (type === 'mc' && !q.options) q.options = ['', '', '', '']; if (type === 'tf') q.answer = 'true'; renderView(); }
@@ -508,22 +796,132 @@ async function saveExam() {
   await loadData(); S.editExam = null; toast('Đã lưu đề'); renderView();
 }
 
+/* ---------- tai lieu tham khao ---------- */
+// Sap xep: muc "Tai lieu bai hoc" (lessonOrder) theo so thu tu bai hoc tang dan,
+// tai lieu chua ghi so bai xep cuoi; cac muc khac theo ngay tai len, moi nhat truoc.
+function matSorted(list, cat) {
+  const arr = [...list];
+  if (cat && cat.lessonOrder) arr.sort((a, b) => ((a.lessonNo == null ? 1e9 : a.lessonNo) - (b.lessonNo == null ? 1e9 : b.lessonNo)) || String(a.title).localeCompare(String(b.title)));
+  else arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return arr;
+}
+const KIND_ICON = { pdf: '📑', video: '🎬', slide: '📊', image: '🖼', audio: '🎧', file: '📄' };
+function matFileHTML(f, title) {
+  if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="/uploads/${esc(f.stored)}"></video></div>`;
+  if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>`;
+  if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="/uploads/${esc(f.stored)}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>`;
+  if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="/uploads/${esc(f.stored)}" style="width:100%"></audio></div>`;
+  return `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span><a class="btn small ghost" href="/uploads/${esc(f.stored)}" download>Tải về mở</a></div>`;
+}
+function catManagerHTML() {
+  return `<div class="card"><h3>📁 Quản lý mục tài liệu</h3>
+  ${S.matcats.map(c => `<div class="file-row"><span class="nm">${esc(c.title)}${c.lessonOrder ? ' <span class="pill">Xếp theo số bài</span>' : ''}</span><button class="btn small ghost" onclick="renameMatcat('${c.id}')">Đổi tên</button><button class="btn small ghost" onclick="delMatcat('${c.id}')">Xóa mục</button></div>`).join('') || '<p class="mut">Chưa có mục nào.</p>'}
+  <div class="row"><input id="new-matcat" placeholder="Tên mục mới, vd: Tài liệu bổ trợ" style="flex:1"><button class="btn" onclick="addMatcat()">Thêm mục</button></div></div>`;
+}
+function viewMaterials(v) {
+  const t = S.me.role === 'teacher';
+  if (S.openMaterial) return viewMaterialDetail(v, S.openMaterial);
+  if (t && S.editMaterial) return viewMaterialEditor(v);
+  if (!S.matCatId || !S.matcats.some(c => c.id === S.matCatId)) S.matCatId = (S.matcats[0] || {}).id || '';
+  if (!S.matLevelId || !S.levels.some(l => l.id === S.matLevelId)) S.matLevelId = (S.levels[0] || {}).id || '';
+  const cat = S.matcats.find(c => c.id === S.matCatId);
+  const list = matSorted(S.materials.filter(m => m.categoryId === S.matCatId && m.levelId === S.matLevelId), cat);
+  v.innerHTML = `
+  ${t ? catManagerHTML() : ''}
+  <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
+  <label class="lb">Cấp độ</label>
+  <select id="mat-level-sel" onchange="S.matLevelId=this.value;renderView()">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === S.matLevelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
+  ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">⬆ Tải tài liệu lên</button></div>` : ''}
+  <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<p class="mut">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</p>'}</div>`;
+}
+function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
+function viewMaterialDetail(v, m) {
+  if (!m) { S.openMaterial = null; return viewMaterials(v); }
+  const cat = S.matcats.find(c => c.id === m.categoryId);
+  const lv = S.levels.find(l => l.id === m.levelId);
+  v.innerHTML = `<button class="btn small ghost" onclick="S.openMaterial=null;renderView()">‹ Tất cả tài liệu</button>
+  <div style="margin-top:12px"><h3 style="font-size:19px">${esc(m.title)}</h3>
+  <p class="mut">${esc(cat ? cat.title : '')}${lv ? ' • ' + esc(lv.title) : ''}${m.lessonNo != null ? ' • Bài ' + m.lessonNo : ''}</p>
+  ${m.note ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(m.note)}</p>` : ''}
+  <div style="margin-top:10px">${matFileHTML(m.file, m.title)}</div></div>`;
+}
+function newMaterial() { S.editMaterial = { id: '', title: '', categoryId: S.matCatId || (S.matcats[0] || {}).id || '', levelId: S.matLevelId || (S.levels[0] || {}).id || '', note: '', lessonNo: '', file: null }; renderView(); }
+function editMaterialFn(id) { const m = S.materials.find(x => x.id === id); if (!m) return; S.editMaterial = { id: m.id, title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note || '', lessonNo: m.lessonNo == null ? '' : m.lessonNo, file: m.file }; renderView(); }
+function viewMaterialEditor(v) {
+  const m = S.editMaterial;
+  v.innerHTML = `<button class="btn small ghost" onclick="S.editMaterial=null;renderView()">‹ Quay lại</button>
+  <div class="card" style="margin-top:12px"><h3>${m.id ? 'Sửa tài liệu' : 'Tải tài liệu lên'}</h3>
+    ${m.file ? `<p class="mut" style="margin:8px 0">📎 File: <b>${esc(m.file.name)}</b> (${(m.file.size / 1048576).toFixed(2)} MB)${m.id ? '<br>Khi sửa không thay được file — muốn đổi file, hãy xóa tài liệu này rồi tải lên lại.' : ''}</p>` : `
+    <label class="lb">Chọn file (PDF, hình ảnh, video, âm thanh, PowerPoint, Word…)</label>
+    <div class="row"><input type="file" id="mt-file" style="flex:1"><button class="btn teal" onclick="uploadMaterialFile()">Tải file lên</button></div>
+    <p class="mut" style="margin-top:6px">PDF, hình, video và âm thanh xem/phát ngay trong trang; định dạng khác (PPT, DOC…) học viên tải về mở.</p>`}
+    <label class="lb">Tiêu đề tài liệu</label><input id="mt-title" value="${esc(m.title)}" placeholder="Vd: Tài liệu ngữ pháp bài 3">
+    <label class="lb">Mục</label><select id="mt-cat">${S.matcats.map(c => `<option value="${c.id}" ${c.id === m.categoryId ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select>
+    <label class="lb">Cấp độ</label><select id="mt-level">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === m.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
+    <label class="lb">Số thứ tự bài học (dùng cho mục "Tài liệu bài học" — danh sách xếp theo số này tăng dần; mục khác để trống)</label><input id="mt-lessonno" type="number" min="0" step="1" value="${m.lessonNo === '' || m.lessonNo == null ? '' : m.lessonNo}" placeholder="Vd: 3">
+    <label class="lb">Ghi chú (không bắt buộc)</label><textarea id="mt-note">${esc(m.note || '')}</textarea>
+    <div style="margin-top:16px"><button class="btn" onclick="saveMaterial()">Lưu tài liệu</button></div>
+  </div>`;
+}
+function collectMaterialForm() {
+  const m = S.editMaterial; if (!m) return;
+  const t = $('#mt-title'); if (t) m.title = t.value;
+  const c = $('#mt-cat'); if (c) m.categoryId = c.value;
+  const lv = $('#mt-level'); if (lv) m.levelId = lv.value;
+  const ln = $('#mt-lessonno'); if (ln) m.lessonNo = ln.value;
+  const n = $('#mt-note'); if (n) m.note = n.value;
+}
+async function uploadMaterialFile() {
+  const inp = $('#mt-file'); if (!inp || !inp.files[0]) return toast('Chọn file trước đã');
+  collectMaterialForm();
+  try {
+    const up = await uploadExamMedia(inp.files[0]);
+    S.editMaterial.file = { stored: up.stored, name: up.name, kind: up.kind, size: up.size };
+    if (!String(S.editMaterial.title || '').trim()) S.editMaterial.title = up.name.replace(/\.[^.]+$/, '');
+    toast('Đã tải file lên — bấm Lưu tài liệu để hoàn tất'); renderView();
+  } catch (e) { toast('Tải file thất bại'); }
+}
+async function saveMaterial() {
+  collectMaterialForm();
+  const m = S.editMaterial;
+  if (!m.file) return toast('Hãy tải file lên trước');
+  if (!String(m.title || '').trim()) return toast('Nhập tiêu đề tài liệu');
+  const lessonNo = (m.lessonNo === '' || m.lessonNo === null || m.lessonNo === undefined) ? null : Number(m.lessonNo);
+  try {
+    if (m.id) await apiJSON('/api/materials/' + m.id, 'PUT', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo });
+    else await apiJSON('/api/materials', 'POST', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo, stored: m.file.stored, name: m.file.name, kind: m.file.kind, size: m.file.size });
+  } catch (e) { return toast('Chưa lưu được: ' + e.message); }
+  S.matCatId = m.categoryId; S.matLevelId = m.levelId;
+  S.editMaterial = null;
+  await loadData(); toast('Đã lưu tài liệu'); renderView();
+}
+async function delMaterial(id) { if (!confirm('Xóa tài liệu này và file đính kèm?')) return; await api('/api/materials/' + id, { method: 'DELETE' }); S.openMaterial = null; await loadData(); renderView(); }
+async function addMatcat() { const t = $('#new-matcat').value.trim(); if (!t) return toast('Nhập tên mục'); await apiJSON('/api/matcats', 'POST', { title: t }); await loadData(); renderView(); toast('Đã thêm mục'); }
+async function renameMatcat(id) { const c = S.matcats.find(x => x.id === id); const t = prompt('Tên mới của mục:', c ? c.title : ''); if (t === null) return; if (!t.trim()) return toast('Tên mục đang trống'); await apiJSON('/api/matcats/' + id, 'PUT', { title: t.trim() }); await loadData(); renderView(); }
+async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const n = S.materials.filter(m => m.categoryId === id).length; if (!confirm('Xóa mục "' + (c ? c.title : '') + '"' + (n ? ' và toàn bộ ' + n + ' tài liệu trong mục' : '') + '?')) return; await api('/api/matcats/' + id, { method: 'DELETE' }); if (S.matCatId === id) S.matCatId = null; await loadData(); renderView(); }
+
 /* ---------- giao vien: ket qua & tai khoan ---------- */
 async function viewResultsAdmin(v) {
   S.results = await api('/api/results');
   if (S.resultDetail) return viewResultDetail(v, S.results.find(a => a.id === S.resultDetail));
   v.innerHTML = `<table class="tb"><tr><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th></th></tr>
-  ${S.results.map(a => { const exam = S.exams.find(e => e.id === a.examId); return `<tr><td>${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td>${esc(exam ? exam.title : '—')}</td><td>${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tự luận</span>' : ''}</td><td><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td>${a.pendingEssay ? `<button class="btn small teal" onclick="S.resultDetail='${a.id}';renderView()">Chấm</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="5" class="mut">Chưa có bài làm nào.</td></tr>'}
+  ${S.results.map(a => { const exam = S.exams.find(e => e.id === a.examId); return `<tr><td>${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td>${esc(exam ? exam.title : '—')}</td><td>${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="mut">Chưa có bài làm nào.</td></tr>'}
   </table>`;
 }
+const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'match': 'Ghép cặp câu' };
+const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn' };
+const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para'];
 function viewResultDetail(v, at) {
   if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
   const exam = S.exams.find(e => e.id === at.examId);
-  const essays = exam ? exam.questions.filter(q => q.type === 'essay') : [];
+  const qs = exam ? exam.questions : [];
+  const handQs = qs.filter(q => HAND_TYPES_C.includes(q.type));
+  const objQs = qs.filter(q => !HAND_TYPES_C.includes(q.type));
   v.innerHTML = `<button class="btn small ghost" onclick="S.resultDetail=null;renderView()">‹ Quay lại</button>
   <div class="card" style="margin-top:12px"><h3>${esc(at.name)} — ${esc(exam ? exam.title : '')}</h3>
-  <p class="mut">Trạng thái: ${esc(STATUS_VI[at.status] || at.status)} • Điểm hiện tại: <b>${at.score}/${at.maxScore}</b></p>
-  ${essays.map(q => { const r = (at.perQ || {})[q.id] || {}; return `<div class="review-q"><div><b>Tự luận:</b> ${esc(q.text)}</div><div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
+  <p class="mut">${esc(at.email)} • Trạng thái: ${esc(STATUS_VI[at.status] || at.status)} • Điểm hiện tại: <b>${at.score}/${at.maxScore}</b>${at.pendingEssay ? ' (chưa gồm các câu chấm tay)' : ''}</p>
+  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; if (q.type === 'match') return `<div class="review-q"><div><b>${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; return `<div class="review-q"><div><b>${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; return `<div class="review-q"><div><b>${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}</div>${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
 }
 async function gradeEssay(atId, qid) {
@@ -535,7 +933,7 @@ async function viewUsersAdmin(v) {
   S.users = await api('/api/users');
   v.innerHTML = `<p class="mut" style="margin-bottom:10px">Tài khoản đăng nhập bằng Google sẽ xuất hiện ở đây sau lần đăng nhập đầu tiên. Đổi vai trò để cấp quyền giáo viên.</p>
   <table class="tb"><tr><th>Người dùng</th><th>Vai trò</th></tr>
-  ${S.users.map(x => `<tr><td>${esc(x.name)}<br><span class="mut">${esc(x.email)}</span></td><td><select onchange="setRole('${esc(x.email)}', this.value)" style="width:auto"><option value="student" ${x.role === 'student' ? 'selected' : ''}>Học viên</option><option value="teacher" ${x.role === 'teacher' ? 'selected' : ''}>Giáo viên</option></select></td></tr>`).join('')}
+  ${S.users.map(x => `<tr><td>${esc(x.displayName || x.name)}${x.displayName && x.displayName !== x.name ? `<br><span class="mut">Tên Google: ${esc(x.name)}</span>` : ''}<br><span class="mut">${esc(x.email)}</span></td><td><select onchange="setRole('${esc(x.email)}', this.value)" style="width:auto"><option value="student" ${x.role === 'student' ? 'selected' : ''}>Học viên</option><option value="teacher" ${x.role === 'teacher' ? 'selected' : ''}>Giáo viên</option></select></td></tr>`).join('')}
   </table>`;
 }
 async function setRole(email, role) { await apiJSON('/api/users/role', 'POST', { email, role }); toast('Đã đổi vai trò'); }
