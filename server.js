@@ -27,8 +27,11 @@ function saveDB() {
   fs.writeFileSync(tmp, JSON.stringify(db, null, 1));
   fs.renameSync(tmp, DB_FILE);
 }
+// Thang cap do chuan tao san de giao vien chon ngay o moi cho chon cap do.
+const LEVEL_LADDER = ['Cấp 1 — Nhập môn', 'Cấp 2 — Sơ cấp', 'Cấp 3 — Trung cấp 1', 'Cấp 4 — Trung cấp 2', 'Cấp 5 — Cao cấp 1', 'Cấp 6 — Cao cấp 2'];
 function seed() {
-  const lv = { id: uid(), title: 'Cấp 1 — Nhập môn', order: 1 };
+  const levels = LEVEL_LADDER.map((title, i) => ({ id: uid(), title, order: i + 1 }));
+  const lv = levels[0];
   const mk = (title, order, intro, vocab, dialogue) => ({ id: uid(), levelId: lv.id, title, order, published: true, intro, vocab, dialogue, files: [] });
   const lessons = [
     mk('Bài 1: Chào hỏi', 1, 'Học cách chào hỏi cơ bản và giới thiệu tên.', [
@@ -74,12 +77,17 @@ function seed() {
       { id: uid(), type: 'essay', text: 'Viết 2–3 câu tiếng Trung tự giới thiệu bản thân (tên, tuổi).', answer: '', points: 1 }
     ]
   };
-  return { users: {}, levels: [lv], lessons, exams: [exam], attempts: [], sessions: {} };
+  return { users: {}, levels, lessons, exams: [exam], attempts: [], sessions: {}, settings: { downloadsLocked: true } };
 }
 function loadDB() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch (e) { db = seed(); saveDB(); }
   for (const k of ['users', 'levels', 'lessons', 'exams', 'attempts', 'sessions']) if (!db[k]) db[k] = k === 'users' || k === 'sessions' ? {} : [];
+  // DB con nguyen trang thai mau (chi co Cap 1 mac dinh) thi bo sung san cac cap con lai.
+  if (db.levels.length === 1 && db.levels[0].title === LEVEL_LADDER[0]) {
+    LEVEL_LADDER.slice(1).forEach((title, i) => db.levels.push({ id: uid(), title, order: i + 2 }));
+    saveDB();
+  }
   if (!Array.isArray(db.materials)) db.materials = [];
   // Hai muc tai lieu mac dinh: chi tao khi db chua tung co danh sach muc
   // (db moi hoac db tu truoc khi co tinh nang nay). Giao vien xoa het muc thi giu nguyen rong.
@@ -92,6 +100,25 @@ function loadDB() {
   }
 }
 loadDB();
+
+// Quyen tai file cua hoc vien: MAC DINH KHOA — chi mo khi giao vien chu dong mo
+// (db.settings.downloadsLocked === false). DB cu chua co truong nay cung hieu la dang khoa.
+const downloadsLocked = () => !(db.settings && db.settings.downloadsLocked === false);
+function storedFileInfo(stored) {
+  for (const l of (db.lessons || [])) for (const f of (l.files || [])) if (f.stored === stored) return { kind: f.kind, source: 'lesson' };
+  for (const m of (db.materials || [])) if (m.file && m.file.stored === stored) return { kind: m.file.kind, source: 'material' };
+  return null;
+}
+// Chan tai file chi-tai khi dang khoa: chi ap dung cho hoc vien da dang nhap (giao vien khong bi chan).
+// File xem duoc trong trang khong bi chan: bai hoc -> pdf/video; tai lieu -> pdf/anh/video/audio.
+// File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan.
+function isDownloadBlocked(stored, u) {
+  if (!downloadsLocked() || !u || u.role === 'teacher') return false;
+  const info = storedFileInfo(stored);
+  if (!info) return false;
+  if (info.source === 'lesson') return !['pdf', 'video'].includes(info.kind);
+  return !['pdf', 'image', 'video', 'audio'].includes(info.kind);
+}
 
 // ---------- helpers ----------
 function send(res, code, body, type) {
@@ -134,7 +161,7 @@ function upsertUser(profile) {
   if (!u) {
     const anyTeacher = Object.values(db.users).some(x => x.role === 'teacher');
     const role = (TEACHER_EMAILS.includes(email) || !anyTeacher) ? 'teacher' : 'student';
-    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', createdAt: now() };
+    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', levelId: '', createdAt: now() };
   } else { u.name = profile.name || u.name; u.picture = profile.picture || u.picture; }
   saveDB();
   return u;
@@ -191,6 +218,26 @@ function gradeAttempt(at) {
       const mTotal = subs.reduce((s, x) => s + x.max, 0);
       at.perQ[q.id] = { earned, max: mTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
       at.score += earned;
+    } else if (q.type === 'reading') {
+      // Doc hieu: answers[qid] la JSON mang dap an (chuoi) cua tung cau hoi con.
+      // Moi cau con tu cham theo dang cua no (mc/tf so chuoi, fill dung normFill + tach |).
+      let givenArr = [];
+      try { const a = JSON.parse(given || '[]'); if (Array.isArray(a)) givenArr = a; } catch (e) {}
+      let earned = 0;
+      const subs = (q.subs || []).map((sb, ii) => {
+        const g = givenArr[ii];
+        const pts = Number(sb.points) || 0;
+        let ok = false;
+        if (g !== undefined && g !== null && g !== '') {
+          if (sb.type === 'fill') ok = String(sb.answer || '').split('|').map(normFill).includes(normFill(g));
+          else ok = String(g) === String(sb.answer);
+        }
+        if (ok) earned += pts;
+        return { given: (g === undefined || g === null) ? '' : String(g), correct: ok, earned: ok ? pts : 0, max: pts };
+      });
+      const rTotal = subs.reduce((s, x) => s + x.max, 0);
+      at.perQ[q.id] = { earned, max: rTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
+      at.score += earned;
     } else {
       const ok = given !== undefined && String(given) === String(q.answer);
       at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given === undefined ? '' : given };
@@ -219,13 +266,31 @@ function stripQ(q, pools) {
   if (q.type === 'order-sentences') return { ...rest, sentences: (pools && pools[q.id]) || shuffleArr(q.sentences || []) };
   // Kieu match: dap an dung nam trong tung cau con (items[].answer) -> phai bo het.
   if (q.type === 'match') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
+  // Kieu reading: dap an dung nam trong tung cau hoi con (subs[].answer) -> phai bo het;
+  // giu nguyen doan van (passage) va file doc (fileStored/fileName/fileKind).
+  if (q.type === 'reading') return { ...rest, subs: (q.subs || []).map(sb => { const { answer, ...sr } = sb || {}; return sr; }) };
   return rest;
 }
-// Kieu match: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
+// Kieu match + reading: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
 const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
   if (q && q.type === 'match') {
     const items = Array.isArray(q.items) ? q.items : [];
     return { ...q, points: items.reduce((s, it) => s + (Number(it && it.points) || 0), 0) };
+  }
+  if (q && q.type === 'reading') {
+    const subs = Array.isArray(q.subs) ? q.subs : [];
+    return { ...q, points: subs.reduce((s, sb) => s + (Number(sb && sb.points) || 0), 0) };
+  }
+  if (q && q.type === 'listen-picture') {
+    // Bo cac o hinh TRONG (chua tai hinh) khoi danh sach gui cho hoc vien va anh xa lai
+    // chi so dap an dung: chi dem cac hinh co that nam truoc vi tri dap an.
+    // Dap an tro vao o trong / ngoai pham vi -> dua ve hinh dau tien (an toan).
+    const imgs = Array.isArray(q.images) ? q.images : [];
+    const ans = Number(q.answer) || 0;
+    let newAns = -1;
+    const out = [];
+    imgs.forEach((im, k) => { if (im) { if (k === ans) newAns = out.length; out.push(im); } });
+    return { ...q, images: out, answer: String(newAns >= 0 ? newAns : 0) };
   }
   return q;
 });
@@ -336,7 +401,7 @@ async function api(req, res, url) {
   }
   if (p === '/api/me') {
     const u = sessionUser(req);
-    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL) });
+    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '' } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: downloadsLocked() });
   }
   if (p === '/api/me/name' && method === 'POST') {
     const u = sessionUser(req);
@@ -345,7 +410,7 @@ async function api(req, res, url) {
     const name = String(b.name || '').trim().slice(0, 80);
     if (!name) return sendJSON(res, 400, { error: 'empty name' });
     u.displayName = name; saveDB();
-    return sendJSON(res, 200, { email: u.email, name: u.name, displayName: u.displayName, picture: u.picture, role: u.role });
+    return sendJSON(res, 200, { email: u.email, name: u.name, displayName: u.displayName, picture: u.picture, role: u.role, levelId: u.levelId || '' });
   }
   if (p === '/api/tts') return tts(req, res, url);
 
@@ -491,6 +556,14 @@ async function api(req, res, url) {
     sweepTimeouts();
     return sendJSON(res, 200, db.attempts.filter(a => a.email === u.email).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
+  // Giao vien xoa han mot bai lam/ket qua (bien mat ca phia giao vien lan hoc vien).
+  if (seg[1] === 'attempts' && seg[2] && !seg[3] && method === 'DELETE') {
+    if (!needTeacher(req, res)) return;
+    const at = db.attempts.find(a => a.id === seg[2]);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    db.attempts = db.attempts.filter(a => a.id !== seg[2]);
+    saveDB(); return sendJSON(res, 200, { ok: true });
+  }
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'answer' && method === 'POST') {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
@@ -593,7 +666,16 @@ async function api(req, res, url) {
   // ----- users -----
   if (p === '/api/users' && method === 'GET') {
     if (!needTeacher(req, res)) return;
-    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, createdAt: x.createdAt })));
+    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, levelId: x.levelId || '', createdAt: x.createdAt })));
+  }
+  // Giao vien khoa/mo quyen tai file cua hoc vien (toan lop, mot cong tac).
+  if (p === '/api/settings/downloads' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req);
+    if (!db.settings) db.settings = {};
+    db.settings.downloadsLocked = b.locked !== false;
+    saveDB();
+    return sendJSON(res, 200, { ok: true, downloadsLocked: db.settings.downloadsLocked });
   }
   if (p === '/api/users/role' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -601,6 +683,17 @@ async function api(req, res, url) {
     const target = db.users[String(b.email || '').toLowerCase()];
     if (!target) return sendJSON(res, 404, { error: 'not found' });
     target.role = b.role === 'teacher' ? 'teacher' : 'student';
+    saveDB(); return sendJSON(res, 200, { ok: true });
+  }
+  // Giao vien xep/dieu chinh cap do cho hoc vien (levelId rong = chua xep cap).
+  if (p === '/api/users/level' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req);
+    const target = db.users[String(b.email || '').toLowerCase()];
+    if (!target) return sendJSON(res, 404, { error: 'not found' });
+    const lid = String(b.levelId || '');
+    if (lid !== '' && !db.levels.some(l => l.id === lid)) return sendJSON(res, 400, { error: 'bad level' });
+    target.levelId = lid;
     saveDB(); return sendJSON(res, 200, { ok: true });
   }
 
@@ -637,6 +730,7 @@ const server = http.createServer(async (req, res) => {
       const stored = path.basename(p);
       const file = path.join(UPL, stored);
       if (!fs.existsSync(file)) { send(res, 404, 'not found'); return; }
+      if (isDownloadBlocked(stored, sessionUser(req))) { send(res, 403, 'downloads locked'); return; }
       serveFile(req, res, file); return;
     }
     // static
