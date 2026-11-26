@@ -1,0 +1,1 @@
+{"description":"Trang web day hoc tieng Trung: giao vien dua giao trinh + de kiem tra, hoc vien dang nhap Google, lam bai tinh gio, tu cham.","engines":{"node":">=18"},"main":"server.js","name":"lop-hoc-tieng-trung","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
