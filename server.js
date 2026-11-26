@@ -101,23 +101,33 @@ function loadDB() {
 }
 loadDB();
 
-// Quyen tai file cua hoc vien: MAC DINH KHOA — chi mo khi giao vien chu dong mo
-// (db.settings.downloadsLocked === false). DB cu chua co truong nay cung hieu la dang khoa.
-const downloadsLocked = () => !(db.settings && db.settings.downloadsLocked === false);
+// Quyen tai file cua TUNG hoc vien: user.canDownload (boolean), MAC DINH KHOA (false) cho moi
+// hoc vien — ke ca tai khoan cu chua co truong nay (chi true khi giao vien chu dong mo cho
+// chinh hoc vien do, hoac mo cho tat ca qua cong tac tong). Giao vien luon tai duoc.
+// settings.downloadsLocked chi con la gia tri tham khao cu, khong dung de chan nua.
+const userCanDownload = u => !!u && (u.role === 'teacher' || u.canDownload === true);
 function storedFileInfo(stored) {
-  for (const l of (db.lessons || [])) for (const f of (l.files || [])) if (f.stored === stored) return { kind: f.kind, source: 'lesson' };
-  for (const m of (db.materials || [])) if (m.file && m.file.stored === stored) return { kind: m.file.kind, source: 'material' };
+  for (const l of (db.lessons || [])) for (const f of (l.files || [])) if (f.stored === stored) return { kind: f.kind, source: 'lesson', levelId: l.levelId || '' };
+  for (const m of (db.materials || [])) if (m.file && m.file.stored === stored) return { kind: m.file.kind, source: 'material', levelId: m.levelId || '' };
   return null;
 }
-// Chan tai file chi-tai khi dang khoa: chi ap dung cho hoc vien da dang nhap (giao vien khong bi chan).
+// Chan tai file chi-tai khi hoc vien khong co quyen tai ca nhan: chi ap dung cho hoc vien da dang nhap.
 // File xem duoc trong trang khong bi chan: bai hoc -> pdf/video; tai lieu -> pdf/anh/video/audio.
 // File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan.
 function isDownloadBlocked(stored, u) {
-  if (!downloadsLocked() || !u || u.role === 'teacher') return false;
+  if (!u || u.role === 'teacher' || userCanDownload(u)) return false;
   const info = storedFileInfo(stored);
   if (!info) return false;
   if (info.source === 'lesson') return !['pdf', 'video'].includes(info.kind);
   return !['pdf', 'image', 'video', 'audio'].includes(info.kind);
+}
+// Hoc vien chi mo duoc file thuoc bai hoc/tai lieu cua DUNG cap do cua minh (chan ca file xem trong trang).
+// File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan; giao vien khong bi chan.
+function isLevelBlocked(stored, u) {
+  if (!u || u.role === 'teacher') return false;
+  const info = storedFileInfo(stored);
+  if (!info) return false;
+  return info.levelId !== (u.levelId || '');
 }
 
 // ---------- helpers ----------
@@ -161,7 +171,7 @@ function upsertUser(profile) {
   if (!u) {
     const anyTeacher = Object.values(db.users).some(x => x.role === 'teacher');
     const role = (TEACHER_EMAILS.includes(email) || !anyTeacher) ? 'teacher' : 'student';
-    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', levelId: '', createdAt: now() };
+    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', levelId: '', canDownload: false, createdAt: now() };
   } else { u.name = profile.name || u.name; u.picture = profile.picture || u.picture; }
   saveDB();
   return u;
@@ -401,7 +411,7 @@ async function api(req, res, url) {
   }
   if (p === '/api/me') {
     const u = sessionUser(req);
-    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '' } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: downloadsLocked() });
+    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: u ? !userCanDownload(u) : true, canDownload: userCanDownload(u) });
   }
   if (p === '/api/me/name' && method === 'POST') {
     const u = sessionUser(req);
@@ -436,8 +446,15 @@ async function api(req, res, url) {
 
   // ----- curriculum -----
   if (p === '/api/curriculum' && method === 'GET') {
-    const lessons = db.lessons.filter(l => isTeacher(u) || l.published).sort((a, b) => a.order - b.order);
-    return sendJSON(res, 200, { levels: [...db.levels].sort((a, b) => a.order - b.order), lessons });
+    const levels = [...db.levels].sort((a, b) => a.order - b.order);
+    if (isTeacher(u)) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order) });
+    // Hoc vien: chi thay bai hoc da xuat ban thuoc DUNG cap do cua minh (chi tiet bai hoc
+    // cung lay tu danh sach nay nen cap khac khong lo du lieu); chua xep cap -> rong het.
+    const lid = u.levelId || '';
+    return sendJSON(res, 200, {
+      levels: lid ? levels.filter(l => l.id === lid) : [],
+      lessons: lid ? db.lessons.filter(l => l.published && l.levelId === lid).sort((a, b) => a.order - b.order) : []
+    });
   }
   if (p === '/api/levels' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -508,8 +525,14 @@ async function api(req, res, url) {
 
   // ----- exams -----
   if (p === '/api/exams' && method === 'GET') {
-    const list = db.exams.filter(e => isTeacher(u) || e.published);
-    return sendJSON(res, 200, isTeacher(u) ? list : list.map(stripAnswers));
+    if (isTeacher(u)) return sendJSON(res, 200, db.exams);
+    // Hoc vien: de da xuat ban thuoc cap cua minh + de chung (levelId rong);
+    // kem cac de minh DA LAM (du khac cap) de van xem lai duoc ket qua cu binh thuong.
+    // Chua xep cap -> chi con cac de da lam (phia client se hien thong bao chua xep cap).
+    const lid = u.levelId || '';
+    const attemptedIds = new Set(db.attempts.filter(a => a.email === u.email).map(a => a.examId));
+    const list = db.exams.filter(e => e.published && ((lid !== '' && (!e.levelId || e.levelId === lid)) || attemptedIds.has(e.id)));
+    return sendJSON(res, 200, list.map(stripAnswers));
   }
   if (p === '/api/exams' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -538,6 +561,12 @@ async function api(req, res, url) {
   if (seg[1] === 'exams' && seg[3] === 'start' && method === 'POST') {
     const exam = db.exams.find(e => e.id === seg[2] && (e.published || isTeacher(u)));
     if (!exam) return sendJSON(res, 404, { error: 'not found' });
+    // Hoc vien chi bat dau duoc de thuoc cap cua minh hoac de chung;
+    // chua duoc xep cap thi khong bat dau duoc de nao.
+    if (!isTeacher(u)) {
+      const lid = u.levelId || '';
+      if (!lid || (exam.levelId && exam.levelId !== lid)) return sendJSON(res, 403, { error: 'level' });
+    }
     sweepTimeouts();
     // Bai dang lam do ma vao lai = bai cu bi dung tai thoi diem do
     for (const at of db.attempts) if (at.examId === exam.id && at.email === u.email && at.status === 'running') finalize(at, 'stopped');
@@ -604,7 +633,11 @@ async function api(req, res, url) {
   // Sap xep: muc co lessonOrder=true (mac dinh "Tai lieu bai hoc") xep theo lessonNo tang dan
   // o phia client; cac muc khac client xep theo createdAt moi nhat truoc.
   if (p === '/api/materials' && method === 'GET') {
-    return sendJSON(res, 200, { categories: [...db.matcats].sort((a, b) => (a.order || 0) - (b.order || 0)), materials: db.materials });
+    const categories = [...db.matcats].sort((a, b) => (a.order || 0) - (b.order || 0));
+    if (isTeacher(u)) return sendJSON(res, 200, { categories, materials: db.materials });
+    // Hoc vien: chi tai lieu thuoc dung cap do cua minh; chua xep cap -> rong.
+    const lid = u.levelId || '';
+    return sendJSON(res, 200, { categories, materials: lid ? db.materials.filter(m => (m.levelId || '') === lid) : [] });
   }
   if (p === '/api/matcats' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -666,16 +699,29 @@ async function api(req, res, url) {
   // ----- users -----
   if (p === '/api/users' && method === 'GET') {
     if (!needTeacher(req, res)) return;
-    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, levelId: x.levelId || '', createdAt: x.createdAt })));
+    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, levelId: x.levelId || '', canDownload: x.canDownload === true, createdAt: x.createdAt })));
   }
-  // Giao vien khoa/mo quyen tai file cua hoc vien (toan lop, mot cong tac).
+  // Cong tac TONG quyen tai file: mo/khoa cho TAT CA hoc vien cung luc
+  // (dat co canDownload cho tung hoc vien; quyen hieu luc la quyen ca nhan nay).
   if (p === '/api/settings/downloads' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     const b = await readJSON(req);
+    const locked = b.locked !== false;
     if (!db.settings) db.settings = {};
-    db.settings.downloadsLocked = b.locked !== false;
+    db.settings.downloadsLocked = locked;
+    for (const x of Object.values(db.users)) if (x.role !== 'teacher') x.canDownload = !locked;
     saveDB();
-    return sendJSON(res, 200, { ok: true, downloadsLocked: db.settings.downloadsLocked });
+    const students = Object.values(db.users).filter(x => x.role !== 'teacher');
+    return sendJSON(res, 200, { ok: true, downloadsLocked: locked, openCount: students.filter(x => x.canDownload === true).length, studentCount: students.length });
+  }
+  // Giao vien mo/khoa quyen tai file cho TUNG hoc vien.
+  if (p === '/api/users/download' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req);
+    const target = db.users[String(b.email || '').toLowerCase()];
+    if (!target) return sendJSON(res, 404, { error: 'not found' });
+    target.canDownload = b.canDownload === true;
+    saveDB(); return sendJSON(res, 200, { ok: true, canDownload: target.canDownload });
   }
   if (p === '/api/users/role' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -730,7 +776,9 @@ const server = http.createServer(async (req, res) => {
       const stored = path.basename(p);
       const file = path.join(UPL, stored);
       if (!fs.existsSync(file)) { send(res, 404, 'not found'); return; }
-      if (isDownloadBlocked(stored, sessionUser(req))) { send(res, 403, 'downloads locked'); return; }
+      const su = sessionUser(req);
+      if (isLevelBlocked(stored, su)) { send(res, 403, 'level locked'); return; }
+      if (isDownloadBlocked(stored, su)) { send(res, 403, 'downloads locked'); return; }
       serveFile(req, res, file); return;
     }
     // static
