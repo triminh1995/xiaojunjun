@@ -122,6 +122,9 @@ video.vid{width:100%;border-radius:14px;background:#000}
 iframe.pdf{width:100%;height:70dvh;border:1px solid var(--line);border-radius:14px;background:#fff}
 .file-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;box-shadow:var(--shadow)}
 .file-row .nm{flex:1;font-weight:600;font-size:16px;word-break:break-word;line-height:1.45}
+a.file-row{text-decoration:none;color:inherit;cursor:pointer;transition:background .15s,transform .15s}
+a.file-row:hover{background:#fffaf0}
+a.file-row:active{transform:scale(.995)}
 .mat-ic{flex:none;width:44px;height:44px;border-radius:13px;background:var(--red-soft);display:flex;align-items:center;justify-content:center;font-size:21px}
 /* exam */
 .timer{position:sticky;top:124px;z-index:20;background:linear-gradient(120deg,#33231d,#4a2c20);color:#fff;border-radius:16px;padding:13px 18px;font-weight:800;font-size:21px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow-lg);letter-spacing:.5px}
@@ -224,6 +227,9 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .switch .knob{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .15s}
 .switch.on{background:linear-gradient(135deg,#b8433a,var(--red-d));border-color:var(--red)}
 .switch.on .knob{left:31px}
+.switch.sm{width:52px;height:30px}
+.switch.sm .knob{width:22px;height:22px}
+.switch.sm.on .knob{left:25px}
 </style>
 </head>
 <body>
@@ -381,7 +387,7 @@ function renderApp() {
     : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['kq', '📊 Kết quả của tôi']];
   $('#root').innerHTML = `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span><span class="role-tag">${t ? 'Giáo viên' : 'Học viên'}</span><a href="/auth/logout" class="mut">Thoát</a></div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <nav class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${v}</button>`).join('')}</nav>
   <main id="view"></main>`;
@@ -410,7 +416,8 @@ function lessonFilesHTML(l) {
   return (l.files || []).map(f => {
     if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(f.name)}</h3><video class="vid" controls preload="metadata" src="/uploads/${esc(f.stored)}"></video></div>`;
     if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(f.name)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>`;
-    return `<div class="file-row"><span>📊</span><span class="nm">${esc(f.name)}</span>${dlBlocked() ? '<span class="mut">🔒 Giáo viên đã khóa tải file</span>' : `<a class="btn small ghost" href="/uploads/${esc(f.stored)}" download>Tải về mở</a>`}</div>`;
+    if (dlBlocked()) return `<div class="file-row"><span>📊</span><span class="nm">${esc(f.name)}</span></div>`;
+    return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📊</span><span class="nm">${esc(f.name)}</span></a>`;
   }).join('');
 }
 function lessonCardHTML(l) {
@@ -423,11 +430,14 @@ function lessonCardHTML(l) {
     <span class="lesson-go">Vào học ›</span>
   </button>`;
 }
+const NO_LEVEL_NOTICE = '<div class="notice">Bạn chưa được xếp cấp độ.<br>Hãy liên hệ giáo viên để được xếp cấp — sau đó bạn sẽ thấy bài học, đề kiểm tra và tài liệu đúng cấp của mình.</div>';
 function viewLessons(v) {
   if (S.openLesson) return viewLessonDetail(v, S.openLesson);
   const isT = S.me && S.me.role === 'teacher';
   const lvlT = !isT ? myLevelTitle() : '';
-  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in"><div class="hero-sub">Chào mừng bạn đến với lớp học</div><h2>Xin chào, ${esc(myLabel())} 👋</h2><p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p><div class="hero-pills"><span class="hero-pill"><i></i>${isT ? 'Giáo viên' : 'Học viên'}</span>${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}</div></div></div>`;
+  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in"><div class="hero-sub">Chào mừng bạn đến với lớp học</div><h2>Xin chào, ${esc(myLabel())} 👋</h2><p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p><div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}</div></div></div>`;
+  // Hoc vien chua duoc xep cap: chi hien banner + thong bao, khong co bai hoc nao.
+  if (!isT && !(S.me && S.me.levelId)) { v.innerHTML = banner + NO_LEVEL_NOTICE; return; }
   v.innerHTML = banner + (S.levels.map(lv => {
     const ls = S.lessons.filter(l => l.levelId === lv.id);
     return `<div class="level-head"><span class="level-badge">📚</span><span><span class="level-title2">${esc(lv.title)}</span><br><span class="mut">${ls.length} bài học</span></span></div>
@@ -471,7 +481,11 @@ const STATUS_VI = { running: 'Đang làm', submitted: 'Đã nộp', stopped: 'D�
 function viewExams(v) {
   if (S.examRun) return viewExamRun(v);
   if (S.reviewAttempt) return viewReview(v, S.reviewAttempt);
-  v.innerHTML = (S.exams || []).map(e => {
+  if (S.me && S.me.role !== 'teacher' && !S.me.levelId) { v.innerHTML = NO_LEVEL_NOTICE; return; }
+  // Danh sach hien thi: hoc vien chi thay de cap cua minh + de chung (de da lam khac cap
+  // chi con trong du lieu de xem lai ket qua, khong liet ke o day).
+  const examList = (S.exams || []).filter(e => !S.me || S.me.role === 'teacher' || !e.levelId || e.levelId === S.me.levelId);
+  v.innerHTML = examList.map(e => {
     const mine = S.mine.filter(a => a.examId === e.id);
     const last = mine[0];
     const lv = S.levels.find(x => x.id === e.levelId);
@@ -617,7 +631,8 @@ function readingFileHTML(q) {
   if (kind === 'image') return `<div class="reading-file"><img src="/uploads/${esc(q.fileStored)}" alt="Tài liệu đọc"></div>`;
   if (kind === 'video') return `<div class="reading-file"><video class="vid" controls preload="metadata" src="/uploads/${esc(q.fileStored)}"></video></div>`;
   if (kind === 'audio') return `<div class="reading-file"><audio controls preload="metadata" src="/uploads/${esc(q.fileStored)}" style="width:100%"></audio></div>`;
-  return `<div class="file-row"><span>📄</span><span class="nm">${esc(q.fileName || 'Tài liệu đọc')}</span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" download>Tải về mở</a></div>`;
+  if (dlBlocked()) return `<div class="file-row"><span>📄</span><span class="nm">${esc(q.fileName || 'Tài liệu đọc')}</span></div>`;
+  return `<a class="file-row" href="/uploads/${esc(q.fileStored)}" download><span>📄</span><span class="nm">${esc(q.fileName || 'Tài liệu đọc')}</span></a>`;
 }
 function readingSubHTML(q, sb, j, given) {
   const subHead = `<div class="qt" style="font-size:16.5px">${j + 1}. ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
@@ -1077,7 +1092,8 @@ function matFileHTML(f, title) {
   if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>`;
   if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="/uploads/${esc(f.stored)}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>`;
   if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="/uploads/${esc(f.stored)}" style="width:100%"></audio></div>`;
-  return `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span>${dlBlocked() ? '<span class="mut">🔒 Giáo viên đã khóa tải file</span>' : `<a class="btn small ghost" href="/uploads/${esc(f.stored)}" download>Tải về mở</a>`}</div>`;
+  if (dlBlocked()) return `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span></div>`;
+  return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📄</span><span class="nm">${esc(f.name)}</span></a>`;
 }
 function catManagerHTML() {
   return `<div class="card"><h3>📁 Quản lý mục tài liệu</h3>
@@ -1088,6 +1104,9 @@ function viewMaterials(v) {
   const t = S.me.role === 'teacher';
   if (S.openMaterial) return viewMaterialDetail(v, S.openMaterial);
   if (t && S.editMaterial) return viewMaterialEditor(v);
+  // Hoc vien chua xep cap -> chi hien thong bao; da xep cap -> khoa dung cap cua minh.
+  if (!t && !S.me.levelId) { v.innerHTML = NO_LEVEL_NOTICE; return; }
+  if (!t) S.matLevelId = S.me.levelId;
   if (!S.matCatId || !S.matcats.some(c => c.id === S.matCatId)) S.matCatId = (S.matcats[0] || {}).id || '';
   if (!S.matLevelId || !S.levels.some(l => l.id === S.matLevelId)) S.matLevelId = (S.levels[0] || {}).id || '';
   const cat = S.matcats.find(c => c.id === S.matCatId);
@@ -1096,7 +1115,7 @@ function viewMaterials(v) {
   ${t ? catManagerHTML() : ''}
   <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
   <label class="lb">Cấp độ</label>
-  <select id="mat-level-sel" onchange="S.matLevelId=this.value;renderView()">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === S.matLevelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
+  ${t ? `<select id="mat-level-sel" onchange="S.matLevelId=this.value;renderView()">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === S.matLevelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>` : `<p style="margin-bottom:6px"><b>${esc(myLevelTitle())}</b> <span class="pill">Cấp độ của bạn</span></p>`}
   ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">Tải tài liệu lên</button></div>` : ''}
   <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
 }
@@ -1206,8 +1225,11 @@ async function gradeEssay(atId, qid) {
 }
 async function viewUsersAdmin(v) {
   S.users = await api('/api/users');
-  const locked = S.downloadsLocked !== false;
-  v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Quyền tải file của học viên</div><div class="mut">${locked ? 'Đang KHÓA — học viên không tải được file' : 'Đang MỞ — học viên tải file được'}</div></div><button type="button" class="switch ${locked ? '' : 'on'}" role="switch" aria-checked="${!locked}" aria-label="Cho phép học viên tải file" onclick="toggleDownloadsLock()"><span class="knob"></span></button></div></div>
+  const students = S.users.filter(x => x.role === 'student');
+  const openCount = students.filter(x => x.canDownload === true).length;
+  const allOpen = students.length > 0 && openCount === students.length;
+  const dlStatus = students.length === 0 ? 'Chưa có học viên nào' : ('Đang mở cho ' + openCount + '/' + students.length + ' học viên' + (openCount === 0 ? ' — đang khóa tất cả' : ''));
+  v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Quyền tải file của học viên</div><div class="mut">${dlStatus}. Công tắc này mở/khóa cho TẤT CẢ học viên cùng lúc; muốn mở cho riêng ai thì dùng công tắc "Tải file" trong thẻ của học viên đó.</div></div><button type="button" class="switch ${allOpen ? 'on' : ''}" role="switch" aria-checked="${allOpen}" aria-label="Mở tải file cho tất cả học viên" onclick="toggleDownloadsLock()"><span class="knob"></span></button></div></div>
   <div class="acct-list">
   ${S.users.map(x => {
     const disp = x.displayName || x.name || '';
@@ -1225,7 +1247,7 @@ async function viewUsersAdmin(v) {
         <button type="button" class="${x.role === 'teacher' ? 'on' : ''}" onclick="setRole('${esc(x.email)}', 'teacher')">Giáo viên</button>
         <button type="button" class="${x.role === 'student' ? 'on' : ''}" onclick="setRole('${esc(x.email)}', 'student')">Học viên</button>
       </div>
-      ${x.role === 'student' ? `<div class="acct-level"><label>Cấp độ</label><select onchange="setUserLevel('${esc(x.email)}', this.value)"><option value="" ${!x.levelId ? 'selected' : ''}>Chưa xếp cấp</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === x.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></div>` : ''}
+      ${x.role === 'student' ? `<div class="acct-level"><label>Cấp độ</label><select onchange="setUserLevel('${esc(x.email)}', this.value)"><option value="" ${!x.levelId ? 'selected' : ''}>Chưa xếp cấp</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === x.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></div><div class="acct-level"><label>Tải file</label><button type="button" class="switch sm ${x.canDownload === true ? 'on' : ''}" role="switch" aria-checked="${x.canDownload === true}" aria-label="Cho phép học viên này tải file" onclick="setUserDownload('${esc(x.email)}', ${x.canDownload === true})"><span class="knob"></span></button></div>` : ''}
     </div>
   </div>`;
   }).join('') || '<div class="notice">Chưa có tài khoản nào.</div>'}
@@ -1235,10 +1257,17 @@ async function setRole(email, role) { await apiJSON('/api/users/role', 'POST', {
 async function setUserLevel(email, levelId) { await apiJSON('/api/users/level', 'POST', { email, levelId }); toast(levelId ? 'Đã xếp cấp độ cho học viên' : 'Đã bỏ xếp cấp'); }
 const dlBlocked = () => S.downloadsLocked !== false && S.me && S.me.role !== 'teacher';
 async function toggleDownloadsLock() {
-  const locked = !(S.downloadsLocked !== false);
-  const r = await apiJSON('/api/settings/downloads', 'POST', { locked });
-  S.downloadsLocked = r.downloadsLocked;
-  toast(locked ? 'Đã khóa tải file của học viên' : 'Đã mở tải file cho học viên');
+  // Cong tac tong: dang mo het thi khoa tat ca, chua mo het thi mo cho tat ca.
+  const students = (S.users || []).filter(x => x.role === 'student');
+  const allOpen = students.length > 0 && students.every(x => x.canDownload === true);
+  const locked = allOpen;
+  await apiJSON('/api/settings/downloads', 'POST', { locked });
+  toast(locked ? 'Đã khóa tải file của tất cả học viên' : 'Đã mở tải file cho tất cả học viên');
+  renderView();
+}
+async function setUserDownload(email, cur) {
+  const r = await apiJSON('/api/users/download', 'POST', { email, canDownload: !cur });
+  toast(r.canDownload ? 'Đã mở quyền tải file cho học viên này' : 'Đã khóa tải file của học viên này');
   renderView();
 }
 boot();
