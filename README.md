@@ -18,13 +18,19 @@ Trong trình tạo đề có nút **📥 Nhập từ file**: giáo viên chọn 
 
 ## Cấp độ của học viên
 
-Giáo viên xếp cấp cho từng học viên trong mục **Tài khoản** (ô chọn "Cấp độ" trong thẻ của học viên). Học viên **chỉ học và làm kiểm tra đúng cấp độ của mình**:
+Hệ thống có sẵn thang 6 cấp theo HSK: **HSK 1 → HSK 6**. (Bản cũ dùng tên "Cấp 1 — Nhập môn…Cấp 6 — Cao cấp 2": khi máy chủ nạp dữ liệu cũ, các cấp còn mang tên mặc định cũ sẽ tự đổi tên sang HSK tương ứng — chỉ đổi tên, giữ nguyên mọi liên kết; cấp giáo viên đã tự đặt tên khác thì giữ nguyên.)
+
+Học viên **tự chọn cấp độ ngay lúc thiết lập ban đầu**: ở màn hình nhập tên sau khi đăng nhập lần đầu có thêm ô chọn cấp độ (nhập tên + chọn cấp mới vào được lớp). Tài khoản cũ đã có tên nhưng chưa có cấp sẽ gặp màn hình chọn cấp độ để tự chọn luôn, không cần chờ giáo viên. Sau khi đã vào học, học viên **không tự đổi cấp được nữa** — giáo viên xếp/điều chỉnh cấp cho từng học viên trong mục **Tài khoản** (ô chọn "Cấp độ" trong thẻ của học viên). Học viên **chỉ học và làm kiểm tra đúng cấp độ của mình**:
 
 - Trang chủ chỉ hiện các bài học thuộc cấp của mình; danh sách đề chỉ có đề thuộc cấp của mình và **đề chung** (đề không gắn cấp độ thì cấp nào cũng làm được).
 - **Tài liệu tham khảo KHÔNG theo cấp độ**: học viên xem được tài liệu của mọi cấp và tự chọn cấp bằng ô chọn cấp độ trong mục Tài liệu (xem mục "Tài liệu tham khảo" bên dưới).
 - Máy chủ chặn thật (không chỉ ẩn giao diện): gọi API lấy bài học cấp khác, bắt đầu làm đề cấp khác, hay mở file của bài học cấp khác đều bị từ chối (403). (File thuộc tài liệu tham khảo thì không chặn theo cấp.)
-- Học viên **chưa được xếp cấp** sẽ thấy thông báo "Bạn chưa được xếp cấp độ. Hãy liên hệ giáo viên…" ở tab Bài học và Kiểm tra, và không thấy bài học/đề nào — nhưng vẫn dùng mục Tài liệu tham khảo bình thường.
+- Học viên **chưa có cấp** (vd giáo viên bỏ xếp cấp giữa chừng) sẽ thấy thông báo "Bạn chưa được xếp cấp độ…" ở tab Bài học và Kiểm tra, và không thấy bài học/đề nào — nhưng vẫn dùng mục Tài liệu tham khảo bình thường; lần mở web sau sẽ được mời tự chọn cấp ở màn hình chọn cấp độ.
 - Kết quả các bài đã làm từ trước (kể cả đề khác cấp) vẫn xem lại bình thường trong mục Kết quả.
+
+## Xem thử như học viên (giáo viên)
+
+Trong mục **Tài khoản** có thẻ **"Xem thử như học viên"**: giáo viên chọn một cấp độ rồi bấm **Xem thử** để nhìn trang đúng như học viên của cấp đó (bài học + đề theo cấp, tài liệu mọi cấp). Đây là chế độ **chỉ xem**: không bắt đầu làm bài được, mọi thao tác ghi/quản trị đều bị máy chủ chặn (403), quyền tải file tính như học viên chưa được cấp quyền. Thanh báo "Đang xem như học viên — HSK X" luôn hiện ở trên cùng kèm nút **Thoát xem thử**. Trạng thái xem thử chỉ lưu ở phiên đăng nhập — vai trò giáo viên trong dữ liệu **không hề thay đổi**, thoát xem thử là trở lại đầy đủ quyền ngay.
 
 ## Quyền tải file của học viên
 
@@ -69,7 +75,7 @@ Khi chạy thử, đặt biến môi trường `DEV_LOGIN=1` để có ô "vào 
    - `GOOGLE_CLIENT_SECRET` = Client Secret vừa tạo
    - `BASE_URL` = `https://<ten-trang-cua-ban>.onrender.com`
    - `TEACHER_EMAILS` = email Google của giáo viên (nhiều email cách nhau bằng dấu phẩy)
-5. Deploy lại. Người đăng nhập đầu tiên (hoặc email nằm trong `TEACHER_EMAILS`) sẽ là **giáo viên**; giáo viên cấp thêm quyền giáo viên cho tài khoản khác trong mục **Tài khoản**.
+5. Deploy lại. Khi đã khai `TEACHER_EMAILS` thì **chỉ** các email trong đó mới tự thành **giáo viên** khi đăng nhập (kể cả sau khi máy chủ khởi động lại và dữ liệu bị xóa sạch); mọi email khác đều là học viên. Chỉ khi **không** khai `TEACHER_EMAILS` thì người đăng nhập đầu tiên mới thành giáo viên (để cài đặt lần đầu). Giáo viên cấp thêm quyền giáo viên cho tài khoản khác trong mục **Tài khoản**.
 
 ## Lưu ý dữ liệu
 

@@ -34,8 +34,11 @@ function saveDB() {
   fs.writeFileSync(tmp, JSON.stringify(db, null, 1));
   fs.renameSync(tmp, DB_FILE);
 }
-// Thang cap do chuan tao san de giao vien chon ngay o moi cho chon cap do.
-const LEVEL_LADDER = ['Cấp 1 — Nhập môn', 'Cấp 2 — Sơ cấp', 'Cấp 3 — Trung cấp 1', 'Cấp 4 — Trung cấp 2', 'Cấp 5 — Cao cấp 1', 'Cấp 6 — Cao cấp 2'];
+// Thang cap do chuan tao san de giao vien chon ngay o moi cho chon cap do (theo HSK).
+const LEVEL_LADDER = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6'];
+// Ten mac dinh CU (truoc khi doi sang HSK) — chi dung de nhan dien cac cap mac dinh
+// trong DB cu va doi ten sang HSK khi nap DB (giu nguyen id nen moi lien ket giu nguyen).
+const OLD_LEVEL_LADDER = ['Cấp 1 — Nhập môn', 'Cấp 2 — Sơ cấp', 'Cấp 3 — Trung cấp 1', 'Cấp 4 — Trung cấp 2', 'Cấp 5 — Cao cấp 1', 'Cấp 6 — Cao cấp 2'];
 function seed() {
   const levels = LEVEL_LADDER.map((title, i) => ({ id: uid(), title, order: i + 1 }));
   const lv = levels[0];
@@ -90,7 +93,17 @@ function loadDB() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch (e) { db = seed(); saveDB(); }
   for (const k of ['users', 'levels', 'lessons', 'exams', 'attempts', 'sessions']) if (!db[k]) db[k] = k === 'users' || k === 'sessions' ? {} : [];
-  // DB con nguyen trang thai mau (chi co Cap 1 mac dinh) thi bo sung san cac cap con lai.
+  // Doi ten cac cap MAC DINH cu sang HSK: cap nao con mang dung ten mac dinh cu theo
+  // dung thu tu cua no thi doi ten sang HSK tuong ung — CHI doi ten, giu nguyen id nen
+  // hoc vien da xep cap / bai hoc / de / tai lieu gan voi cap deu nguyen ven.
+  // Cap giao vien da tu doi ten khac han thi giu nguyen, khong ep doi.
+  let renamedLv = false;
+  for (const lv of db.levels) {
+    const idx = (Number(lv.order) || 0) - 1;
+    if (idx >= 0 && idx < OLD_LEVEL_LADDER.length && lv.title === OLD_LEVEL_LADDER[idx] && lv.title !== LEVEL_LADDER[idx]) { lv.title = LEVEL_LADDER[idx]; renamedLv = true; }
+  }
+  if (renamedLv) saveDB();
+  // DB con nguyen trang thai mau (chi co HSK 1 mac dinh) thi bo sung san cac cap con lai.
   if (db.levels.length === 1 && db.levels[0].title === LEVEL_LADDER[0]) {
     LEVEL_LADDER.slice(1).forEach((title, i) => db.levels.push({ id: uid(), title, order: i + 2 }));
     saveDB();
@@ -169,6 +182,27 @@ function sessionUser(req) {
   if (!s || s.exp < now()) return null;
   return db.users[s.email] || null;
 }
+function sessionRec(req) {
+  const tok = cookies(req).lt_session;
+  if (!tok) return null;
+  const s = db.sessions[tok];
+  if (!s || s.exp < now()) return null;
+  return { tok, s };
+}
+// Che do XEM THU cua giao vien: co luu o phien dang nhap (session.preview = { levelId }),
+// KHONG he ghi vao ban ghi user — vai tro that trong DB khong doi. Tra ve { levelId }
+// khi phien dang xem thu hop le (tai khoan that la giao vien + cap xem thu con ton tai).
+function previewOf(req) {
+  const r = sessionRec(req);
+  if (!r) return null;
+  const u = db.users[r.s.email];
+  if (!u || u.role !== 'teacher') return null;
+  const pv = r.s.preview;
+  if (!pv || !pv.levelId) return null;
+  if (!db.levels.some(l => l.id === pv.levelId)) return null;
+  return { levelId: pv.levelId };
+}
+const allLevelsJSON = () => [...db.levels].sort((a, b) => a.order - b.order).map(l => ({ id: l.id, title: l.title }));
 function makeSession(res, email) {
   const tok = crypto.randomBytes(24).toString('hex');
   db.sessions[tok] = { email, exp: now() + 30 * 24 * 3600 * 1000 };
@@ -181,9 +215,12 @@ function upsertUser(profile) {
   let u = db.users[email];
   if (!u) {
     const anyTeacher = Object.values(db.users).some(x => x.role === 'teacher');
-    const role = (TEACHER_EMAILS.includes(email) || !anyTeacher) ? 'teacher' : 'student';
+    const role = (TEACHER_EMAILS.includes(email) || (TEACHER_EMAILS.length === 0 && !anyTeacher)) ? 'teacher' : 'student';
     u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', levelId: '', canDownload: false, createdAt: now() };
-  } else { u.name = profile.name || u.name; u.picture = profile.picture || u.picture; }
+  } else {
+    u.name = profile.name || u.name; u.picture = profile.picture || u.picture;
+    if (TEACHER_EMAILS.includes(email) && u.role !== 'teacher') u.role = 'teacher';
+  }
   saveDB();
   return u;
 }
@@ -821,16 +858,44 @@ async function api(req, res, url) {
     const st = fs.statSync(path.join(PUB, 'index.html'));
     return sendJSON(res, 200, { v: String(st.mtimeMs) });
   }
+  const reqUser = sessionUser(req);
+  const reqPreview = reqUser ? previewOf(req) : null;
+  // Nguoi dung "hieu luc" cho cac phan hoi doc: dang xem thu thi la hoc vien ao cua cap
+  // xem thu (vai tro hoc vien, chua duoc cap quyen tai) — chi de hien thi va loc doc.
+  const effOf = u => (u && reqPreview) ? { ...u, role: 'student', levelId: reqPreview.levelId, canDownload: false } : u;
   if (p === '/api/me') {
-    const u = sessionUser(req);
-    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: u ? !userCanDownload(u) : true, canDownload: userCanDownload(u) });
+    const u = effOf(reqUser);
+    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: u ? !userCanDownload(u) : true, canDownload: userCanDownload(u), levels: allLevelsJSON(), preview: reqPreview ? { levelId: reqPreview.levelId } : null });
   }
   // Tham do dong bo nhe cho tinh nang tu cap nhat: tra rev du lieu + thong tin tai khoan
   // moi nhat cua CHINH nguoi goi (vai tro / cap do / quyen tai / ten hien thi).
   if (p === '/api/sync') {
-    const u = sessionUser(req);
-    if (!u) return sendJSON(res, 401, { error: 'login' });
-    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: isTeacher(u) ? (db.notifications || []).filter(n => !n.read).length : 0 });
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    const u = effOf(reqUser);
+    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: (!reqPreview && isTeacher(reqUser)) ? (db.notifications || []).filter(n => !n.read).length : 0, preview: reqPreview ? { levelId: reqPreview.levelId } : null });
+  }
+  // Dang XEM THU: chan moi thao tac ghi/quan tri (che do chi doc) — tru chinh hai
+  // endpoint bat/tat xem thu. Chan that o server, khong chi an nut phia client.
+  if (reqPreview && method !== 'GET' && p !== '/api/preview/start' && p !== '/api/preview/stop') {
+    return sendJSON(res, 403, { error: 'Đang xem thử như học viên — chỉ xem, không thao tác được. Hãy thoát xem thử để tiếp tục.' });
+  }
+  // Bat che do xem thu (chi giao vien that): luu co vao phien dang nhap, khong doi DB user.
+  if (p === '/api/preview/start' && method === 'POST') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    if (!isTeacher(reqUser)) return sendJSON(res, 403, { error: 'teacher' });
+    const b = await readJSON(req);
+    const lid = String(b.levelId || '');
+    if (!db.levels.some(l => l.id === lid)) return sendJSON(res, 400, { error: 'Cấp độ không hợp lệ — bạn chọn lại cấp độ nhé.' });
+    sessionRec(req).s.preview = { levelId: lid };
+    saveDB();
+    return sendJSON(res, 200, { ok: true, preview: { levelId: lid } });
+  }
+  // Tat che do xem thu: xoa co khoi phien, quyen giao vien tro lai ngay lap tuc.
+  if (p === '/api/preview/stop' && method === 'POST') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    const r = sessionRec(req);
+    if (r && r.s.preview) { delete r.s.preview; saveDB(); }
+    return sendJSON(res, 200, { ok: true });
   }
   if (p === '/api/me/name' && method === 'POST') {
     const u = sessionUser(req);
@@ -838,6 +903,16 @@ async function api(req, res, url) {
     const b = await readJSON(req);
     const name = String(b.name || '').trim().slice(0, 80);
     if (!name) return sendJSON(res, 400, { error: 'empty name' });
+    // levelId tuy chon: hoc vien TU CHON CAP ngay trong luong thiet lap ban dau
+    // (man hinh nhap ten, hoac man hinh chon cap cho tai khoan cu chua co cap).
+    // Chi nhan cap co that trong he thong — cap bia thi tu choi than thien.
+    const lid = (b.levelId === undefined || b.levelId === null) ? '' : String(b.levelId);
+    if (lid !== '' && !db.levels.some(l => l.id === lid)) return sendJSON(res, 400, { error: 'Cấp độ không hợp lệ — bạn chọn lại cấp độ nhé.' });
+    // Chi ap dung khi thiet lap CHUA hoan tat (chua co du ca ten hien thi + cap) va
+    // khong phai giao vien. Da vao hoc roi thi bo qua levelId gui len: hoc vien khong
+    // tu doi cap qua endpoint nay — giao vien dieu chinh trong muc Tai khoan.
+    const setupDone = !!String(u.displayName || '').trim() && !!u.levelId;
+    if (lid !== '' && !setupDone && !isTeacher(u)) u.levelId = lid;
     u.displayName = name; saveDB();
     return sendJSON(res, 200, { email: u.email, name: u.name, displayName: u.displayName, picture: u.picture, role: u.role, levelId: u.levelId || '' });
   }
@@ -888,10 +963,11 @@ async function api(req, res, url) {
   // ----- curriculum -----
   if (p === '/api/curriculum' && method === 'GET') {
     const levels = [...db.levels].sort((a, b) => a.order - b.order);
-    if (isTeacher(u)) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order) });
+    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order) });
     // Hoc vien: chi thay bai hoc da xuat ban thuoc DUNG cap do cua minh (chi tiet bai hoc
     // cung lay tu danh sach nay nen cap khac khong lo du lieu); chua xep cap -> rong het.
-    const lid = u.levelId || '';
+    // Dang xem thu: loc theo cap xem thu nhu hoc vien that cua cap do.
+    const lid = reqPreview ? reqPreview.levelId : (u.levelId || '');
     return sendJSON(res, 200, {
       levels: lid ? levels.filter(l => l.id === lid) : [],
       lessons: lid ? db.lessons.filter(l => l.published && l.levelId === lid).sort((a, b) => a.order - b.order) : []
@@ -966,11 +1042,12 @@ async function api(req, res, url) {
 
   // ----- exams -----
   if (p === '/api/exams' && method === 'GET') {
-    if (isTeacher(u)) return sendJSON(res, 200, db.exams);
+    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, db.exams);
     // Hoc vien: de da xuat ban thuoc cap cua minh + de chung (levelId rong);
     // kem cac de minh DA LAM (du khac cap) de van xem lai duoc ket qua cu binh thuong.
     // Chua xep cap -> chi con cac de da lam (phia client se hien thong bao chua xep cap).
-    const lid = u.levelId || '';
+    // Dang xem thu: loc theo cap xem thu nhu hoc vien that cua cap do.
+    const lid = reqPreview ? reqPreview.levelId : (u.levelId || '');
     const attemptedIds = new Set(db.attempts.filter(a => a.email === u.email).map(a => a.examId));
     const list = db.exams.filter(e => e.published && ((lid !== '' && (!e.levelId || e.levelId === lid)) || attemptedIds.has(e.id)));
     return sendJSON(res, 200, list.map(stripAnswers));
@@ -1232,8 +1309,11 @@ const server = http.createServer(async (req, res) => {
       const file = path.join(UPL, stored);
       if (!fs.existsSync(file)) { send(res, 404, 'not found'); return; }
       const su = sessionUser(req);
-      if (isLevelBlocked(stored, su)) { send(res, 403, 'level locked'); return; }
-      if (isDownloadBlocked(stored, su)) { send(res, 403, 'downloads locked'); return; }
+      // Dang xem thu: quyen file tinh nhu hoc vien cua cap xem thu, chua duoc cap quyen tai.
+      const pv = su ? previewOf(req) : null;
+      const eu = pv ? { ...su, role: 'student', levelId: pv.levelId, canDownload: false } : su;
+      if (isLevelBlocked(stored, eu)) { send(res, 403, 'level locked'); return; }
+      if (isDownloadBlocked(stored, eu)) { send(res, 403, 'downloads locked'); return; }
       serveFile(req, res, file); return;
     }
     // static

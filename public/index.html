@@ -37,6 +37,11 @@ header.app .who a:hover{color:var(--red)}
 .role-tag{background:var(--gold);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
 nav.tabs{position:sticky;top:63px;z-index:29;background:rgba(255,255,255,.97);display:flex;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
+/* thanh bao che do xem thu cua giao vien: co dinh tren cung, luon thay ro */
+.preview-bar{position:fixed;top:0;left:0;right:0;z-index:50;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,var(--red-d),var(--red));color:#ffe9c9;padding:8px 12px;font-weight:700;font-size:14.5px;box-shadow:0 4px 16px rgba(124,31,26,.35)}
+.preview-bar span{min-width:0}
+.preview-bar button{background:#ffd98a;color:var(--red-d);border:none;font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:6px 12px;cursor:pointer;flex:none}
+body.has-pvbar #root{padding-top:46px}
 nav.tabs button{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid transparent;background:transparent;border-radius:999px;padding:8px 16px;font-size:15.5px;line-height:1.25;white-space:nowrap;font-weight:700;color:var(--mut);transition:all .18s ease}
 nav.tabs button:hover{color:var(--red);background:var(--red-soft)}
 nav.tabs button.on{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(158,43,37,.3)}
@@ -44,8 +49,8 @@ main{max-width:1060px;margin:0 auto;padding:20px 16px 70px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
 .card h3{font-size:18.5px;font-weight:800;margin-bottom:6px}
 .mut{color:var(--mut);font-size:15px}
-.notice{background:#fffdf4;border:1.5px dashed var(--gold);border-radius:18px;padding:30px 18px;text-align:center;font-size:18.5px;font-weight:700;color:var(--red-d);margin:14px 0;line-height:1.55}
-.notice.mini{padding:17px 12px;font-size:16px;border-radius:14px;margin:8px 0}
+.notice{background:#fffdf4;border:1.5px dashed var(--gold);border-radius:18px;padding:30px 18px;text-align:center;font-size:18.5px;font-weight:700;color:var(--red-d);margin:14px auto;width:100%;max-width:640px;line-height:1.55}
+.notice.mini{padding:17px 12px;font-size:16px;border-radius:14px;margin:8px auto}
 .lesson-grid .notice{grid-column:1/-1}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
@@ -289,10 +294,12 @@ body{overflow-wrap:break-word}
 @media(max-width:640px){
   /* Bang Ket qua cua giao vien -> the xep chong: ten hoc vien, ten de tron dong,
      mot hang trang thai + diem, hang nut thao tac de cham. Man rong van la bang. */
-  table.tb.res-tb{display:block;background:transparent;border:none;border-radius:0;overflow:visible}
+  table.tb.res-tb{display:block;width:100%;background:transparent;border:none;border-radius:0;overflow:visible}
+  table.tb.res-tb tbody{display:block;width:100%}
   table.tb.res-tb tr.res-head{display:none}
   table.tb.res-tb tr.res-row{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:12px}
-  table.tb.res-tb tr.res-empty{display:block}
+  table.tb.res-tb tr.res-empty{display:block;width:100%}
+  table.tb.res-tb tr.res-empty td{width:100%}
   table.tb.res-tb td{display:block;border:none;padding:0}
   table.tb.res-tb td.res-name{flex:1 1 100%;font-weight:700;font-size:16.5px;line-height:1.4}
   table.tb.res-tb td.res-name .mut{font-weight:400;font-size:14.5px;word-break:break-all}
@@ -413,7 +420,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -429,22 +436,31 @@ function speak(text) {
 async function boot() {
   const m = await api('/api/me');
   S.me = m.user; S.devLogin = m.devLogin; S.googleConfigured = m.googleConfigured; S.downloadsLocked = m.downloadsLocked !== false;
+  S.allLevels = m.levels || []; S.preview = m.preview || null;
   if (!S.me) return renderLogin();
-  // Hoc vien chua co ten hien thi -> bat buoc nhap ten truoc khi vao hoc.
-  // Giao vien khong bi chan boi buoc nay.
-  if (S.me.role !== 'teacher' && !String(S.me.displayName || '').trim()) return renderNameGate();
+  // Dang xem thu (giao vien): vao thang giao dien hoc vien, khong qua cac man hinh thiet lap.
+  if (!S.preview) {
+    // Hoc vien chua co ten hien thi -> bat buoc nhap ten + TU CHON CAP truoc khi vao hoc.
+    // Giao vien khong bi chan boi buoc nay.
+    if (S.me.role !== 'teacher' && !String(S.me.displayName || '').trim()) return renderNameGate();
+    // Hoc vien da co ten nhung CHUA co cap (tai khoan cu dang cho xep cap) -> tu chon
+    // cap luon o man hinh chon cap, khoi phai cho giao vien xep.
+    if (S.me.role !== 'teacher' && !S.me.levelId) return renderLevelGate();
+  }
   S.tab = S.me.role === 'teacher' ? 'giaotrinh' : 'hoc';
   await loadData();
   renderApp();
 }
 const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.name)) || '';
 const myLevelTitle = () => { const lv = (S.levels || []).find(l => l.id === (S.me && S.me.levelId)); return lv ? lv.title : ''; };
+const gateLevelOptions = sel => (S.allLevels || []).map(lv => `<option value="${lv.id}" ${lv.id === sel ? 'selected' : ''}>${esc(lv.title)}</option>`).join('');
 function renderNameGate() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
     <div class="login-logo">漢</div>
     <h1>Bạn tên là gì?</h1>
     <input id="gate-name" type="text" maxlength="80" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveMyName()">
+    <div style="text-align:left"><label class="lb">Cấp độ</label><select id="gate-level"><option value="">— Chọn cấp độ —</option>${gateLevelOptions(S.me.levelId || '')}</select></div>
     <button class="btn" style="width:100%;margin-top:12px" onclick="saveMyName()">Vào lớp học</button>
     <p class="mut" style="margin-top:12px"><a href="/auth/logout" class="mut">Đăng xuất</a></p>
   </div></div>`;
@@ -453,14 +469,42 @@ function renderNameGate() {
 async function saveMyName() {
   const name = $('#gate-name').value.trim();
   if (!name) return toast('Bạn nhập tên trước đã nhé');
+  const levelId = ($('#gate-level') || {}).value || '';
+  if (!levelId) return toast('Bạn chọn cấp độ nữa nhé');
   try {
-    const u = await apiJSON('/api/me/name', 'POST', { name });
+    const u = await apiJSON('/api/me/name', 'POST', { name, levelId });
     S.me.displayName = u.displayName;
+    S.me.levelId = u.levelId || '';
     S.tab = 'hoc';
     await loadData();
     renderApp();
     toast('Chào ' + u.displayName + '!');
-  } catch (e) { toast('Chưa lưu được tên: ' + e.message); }
+  } catch (e) { toast('Chưa lưu được: ' + e.message); }
+}
+/* Hoc vien cu da co ten nhung chua co cap: chi chon cap, khong phai nhap lai ten. */
+function renderLevelGate() {
+  $('#root').innerHTML = `
+  <div class="login-wrap"><div class="login-card">
+    <div class="login-logo">漢</div>
+    <h1>Chọn cấp độ của bạn</h1>
+    <div style="text-align:left"><label class="lb">Cấp độ</label><select id="gate-level"><option value="">— Chọn cấp độ —</option>${gateLevelOptions('')}</select></div>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="saveMyLevel()">Vào lớp học</button>
+    <p class="mut" style="margin-top:12px"><a href="/auth/logout" class="mut">Đăng xuất</a></p>
+  </div></div>`;
+  const sel = $('#gate-level'); if (sel) sel.focus();
+}
+async function saveMyLevel() {
+  const levelId = ($('#gate-level') || {}).value || '';
+  if (!levelId) return toast('Bạn chọn cấp độ trước đã nhé');
+  try {
+    const u = await apiJSON('/api/me/name', 'POST', { name: S.me.displayName, levelId });
+    S.me.levelId = u.levelId || '';
+    S.tab = 'hoc';
+    await loadData();
+    renderApp();
+    const lv = (S.allLevels || []).find(l => l.id === S.me.levelId);
+    toast(lv ? ('Đã chọn ' + lv.title + ' — chúc bạn học tốt!') : 'Vào lớp học thôi!');
+  } catch (e) { toast('Chưa lưu được: ' + e.message); }
 }
 async function loadData() {
   const c = await api('/api/curriculum');
@@ -546,6 +590,7 @@ async function syncTick() {
     const old = S.me;
     if (old.role !== r.me.role || (old.displayName || '') !== (r.me.displayName || '') || old.name !== r.me.name) S.syncStructural = true;
     S.me = r.me;
+    if ('preview' in r) { const pvWas = !!S.preview; S.preview = r.preview || null; if (pvWas !== !!S.preview) S.syncStructural = true; }
     S.downloadsLocked = r.downloadsLocked !== false;
     if (typeof r.unreadCount === 'number') { S.notifUnread = r.unreadCount; updateNotifBadge(); }
     if (S.syncRev === null) { S.syncRev = r.rev; return; }
@@ -621,15 +666,19 @@ function devLogin() {
 /* ---------- khung app ---------- */
 function renderApp() {
   const t = S.me.role === 'teacher';
+  document.body.classList.toggle('has-pvbar', !!S.preview);
+  const pvLv = S.preview ? ((S.allLevels || []).find(l => l.id === S.preview.levelId) || (S.levels || []).find(l => l.id === S.preview.levelId)) : null;
+  const pvBar = S.preview ? `<div class="preview-bar"><span>👀 Đang xem như học viên${pvLv ? ' — ' + esc(pvLv.title) : ''}</span><button type="button" onclick="exitPreview()">Thoát xem thử</button></div>` : '';
   const tabs = t
     ? [['giaotrinh', '📚 Giáo trình'], ['de', '📝 Đề kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['ketqua', '📊 Kết quả'], ['taikhoan', '👥 Tài khoản']]
     : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['kq', '📊 Kết quả của tôi']];
-  $('#root').innerHTML = `
+  $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
     <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${t ? '<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo học viên nộp bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <nav class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${v}</button>`).join('')}</nav>
   <main id="view"></main>`;
+  if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
   updateNotifBadge();
   renderView();
   startSync();
@@ -678,7 +727,7 @@ function viewLessons(v) {
   if (S.openLesson) return viewLessonDetail(v, S.openLesson);
   const isT = S.me && S.me.role === 'teacher';
   const lvlT = !isT ? myLevelTitle() : '';
-  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in"><div class="hero-sub">Chào mừng bạn đến với lớp học</div><h2>Xin chào, ${esc(myLabel())} 👋</h2><p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p><div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}</div></div></div>`;
+  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in">${isT ? '<div class="hero-sub">Chào mừng bạn đến với lớp học</div>' : ''}<h2>Xin chào, ${esc(myLabel())} 👋</h2>${isT ? '<p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p>' : ''}<div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}</div></div></div>`;
   // Hoc vien chua duoc xep cap: chi hien banner + thong bao, khong co bai hoc nao.
   if (!isT && !(S.me && S.me.levelId)) { v.innerHTML = banner + NO_LEVEL_NOTICE; return; }
   v.innerHTML = banner + (S.levels.map(lv => {
@@ -737,10 +786,11 @@ function viewExams(v) {
     return `<div class="card exam-card"><h3>${esc(e.title)}</h3>
       <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${e.questions.length} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
       ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
-      <div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
+      ${S.preview ? `<div style="margin-top:12px"><button class="btn big-btn" disabled style="opacity:.55;cursor:not-allowed">Vào làm bài</button><p class="mut" style="margin-top:6px">Đang xem thử — chỉ xem, không làm bài được.</p></div>` : `<div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div>`}</div>`;
   }).join('') || '<div class="notice">Chưa có đề kiểm tra.</div>';
 }
 async function startExam(examId) {
+  if (S.preview) return toast('Đang xem thử — chỉ xem, không làm bài được');
   const e = S.exams.find(x => x.id === examId);
   if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
   try {
@@ -1522,6 +1572,7 @@ async function viewUsersAdmin(v) {
   const allOpen = students.length > 0 && openCount === students.length;
   const dlStatus = students.length === 0 ? 'Chưa có học viên nào' : ('Đang mở cho ' + openCount + '/' + students.length + ' học viên' + (openCount === 0 ? ' — đang khóa tất cả' : ''));
   v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Quyền tải file của học viên</div><div class="mut">${dlStatus}. Công tắc này mở/khóa cho TẤT CẢ học viên cùng lúc; muốn mở cho riêng ai thì dùng công tắc "Tải file" trong thẻ của học viên đó.</div></div><button type="button" class="switch ${allOpen ? 'on' : ''}" role="switch" aria-checked="${allOpen}" aria-label="Mở tải file cho tất cả học viên" onclick="toggleDownloadsLock()"><span class="knob"></span></button></div></div>
+  <div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Xem thử như học viên</div><div class="mut">Kiểm tra trang đúng như học viên của cấp đã chọn nhìn thấy: bài học và đề kiểm tra theo cấp, tài liệu tham khảo mọi cấp. Chế độ xem thử chỉ để xem — không làm bài, không sửa được gì, và vai trò giáo viên của bạn không hề thay đổi.</div></div><div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap"><select id="pv-level" style="width:auto;min-width:130px">${S.levels.map(lv => `<option value="${lv.id}">${esc(lv.title)}</option>`).join('')}</select><button type="button" class="btn" onclick="enterPreview()">Xem thử</button></div></div></div>
   <div class="acct-list">
   ${S.users.map(x => {
     const disp = x.displayName || x.name || '';
@@ -1546,6 +1597,19 @@ async function viewUsersAdmin(v) {
   </div>`;
 }
 async function setRole(email, role) { await apiJSON('/api/users/role', 'POST', { email, role }); toast('Đã đổi vai trò'); renderView(); }
+/* Xem thu nhu hoc vien: co luu o phien dang nhap phia server; tai lai trang de vao/
+   thoat che do voi giao dien dung vai tro hieu luc. Vai tro that khong doi. */
+async function enterPreview() {
+  const sel = $('#pv-level');
+  const levelId = sel ? sel.value : '';
+  if (!levelId) return toast('Chọn cấp độ muốn xem thử trước đã');
+  try { await apiJSON('/api/preview/start', 'POST', { levelId }); location.reload(); }
+  catch (e) { toast('Chưa vào được chế độ xem thử: ' + e.message); }
+}
+async function exitPreview() {
+  try { await apiJSON('/api/preview/stop', 'POST', {}); } catch (e) {}
+  location.reload();
+}
 async function setUserLevel(email, levelId) { await apiJSON('/api/users/level', 'POST', { email, levelId }); toast(levelId ? 'Đã xếp cấp độ cho học viên' : 'Đã bỏ xếp cấp'); }
 const dlBlocked = () => S.downloadsLocked !== false && S.me && S.me.role !== 'teacher';
 async function toggleDownloadsLock() {
