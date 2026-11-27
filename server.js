@@ -22,7 +22,13 @@ const uid = () => crypto.randomBytes(8).toString('hex');
 const now = () => Date.now();
 
 let db = null;
+// So phien ban du lieu (chi giu trong bo nho): tang moi lan saveDB() ghi xuong dia,
+// bat duoc moi thay doi (bai hoc, de, tai lieu, xep cap, vai tro, quyen tai, cham diem...).
+// Client tham do qua GET /api/sync de tu cap nhat khi giao vien thao tac (polling nhe).
+// Server khoi dong lai thi rev ve nho -> client thay khac la tu nap lai mot lan, khong loi.
+let dataRev = 1;
 function saveDB() {
+  dataRev++;
   const tmp = DB_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(db, null, 1));
   fs.renameSync(tmp, DB_FILE);
@@ -89,6 +95,7 @@ function loadDB() {
     saveDB();
   }
   if (!Array.isArray(db.materials)) db.materials = [];
+  if (!Array.isArray(db.notifications)) db.notifications = [];
   // Hai muc tai lieu mac dinh: chi tao khi db chua tung co danh sach muc
   // (db moi hoac db tu truoc khi co tinh nang nay). Giao vien xoa het muc thi giu nguyen rong.
   if (!Array.isArray(db.matcats)) {
@@ -127,6 +134,9 @@ function isLevelBlocked(stored, u) {
   if (!u || u.role === 'teacher') return false;
   const info = storedFileInfo(stored);
   if (!info) return false;
+  // Tai lieu tham khao KHONG theo cap do: file thuoc tai lieu khong bao gio bi chan theo cap
+  // (chi con chan theo quyen tai canDownload o isDownloadBlocked). File bai hoc van chan.
+  if (info.source === 'material') return false;
   return info.levelId !== (u.levelId || '');
 }
 
@@ -255,15 +265,31 @@ function gradeAttempt(at) {
     }
   }
 }
+// Thong bao cho giao vien moi khi mot bai lam KET THUC (nop bai / het gio / dung giua chung).
+// Chi tao dung mot lan o thoi diem bai chuyen khoi trang thai running (finalize/sweep deu
+// da co canh giu trang thai nen khong bi trung). Giu toi da 100 thong bao moi nhat.
+function notifyAttemptDone(at) {
+  const exam = db.exams.find(e => e.id === at.examId);
+  if (!Array.isArray(db.notifications)) db.notifications = [];
+  db.notifications.unshift({
+    id: uid(), at: now(), attemptId: at.id, examId: at.examId,
+    examTitle: exam ? exam.title : 'Đề đã xóa',
+    email: at.email, name: at.name || at.email,
+    score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay,
+    status: at.status, read: false
+  });
+  if (db.notifications.length > 100) db.notifications.length = 100;
+}
 function finalize(at, status) {
   if (at.status !== 'running') return;
   at.status = status; at.finishedAt = now();
   gradeAttempt(at);
+  notifyAttemptDone(at);
   saveDB();
 }
 function sweepTimeouts() {
   let changed = false;
-  for (const at of db.attempts) if (at.status === 'running' && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); changed = true; }
+  for (const at of db.attempts) if (at.status === 'running' && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); notifyAttemptDone(at); changed = true; }
   if (changed) saveDB();
 }
 const shuffleArr = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
@@ -412,6 +438,13 @@ async function api(req, res, url) {
   if (p === '/api/me') {
     const u = sessionUser(req);
     return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: u ? !userCanDownload(u) : true, canDownload: userCanDownload(u) });
+  }
+  // Tham do dong bo nhe cho tinh nang tu cap nhat: tra rev du lieu + thong tin tai khoan
+  // moi nhat cua CHINH nguoi goi (vai tro / cap do / quyen tai / ten hien thi).
+  if (p === '/api/sync') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: isTeacher(u) ? (db.notifications || []).filter(n => !n.read).length : 0 });
   }
   if (p === '/api/me/name' && method === 'POST') {
     const u = sessionUser(req);
@@ -615,6 +648,19 @@ async function api(req, res, url) {
     sweepTimeouts();
     return sendJSON(res, 200, [...db.attempts].sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
+  // ----- thong bao cho giao vien (hoc vien goi bi 403) -----
+  if (p === '/api/notifications' && method === 'GET') {
+    if (!needTeacher(req, res)) return;
+    const ns = db.notifications || [];
+    return sendJSON(res, 200, { notifications: ns, unreadCount: ns.filter(n => !n.read).length });
+  }
+  if (p === '/api/notifications/read' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    let changed = false;
+    for (const n of (db.notifications || [])) if (!n.read) { n.read = true; changed = true; }
+    if (changed) saveDB();
+    return sendJSON(res, 200, { ok: true, unreadCount: 0 });
+  }
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'grade' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     const at = db.attempts.find(a => a.id === seg[2]); if (!at) return sendJSON(res, 404, { error: 'not found' });
@@ -634,10 +680,11 @@ async function api(req, res, url) {
   // o phia client; cac muc khac client xep theo createdAt moi nhat truoc.
   if (p === '/api/materials' && method === 'GET') {
     const categories = [...db.matcats].sort((a, b) => (a.order || 0) - (b.order || 0));
-    if (isTeacher(u)) return sendJSON(res, 200, { categories, materials: db.materials });
-    // Hoc vien: chi tai lieu thuoc dung cap do cua minh; chua xep cap -> rong.
-    const lid = u.levelId || '';
-    return sendJSON(res, 200, { categories, materials: lid ? db.materials.filter(m => (m.levelId || '') === lid) : [] });
+    // Tai lieu tham khao KHONG theo cap do: moi tai khoan (ke ca hoc vien chua xep cap)
+    // deu nhan tai lieu cua MOI cap; kem theo danh sach cap day du de phia hoc vien
+    // co o chon cap (S.levels cua hoc vien chi co cap cua minh tu /api/curriculum).
+    const levels = [...db.levels].sort((a, b) => a.order - b.order);
+    return sendJSON(res, 200, { categories, materials: db.materials, levels });
   }
   if (p === '/api/matcats' && method === 'POST') {
     if (!needTeacher(req, res)) return;

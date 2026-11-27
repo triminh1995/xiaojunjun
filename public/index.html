@@ -28,8 +28,8 @@ button:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid rg
 /* ----- thanh dau trang kieu web khoa hoc ----- */
 header.app{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(124,31,26,.05)}
 header.app .logo{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;box-shadow:0 4px 12px rgba(158,43,37,.3);font-family:var(--cjk)}
-header.app h1{font-size:19px;flex:1;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header.app .who{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mut)}
+header.app h1{font-size:19px;flex:1;min-width:0;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.app .who{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mut);min-width:0}
 header.app .who>span:first-of-type{font-weight:700;color:var(--ink);max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.app .who img{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold-soft)}
 header.app .who a{color:var(--mut);text-decoration:none;font-weight:600;white-space:nowrap}
@@ -168,7 +168,7 @@ a.file-row:active{transform:scale(.995)}
 .qedit .subedit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
 .qedit img.prev{max-width:110px;max-height:80px;border-radius:8px;border:1px solid var(--line);display:block;margin-top:4px}
 .saved-note{font-size:13.5px;color:var(--teal);text-align:right;min-height:16px;font-weight:700}
-.score-big{font-size:40px;font-weight:800;color:var(--red-d);text-align:center}
+.score-big{font-size:40px;font-weight:800;color:var(--red-d);text-align:center;overflow-wrap:anywhere}
 .review-q{border-bottom:1px dashed var(--line);padding:11px 0}
 .review-q .ok{color:#1d6b34;font-weight:700}.review-q .bad{color:var(--red);font-weight:700}.review-q .wait{color:#8a6d1f;font-weight:700}
 table.tb{width:100%;border-collapse:collapse;font-size:15.5px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -183,8 +183,13 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2320;color:#fff;padding:11px 20px;border-radius:999px;font-size:15.5px;font-weight:600;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:var(--shadow-lg)}
 .toast.show{opacity:1}
 @media(max-width:560px){
+  header.app{padding:10px;gap:8px}
   header.app h1{font-size:17px}
-  header.app .who>span:first-of-type{max-width:74px}
+  header.app .who{gap:6px}
+  header.app .who img{width:26px;height:26px}
+  header.app .who>span:first-of-type{max-width:64px}
+  .role-tag{padding:3px 8px;font-size:11.5px}
+  .bell{width:36px;height:36px;font-size:17px}
   .hero{padding:24px 18px}
   .hero h2{font-size:26px}
   .hero-deco .hd1{font-size:118px;top:-20px;right:8px}
@@ -230,6 +235,51 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .switch.sm{width:52px;height:30px}
 .switch.sm .knob{width:22px;height:22px}
 .switch.sm.on .knob{left:25px}
+/* Chuong thong bao cua giao vien (hoc vien nop bai) */
+.bell{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:19px;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0;transition:all .15s ease}
+.bell:hover{border-color:var(--gold);background:var(--gold-soft)}
+.bell-badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:999px;background:#c0271b;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff;box-sizing:content-box}
+.notif-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-start;justify-content:center;background:rgba(43,20,12,.55);padding:18px}
+.notif-overlay.open{display:flex}
+.notif-card{background:#fffdf7;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);max-width:540px;width:100%;max-height:82vh;display:flex;flex-direction:column;padding:20px;margin-top:4vh;animation:uiPop .16s ease-out}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.notif-head b{font-size:19px;color:var(--red-d);font-weight:800}
+.notif-list{overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.notif-item{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff}
+.notif-item.unread{background:#fff6e8;border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.notif-item .n1{font-weight:800;font-size:16px}
+.notif-item .n2{font-size:15px;margin-top:1px}
+.notif-item .n3{font-size:13.5px;color:var(--mut);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nstat{font-weight:700;border-radius:999px;padding:1px 9px;font-size:12.5px;background:var(--red-soft);color:var(--red-d)}
+.nstat.submitted{background:#e2f2e4;color:#1d6b32}
+.nstat.timeout{background:#fdeeda;color:#9a5a00}
+/* ----- Sua vo layout tren man hep (dien thoai + tablet doc): chu dai tu ngat, the Ket qua xep chong ----- */
+body{overflow-wrap:break-word}
+.lesson-item .t{min-width:0}
+.file-row .nm{min-width:0}
+@media(max-width:640px){
+  /* Bang Ket qua cua giao vien -> the xep chong: ten hoc vien, ten de tron dong,
+     mot hang trang thai + diem, hang nut thao tac de cham. Man rong van la bang. */
+  table.tb.res-tb{display:block;background:transparent;border:none;border-radius:0;overflow:visible}
+  table.tb.res-tb tr.res-head{display:none}
+  table.tb.res-tb tr.res-row{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:12px}
+  table.tb.res-tb tr.res-empty{display:block}
+  table.tb.res-tb td{display:block;border:none;padding:0}
+  table.tb.res-tb td.res-name{flex:1 1 100%;font-weight:700;font-size:16.5px;line-height:1.4}
+  table.tb.res-tb td.res-name .mut{font-weight:400;font-size:14.5px;word-break:break-all}
+  table.tb.res-tb td.res-exam{flex:1 1 100%;margin-top:3px;font-size:16.5px;line-height:1.45}
+  table.tb.res-tb td.res-status{flex:1 1 auto;margin-top:9px;font-weight:600}
+  table.tb.res-tb td.res-status .pill{margin-top:3px}
+  table.tb.res-tb td.res-score{flex:0 0 auto;margin-top:9px}
+  table.tb.res-tb td.res-score b{font-size:20px;color:var(--red-d)}
+  table.tb.res-tb td.res-acts{flex:1 1 100%;margin-top:11px;display:flex;gap:8px;flex-wrap:wrap}
+  table.tb.res-tb td.res-acts .btn{flex:1 1 120px;min-height:44px}
+  /* O chon loai cau hoi trong trinh soan de/cau con: khong bi bop thanh dai hep */
+  .qedit>.row:first-child select[data-q="type"]{flex:1 1 calc(100% - 96px)!important}
+  .qedit>.row:first-child input[data-q="points"]{flex:1 1 90px!important}
+  .qedit .subedit>.row:first-child select[data-rs-type]{flex:1 1 calc(100% - 112px)!important}
+  .qedit .subedit>.row:first-child input[data-rs-points]{flex:1 1 76px!important}
+}
 </style>
 </head>
 <body>
@@ -244,6 +294,12 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
       <button class="btn ghost" id="ui-modal-cancel" type="button">Huỷ</button>
       <button class="btn" id="ui-modal-ok" type="button">Lưu</button>
     </div>
+  </div>
+</div>
+<div class="notif-overlay" id="notif-panel">
+  <div class="notif-card" role="dialog" aria-modal="true" aria-label="Thông báo">
+    <div class="notif-head"><b>🔔 Thông báo</b><button class="btn small ghost" type="button" onclick="closeNotifs()">Đóng</button></div>
+    <div class="notif-list" id="notif-list"></div>
   </div>
 </div>
 <script>
@@ -302,7 +358,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -356,9 +412,137 @@ async function loadData() {
   S.levels = c.levels; S.lessons = c.lessons;
   S.exams = await api('/api/exams');
   const mt = await api('/api/materials');
-  S.matcats = mt.categories; S.materials = mt.materials;
+  S.matcats = mt.categories; S.materials = mt.materials; S.matLevels = mt.levels || [];
   if (S.me.role !== 'teacher') S.mine = await api('/api/attempts/mine');
 }
+
+/* ---------- tu dong cap nhat (polling nhe qua /api/sync, KHONG bao gio reload trang) ---------- */
+// Moi 10 giay client hoi server xem rev du lieu co doi khong. Neu doi: cap nhat S.me
+// (cap do / quyen tai / vai tro ap dung ngay) + tai lai du lieu + ve lai view TAI CHO.
+// Dang o cac trang thai "do dang" (lam bai, soan bai/de/tai lieu, doc chi tiet bai/tai lieu,
+// xem lai ket qua, xem chi tiet ket qua) thi HOAN ap dung: ghi syncPending va ap dung ngay
+// khi nguoi dung dieu huong tiep (renderView kiem tra o dau ham). Luong nay dung fetch rieng,
+// khong qua api() (api() tu reload trang khi het phien dang nhap) -> khong reload trang.
+const SYNC_MS = 10000;
+function syncBlocked() {
+  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.openLesson || S.openMaterial || S.reviewAttempt || S.resultDetail);
+}
+async function syncFetchJSON(path) {
+  const r = await fetch(path, { credentials: 'same-origin' });
+  if (r.status === 401) return null;
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+// Ban sao cua loadData nhung dung fetch rieng (khong reload khi 401) cho luong tu cap nhat.
+async function syncLoadData() {
+  const c = await syncFetchJSON('/api/curriculum'); if (!c) return false;
+  S.levels = c.levels; S.lessons = c.lessons;
+  const ex = await syncFetchJSON('/api/exams'); if (!ex) return false;
+  S.exams = ex;
+  const mt = await syncFetchJSON('/api/materials'); if (!mt) return false;
+  S.matcats = mt.categories; S.materials = mt.materials; S.matLevels = mt.levels || [];
+  if (S.me.role !== 'teacher') { const mn = await syncFetchJSON('/api/attempts/mine'); if (!mn) return false; S.mine = mn; }
+  return true;
+}
+// "Chan cung": cac trang thai tuyet doi khong duoc ve lai (mat bai dang lam / mat noi dung
+// dang soan / mat o nhap diem). Rieng trang doc CHI TIET bai hoc/tai lieu thi khong chan:
+// syncApply cap nhat ngay tai cho trong trang chi tiet do.
+function syncHardBlocked() {
+  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail);
+}
+function syncBlocked() { return syncHardBlocked() || !!(S.openLesson || S.openMaterial); }
+async function syncApply() {
+  if (S.syncApplying) return;
+  if (syncHardBlocked()) { S.syncPending = true; return; }
+  S.syncApplying = true;
+  try {
+    const ok = await syncLoadData();
+    if (!ok) { stopSync(); return; }
+    // Dang doc chi tiet bai hoc: cap nhat ngay tai cho neu bai con ton tai; bai bi xoa /
+    // go xuat ban / hoc vien da doi cap thi dong chi tiet, ve danh sach moi.
+    if (S.openLesson) {
+      const nl = S.lessons.find(l => l.id === S.openLesson.id);
+      S.openLesson = nl || null;
+      S.syncPending = false;
+      if (!nl && S.syncStructural) { S.syncStructural = false; renderApp(); return; }
+      renderView(); return;
+    }
+    // Tuong tu voi chi tiet tai lieu tham khao.
+    if (S.openMaterial) {
+      const nm = S.materials.find(m => m.id === S.openMaterial.id);
+      S.openMaterial = nm || null;
+      S.syncPending = false;
+      if (!nm && S.syncStructural) { S.syncStructural = false; renderApp(); return; }
+      renderView(); return;
+    }
+    S.syncPending = false;
+    if (S.syncStructural) { S.syncStructural = false; renderApp(); return; }
+    renderView();
+  } catch (e) { S.syncPending = true; /* loi mang tam thoi: thu lai o lan dieu huong/tham do sau */ }
+  finally { S.syncApplying = false; }
+}
+async function syncTick() {
+  if (!S.me || S.syncBusy) return;
+  if (document.visibilityState === 'hidden') return;
+  S.syncBusy = true;
+  try {
+    const r = await syncFetchJSON('/api/sync');
+    if (!r || !r.me) { stopSync(); return; }
+    const old = S.me;
+    if (old.role !== r.me.role || (old.displayName || '') !== (r.me.displayName || '') || old.name !== r.me.name) S.syncStructural = true;
+    S.me = r.me;
+    S.downloadsLocked = r.downloadsLocked !== false;
+    if (typeof r.unreadCount === 'number') { S.notifUnread = r.unreadCount; updateNotifBadge(); }
+    if (S.syncRev === null) { S.syncRev = r.rev; return; }
+    const changed = r.rev !== S.syncRev;
+    S.syncRev = r.rev;
+    // Khong doi du lieu va khong co gi dang cho ap dung thi thoi.
+    // Co pending tu truoc (vd vua doc chi tiet) thi thu ap dung lai o chu ky nay.
+    if (!changed && !(S.syncPending && !syncHardBlocked())) return;
+    await syncApply();
+  } catch (e) { /* loi mang tam thoi: bo qua, chu ky sau thu lai */ }
+  finally { S.syncBusy = false; }
+}
+function syncVis() { if (document.visibilityState === 'visible') syncTick(); }
+function startSync() {
+  if (S.syncTimer) return;
+  S.syncRev = null; S.syncPending = false;
+  S.syncTimer = setInterval(syncTick, SYNC_MS);
+  document.addEventListener('visibilitychange', syncVis);
+  syncTick();
+}
+function stopSync() {
+  if (S.syncTimer) { clearInterval(S.syncTimer); S.syncTimer = null; }
+  document.removeEventListener('visibilitychange', syncVis);
+}
+window.__sync = { tick: syncTick, apply: syncApply, state: () => ({ rev: S.syncRev, pending: S.syncPending, structural: S.syncStructural, timer: !!S.syncTimer, blocked: syncBlocked() }) };
+
+/* ---------- thong bao cho giao vien ---------- */
+function updateNotifBadge() {
+  const b = $('#notif-badge'); if (!b) return;
+  if (S.notifUnread > 0) { b.textContent = S.notifUnread > 99 ? '99+' : String(S.notifUnread); b.style.display = ''; }
+  else b.style.display = 'none';
+}
+function notifHTML(n) {
+  const time = new Date(n.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">${esc(n.name)}</div><div class="n2">${esc(n.examTitle)}</div><div class="n3"><span class="nstat ${esc(n.status)}">${esc(STATUS_VI[n.status] || n.status)}</span><span>Điểm: <b>${n.score}/${n.maxScore}</b>${n.pendingEssay ? ' (chưa gồm tự luận)' : ''}</span><span>${time}</span></div></div>`;
+}
+async function openNotifs() {
+  const p = $('#notif-panel'); if (!p) return;
+  p.classList.add('open');
+  const list = $('#notif-list');
+  list.innerHTML = '<p class="mut" style="padding:6px 2px">Đang tải…</p>';
+  try {
+    const r = await api('/api/notifications');
+    const ns = r.notifications || [];
+    list.innerHTML = ns.length ? ns.map(notifHTML).join('') : '<div class="notice">Chưa có thông báo nào.</div>';
+    // Mo xem = danh dau da doc het -> huy hieu bien mat.
+    await apiJSON('/api/notifications/read', 'POST', {});
+    S.notifUnread = 0; updateNotifBadge();
+  } catch (e) { list.innerHTML = '<p class="mut" style="padding:6px 2px">Không tải được thông báo.</p>'; }
+}
+function closeNotifs() { const p = $('#notif-panel'); if (p) p.classList.remove('open'); }
+$('#notif-panel').addEventListener('click', e => { if (e.target.id === 'notif-panel') closeNotifs(); });
 function renderLogin() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
@@ -387,11 +571,13 @@ function renderApp() {
     : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['kq', '📊 Kết quả của tôi']];
   $('#root').innerHTML = `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${t ? '<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo học viên nộp bài">🔔<span class="bell-badge" id="notif-badge" style="display:none"></span></button>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <nav class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${v}</button>`).join('')}</nav>
   <main id="view"></main>`;
+  updateNotifBadge();
   renderView();
+  startSync();
 }
 function goTab(k) {
   if (S.examRun) return exitExamConfirm(() => { S.tab = k; renderApp(); });
@@ -401,6 +587,9 @@ function goTab(k) {
 }
 async function renderView() {
   const v = $('#view'); if (!v) return;
+  // Co cap nhat dang bi hoan (luc dang lam bai/soan/doc chi tiet) va gio da ve trang thai
+  // binh thuong -> ap dung ngay tai day (tai du lieu + ve lai), khong reload trang.
+  if (S.syncPending && !syncHardBlocked()) { S.syncPending = false; syncApply(); return; }
   if (S.tab === 'hoc') return viewLessons(v);
   if (S.tab === 'thi') return viewExams(v);
   if (S.tab === 'kq') return viewMyResults(v);
@@ -1088,10 +1277,13 @@ function matSorted(list, cat) {
 }
 const KIND_ICON = { pdf: '📑', video: '🎬', slide: '📊', image: '🖼', audio: '🎧', file: '📄' };
 function matFileHTML(f, title) {
-  if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="/uploads/${esc(f.stored)}"></video></div>`;
-  if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>`;
-  if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="/uploads/${esc(f.stored)}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>`;
-  if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="/uploads/${esc(f.stored)}" style="width:100%"></audio></div>`;
+  // File xem-trong-trang: nguoi co quyen tai (dlBlocked() === false; giao vien luon co)
+  // thay them mot hang tai file GOC ngay duoi khung xem; khong co quyen thi khong hien gi them.
+  const dlRow = dlBlocked() ? '' : `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>⬇</span><span class="nm">Tải file gốc về máy</span></a>`;
+  if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="/uploads/${esc(f.stored)}"></video></div>${dlRow}`;
+  if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>${dlRow}`;
+  if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="/uploads/${esc(f.stored)}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>${dlRow}`;
+  if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="/uploads/${esc(f.stored)}" style="width:100%"></audio></div>${dlRow}`;
   if (dlBlocked()) return `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span></div>`;
   return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📄</span><span class="nm">${esc(f.name)}</span></a>`;
 }
@@ -1104,18 +1296,19 @@ function viewMaterials(v) {
   const t = S.me.role === 'teacher';
   if (S.openMaterial) return viewMaterialDetail(v, S.openMaterial);
   if (t && S.editMaterial) return viewMaterialEditor(v);
-  // Hoc vien chua xep cap -> chi hien thong bao; da xep cap -> khoa dung cap cua minh.
-  if (!t && !S.me.levelId) { v.innerHTML = NO_LEVEL_NOTICE; return; }
-  if (!t) S.matLevelId = S.me.levelId;
+  // Tai lieu tham khao KHONG theo cap do: hoc vien xem duoc moi cap (ke ca chua duoc xep cap),
+  // tu chon cap bang o chon nhu giao vien (khong con nhan "Cap do" phia tren o chon).
+  // Danh sach cap day du lay tu S.matLevels (GET /api/materials tra kem) vi S.levels cua
+  // hoc vien chi gom cap cua minh (tu /api/curriculum). Mac dinh chon cap cua chinh hoc vien.
+  const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
   if (!S.matCatId || !S.matcats.some(c => c.id === S.matCatId)) S.matCatId = (S.matcats[0] || {}).id || '';
-  if (!S.matLevelId || !S.levels.some(l => l.id === S.matLevelId)) S.matLevelId = (S.levels[0] || {}).id || '';
+  if (!S.matLevelId || !lvList.some(l => l.id === S.matLevelId)) S.matLevelId = (S.me.levelId && lvList.some(l => l.id === S.me.levelId)) ? S.me.levelId : ((lvList[0] || {}).id || '');
   const cat = S.matcats.find(c => c.id === S.matCatId);
   const list = matSorted(S.materials.filter(m => m.categoryId === S.matCatId && m.levelId === S.matLevelId), cat);
   v.innerHTML = `
   ${t ? catManagerHTML() : ''}
   <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
-  <label class="lb">Cấp độ</label>
-  ${t ? `<select id="mat-level-sel" onchange="S.matLevelId=this.value;renderView()">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === S.matLevelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>` : `<p style="margin-bottom:6px"><b>${esc(myLevelTitle())}</b> <span class="pill">Cấp độ của bạn</span></p>`}
+  <select id="mat-level-sel" onchange="S.matLevelId=this.value;renderView()">${lvList.map(lv => `<option value="${lv.id}" ${lv.id === S.matLevelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
   ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">Tải tài liệu lên</button></div>` : ''}
   <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
 }
@@ -1123,7 +1316,7 @@ function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id);
 function viewMaterialDetail(v, m) {
   if (!m) { S.openMaterial = null; return viewMaterials(v); }
   const cat = S.matcats.find(c => c.id === m.categoryId);
-  const lv = S.levels.find(l => l.id === m.levelId);
+  const lv = ((S.matLevels && S.matLevels.length) ? S.matLevels : S.levels).find(l => l.id === m.levelId);
   v.innerHTML = `<button class="btn small ghost" onclick="S.openMaterial=null;renderView()">‹ Tất cả tài liệu</button>
   <div style="margin-top:12px"><h3 style="font-size:19px">${esc(m.title)}</h3>
   <p class="mut">${esc(cat ? cat.title : '')}${lv ? ' • ' + esc(lv.title) : ''}${m.lessonNo != null ? ' • Bài ' + m.lessonNo : ''}</p>
@@ -1189,8 +1382,8 @@ async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const
 async function viewResultsAdmin(v) {
   S.results = await api('/api/results');
   if (S.resultDetail) return viewResultDetail(v, S.results.find(a => a.id === S.resultDetail));
-  v.innerHTML = `<table class="tb"><tr><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th></th></tr>
-  ${S.results.map(a => { const exam = S.exams.find(e => e.id === a.examId); return `<tr><td>${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td>${esc(exam ? exam.title : '—')}</td><td>${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`; }).join('') || '<tr><td colspan="5"><div class="notice">Chưa có bài làm nào.</div></td></tr>'}
+  v.innerHTML = `<table class="tb res-tb"><tr class="res-head"><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th></th></tr>
+  ${S.results.map(a => { const exam = S.exams.find(e => e.id === a.examId); return `<tr class="res-row"><td class="res-name">${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '—')}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`; }).join('') || '<tr class="res-empty"><td colspan="5"><div class="notice">Chưa có bài làm nào.</div></td></tr>'}
   </table>`;
 }
 const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'match': 'Ghép cặp câu', 'reading': 'Đọc hiểu' };
