@@ -251,7 +251,7 @@ function gradeAttempt(at) {
       const prev = (at.essayScores || {})[q.id];
       if (prev === undefined) { at.perQ[q.id] = { earned: 0, max: q.points, correct: null, given: given || '' }; at.pendingEssay = true; }
       else { at.perQ[q.id] = { earned: prev, max: q.points, correct: null, given: given || '' }; at.score += prev; }
-    } else if (q.type === 'fill') {
+    } else if (q.type === 'fill' || q.type === 'pinyin-fill') {
       const ok = given !== undefined && String(q.answer).split('|').map(normFill).includes(normFill(given));
       at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '' };
       at.score += ok ? q.points : 0;
@@ -281,7 +281,7 @@ function gradeAttempt(at) {
       const mTotal = subs.reduce((s, x) => s + x.max, 0);
       at.perQ[q.id] = { earned, max: mTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
       at.score += earned;
-    } else if (q.type === 'reading') {
+    } else if (q.type === 'reading' || q.type === 'listening') {
       // Doc hieu: answers[qid] la JSON mang dap an (chuoi) cua tung cau hoi con.
       // Moi cau con tu cham theo dang cua no (mc/tf so chuoi, fill dung normFill + tach |).
       let givenArr = [];
@@ -348,7 +348,7 @@ function stripQ(q, pools) {
   if (q.type === 'match') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
   // Kieu reading: dap an dung nam trong tung cau hoi con (subs[].answer) -> phai bo het;
   // giu nguyen doan van (passage) va file doc (fileStored/fileName/fileKind).
-  if (q.type === 'reading') return { ...rest, subs: (q.subs || []).map(sb => { const { answer, ...sr } = sb || {}; return sr; }) };
+  if (q.type === 'reading' || q.type === 'listening') return { ...rest, subs: (q.subs || []).map(sb => { const { answer, ...sr } = sb || {}; return sr; }) };
   return rest;
 }
 // Kieu match + reading: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
@@ -360,6 +360,30 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
   if (q && q.type === 'reading') {
     const subs = Array.isArray(q.subs) ? q.subs : [];
     return { ...q, points: subs.reduce((s, sb) => s + (Number(sb && sb.points) || 0), 0) };
+  }
+  if (q && q.type === 'listening') {
+    // Nhom nghe: cau con la trac nghiem (mc) hoac dung/sai (tf) — phan nghe HSK co ca
+    // phan phan doan dung/sai. Noi dung cau con mc DUOC TRONG (cau hoi nam trong file
+    // nghe nhu de HSK). Cau con tf: dap an luu dung quy uoc cua cau tf doc lap
+    // (chuoi 'true'/'false'). Bo lua chon trong o cuoi cua mc, kep dap an ve chi so
+    // hop le; diem nhom = tong diem cac cau con.
+    const subs = (Array.isArray(q.subs) ? q.subs : []).map(sb => {
+      if (sb && sb.type === 'tf') {
+        return { type: 'tf', text: String(sb.text || ''), options: [], answer: sb.answer === 'false' ? 'false' : 'true', points: Number(sb.points) || 0 };
+      }
+      const opts = (Array.isArray(sb && sb.options) ? sb.options : []).map(o => String(o == null ? '' : o));
+      while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
+      let ans = (sb && sb.answer !== undefined && sb.answer !== null && sb.answer !== '') ? Number(sb.answer) : 0;
+      if (!Number.isInteger(ans) || ans < 0 || ans >= opts.length) ans = 0;
+      return { type: 'mc', text: String((sb && sb.text) || ''), options: opts, answer: String(ans), points: Number(sb && sb.points) || 0 };
+    });
+    return { ...q, subs, points: subs.reduce((s, sb) => s + sb.points, 0) };
+  }
+  if (q && q.type === 'pinyin-fill') {
+    // Dien chu Han theo pinyin goi y: text chua cho trong ___ , pinyin in phia tren
+    // cho trong khi lam bai, answer la chu Han dung (nhieu dap an cach nhau bang |).
+    // Cham nhu fill (gradeAttempt dung chung nhanh fill + normFill).
+    return { ...q, text: String(q.text || ''), pinyin: String(q.pinyin || '').trim(), answer: String(q.answer || '') };
   }
   if (q && q.type === 'listen-picture') {
     // Bo cac o hinh TRONG (chua tai hinh) khoi danh sach gui cho hoc vien va anh xa lai
