@@ -157,7 +157,12 @@ function isLevelBlocked(stored, u) {
 // ---------- helpers ----------
 function send(res, code, body, type) {
   const b = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
-  res.writeHead(code, { 'Content-Type': type || (Buffer.isBuffer(body) || typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8'), 'Content-Length': b.length });
+  const ct = type || (Buffer.isBuffer(body) || typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8');
+  const headers = { 'Content-Type': ct, 'Content-Length': b.length };
+  // Muc 7: moi response JSON cua /api/ deu no-store — trinh duyet (nhat la iOS Safari)
+  // khong duoc tra du lieu cu tu cache khien hoc vien khong thay cap nhat moi.
+  if (ct.indexOf('application/json') === 0) headers['Cache-Control'] = 'no-store';
+  res.writeHead(code, headers);
   res.end(b);
 }
 const sendJSON = (res, code, obj) => send(res, code, JSON.stringify(obj), 'application/json; charset=utf-8');
@@ -307,6 +312,7 @@ function gradeAttempt(at) {
 // Chi tao dung mot lan o thoi diem bai chuyen khoi trang thai running (finalize/sweep deu
 // da co canh giu trang thai nen khong bi trung). Giu toi da 100 thong bao moi nhat.
 function notifyAttemptDone(at) {
+  if (at.preview) return; // Bai lam trong che do XEM THU: khong tao thong bao (giao vien test, khong tu bao cho minh)
   const exam = db.exams.find(e => e.id === at.examId);
   if (!Array.isArray(db.notifications)) db.notifications = [];
   db.notifications.unshift({
@@ -368,7 +374,22 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
   }
   return q;
 });
-const stripAnswers = (exam, pools) => ({ ...exam, questions: exam.questions.map(q => stripQ(q, pools)) });
+// Thong ke quan ly de danh rieng cho GIAO VIEN: so luot lam (khong tinh bai xem thu),
+// so luot da nop con cau cho cham tay (theo dung co pendingEssay cua bai lam) va
+// thoi diem luot lam gan nhat. Chi tinh luc tra API, khong luu vao ban ghi de.
+function examStats(examId) {
+  let attemptCount = 0, pendingCount = 0, lastAttemptAt = 0;
+  for (const a of db.attempts) {
+    if (a.examId !== examId || a.preview) continue;
+    attemptCount++;
+    if (a.status !== 'running' && a.pendingEssay) pendingCount++;
+    const t = a.finishedAt || a.startedAt || 0;
+    if (t > lastAttemptAt) lastAttemptAt = t;
+  }
+  return { attemptCount, pendingCount, lastAttemptAt: lastAttemptAt || null };
+}
+// Payload hoc vien: bo ca mo ta + moc thoi gian quan ly cua de (chi giao vien moi thay).
+const stripAnswers = (exam, pools) => { const { description, createdAt, updatedAt, ...rest } = exam; return { ...rest, questions: exam.questions.map(q => stripQ(q, pools)) }; };
 const publicAttempt = at => { const { ...rest } = at; return rest; };
 
 // ---------- Google OAuth ----------
@@ -732,6 +753,11 @@ function extractExamText(buf, ext) {
   if (buf.length < 5 || buf.toString('latin1', 0, 5) !== '%PDF-') throw new Error('File .pdf bị hỏng hoặc không đúng định dạng PDF.');
   let t = '';
   try { t = pdfToText(buf); } catch (e) { t = ''; }
+  // PDF ma lop chu khong co tieng Trung that (vd de chinh thuc ve bang glyph khong
+  // anh xa duoc chu) thi trich ra toan so/chu cai roi rac: coi nhu ban scan, bao
+  // than thien thay vi sinh cau rac. File de that cua lop luon co rat nhieu chu Han.
+  const cjkCount = (t.match(/[\u3400-\u9fff]/g) || []).length;
+  if (cjkCount < 30) throw new Error(PDF_NO_TEXT_MSG);
   if (t.replace(/\s+/g, '').length < 20) throw new Error(PDF_NO_TEXT_MSG);
   return t;
 }
@@ -744,11 +770,24 @@ function parseExamText(rawText) {
   const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const questions = [], skipped = [], warnings = [];
   const Q_START1 = /^\s*câu\s*(\d{1,3})\s*[:.\)]\s*(.*)$/i;
-  const Q_START2 = /^\s*(\d{1,3})\s*[\.\)]\s+(.*)$/;
+  const Q_START2 = /^\s*(\d{1,3})\s*[\.\)]\s*(.*)$/;
   const Q_START2B = /^\s*(\d{1,3})\s*[\.\)]\s*$/;
   const ANS_RE = /^\s*(?:đáp\s*án(?:\s*đúng)?|answer)\s*[:：]\s*(.+?)\s*$/i;
   const OPT_MARK = /(^|\s)([A-F])\s*[\.\):：]\s*/g;
   const trunc = (s, n2) => { s = String(s || ''); return s.length > (n2 || 80) ? s.slice(0, (n2 || 80)) + '…' : s; };
+  // ----- cac dinh dang bo sung cho de HSK tron nhieu phan -----
+  const PART_RE = /^第[一二三四五六七八九十\d]+部分\s*[:：]?|^第?\s*\d{1,3}\s*部分\s*[:：]?|^[一二三四五六七八九十]+\s*[、．.]\s*\S{1,12}$/;
+  const SECT_RE = /^第[一二三四五六七八九十\d]+[题題]\s*[：:]/;
+  const RANGE_RE = /^第?\s*\d{1,3}\s*[-–—~～]\s*\d{1,3}\s*[题題]\s*[：:]?/;
+  const EXAMPLE_RE = /^例如\s*[:：]?/;
+  const ORDER_RE = /^（\s*(\d{1,3})\s*）\s*(.*)$/;
+  const BARE_NUM_RE = /^\d{1,3}$/;
+  // Ngu canh phan hien tai (dat lai o moi tieu de phan): picture = cau chon hinh
+  // (lua chon la hinh anh dung chung); wordbankFill = phan chon tu dien vao cho trong,
+  // dong chu ngay sau tieu de la ngan hang tu.
+  const ctx = { picture: false, wordbankFill: false, bankDisplay: null };
+  let bareNoAns = 0;   // so cau chi co lua chon, chua co noi dung + dap an (de nghe HSK)
+  let unclearCount = 0; // so cau khong ro kieu -> de tam tu luan
   // Tach cac lua chon lien tiep A, B, C... trong mot dong (ke ca nhieu lua chon cung dong).
   function splitOptionLine(line, startIdx) {
     const marks = [];
@@ -764,8 +803,77 @@ function parseExamText(rawText) {
     const opts = marks.map((mk, i2) => line.slice(mk.textStart, i2 + 1 < marks.length ? marks[i2 + 1].markerStart : line.length).trim());
     return { firstAt: marks[0].markerStart, opts };
   }
+  // Bien the DINH LIEN: cac moc "A." "B." khong co khoang trang phia truoc
+  // (vd dong lua chon cua de HSK: "A.xièxièB.xièxieC.xièxiēD.xièxié").
+  // Chi nhan khi tim duoc tu 2 moc dung thu tu lien tiep tro len.
+  function splitOptionsTight(line, startIdx) {
+    const re = /([A-F])[\.\):：]\s*/g;
+    let mm, first = null;
+    while ((mm = re.exec(line))) {
+      if (mm[1].charCodeAt(0) - 65 === startIdx) { first = mm; break; }
+    }
+    if (!first) return null;
+    const marks = [{ markerStart: first.index, textStart: first.index + first[0].length }];
+    while ((mm = re.exec(line))) {
+      const li = mm[1].charCodeAt(0) - 65;
+      if (li === startIdx + marks.length) marks.push({ markerStart: mm.index, textStart: mm.index + mm[0].length });
+      if (marks.length >= 6 - startIdx) break;
+    }
+    if (marks.length < 2) return null;
+    const opts = marks.map((mk, i2) => line.slice(mk.textStart, i2 + 1 < marks.length ? marks[i2 + 1].markerStart : line.length).trim());
+    if (opts.some(o => !o || o.length > 100)) return null;
+    return { firstAt: first.index, opts };
+  }
+  // Bien the CHU CAI TRON (de nghe HSK in tren giay): "A 太贵了 B 不放糖 C 只要果汁" —
+  // moc chi la chu cai + khoang trang, khong dau cau. Chi nhan khi dong BAT DAU bang
+  // moc dung thu tu va tach duoc du cac doan lien tiep (dong bat dau cau phai >= 2 doan).
+  function splitBareOptions(line, startIdx) {
+    const re = /(^|\s)([A-D])(?=\s)/g;
+    const marks = [];
+    let mm;
+    while ((mm = re.exec(line))) {
+      const li = mm[2].charCodeAt(0) - 65;
+      if (li === startIdx + marks.length) marks.push({ markerStart: mm.index + mm[1].length, textStart: mm.index + mm[0].length + 1 });
+      else if (li > startIdx + marks.length) break;
+      if (marks.length >= 4 - startIdx) break;
+    }
+    if (!marks.length || marks[0].markerStart !== 0) return null;
+    if (startIdx === 0 && marks.length < 2) return null;
+    const opts = marks.map((mk, i2) => line.slice(mk.textStart, i2 + 1 < marks.length ? marks[i2 + 1].markerStart : line.length).trim());
+    if (opts.some(o => !o)) return null;
+    return { firstAt: 0, opts };
+  }
+  // Tach tu tieng Trung dinh lien (bo trich PDF lam mat khoang trang giua cac tu,
+  // vd cum tu sap xep "玛丽多少住号楼" hay dong ngan hang tu). Tham lam theo tu dai
+  // nhat trong tu dien tieng Trung pho thong muc HSK1-2; ky tu nao khong co tu ghep
+  // thi dung mot minh. Chi dung cho cum sap xep (N) va dong ngan hang tu.
+  const CJK_WORDS = new Set(('玛丽 多少 号楼 西瓜 便宜 这些 那些 爸爸 汽车 还是 我们 公司 员工 都是 外国 你们 老师 学校 工作 经理 中药 号码 哪儿 介绍 黑的 白的 红的 大的 小的 你的 我的 他的 她的 他们 她们 学生 朋友 中国 北京 上海 汉语 英语 苹果 香蕉 葡萄 草莓 橘子 橙子 桃子 医生 护士 警察 司机 工人 经理 老板 同学 同事 先生 小姐 太太 医院 商店 超市 饭店 宾馆 机场 车站 电影 银行 公园 图书馆 教室 办公室 厨房 房间 房子 火车 飞机 自行车 出租车 公共汽车 地铁 电话 电脑 电视 手机 手表 眼镜 衣服 裤子 鞋子 帽子 书包 课本 词典 报纸 杂志 地图 照片 门票 护照 钱包 钥匙 雨伞 水杯 米饭 面条 包子 饺子 蛋糕 面包 牛奶 咖啡 果汁 啤酒 今天 明天 昨天 上午 中午 下午 晚上 早上 现在 时间 星期 小时 天气 下雨 下雪 高兴 快乐 有意思 没关系 对不起 不客气 再见 请问 您好 名字 什么 哪国 介绍 一下 认识 非常 一共 一起 一样 一定 可能 大概 应该 已经 刚才 正在 以后 以前 每天 常常 有时 很少 从不 一直 颜色 红色 黄色 蓝色 绿色 黑色 白色 漂亮 干净 安静 热闹 附近 中间 旁边 对面 上面 下面 里面 外面 前面 后面 左边 右边 哥哥 姐姐 弟弟 妹妹 儿子 女儿 家人 朋友们 老师们 学生们 学习 睡觉 起床 吃饭 上班 下班 上课 下课 回家 出去 进来 上去 下去 唱歌 跳舞 游泳 打球 看书 听音乐 看电视 做饭 买东西 喜欢 可以 应该 必须 知道 觉得 希望 问题 意思 事情 地方 朋友 东西 颜色 声音 味道 问题 答案 问题').split(' '));
+  function segmentCJK(s) {
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+      let found = '';
+      for (let len = Math.min(4, s.length - i); len >= 2; len--) {
+        const w = s.slice(i, i + len);
+        if (CJK_WORDS.has(w)) { found = w; break; }
+      }
+      if (found) { out.push(found); i += found.length; } else { out.push(s[i]); i += 1; }
+    }
+    return out;
+  }
+  // Chap nhan ket qua tach tu khi du tu ghep (khong toan ky tu don le).
+  function segAcceptable(seg) {
+    if (!seg || seg.length < 2) return false;
+    const singles = seg.filter(w => w.length === 1).length;
+    return singles <= Math.ceil(seg.length / 2);
+  }
   function feedContentLine(cur, line) {
-    const parts = splitOptionLine(line, cur.options.length);
+    let parts = splitOptionLine(line, cur.options.length);
+    if (!parts || parts.opts.length < 2) {
+      const tight = splitOptionsTight(line, cur.options.length);
+      if (tight && (!parts || tight.opts.length > parts.opts.length)) parts = tight;
+    }
+    if (!parts) parts = splitBareOptions(line, cur.options.length);
     if (parts) {
       if (parts.firstAt > 0) {
         const lead = line.slice(0, parts.firstAt).trim();
@@ -783,16 +891,54 @@ function parseExamText(rawText) {
   }
   function finalizeBlock(b) {
     const label = 'Câu ' + b.no;
+    // Cum sap xep tu (danh so (N)): cac tu tach theo khoang trang; token tieng Trung
+    // dinh lien dai thi thu tach bang tu dien. Du 2 tu tro len moi la cau sap xep.
+    if (b.orderRaw !== undefined) {
+      let toks = String(b.orderRaw || '').split(/\s+/).map(s => s.trim()).filter(Boolean);
+      const expanded = [];
+      for (const tk of toks) {
+        if (/^[\u4e00-\u9fff]{4,}$/.test(tk)) {
+          const seg = segmentCJK(tk);
+          if (segAcceptable(seg)) { expanded.push(...seg); continue; }
+        }
+        expanded.push(tk);
+      }
+      toks = expanded;
+      if (toks.length >= 2) {
+        return { q: { id: uid(), type: 'order-words', text: '', points: 1, options: [], answer: JSON.stringify(toks), words: toks, sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs: [] } };
+      }
+      b.stem = [String(b.orderRaw || '').trim()].filter(Boolean);
+      delete b.orderRaw;
+    }
     let stem = b.stem.join(' ').replace(/\s+/g, ' ').trim();
+    // Day cham dai (…… U+2026 lap lai, hoac day dau cham ASCII) = MOT cho trong.
+    stem = stem.replace(/…{2,}|\.{3,}/g, '……');
     let points = 1;
     const pm = stem.match(/\((\d+(?:[.,]\d+)?)\s*(?:điểm|đ)\)/i);
     if (pm) { points = parseFloat(pm[1].replace(',', '.')) || 1; stem = (stem.slice(0, pm.index) + ' ' + stem.slice(pm.index + pm[0].length)).replace(/\s+/g, ' ').trim(); }
     let essayMark = false;
     if (/\[tự\s*luận\]/i.test(stem)) { essayMark = true; stem = stem.replace(/\[tự\s*luận\]/gi, '').replace(/\s+/g, ' ').trim(); }
-    if (!stem) return { skip: label + ': không có nội dung câu hỏi' };
     const base = { id: uid(), type: 'essay', text: stem, points, options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs: [] };
     const ans = b.answerRaw != null ? String(b.answerRaw).trim() : null;
     const hasBlank = /___|…/.test(stem);
+    // Phan CHON HINH: lua chon la hinh anh (khong co chu) -> khong tu dien duoc,
+    // bo qua kem ly do ro rang de giao vien tao tay va them hinh trong trinh soan.
+    if (b.pic && b.options.length < 2) return { skip: label + ': câu chọn hình — lựa chọn là hình ảnh, hãy tạo tay trong trình soạn và thêm hình' };
+    if (!stem) {
+      // Muc chi co so thu tu + lua chon (de nghe HSK): giu dang trac nghiem,
+      // noi dung de trong, dap an CHUA DAT — giao vien tu dien dap an trong trinh soan.
+      if (b.options.length >= 2 && b.options.length <= 4) {
+        const q = { ...base, type: 'mc', options: b.options.slice() };
+        if (b.options.some(o => !o)) warnings.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
+        if (ans != null && /^[A-Fa-f]$/.test(ans)) {
+          const ai = ans.toUpperCase().charCodeAt(0) - 65;
+          if (ai < b.options.length) q.answer = String(ai); else { q.answer = ''; bareNoAns++; }
+        } else { q.answer = ''; bareNoAns++; }
+        return { q };
+      }
+      if (b.options.length > 4) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 4 lựa chọn, hãy nhập tay câu này' };
+      return { skip: label + ': không có nội dung câu hỏi' };
+    }
     if (b.options.length >= 2) {
       if (b.options.length > 4) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 4 lựa chọn, hãy nhập tay câu này' };
       const q = { ...base, type: 'mc', options: b.options.slice() };
@@ -815,39 +961,109 @@ function parseExamText(rawText) {
       if (/^(đúng|true|đ)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'true' } };
       if (/^(sai|false|s)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'false' } };
       if (!hasBlank) warnings.push(label + ': chưa thấy chỗ trống (___ / …) trong câu điền từ — hãy kiểm tra lại vị trí cần điền');
-      return { q: { ...base, type: 'fill', answer: ans } };
+      const fq = { ...base, type: 'fill', answer: ans };
+      if (b.bankDisplay) fq.text = stem + ' (Chọn từ: ' + b.bankDisplay + ')';
+      return { q: fq };
     }
     if (hasBlank) {
       warnings.push(label + ': câu điền từ chưa có dòng "Đáp án:" — hãy nhập đáp án trong trình soạn');
-      return { q: { ...base, type: 'fill', answer: '' } };
+      const fq = { ...base, type: 'fill', answer: '' };
+      if (b.bankDisplay) fq.text = stem + ' (Chọn từ: ' + b.bankDisplay + ')';
+      return { q: fq };
     }
+    // Co so thu tu + noi dung nhung khong lua chon, khong cho trong, khong dap an:
+    // khong doan kieu — nhap tam dang tu luan va dem vao canh bao tong.
+    unclearCount++;
     return { q: { ...base, type: 'essay' } };
   }
   let cur = null;
   const preamble = [];
+  const exampleLines = [];
+  let inExample = false;
+  let bareBuf = [];
   const flush = () => { if (!cur) return; const r = finalizeBlock(cur); if (r.q) questions.push(r.q); else skipped.push(r.skip); cur = null; };
+  // Cac dong chi co dung so thu tu (khong dau cau) khi chua co cau nao mo: gom lai,
+  // neu tao thanh day lien tiep tu 3 so tro len thi do la cac cau nghe/chon hinh
+  // (tren giay chi in so, lua chon la hinh) -> ghi vao skipped kem ly do; so le roi
+  // rac (so trang, thong tin lop...) tra ve phan mo dau nhu cu.
+  function resolveBare() {
+    if (!bareBuf.length) return;
+    let i = 0;
+    while (i < bareBuf.length) {
+      let j = i;
+      while (j + 1 < bareBuf.length && bareBuf[j + 1] === bareBuf[j] + 1) j++;
+      if (j - i + 1 >= 3) skipped.push((j - i + 1) + ' câu chỉ có số thứ tự (' + bareBuf[i] + '–' + bareBuf[j] + '), không có nội dung và lựa chọn chữ — thường là câu nghe/chọn hình, hãy tạo tay trong trình soạn (thêm hình hoặc file nghe nếu cần)');
+      else for (let k = i; k <= j; k++) preamble.push(String(bareBuf[k]));
+      i = j + 1;
+    }
+    bareBuf = [];
+  }
   for (const rawLine of text.split('\n')) {
     const line = rawLine.replace(/\t/g, ' ').trim();
     if (!line) continue;
-    let m = line.match(Q_START1);
-    if (!m) { const m2 = line.match(Q_START2) || line.match(Q_START2B); if (m2 && !(m2[2] || '').match(/^\d/)) m = m2; }
-    if (m) {
-      flush();
-      cur = { no: parseInt(m[1], 10), stem: [], options: [], answerRaw: null };
-      const rest = (m[2] || '').trim();
-      if (rest) feedContentLine(cur, rest);
+    const bareLine = !cur && BARE_NUM_RE.test(line);
+    if (!bareLine && bareBuf.length) resolveBare();
+    if (bareLine) { bareBuf.push(parseInt(line, 10)); continue; }
+    // Tieu de phan lon / tieu de muc: dong vai tro ngu canh + ghi vao skipped, khong
+    // de dinh vao noi dung cau dang mo.
+    if (PART_RE.test(line)) {
+      flush(); inExample = false;
+      ctx.picture = false; ctx.wordbankFill = false; ctx.bankDisplay = null;
+      skipped.push('Tiêu đề phần (đã bỏ qua): "' + trunc(line, 60) + '"');
       continue;
     }
-    if (!cur) { preamble.push(line); continue; }
+    if (SECT_RE.test(line) || RANGE_RE.test(line)) {
+      flush(); inExample = false;
+      ctx.picture = /图片|圖片/.test(line);
+      ctx.wordbankFill = /选词填空/.test(line);
+      ctx.bankDisplay = null;
+      skipped.push('Tiêu đề phần (đã bỏ qua): "' + trunc(line, 60) + '"');
+      continue;
+    }
+    let m = line.match(Q_START1);
+    if (!m) { const m2 = line.match(Q_START2) || line.match(Q_START2B); if (m2 && !(m2[2] || '').match(/^\d/)) m = m2; }
+    const om = m ? null : line.match(ORDER_RE);
+    if (m || om) {
+      flush(); inExample = false;
+      if (m) {
+        cur = { no: parseInt(m[1], 10), stem: [], options: [], answerRaw: null, pic: ctx.picture, bankDisplay: ctx.bankDisplay };
+        const rest = (m[2] || '').trim();
+        if (rest) feedContentLine(cur, rest);
+      } else {
+        cur = { no: parseInt(om[1], 10), stem: [], options: [], answerRaw: null, pic: ctx.picture, bankDisplay: ctx.bankDisplay, orderRaw: (om[2] || '').trim() };
+      }
+      continue;
+    }
+    if (EXAMPLE_RE.test(line)) { flush(); inExample = true; exampleLines.push(line); continue; }
+    if (inExample) { exampleLines.push(line); continue; }
+    if (!cur) {
+      // Dong dau tien trong phan chon-tu-dien la ngan hang tu: giu lai de gan vao
+      // tung cau dien cua phan; co khoang trang thi giu nguyen, dinh lien thi thu
+      // tach tu bang tu dien de hien thi cho hoc vien.
+      if (ctx.wordbankFill && ctx.bankDisplay == null) {
+        let bank = line;
+        if (!/\s/.test(bank) && /^[\u4e00-\u9fff]{4,}$/.test(bank)) {
+          const seg = segmentCJK(bank);
+          if (seg.length >= 4 && segAcceptable(seg)) bank = seg.join(' ');
+        }
+        ctx.bankDisplay = bank;
+        continue;
+      }
+      preamble.push(line); continue;
+    }
     const am = line.match(ANS_RE);
     if (am) { cur.answerRaw = am[1]; continue; }
+    if (cur.orderRaw !== undefined) { cur.orderRaw = (cur.orderRaw + ' ' + line).trim(); continue; }
     feedContentLine(cur, line);
   }
+  resolveBare();
   flush();
+  if (exampleLines.length) skipped.push('Khối ví dụ (đã bỏ qua): "' + trunc(exampleLines.join(' '), 90) + '"');
   if (preamble.length) skipped.unshift('Phần đầu file không thuộc câu hỏi nào: "' + trunc(preamble.join(' '), 90) + '"');
+  if (bareNoAns > 0) warnings.push(bareNoAns + ' câu chỉ có lựa chọn, chưa có nội dung câu hỏi và đáp án — bạn tự điền đáp án trong trình soạn');
+  if (unclearCount > 0) warnings.push(unclearCount + ' câu chưa rõ kiểu — đang để tạm dạng tự luận, bạn đổi kiểu trong trình soạn nếu cần');
   return { questions, skipped, warnings, total: questions.length + skipped.length };
 }
-
 // ---------- API ----------
 async function api(req, res, url) {
   const p = url.pathname;
@@ -872,12 +1088,15 @@ async function api(req, res, url) {
   if (p === '/api/sync') {
     if (!reqUser) return sendJSON(res, 401, { error: 'login' });
     const u = effOf(reqUser);
-    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: (!reqPreview && isTeacher(reqUser)) ? (db.notifications || []).filter(n => !n.read).length : 0, preview: reqPreview ? { levelId: reqPreview.levelId } : null });
+    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), preview: reqPreview ? { levelId: reqPreview.levelId } : null });
   }
   // Dang XEM THU: chan moi thao tac ghi/quan tri (che do chi doc) — tru chinh hai
   // endpoint bat/tat xem thu. Chan that o server, khong chi an nut phia client.
-  if (reqPreview && method !== 'GET' && p !== '/api/preview/start' && p !== '/api/preview/stop') {
-    return sendJSON(res, 403, { error: 'Đang xem thử như học viên — chỉ xem, không thao tác được. Hãy thoát xem thử để tiếp tục.' });
+  const pvStudentFlow = p === '/api/preview/start' || p === '/api/preview/stop' || p === '/api/me/level'
+    || (seg[1] === 'exams' && seg[3] === 'start')
+    || (seg[1] === 'attempts' && (seg[3] === 'answer' || seg[3] === 'finish'));
+  if (reqPreview && method !== 'GET' && !pvStudentFlow) {
+    return sendJSON(res, 403, { error: 'Đang xem thử như học viên — thao tác quản trị đang bị khóa. Hãy thoát xem thử để tiếp tục.' });
   }
   // Bat che do xem thu (chi giao vien that): luu co vao phien dang nhap, khong doi DB user.
   if (p === '/api/preview/start' && method === 'POST') {
@@ -886,6 +1105,7 @@ async function api(req, res, url) {
     const b = await readJSON(req);
     const lid = String(b.levelId || '');
     if (!db.levels.some(l => l.id === lid)) return sendJSON(res, 400, { error: 'Cấp độ không hợp lệ — bạn chọn lại cấp độ nhé.' });
+    db.attempts = db.attempts.filter(a => !(a.preview && a.email === reqUser.email));
     sessionRec(req).s.preview = { levelId: lid };
     saveDB();
     return sendJSON(res, 200, { ok: true, preview: { levelId: lid } });
@@ -894,7 +1114,9 @@ async function api(req, res, url) {
   if (p === '/api/preview/stop' && method === 'POST') {
     if (!reqUser) return sendJSON(res, 401, { error: 'login' });
     const r = sessionRec(req);
-    if (r && r.s.preview) { delete r.s.preview; saveDB(); }
+    if (r && r.s.preview) { delete r.s.preview; }
+    db.attempts = db.attempts.filter(a => !(a.preview && a.email === reqUser.email));
+    saveDB();
     return sendJSON(res, 200, { ok: true });
   }
   if (p === '/api/me/name' && method === 'POST') {
@@ -915,6 +1137,24 @@ async function api(req, res, url) {
     if (lid !== '' && !setupDone && !isTeacher(u)) u.levelId = lid;
     u.displayName = name; saveDB();
     return sendJSON(res, 200, { email: u.email, name: u.name, displayName: u.displayName, picture: u.picture, role: u.role, levelId: u.levelId || '' });
+  }
+  // Hoc vien TU DOI CAP DO cua minh (giao vien van xep cap trong muc Tai khoan).
+  // Dang xem thu: doi CAP XEM THU trong phien, khong dong vao cap that cua giao vien.
+  // Giao vien ngoai xem thu goi endpoint nay -> 403. Cap khong ton tai -> 400.
+  if (p === '/api/me/level' && method === 'POST') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    const b = await readJSON(req);
+    const lid = String(b.levelId || '');
+    if (!lid || !db.levels.some(l => l.id === lid)) return sendJSON(res, 400, { error: 'Cấp độ không hợp lệ — bạn chọn lại cấp độ nhé.' });
+    if (reqPreview) {
+      sessionRec(req).s.preview = { levelId: lid };
+      saveDB();
+      return sendJSON(res, 200, { ok: true, levelId: lid, preview: true });
+    }
+    if (isTeacher(u)) return sendJSON(res, 403, { error: 'teacher' });
+    u.levelId = lid; saveDB();
+    return sendJSON(res, 200, { ok: true, levelId: lid });
   }
   if (p === '/api/tts') return tts(req, res, url);
 
@@ -1042,7 +1282,7 @@ async function api(req, res, url) {
 
   // ----- exams -----
   if (p === '/api/exams' && method === 'GET') {
-    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, db.exams);
+    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, db.exams.map(e => ({ ...e, ...examStats(e.id) })));
     // Hoc vien: de da xuat ban thuoc cap cua minh + de chung (levelId rong);
     // kem cac de minh DA LAM (du khac cap) de van xem lai duoc ket qua cu binh thuong.
     // Chua xep cap -> chi con cac de da lam (phia client se hien thong bao chua xep cap).
@@ -1055,7 +1295,7 @@ async function api(req, res, url) {
   if (p === '/api/exams' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     const b = await readJSON(req);
-    const e = { id: uid(), title: String(b.title || 'Đề mới').slice(0, 160), levelId: b.levelId || '', minutes: Math.max(1, Number(b.minutes) || 10), published: !!b.published, questions: normalizeQuestions(b.questions) };
+    const e = { id: uid(), title: String(b.title || 'Đề mới').slice(0, 160), levelId: b.levelId || '', minutes: Math.max(1, Number(b.minutes) || 10), published: !!b.published, description: String(b.description || '').slice(0, 300), createdAt: now(), updatedAt: now(), questions: normalizeQuestions(b.questions) };
     db.exams.push(e); saveDB(); return sendJSON(res, 200, e);
   }
   if (seg[1] === 'exams' && seg[2] && method === 'PUT') {
@@ -1066,7 +1306,9 @@ async function api(req, res, url) {
     if (b.levelId !== undefined) e.levelId = b.levelId;
     if (b.minutes !== undefined) e.minutes = Math.max(1, Number(b.minutes) || 10);
     if (b.published !== undefined) e.published = !!b.published;
+    if (b.description !== undefined) e.description = String(b.description || '').slice(0, 300);
     if (Array.isArray(b.questions)) e.questions = normalizeQuestions(b.questions);
+    e.updatedAt = now();
     saveDB(); return sendJSON(res, 200, e);
   }
   if (seg[1] === 'exams' && seg[2] && method === 'DELETE') {
@@ -1077,11 +1319,13 @@ async function api(req, res, url) {
 
   // ----- attempts -----
   if (seg[1] === 'exams' && seg[3] === 'start' && method === 'POST') {
-    const exam = db.exams.find(e => e.id === seg[2] && (e.published || isTeacher(u)));
+    const exam = db.exams.find(e => e.id === seg[2] && (e.published || (isTeacher(u) && !reqPreview)));
     if (!exam) return sendJSON(res, 404, { error: 'not found' });
     // Hoc vien chi bat dau duoc de thuoc cap cua minh hoac de chung;
     // chua duoc xep cap thi khong bat dau duoc de nao.
-    if (!isTeacher(u)) {
+    if (reqPreview) {
+      if (exam.levelId && exam.levelId !== reqPreview.levelId) return sendJSON(res, 403, { error: 'level' });
+    } else if (!isTeacher(u)) {
       const lid = u.levelId || '';
       if (!lid || (exam.levelId && exam.levelId !== lid)) return sendJSON(res, 403, { error: 'level' });
     }
@@ -1095,13 +1339,13 @@ async function api(req, res, url) {
       if (q.type === 'order-words') pools[q.id] = shuffleArr(q.words || []);
       if (q.type === 'order-sentences') pools[q.id] = shuffleArr(q.sentences || []);
     }
-    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools };
+    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, preview: !!reqPreview };
     db.attempts.push(at); saveDB();
     return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam, pools), serverNow: now() });
   }
   if (seg[1] === 'attempts' && seg[2] === 'mine' && method === 'GET') {
     sweepTimeouts();
-    return sendJSON(res, 200, db.attempts.filter(a => a.email === u.email).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
+    return sendJSON(res, 200, db.attempts.filter(a => a.email === u.email && (reqPreview || !a.preview)).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
   // Giao vien xoa han mot bai lam/ket qua (bien mat ca phia giao vien lan hoc vien).
   if (seg[1] === 'attempts' && seg[2] && !seg[3] && method === 'DELETE') {
@@ -1131,18 +1375,29 @@ async function api(req, res, url) {
   if (p === '/api/results' && method === 'GET') {
     if (!needTeacher(req, res)) return;
     sweepTimeouts();
-    return sendJSON(res, 200, [...db.attempts].sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
+    return sendJSON(res, 200, db.attempts.filter(a => !a.preview).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
   // ----- thong bao cho giao vien (hoc vien goi bi 403) -----
   if (p === '/api/notifications' && method === 'GET') {
     if (!needTeacher(req, res)) return;
-    const ns = db.notifications || [];
+    const ns = (db.notifications || []).filter(n => !n.forEmail);
     return sendJSON(res, 200, { notifications: ns, unreadCount: ns.filter(n => !n.read).length });
   }
   if (p === '/api/notifications/read' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     let changed = false;
-    for (const n of (db.notifications || [])) if (!n.read) { n.read = true; changed = true; }
+    for (const n of (db.notifications || [])) if (!n.read && !n.forEmail) { n.read = true; changed = true; }
+    if (changed) saveDB();
+    return sendJSON(res, 200, { ok: true, unreadCount: 0 });
+  }
+  // ----- thong bao cho HOC VIEN (giao vien cham xong bai cua minh) -----
+  if (p === '/api/my-notifications' && method === 'GET') {
+    const ns = (db.notifications || []).filter(n => n.forEmail === u.email);
+    return sendJSON(res, 200, { notifications: ns, unreadCount: ns.filter(n => !n.read).length });
+  }
+  if (p === '/api/my-notifications/read' && method === 'POST') {
+    let changed = false;
+    for (const n of (db.notifications || [])) if (!n.read && n.forEmail === u.email) { n.read = true; changed = true; }
     if (changed) saveDB();
     return sendJSON(res, 200, { ok: true, unreadCount: 0 });
   }
@@ -1155,7 +1410,23 @@ async function api(req, res, url) {
     if (!q) return sendJSON(res, 400, { error: 'no essay' });
     at.essayScores = at.essayScores || {};
     at.essayScores[b.qid] = Math.max(0, Math.min(Number(q.points) || 0, Number(b.earned) || 0));
-    gradeAttempt(at); saveDB();
+    const wasPending = !!at.pendingEssay;
+    gradeAttempt(at);
+    // Muc 8: vua cham xong cau tay CUOI CUNG (pendingEssay chuyen true -> false) thi
+    // tao MOT thong bao cho hoc vien chu bai. Cham lai/sua diem sau do khong tao nua.
+    // Bo qua attempt.preview (bai test trong xem thu cua giao vien).
+    if (wasPending && !at.pendingEssay && !at.preview) {
+      if (!Array.isArray(db.notifications)) db.notifications = [];
+      db.notifications.unshift({
+        id: uid(), at: now(), attemptId: at.id, examId: at.examId,
+        examTitle: exam ? exam.title : 'Đề đã xóa',
+        email: at.email, name: at.name || at.email, forEmail: at.email, kind: 'graded',
+        score: at.score, maxScore: at.maxScore, pendingEssay: false,
+        status: at.status, read: false
+      });
+      if (db.notifications.length > 100) db.notifications.length = 100;
+    }
+    saveDB();
     return sendJSON(res, 200, publicAttempt(at));
   }
 

@@ -200,6 +200,11 @@ a.file-row:active{transform:scale(.995)}
 .saved-note{font-size:13.5px;color:var(--teal);text-align:right;min-height:16px;font-weight:700}
 .score-big{font-size:40px;font-weight:800;color:var(--red-d);text-align:center;overflow-wrap:anywhere}
 .review-q{border-bottom:1px dashed var(--line);padding:11px 0}
+.review-q.hand-q{background:var(--gold-soft);border:1px solid #ecd28f;border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0}
+.hand-chip{display:inline-block;background:var(--gold);color:#5c430a;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:7px;vertical-align:2px;white-space:nowrap}
+.hero-level-sel{width:auto;max-width:100%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;font-size:14.5px;font-weight:700;cursor:pointer}
+.hero-level-sel:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
+.hero-level-sel option{color:var(--ink);background:#fff}
 .review-q .ok{color:#1d6b34;font-weight:700}.review-q .bad{color:var(--red);font-weight:700}.review-q .wait{color:#8a6d1f;font-weight:700}
 table.tb{width:100%;border-collapse:collapse;font-size:15.5px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
@@ -208,6 +213,8 @@ table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-
 .qedit .row{margin-bottom:8px}
 .qnum{flex:none;background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:8px 15px;font-size:15.5px;white-space:nowrap}
 .sum-pill{display:inline-block;background:var(--gold-soft);color:#8a6d1f;font-weight:800;border-radius:999px;padding:5px 14px;font-size:15px;white-space:nowrap;margin-left:8px;vertical-align:2px}
+.exam-info{margin:2px 0 4px;background:#f7f1e3;border:1px solid var(--gold);border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.6}
+.exam-desc{font-size:14.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
 .hidden{display:none!important}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2320;color:#fff;padding:11px 20px;border-radius:999px;font-size:15.5px;font-weight:600;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:var(--shadow-lg)}
@@ -229,6 +236,15 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   .ft-clock{font-size:17px}
   .ft-submit{padding:11px 15px;font-size:15px}
   main{padding:16px 12px 60px}
+}
+/* Dien thoai + may tinh bang (<=1024px): thanh tab bien thanh TASKBAR co dinh o DAY man hinh,
+   cac nut chia deu be ngang, khong cuon ngang; noi dung co dem day de khong bi che. */
+@media(max-width:1024px){
+  nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:45;border-bottom:none;border-top:1px solid var(--line);overflow-x:visible;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(124,31,26,.08);justify-content:space-between}
+  nav.tabs button{flex:1 1 0;min-width:0;padding:8px 3px;font-size:13px;white-space:normal;text-align:center;line-height:1.2}
+  main{padding-bottom:112px}
+  .ftimer{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }
 /* Popup dung chung trong trang (thay prompt/confirm cua trinh duyet) */
 .ui-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(43,20,12,.55);padding:18px}
@@ -258,7 +274,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .acct-level select{width:auto;min-height:48px;font-size:15.5px}
 @media (max-width:560px){.acct-ctrl{width:100%}.acct-level{flex:1}.acct-level select{flex:1}}
 .dl-card{margin-bottom:14px}
-.dl-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.dl-row{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.dl-row>div:first-child{flex:1 1 180px;min-width:0}
 .dl-title{font-size:17.5px;font-weight:800;color:var(--red-d)}
 .switch{flex:0 0 auto;width:64px;height:36px;border-radius:999px;border:1.5px solid var(--line);background:#e8ded2;position:relative;cursor:pointer;transition:background .15s;padding:0}
 .switch .knob{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .15s}
@@ -411,7 +428,7 @@ $('#ui-choice-replace').addEventListener('click', () => uiChoiceDone('replace'))
 $('#ui-choice-cancel').addEventListener('click', () => uiChoiceDone(null));
 $('#ui-choice').addEventListener('click', e => { if (e.target.id === 'ui-choice') uiChoiceDone(null); });
 async function api(path, opts) {
-  const r = await fetch(path, { credentials: 'same-origin', ...(opts || {}) });
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...(opts || {}) });
   if (r.status === 401) { location.reload(); throw new Error('login'); }
   const ct = r.headers.get('content-type') || '';
   const data = ct.includes('json') ? await r.json() : await r.text();
@@ -420,7 +437,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -506,6 +523,21 @@ async function saveMyLevel() {
     toast(lv ? ('Đã chọn ' + lv.title + ' — chúc bạn học tốt!') : 'Vào lớp học thôi!');
   } catch (e) { toast('Chưa lưu được: ' + e.message); }
 }
+/* Hoc vien tu doi cap do NGAY TREN BANNER: o chon pill canh nhan cap hien tai,
+   doi gia tri la ap dung ngay qua POST /api/me/level (khong can nut Luu rieng).
+   Dang xem thu: endpoint doi cap xem thu theo phien dang nhap. */
+async function changeMyLevel(levelId) {
+  if (!levelId || !S.me || levelId === S.me.levelId) return;
+  try {
+    await apiJSON('/api/me/level', 'POST', { levelId });
+    S.me.levelId = levelId;
+    if (S.preview) S.preview.levelId = levelId;
+    await loadData();
+    renderApp();
+    const lv = (S.allLevels || []).find(l => l.id === levelId);
+    toast('Đã đổi sang ' + (lv ? lv.title : 'cấp độ mới'));
+  } catch (e) { toast('Chưa đổi được cấp độ: ' + e.message); renderApp(); }
+}
 async function loadData() {
   const c = await api('/api/curriculum');
   S.levels = c.levels; S.lessons = c.lessons;
@@ -516,18 +548,18 @@ async function loadData() {
 }
 
 /* ---------- tu dong cap nhat (polling nhe qua /api/sync, KHONG bao gio reload trang) ---------- */
-// Moi 10 giay client hoi server xem rev du lieu co doi khong. Neu doi: cap nhat S.me
+// Moi 4 giay client hoi server xem rev du lieu co doi khong. Neu doi: cap nhat S.me
 // (cap do / quyen tai / vai tro ap dung ngay) + tai lai du lieu + ve lai view TAI CHO.
 // Dang o cac trang thai "do dang" (lam bai, soan bai/de/tai lieu, doc chi tiet bai/tai lieu,
 // xem lai ket qua, xem chi tiet ket qua) thi HOAN ap dung: ghi syncPending va ap dung ngay
 // khi nguoi dung dieu huong tiep (renderView kiem tra o dau ham). Luong nay dung fetch rieng,
 // khong qua api() (api() tu reload trang khi het phien dang nhap) -> khong reload trang.
-const SYNC_MS = 10000;
+const SYNC_MS = 4000;
 function syncBlocked() {
   return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.openLesson || S.openMaterial || S.reviewAttempt || S.resultDetail);
 }
 async function syncFetchJSON(path) {
-  const r = await fetch(path, { credentials: 'same-origin' });
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store' });
   if (r.status === 401) return null;
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
@@ -592,7 +624,13 @@ async function syncTick() {
     S.me = r.me;
     if ('preview' in r) { const pvWas = !!S.preview; S.preview = r.preview || null; if (pvWas !== !!S.preview) S.syncStructural = true; }
     S.downloadsLocked = r.downloadsLocked !== false;
-    if (typeof r.unreadCount === 'number') { S.notifUnread = r.unreadCount; updateNotifBadge(); }
+    if (typeof r.unreadCount === 'number') {
+      const prevUnread = S.notifUnread;
+      S.notifUnread = r.unreadCount; updateNotifBadge();
+      // Hoc vien (khong phai xem thu): so chua doc TANG = giao vien vua cham xong bai.
+      if (old.role !== 'teacher' && !S.preview && S.notifSeenInit && r.unreadCount > prevUnread) notifyGradedToast();
+      S.notifSeenInit = true;
+    }
     if (S.syncRev === null) { S.syncRev = r.rev; return; }
     const changed = r.rev !== S.syncRev;
     S.syncRev = r.rev;
@@ -625,7 +663,31 @@ function updateNotifBadge() {
 }
 function notifHTML(n) {
   const time = new Date(n.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
-  return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">${esc(n.name)}</div><div class="n2">${esc(n.examTitle)}</div><div class="n3"><span class="nstat ${esc(n.status)}">${esc(STATUS_VI[n.status] || n.status)}</span><span>Điểm: <b>${n.score}/${n.maxScore}</b>${n.pendingEssay ? ' (chưa gồm tự luận)' : ''}</span><span>${time}</span></div></div>`;
+  return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">${esc(n.name)}</div><div class="n2">${esc(n.examTitle)}</div><div class="n3"><span class="nstat ${esc(n.status)}">${esc(STATUS_VI[n.status] || n.status)}</span><span>Điểm: <b>${n.score}/${n.maxScore}</b>${n.pendingEssay ? ' (chưa gồm tự luận)' : ''}</span><span>${time}</span></div>${n.attemptId ? `<div style="margin-top:8px"><button class="btn small" type="button" onclick="gradeFromNotif('${n.attemptId}')">Chấm bài</button></div>` : ''}</div>`;
+}
+function stuNotifHTML(n) {
+  const time = new Date(n.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">Giáo viên đã chấm xong bài</div><div class="n2">${esc(n.examTitle)}</div><div class="n3"><span>Điểm: <b>${n.score}/${n.maxScore}</b></span><span>${time}</span></div>${n.attemptId ? `<div style="margin-top:8px"><button class="btn small" type="button" onclick="openStudentResult('${n.attemptId}')">Xem kết quả</button></div>` : ''}</div>`;
+}
+/* Bam "Xem ket qua" trong thong bao cua hoc vien: dong panel, sang muc ket qua cua
+   minh va mo thang chi tiet bai lam do. Bai da bi xoa thi bao than thien. */
+async function openStudentResult(attemptId) {
+  closeNotifs();
+  try { S.mine = await api('/api/attempts/mine'); } catch (e) {}
+  const at = (S.mine || []).find(a => a.id === attemptId);
+  if (!at) return toast('Bài làm này đã bị xóa, không xem được nữa.');
+  S.tab = 'kq'; S.reviewAttempt = at;
+  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'kq'));
+  renderView();
+}
+/* Hoc vien vua nhan thong bao cham bai moi (unread tang qua polling) -> toast bao lien. */
+async function notifyGradedToast() {
+  try {
+    const r = await syncFetchJSON('/api/my-notifications');
+    const n = r && (r.notifications || []).find(x => !x.read);
+    if (n) { toast('🔔 Giáo viên đã chấm xong bài "' + n.examTitle + '" — Điểm: ' + n.score + '/' + n.maxScore); return; }
+  } catch (e) {}
+  toast('🔔 Giáo viên đã chấm xong bài của bạn');
 }
 async function openNotifs() {
   const p = $('#notif-panel'); if (!p) return;
@@ -633,15 +695,27 @@ async function openNotifs() {
   const list = $('#notif-list');
   list.innerHTML = '<p class="mut" style="padding:6px 2px">Đang tải…</p>';
   try {
-    const r = await api('/api/notifications');
+    const isT = S.me && S.me.role === 'teacher';
+    const r = await api(isT ? '/api/notifications' : '/api/my-notifications');
     const ns = r.notifications || [];
-    list.innerHTML = ns.length ? ns.map(notifHTML).join('') : '<div class="notice">Chưa có thông báo nào.</div>';
+    list.innerHTML = ns.length ? ns.map(isT ? notifHTML : stuNotifHTML).join('') : '<div class="notice">Chưa có thông báo nào.</div>';
     // Mo xem = danh dau da doc het -> huy hieu bien mat.
-    await apiJSON('/api/notifications/read', 'POST', {});
+    await apiJSON(isT ? '/api/notifications/read' : '/api/my-notifications/read', 'POST', {});
     S.notifUnread = 0; updateNotifBadge();
   } catch (e) { list.innerHTML = '<p class="mut" style="padding:6px 2px">Không tải được thông báo.</p>'; }
 }
 function closeNotifs() { const p = $('#notif-panel'); if (p) p.classList.remove('open'); }
+/* Bam "Cham bai" trong thong bao: dong panel, sang muc Ket qua va mo thang chi tiet
+   dung bai lam do. Bai da bi xoa thi bao than thien. */
+async function gradeFromNotif(attemptId) {
+  closeNotifs();
+  try { S.results = await api('/api/results'); } catch (e) {}
+  const at = (S.results || []).find(a => a.id === attemptId);
+  if (!at) return toast('Bài làm này đã bị xóa, không mở được nữa.');
+  S.tab = 'ketqua'; S.resultDetail = attemptId;
+  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'ketqua'));
+  renderView();
+}
 $('#notif-panel').addEventListener('click', e => { if (e.target.id === 'notif-panel') closeNotifs(); });
 function renderLogin() {
   $('#root').innerHTML = `
@@ -668,13 +742,13 @@ function renderApp() {
   const t = S.me.role === 'teacher';
   document.body.classList.toggle('has-pvbar', !!S.preview);
   const pvLv = S.preview ? ((S.allLevels || []).find(l => l.id === S.preview.levelId) || (S.levels || []).find(l => l.id === S.preview.levelId)) : null;
-  const pvBar = S.preview ? `<div class="preview-bar"><span>👀 Đang xem như học viên${pvLv ? ' — ' + esc(pvLv.title) : ''}</span><button type="button" onclick="exitPreview()">Thoát xem thử</button></div>` : '';
+  const pvBar = S.preview ? `<div class="preview-bar"><span>👀 Đang xem như học viên${pvLv ? ' — ' + esc(pvLv.title) : ''} · thao tác như học viên thật</span><button type="button" onclick="exitPreview()">Thoát xem thử</button></div>` : '';
   const tabs = t
     ? [['giaotrinh', '📚 Giáo trình'], ['de', '📝 Đề kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['ketqua', '📊 Kết quả'], ['taikhoan', '👥 Tài khoản']]
     : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['kq', '📊 Kết quả của tôi']];
   $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${t ? '<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo học viên nộp bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <nav class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${v}</button>`).join('')}</nav>
   <main id="view"></main>`;
@@ -727,7 +801,7 @@ function viewLessons(v) {
   if (S.openLesson) return viewLessonDetail(v, S.openLesson);
   const isT = S.me && S.me.role === 'teacher';
   const lvlT = !isT ? myLevelTitle() : '';
-  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in">${isT ? '<div class="hero-sub">Chào mừng bạn đến với lớp học</div>' : ''}<h2>Xin chào, ${esc(myLabel())} 👋</h2>${isT ? '<p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p>' : ''}<div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}</div></div></div>`;
+  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in">${isT ? '<div class="hero-sub">Chào mừng bạn đến với lớp học</div>' : ''}<h2>Xin chào, ${esc(myLabel())} 👋</h2>${isT ? '<p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p>' : ''}<div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}${!isT ? `<select id="hero-level" class="hero-level-sel" aria-label="Đổi cấp độ" onchange="changeMyLevel(this.value)">${gateLevelOptions(S.me.levelId || '')}</select>` : ''}</div></div></div>`;
   // Hoc vien chua duoc xep cap: chi hien banner + thong bao, khong co bai hoc nao.
   if (!isT && !(S.me && S.me.levelId)) { v.innerHTML = banner + NO_LEVEL_NOTICE; return; }
   v.innerHTML = banner + (S.levels.map(lv => {
@@ -786,11 +860,10 @@ function viewExams(v) {
     return `<div class="card exam-card"><h3>${esc(e.title)}</h3>
       <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${e.questions.length} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
       ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
-      ${S.preview ? `<div style="margin-top:12px"><button class="btn big-btn" disabled style="opacity:.55;cursor:not-allowed">Vào làm bài</button><p class="mut" style="margin-top:6px">Đang xem thử — chỉ xem, không làm bài được.</p></div>` : `<div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div>`}</div>`;
+      <div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
   }).join('') || '<div class="notice">Chưa có đề kiểm tra.</div>';
 }
 async function startExam(examId) {
-  if (S.preview) return toast('Đang xem thử — chỉ xem, không làm bài được');
   const e = S.exams.find(x => x.id === examId);
   if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
   try {
@@ -1048,7 +1121,7 @@ function viewReview(v, at) {
     ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
       if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, false)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`;
       if (q.type === 'reading') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${readingReviewHTML(q, r, false)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`;
-      return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+      const isHand = HAND_TYPES_C.includes(q.type); return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
   </div>`;
 }
 function givenTextOf(q, given) {
@@ -1075,13 +1148,13 @@ function openReview(id) { S.reviewAttempt = S.mine.find(a => a.id === id); rende
 function viewCurriculumAdmin(v) {
   if (S.editLesson !== undefined && S.editLesson !== null) return viewLessonEditor(v);
   v.innerHTML = `
-  <div class="row"><input id="new-level" placeholder="Tên cấp độ mới, vd: Cấp 2 — Cơ bản"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button></div>
+  <div class="row"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button></div>
   ${S.levels.map(lv => `<div class="level-title">${esc(lv.title)}</div>
     ${S.lessons.filter(l => l.levelId === lv.id).map(l => `<div class="file-row"><span class="nm">${esc(l.title)} ${l.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'}</span><button class="btn small ghost" onclick="editLesson('${l.id}')">Sửa</button><button class="btn small ghost" onclick="delLesson('${l.id}')">Xóa</button></div>`).join('')}
     <button class="btn small teal" onclick="newLesson('${lv.id}')">+ Thêm bài học</button>
     <button class="btn small ghost" onclick="delLevel('${lv.id}')">Xóa cấp độ</button>`).join('')}`;
 }
-async function addLevel() { const t = $('#new-level').value.trim(); if (!t) return toast('Nhập tên cấp độ'); await apiJSON('/api/levels', 'POST', { title: t }); await loadData(); renderView(); }
+async function addLevel() { const t = await uiPrompt('Thêm cấp độ mới', ''); if (t === null) return; const title = String(t).trim(); if (!title) return toast('Nhập tên cấp độ'); await apiJSON('/api/levels', 'POST', { title }); await loadData(); renderView(); toast('Đã thêm cấp độ "' + title + '"'); }
 async function delLevel(id) { if (!(await uiConfirm('Xóa cấp độ', 'Xóa cấp độ này? Các bài học thuộc cấp độ sẽ không còn nhóm.', 'Xóa', true))) return; await api('/api/levels/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order: 99, published: true, intro: '', vocab: [], dialogue: [], files: [] }; renderView(); }
 function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); renderView(); }
@@ -1142,12 +1215,13 @@ async function delFile(fid) { if (!(await uiConfirm('Xóa file', 'Xóa file này
 
 
 /* ---------- giao vien: de kiem tra ---------- */
+function fmtDate(ts) { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
 function viewExamAdmin(v) {
   if (S.editExam !== undefined && S.editExam !== null) return viewExamEditor(v);
   v.innerHTML = `<button class="btn" onclick="newExam()">+ Tạo đề mới</button><div style="height:12px"></div>` +
-    S.exams.map(e => `<div class="file-row"><span class="nm">${esc(e.title)} ${e.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'}<br><span class="mut">⏱ ${e.minutes} phút • ${e.questions.length} câu • ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></span><button class="btn small ghost" onclick="editExam('${e.id}')">Sửa</button><button class="btn small ghost" onclick="delExam('${e.id}')">Xóa</button></div>`).join('');
+    S.exams.map(e => { const lv = S.levels.find(x => x.id === e.levelId); const lvName = lv ? lv.title : 'Đề chung'; return `<div class="file-row"><span class="nm">${esc(e.title)} ${e.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'} <span class="pill">${esc(lvName)}</span>${e.description ? `<br><span class="exam-desc">${esc(e.description)}</span>` : ''}<br><span class="mut">⏱ ${e.minutes} phút • ${e.questions.length} câu • ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm${e.createdAt ? ' • Tạo: ' + fmtDate(e.createdAt) : ''} • Đã làm: ${e.attemptCount || 0} lượt</span>${e.pendingCount ? ' <span class="pill red">Chờ chấm: ' + e.pendingCount + '</span>' : ''}</span><button class="btn small ghost" onclick="editExam('${e.id}')">Sửa</button><button class="btn small ghost" onclick="delExam('${e.id}')">Xóa</button></div>`; }).join('');
 }
-function newExam() { S.editExam = { id: '', title: '', minutes: 10, levelId: '', published: true, questions: [] }; renderView(); }
+function newExam() { S.editExam = { id: '', title: '', minutes: 10, levelId: '', published: true, description: '', questions: [] }; renderView(); }
 function editExam(id) { S.editExam = JSON.parse(JSON.stringify(S.exams.find(e => e.id === id))); renderView(); }
 async function delExam(id) { if (!(await uiConfirm('Xóa đề kiểm tra', 'Xóa đề này?', 'Xóa', true))) return; await api('/api/exams/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 function viewExamEditor(v) {
@@ -1158,9 +1232,9 @@ function viewExamEditor(v) {
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
     <input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">
-    ${q.type === 'mc' ? `<div style="margin-top:8px">${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-opt="${oi}" value="${esc((q.options || [])[oi] || '')}" placeholder="Đáp án ${oi + 1}"></div>`).join('')}<p class="mut">Chọn nút tròn ở đáp án đúng.</p></div>` : ''}
+    ${q.type === 'mc' ? `<div style="margin-top:8px">${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-opt="${oi}" value="${esc((q.options || [])[oi] || '')}" placeholder="Đáp án ${oi + 1}"></div>`).join('')}<p class="mut">Chọn nút tròn ở đáp án đúng.</p></div>` : ''}
     ${q.type === 'tf' ? `<div class="row" style="margin-top:8px"><span class="mut">Đáp án đúng:</span><select data-q="answer" style="flex:1"><option value="true" ${q.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${q.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>` : ''}
-    ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
+    ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
     ${q.type === 'order-words' ? `<input data-q="sentence" value="${esc((q.words || []).join(' '))}" placeholder="Câu đúng — các từ cách nhau bằng dấu cách, vd: 我 是 学生" style="margin-top:8px"><p class="mut" style="margin-top:4px">Nhập câu đúng với các từ cách nhau bằng <b>dấu cách</b> (hoặc dấu /). Khi làm bài, các từ sẽ bị xáo trộn thành thẻ cho học viên chạm xếp lại. Ô "Nội dung câu hỏi" phía trên là lời dẫn, vd: "Sắp xếp thành câu hoàn chỉnh".</p>` : ''}
     ${q.type === 'order-sentences' ? `<textarea data-q="sentences" placeholder="Mỗi dòng một câu, theo đúng thứ tự đoạn văn" style="margin-top:8px">${esc((q.sentences || []).join('\n'))}</textarea><p class="mut" style="margin-top:4px">Mỗi dòng là một câu, nhập theo đúng thứ tự của đoạn văn. Khi làm bài, các câu sẽ bị xáo trộn cho học viên xếp lại.</p>` : ''}
     ${q.type === 'listen-picture' ? `<div style="margin-top:8px">
@@ -1199,8 +1273,10 @@ function viewExamEditor(v) {
   <div class="card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
     <label class="lb">Tên đề</label><input id="ee-title" value="${esc(e.title)}">
     <div class="row"><span style="flex:1"><label class="lb">Thời gian (phút)</label><input id="ee-min" type="number" min="1" value="${e.minutes}"></span>
-    <span style="flex:1"><label class="lb">Thuộc cấp độ</label><select id="ee-level"><option value="">—</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === e.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></span></div>
+    <span style="flex:1"><label class="lb">Thuộc cấp độ</label><select id="ee-level" onchange="updateExamSum()"><option value="">—</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === e.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></span></div>
     <label class="lb"><input type="checkbox" id="ee-pub" style="width:auto" ${e.published ? 'checked' : ''}> Xuất bản cho học viên</label>
+    <label class="lb">Mô tả đề (không bắt buộc)</label><textarea id="ee-desc" maxlength="300" placeholder="vd: Đề cuối kỳ, nhập từ file HSK1…" style="min-height:54px">${esc(e.description || '')}</textarea>
+    <div class="exam-info" id="ee-info"></div>
     <label class="lb">Câu hỏi<span class="sum-pill" id="ee-sum"></span></label><div id="ee-qs">${e.questions.map(qrow).join('')}</div>
     <div class="row">
       <button class="btn small ghost" onclick="addQ()">+ Thêm câu</button>
@@ -1233,13 +1309,13 @@ Câu 4: [Tự luận] Viết 2–3 câu tự giới thiệu bản thân.</pre>
 }
 function collectExam() {
   const e = S.editExam;
-  e.title = $('#ee-title').value; e.minutes = Number($('#ee-min').value) || 10; e.levelId = $('#ee-level').value; e.published = $('#ee-pub').checked;
+  e.title = $('#ee-title').value; e.minutes = Number($('#ee-min').value) || 10; e.levelId = $('#ee-level').value; e.published = $('#ee-pub').checked; const descEl = $('#ee-desc'); e.description = descEl ? descEl.value : (e.description || '');
   e.questions = $$('#ee-qs .qedit').map((box, i) => {
     const old = e.questions[i] || {};
     const type = $('[data-q="type"]', box).value;
     const q = { id: old.id || ('q' + Math.random().toString(36).slice(2, 9)), type, text: $('[data-q="text"]', box).value, points: Number($('[data-q="points"]', box).value) || 0, options: [], answer: '', words: old.words || [], sentences: old.sentences || [], images: old.images || [], audioStored: old.audioStored || '', audioText: '', givenWords: '', pool: old.pool || [], items: old.items || [], passage: old.passage || '', fileStored: old.fileStored || '', fileName: old.fileName || '', fileKind: old.fileKind || '', subs: old.subs || [] };
     const gv = sel => { const el = $(sel, box); return el ? el.value : ''; };
-    if (type === 'mc') { q.options = $$('[data-opt]', box).map(inp => inp.value); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : '0'; }
+    if (type === 'mc') { q.options = $$('[data-opt]', box).map(inp => inp.value); while (q.options.length > 2 && !q.options[q.options.length - 1].trim()) q.options.pop(); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : ''; if (q.answer !== '' && Number(q.answer) >= q.options.length) q.answer = ''; }
     if (type === 'tf') q.answer = gv('[data-q="answer"]') || 'true';
     if (type === 'fill') q.answer = gv('[data-q="answer"]');
     if (type === 'order-words') { const sv = gv('[data-q="sentence"]'); if (sv) q.words = sv.split(/[\s\/]+/).map(s => s.trim()).filter(Boolean); q.answer = JSON.stringify(q.words); }
@@ -1358,13 +1434,26 @@ function updateExamSum() {
   const el = document.getElementById('ee-sum'); if (!el) return;
   const boxes = $$('#ee-qs .qedit');
   let pts = 0;
-  boxes.forEach(box => {
+  const byType = {};
+  let missing = 0;
+  boxes.forEach((box, i) => {
     const type = ($('[data-q="type"]', box) || {}).value;
+    if (type) byType[type] = (byType[type] || 0) + 1;
     if (type === 'match') { $$('[data-mi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'reading') { $$('[data-rs-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else { const p = $('[data-q="points"]', box); pts += p ? (Number(p.value) || 0) : 0; }
+    if (type === 'mc') { if (!$(`input[name="correct-${i}"]:checked`, box)) missing++; }
+    else if (type === 'fill') { const a = $('[data-q="answer"]', box); if (!a || !a.value.split('|').some(s => s.trim())) missing++; }
   });
-  el.textContent = boxes.length + ' câu · Tổng ' + (Math.round(pts * 100) / 100) + ' điểm';
+  const total = Math.round(pts * 100) / 100;
+  el.textContent = boxes.length + ' câu · Tổng ' + total + ' điểm';
+  const info = document.getElementById('ee-info');
+  if (info) {
+    const lvSel = document.getElementById('ee-level');
+    const lvName = lvSel ? (lvSel.value ? lvSel.options[lvSel.selectedIndex].textContent : 'Đề chung') : '';
+    const parts = Object.keys(byType).map(t => (QTYPE_LABEL[t] || t) + ' ×' + byType[t]).join(' · ');
+    info.innerHTML = '<b>Tổng: ' + boxes.length + ' câu · ' + total + ' điểm</b>' + (lvName ? ' <span class="pill">' + esc(lvName) + '</span>' : '') + (parts ? '<br><span class="mut">' + esc(parts) + '</span>' : '') + (missing ? '<br><span class="pill red">⚠ ' + missing + ' câu chưa có đáp án</span>' : '');
+  }
 }
 function addQ() { collectExam(); S.editExam.questions.push({ type: 'mc', text: '', points: 1, options: ['', '', '', ''], answer: '0' }); renderView(); }
 function delQ(i) { collectExam(); S.editExam.questions.splice(i, 1); renderView(); }
@@ -1372,7 +1461,7 @@ function chgQType(i, type) { collectExam(); const q = S.editExam.questions[i]; q
 async function saveExam() {
   collectExam();
   const e = S.editExam;
-  const body = { title: e.title, minutes: e.minutes, levelId: e.levelId, published: e.published, questions: e.questions };
+  const body = { title: e.title, minutes: e.minutes, levelId: e.levelId, published: e.published, description: e.description || '', questions: e.questions };
   if (e.id) await apiJSON('/api/exams/' + e.id, 'PUT', body); else await apiJSON('/api/exams', 'POST', body);
   await loadData(); S.editExam = null; toast('Đã lưu đề'); renderView();
 }
@@ -1457,7 +1546,7 @@ function viewMaterials(v) {
   v.innerHTML = `
   ${t ? catManagerHTML() : ''}
   <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
-  <select id="mat-level-sel" onchange="S.matLevelId=this.value;renderView()">${lvList.map(lv => `<option value="${lv.id}" ${lv.id === S.matLevelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
+  <div class="chips">${lvList.map(lv => `<button type="button" class="chip ${lv.id === S.matLevelId ? 'picked' : ''}" onclick="S.matLevelId='${lv.id}';renderView()">${esc(lv.title)}</button>`).join('')}</div>
   ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">Tải tài liệu lên</button></div>` : ''}
   <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
 }
@@ -1547,8 +1636,8 @@ function viewResultDetail(v, at) {
   v.innerHTML = `<button class="btn small ghost" onclick="S.resultDetail=null;renderView()">‹ Quay lại</button>
   <div class="card" style="margin-top:12px"><h3>${esc(at.name)} — ${esc(exam ? exam.title : '')}</h3>
   <p class="mut">${esc(at.email)} • Trạng thái: ${esc(STATUS_VI[at.status] || at.status)} • Điểm hiện tại: <b>${at.score}/${at.maxScore}</b>${at.pendingEssay ? ' (chưa gồm các câu chấm tay)' : ''}</p>
-  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; if (q.type === 'match') return `<div class="review-q"><div><b>${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; if (q.type === 'reading') return `<div class="review-q"><div><b>${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${readingReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; return `<div class="review-q"><div><b>${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
-  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; return `<div class="review-q"><div><b>${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}</div>${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
+  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; if (q.type === 'reading') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${readingReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
 }
 async function delAttempt(id) {
@@ -1571,8 +1660,8 @@ async function viewUsersAdmin(v) {
   const openCount = students.filter(x => x.canDownload === true).length;
   const allOpen = students.length > 0 && openCount === students.length;
   const dlStatus = students.length === 0 ? 'Chưa có học viên nào' : ('Đang mở cho ' + openCount + '/' + students.length + ' học viên' + (openCount === 0 ? ' — đang khóa tất cả' : ''));
-  v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Quyền tải file của học viên</div><div class="mut">${dlStatus}. Công tắc này mở/khóa cho TẤT CẢ học viên cùng lúc; muốn mở cho riêng ai thì dùng công tắc "Tải file" trong thẻ của học viên đó.</div></div><button type="button" class="switch ${allOpen ? 'on' : ''}" role="switch" aria-checked="${allOpen}" aria-label="Mở tải file cho tất cả học viên" onclick="toggleDownloadsLock()"><span class="knob"></span></button></div></div>
-  <div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Xem thử như học viên</div><div class="mut">Kiểm tra trang đúng như học viên của cấp đã chọn nhìn thấy: bài học và đề kiểm tra theo cấp, tài liệu tham khảo mọi cấp. Chế độ xem thử chỉ để xem — không làm bài, không sửa được gì, và vai trò giáo viên của bạn không hề thay đổi.</div></div><div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap"><select id="pv-level" style="width:auto;min-width:130px">${S.levels.map(lv => `<option value="${lv.id}">${esc(lv.title)}</option>`).join('')}</select><button type="button" class="btn" onclick="enterPreview()">Xem thử</button></div></div></div>
+  v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Quyền tải file của học viên</div></div><button type="button" class="switch ${allOpen ? 'on' : ''}" role="switch" aria-checked="${allOpen}" aria-label="Mở tải file cho tất cả học viên" onclick="toggleDownloadsLock()"><span class="knob"></span></button></div></div>
+  <div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Xem thử như học viên</div></div><div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap"><select id="pv-level" style="width:auto;min-width:130px">${S.levels.map(lv => `<option value="${lv.id}">${esc(lv.title)}</option>`).join('')}</select><button type="button" class="btn" onclick="enterPreview()">Xem thử</button></div></div></div>
   <div class="acct-list">
   ${S.users.map(x => {
     const disp = x.displayName || x.name || '';
