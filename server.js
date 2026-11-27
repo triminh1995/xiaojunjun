@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const PORT = process.env.PORT || 3000;
 const BASE_URL = (process.env.BASE_URL || '').replace(/\/+$/, '');
@@ -425,6 +426,391 @@ function serveFile(req, res, file) {
   fs.createReadStream(file).pipe(res);
 }
 
+// ---------- Nhap de kiem tra tu file (.txt / .docx / .pdf) ----------
+// Giao vien tai file de co san len; server trich van ban + phan tich theo QUY UOC MAU
+// (xem public/mau-de-thi.txt) roi tra ve BAN NHAP cau hoi dung cau truc noi bo de client
+// dien vao trinh soan. Giao vien xem lai/sua roi moi bam Luu — server KHONG tu luu de.
+// Chi dung module co san cua Node (zlib), khong them thu vien ngoai.
+const PDF_NO_TEXT_MSG = 'File PDF này không có lớp chữ để đọc (có thể là bản scan/ảnh chụp). Hãy mở file bằng Word hoặc Google Docs rồi lưu lại thành .docx, hoặc dùng file .txt theo mẫu.';
+const DOCX_BAD_MSG = 'File .docx bị hỏng hoặc không đúng định dạng Word. Hãy mở file bằng Word hoặc Google Docs rồi lưu lại thành .docx.';
+
+// Doc zip toi thieu: doc central directory, tra Map(ten file -> Buffer da giai nen).
+function zipEntries(buf) {
+  if (buf.length < 22 || buf.readUInt32LE(0) !== 0x04034b50) throw new Error('zip');
+  let eocd = -1;
+  const minPos = Math.max(0, buf.length - 22 - 65536);
+  for (let i = buf.length - 22; i >= minPos; i--) { if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('zip');
+  const count = buf.readUInt16LE(eocd + 10);
+  let off = buf.readUInt32LE(eocd + 16);
+  const out = new Map();
+  for (let n = 0; n < count; n++) {
+    if (off + 46 > buf.length || buf.readUInt32LE(off) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(off + 10);
+    const csize = buf.readUInt32LE(off + 20);
+    const nameLen = buf.readUInt16LE(off + 28);
+    const extraLen = buf.readUInt16LE(off + 30);
+    const commentLen = buf.readUInt16LE(off + 32);
+    const localOff = buf.readUInt32LE(off + 42);
+    const name = buf.toString('utf8', off + 46, off + 46 + nameLen);
+    if (localOff + 30 <= buf.length && buf.readUInt32LE(localOff) === 0x04034b50) {
+      const lnLen = buf.readUInt16LE(localOff + 26);
+      const leLen = buf.readUInt16LE(localOff + 28);
+      const dataStart = localOff + 30 + lnLen + leLen;
+      const raw = buf.slice(dataStart, dataStart + csize);
+      try { if (method === 0) out.set(name, Buffer.from(raw)); else if (method === 8) out.set(name, zlib.inflateRawSync(raw)); } catch (e) {}
+    }
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+function xmlUnescape(s) {
+  return s.replace(/&#x([0-9a-fA-F]+);/g, (_, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch (e) { return ''; } })
+    .replace(/&#(\d+);/g, (_, d) => { try { return String.fromCodePoint(parseInt(d, 10)); } catch (e) { return ''; } })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+// .docx -> van ban tho: moi doan w:p la mot dong, w:t la chu, w:tab la khoang, w:br la ngat dong.
+function docxToText(buf) {
+  const entries = zipEntries(buf);
+  const doc = entries.get('word/document.xml');
+  if (!doc) throw new Error('docx');
+  const xml = doc.toString('utf8')
+    .replace(/<w:tab\b[^>]*\/>/g, '\t')
+    .replace(/<w:br\b[^>]*\/>/g, '\n')
+    .replace(/<\/w:p>/g, '\n')
+    .replace(/<[^>]+>/g, '');
+  return xmlUnescape(xml);
+}
+
+// ----- Trich van ban PDF (best-effort): giai nen stream FlateDecode, doc bang ma
+// ToUnicode (CMap) de lay dung chu tieng Viet, doc cac toan tu Tj/TJ theo thu tu trang.
+function pdfInflate(data) { try { return zlib.inflateSync(data); } catch (e) { try { return zlib.inflateRawSync(data); } catch (e2) { return null; } } }
+function pdfParseObjects(buf) {
+  const s = buf.toString('latin1');
+  const objs = new Map();
+  const re = /(\d+)\s+(\d+)\s+obj\b/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const num = parseInt(m[1], 10);
+    const start = m.index + m[0].length;
+    let end = s.indexOf('endobj', start);
+    if (end < 0) end = s.length;
+    const body = s.slice(start, end);
+    let dict = body, stream = null;
+    const sm = body.match(/stream(\r\n|\n|\r)/);
+    if (sm) {
+      const dStart = sm.index + sm[0].length;
+      const dEnd = body.indexOf('endstream', dStart);
+      if (dEnd >= 0) {
+        let raw = body.slice(dStart, dEnd);
+        if (raw.endsWith('\r\n')) raw = raw.slice(0, -2); else if (raw.endsWith('\n') || raw.endsWith('\r')) raw = raw.slice(0, -1);
+        stream = Buffer.from(raw, 'latin1');
+        dict = body.slice(0, sm.index);
+      }
+    }
+    objs.set(num, { dict, stream });
+  }
+  return objs;
+}
+function pdfStreamData(o) {
+  if (!o || !o.stream) return null;
+  if (/FlateDecode/.test(o.dict)) return pdfInflate(o.stream);
+  if (/\/Filter\b/.test(o.dict)) return null; // bo loc khac (anh DCT...) khong doc
+  return o.stream;
+}
+function pdfHexToStr(h) { let out = ''; for (let i = 0; i + 4 <= h.length; i += 4) out += String.fromCharCode(parseInt(h.substr(i, 4), 16)); return out; }
+function pdfParseCMap(text) {
+  const map = new Map();
+  for (const block of text.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
+    for (const pr of block[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g))
+      map.set(pr[1].toUpperCase(), pdfHexToStr(pr[2].toUpperCase()));
+  for (const block of text.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+    // Dang mang: <lo> <hi> [<d1> <d2> ...]
+    for (const r of block[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([^\]]*)\]/g)) {
+      const lo = parseInt(r[1], 16), w = r[1].length;
+      [...r[3].matchAll(/<([0-9A-Fa-f]+)>/g)].forEach((d, i) => map.set((lo + i).toString(16).toUpperCase().padStart(w, '0'), pdfHexToStr(d[1].toUpperCase())));
+    }
+    // Dang khoang lien tiep: <lo> <hi> <dstBatDau> (bo cac dong dang mang truoc khi quet)
+    const noArr = block[1].replace(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[[^\]]*\]/g, '');
+    for (const r of noArr.matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) {
+      const lo = parseInt(r[1], 16), hi = parseInt(r[2], 16), w = r[1].length;
+      if (hi < lo || hi - lo > 8192) continue;
+      const dst0 = parseInt(r[3], 16);
+      for (let c = lo; c <= hi; c++) map.set(c.toString(16).toUpperCase().padStart(w, '0'), String.fromCharCode(dst0 + (c - lo)));
+    }
+  }
+  return map;
+}
+function pdfCmapInfo(map) {
+  const cnt = {}; let best = 4, bn = 0;
+  for (const k of map.keys()) { cnt[k.length] = (cnt[k.length] || 0) + 1; if (cnt[k.length] > bn) { bn = cnt[k.length]; best = k.length; } }
+  return { map, keyLen: best };
+}
+function pdfLiteralBytes(raw) {
+  const b = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '\\' && i + 1 < raw.length) {
+      const nx = raw[++i];
+      if (nx === 'n') b.push(10);
+      else if (nx === 'r') b.push(13);
+      else if (nx === 't') b.push(9);
+      else if (nx === 'b') b.push(8);
+      else if (nx === 'f') b.push(12);
+      else if (nx === '(' || nx === ')' || nx === '\\') b.push(nx.charCodeAt(0));
+      else if (nx >= '0' && nx <= '7') { let oct = nx; while (i + 1 < raw.length && oct.length < 3 && raw[i + 1] >= '0' && raw[i + 1] <= '7') oct += raw[++i]; b.push(parseInt(oct, 8) & 0xff); }
+      else if (nx === '\n') { /* noi dong */ }
+      else if (nx === '\r') { if (raw[i + 1] === '\n') i++; }
+      else b.push(nx.charCodeAt(0) & 0xff);
+    } else b.push(ch.charCodeAt(0) & 0xff);
+  }
+  return Buffer.from(b);
+}
+function pdfDecodeBytes(bytes, cmapInfo) {
+  if (cmapInfo && cmapInfo.map.size) {
+    const { map, keyLen } = cmapInfo;
+    const step = Math.max(1, Math.round(keyLen / 2));
+    let out = ''; let i = 0;
+    while (i < bytes.length) {
+      let done = false;
+      for (const len of (step === 2 ? [2, 1] : [1, 2])) {
+        if (i + len > bytes.length) continue;
+        const h = bytes.slice(i, i + len).toString('hex').toUpperCase();
+        if (map.has(h)) { out += map.get(h); i += len; done = true; break; }
+      }
+      if (!done) i += step;
+    }
+    return out;
+  }
+  return bytes.toString('latin1');
+}
+// Dien giai mot content stream: theo doi font hien tai (Tf), trich chuoi cua Tj/TJ/'/",
+// chen ngat dong khi T*, Td/TD co ty != 0, hoac Tm doi toa do y.
+function pdfContentText(content, fontFor) {
+  let out = '';
+  let curCmap = null;
+  let lastY = null;
+  const stack = [];
+  const pushLine = () => { if (out && !out.endsWith('\n')) out += '\n'; };
+  const emitTok = t => {
+    if (!t || t.str === undefined) return;
+    if (t.hex) { const h = t.str.length % 2 ? t.str + '0' : t.str; out += pdfDecodeBytes(Buffer.from(h, 'hex'), curCmap); }
+    else out += pdfDecodeBytes(pdfLiteralBytes(t.str), curCmap);
+  };
+  let i = 0; const n = content.length;
+  while (i < n) {
+    const c = content[i];
+    if (c === '%') { while (i < n && content[i] !== '\n' && content[i] !== '\r') i++; continue; }
+    if (c === '(') {
+      let depth = 1, j = i + 1, str = '';
+      while (j < n && depth > 0) {
+        const ch = content[j];
+        if (ch === '\\') { str += ch + (content[j + 1] || ''); j += 2; continue; }
+        if (ch === '(') { depth++; str += ch; j++; continue; }
+        if (ch === ')') { depth--; j++; if (depth === 0) break; str += ch; continue; }
+        str += ch; j++;
+      }
+      stack.push({ str, hex: false }); i = j; continue;
+    }
+    if (c === '<' && content[i + 1] !== '<') {
+      let j = content.indexOf('>', i + 1); if (j < 0) j = n;
+      stack.push({ str: content.slice(i + 1, j).replace(/\s+/g, ''), hex: true }); i = Math.min(j + 1, n); continue;
+    }
+    if (c === '<') { i += 2; continue; }
+    if (c === '>') { i += (content[i + 1] === '>' ? 2 : 1); continue; }
+    if (c === '[') { stack.push({ arrStart: true }); i++; continue; }
+    if (c === ']') { const arr = []; while (stack.length && !stack[stack.length - 1].arrStart) arr.unshift(stack.pop()); if (stack.length) stack.pop(); stack.push({ arr }); i++; continue; }
+    if (c === '/') { let j = i + 1; while (j < n && !/[\s<>\[\]()\/%]/.test(content[j])) j++; stack.push({ name: content.slice(i + 1, j) }); i = j; continue; }
+    if (/\s/.test(c)) { i++; continue; }
+    let j = i; while (j < n && !/[\s<>\[\]()\/%]/.test(content[j])) j++;
+    if (j === i) { i++; continue; }
+    const tok = content.slice(i, j); i = j;
+    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(tok)) { stack.push({ num: parseFloat(tok) }); continue; }
+    if (tok === 'Tf') { stack.pop(); const f = stack.pop(); if (f && f.name) { const cm = fontFor(f.name); if (cm !== undefined) curCmap = cm; } }
+    else if (tok === 'Tj') { const s = stack.pop(); emitTok(s); stack.length = 0; }
+    else if (tok === 'TJ') { const a = stack.pop(); if (a && a.arr) for (const el of a.arr) emitTok(el); stack.length = 0; }
+    else if (tok === "'") { const s = stack.pop(); pushLine(); emitTok(s); stack.length = 0; }
+    else if (tok === '"') { const s = stack.pop(); stack.pop(); stack.pop(); pushLine(); emitTok(s); stack.length = 0; }
+    else if (tok === 'T*') { pushLine(); stack.length = 0; }
+    else if (tok === 'Td' || tok === 'TD') { const ty = stack.pop(); stack.pop(); if (ty && ty.num) pushLine(); stack.length = 0; }
+    else if (tok === 'Tm') { const fy = stack.pop(); stack.pop(); stack.pop(); stack.pop(); stack.pop(); stack.pop(); const y = fy && fy.num; if (y != null) { if (lastY != null && Math.abs(y - lastY) > 1) pushLine(); lastY = y; } stack.length = 0; }
+    else stack.length = 0;
+  }
+  return out;
+}
+function pdfPageOrder(objs) {
+  const isPage = d => /\/Type\s*\/Page(?![a-zA-Z])/.test(d);
+  let root = null;
+  for (const [, o] of objs) if (/\/Type\s*\/Catalog/.test(o.dict)) { const m = o.dict.match(/\/Pages\s+(\d+)\s+\d+\s+R/); if (m) { root = parseInt(m[1], 10); break; } }
+  const pages = [];
+  const walk = num => {
+    const o = objs.get(num); if (!o) return;
+    if (isPage(o.dict)) { pages.push(num); return; }
+    const kids = o.dict.match(/\/Kids\s*\[([^\]]*)\]/);
+    if (kids) for (const r of kids[1].matchAll(/(\d+)\s+\d+\s+R/g)) walk(parseInt(r[1], 10));
+  };
+  if (root != null) walk(root);
+  if (!pages.length) [...objs.keys()].sort((a, b) => a - b).forEach(num => { if (isPage(objs.get(num).dict)) pages.push(num); });
+  return pages;
+}
+function pdfToText(buf) {
+  if (buf.length < 5 || buf.toString('latin1', 0, 5) !== '%PDF-') throw new Error('notpdf');
+  const objs = pdfParseObjects(buf);
+  const cmapByObj = new Map();
+  for (const [num, o] of objs) {
+    const data = pdfStreamData(o);
+    if (data) { const t = data.toString('latin1'); if (/beginbf(char|range)/.test(t)) cmapByObj.set(num, pdfCmapInfo(pdfParseCMap(t))); }
+  }
+  const fontCmap = new Map(); // so object font -> cmapInfo | null
+  for (const [num, o] of objs) {
+    const m = o.dict.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
+    if (m) fontCmap.set(num, cmapByObj.get(parseInt(m[1], 10)) || null);
+  }
+  const nameFont = new Map(); // ten tai nguyen (F1...) -> so object font (gop tu moi Resources)
+  for (const [, o] of objs) for (const fm of o.dict.matchAll(/\/Font\s*<<([\s\S]*?)>>/g))
+    for (const e of fm[1].matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g))
+      if (!nameFont.has(e[1])) nameFont.set(e[1], parseInt(e[2], 10));
+  const fontFor = name => { const fn = nameFont.get(name); return fn != null && fontCmap.has(fn) ? fontCmap.get(fn) : null; };
+  let out = '';
+  for (const pn of pdfPageOrder(objs)) {
+    const o = objs.get(pn); if (!o) continue;
+    let refs = [];
+    const arr = o.dict.match(/\/Contents\s*\[([^\]]*)\]/);
+    if (arr) refs = [...arr[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(x => parseInt(x[1], 10));
+    else { const one = o.dict.match(/\/Contents\s+(\d+)\s+\d+\s+R/); if (one) refs = [parseInt(one[1], 10)]; }
+    for (const r of refs) {
+      const data = pdfStreamData(objs.get(r));
+      if (data) out += pdfContentText(data.toString('latin1'), fontFor) + '\n';
+    }
+  }
+  return out;
+}
+function extractExamText(buf, ext) {
+  if (ext === 'txt') return buf.toString('utf8').replace(/^\uFEFF/, '');
+  if (ext === 'docx') {
+    if (buf.length < 4 || buf.readUInt32LE(0) !== 0x04034b50) throw new Error(DOCX_BAD_MSG);
+    try { return docxToText(buf); } catch (e) { throw new Error(DOCX_BAD_MSG); }
+  }
+  // pdf
+  if (buf.length < 5 || buf.toString('latin1', 0, 5) !== '%PDF-') throw new Error('File .pdf bị hỏng hoặc không đúng định dạng PDF.');
+  let t = '';
+  try { t = pdfToText(buf); } catch (e) { t = ''; }
+  if (t.replace(/\s+/g, '').length < 20) throw new Error(PDF_NO_TEXT_MSG);
+  return t;
+}
+
+// ----- Bo phan tich quy uoc mau (dung chung cho ca 3 dinh dang sau khi co van ban tho) -----
+// Tra ve { questions, skipped, warnings, total }: questions la ban nhap dung cau truc noi bo;
+// skipped la cac khoi khong nhan dang duoc (khong nuot mat); warnings la cau da nhap duoc
+// nhung giao vien can kiem tra lai (vd thieu dong dap an).
+function parseExamText(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const questions = [], skipped = [], warnings = [];
+  const Q_START1 = /^\s*câu\s*(\d{1,3})\s*[:.\)]\s*(.*)$/i;
+  const Q_START2 = /^\s*(\d{1,3})\s*[\.\)]\s+(.*)$/;
+  const Q_START2B = /^\s*(\d{1,3})\s*[\.\)]\s*$/;
+  const ANS_RE = /^\s*(?:đáp\s*án(?:\s*đúng)?|answer)\s*[:：]\s*(.+?)\s*$/i;
+  const OPT_MARK = /(^|\s)([A-F])\s*[\.\):：]\s*/g;
+  const trunc = (s, n2) => { s = String(s || ''); return s.length > (n2 || 80) ? s.slice(0, (n2 || 80)) + '…' : s; };
+  // Tach cac lua chon lien tiep A, B, C... trong mot dong (ke ca nhieu lua chon cung dong).
+  function splitOptionLine(line, startIdx) {
+    const marks = [];
+    OPT_MARK.lastIndex = 0;
+    let mm;
+    while ((mm = OPT_MARK.exec(line))) {
+      const li = mm[2].charCodeAt(0) - 65;
+      if (li === startIdx + marks.length) marks.push({ markerStart: mm.index + mm[1].length, textStart: mm.index + mm[0].length });
+      else if (li > startIdx + marks.length) break;
+      if (marks.length >= 6 - startIdx) break;
+    }
+    if (!marks.length) return null;
+    const opts = marks.map((mk, i2) => line.slice(mk.textStart, i2 + 1 < marks.length ? marks[i2 + 1].markerStart : line.length).trim());
+    return { firstAt: marks[0].markerStart, opts };
+  }
+  function feedContentLine(cur, line) {
+    const parts = splitOptionLine(line, cur.options.length);
+    if (parts) {
+      if (parts.firstAt > 0) {
+        const lead = line.slice(0, parts.firstAt).trim();
+        if (lead) {
+          if (cur.options.length) cur.options[cur.options.length - 1] = (cur.options[cur.options.length - 1] + ' ' + lead).trim();
+          else cur.stem.push(lead);
+        }
+      }
+      for (const o of parts.opts) cur.options.push(o);
+      return;
+    }
+    if (cur.answerRaw != null) { warnings.push('Câu ' + cur.no + ': dòng thừa sau đáp án đã bỏ qua: "' + trunc(line, 60) + '"'); return; }
+    if (cur.options.length) { cur.options[cur.options.length - 1] = (cur.options[cur.options.length - 1] + ' ' + line).trim(); return; }
+    cur.stem.push(line);
+  }
+  function finalizeBlock(b) {
+    const label = 'Câu ' + b.no;
+    let stem = b.stem.join(' ').replace(/\s+/g, ' ').trim();
+    let points = 1;
+    const pm = stem.match(/\((\d+(?:[.,]\d+)?)\s*(?:điểm|đ)\)/i);
+    if (pm) { points = parseFloat(pm[1].replace(',', '.')) || 1; stem = (stem.slice(0, pm.index) + ' ' + stem.slice(pm.index + pm[0].length)).replace(/\s+/g, ' ').trim(); }
+    let essayMark = false;
+    if (/\[tự\s*luận\]/i.test(stem)) { essayMark = true; stem = stem.replace(/\[tự\s*luận\]/gi, '').replace(/\s+/g, ' ').trim(); }
+    if (!stem) return { skip: label + ': không có nội dung câu hỏi' };
+    const base = { id: uid(), type: 'essay', text: stem, points, options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs: [] };
+    const ans = b.answerRaw != null ? String(b.answerRaw).trim() : null;
+    const hasBlank = /___|…/.test(stem);
+    if (b.options.length >= 2) {
+      if (b.options.length > 4) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 4 lựa chọn, hãy nhập tay câu này' };
+      const q = { ...base, type: 'mc', options: b.options.slice() };
+      if (b.options.some(o => !o)) warnings.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
+      if (ans != null && /^[A-Fa-f]$/.test(ans)) {
+        const ai = ans.toUpperCase().charCodeAt(0) - 65;
+        if (ai < b.options.length) q.answer = String(ai);
+        else { q.answer = '0'; warnings.push(label + ': đáp án "' + ans.toUpperCase() + '" nằm ngoài số lựa chọn — đã để tạm A, hãy kiểm tra lại'); }
+      } else if (ans) {
+        q.answer = '0'; warnings.push(label + ': dòng đáp án "' + trunc(ans, 40) + '" không phải chữ cái lựa chọn — đã để tạm A, hãy kiểm tra lại');
+      } else {
+        q.answer = '0'; warnings.push(label + ': chưa thấy dòng "Đáp án:" — đã để tạm đáp án A, hãy chọn lại đáp án đúng');
+      }
+      return { q };
+    }
+    if (b.options.length === 1) return { skip: label + ': chỉ nhận dạng được 1 lựa chọn — không rõ dạng câu, hãy nhập tay' };
+    if (essayMark) return { q: { ...base, type: 'essay' } };
+    if (ans) {
+      const low = ans.toLowerCase().replace(/[.。]$/, '');
+      if (/^(đúng|true|đ)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'true' } };
+      if (/^(sai|false|s)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'false' } };
+      if (!hasBlank) warnings.push(label + ': chưa thấy chỗ trống (___ / …) trong câu điền từ — hãy kiểm tra lại vị trí cần điền');
+      return { q: { ...base, type: 'fill', answer: ans } };
+    }
+    if (hasBlank) {
+      warnings.push(label + ': câu điền từ chưa có dòng "Đáp án:" — hãy nhập đáp án trong trình soạn');
+      return { q: { ...base, type: 'fill', answer: '' } };
+    }
+    return { q: { ...base, type: 'essay' } };
+  }
+  let cur = null;
+  const preamble = [];
+  const flush = () => { if (!cur) return; const r = finalizeBlock(cur); if (r.q) questions.push(r.q); else skipped.push(r.skip); cur = null; };
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.replace(/\t/g, ' ').trim();
+    if (!line) continue;
+    let m = line.match(Q_START1);
+    if (!m) { const m2 = line.match(Q_START2) || line.match(Q_START2B); if (m2 && !(m2[2] || '').match(/^\d/)) m = m2; }
+    if (m) {
+      flush();
+      cur = { no: parseInt(m[1], 10), stem: [], options: [], answerRaw: null };
+      const rest = (m[2] || '').trim();
+      if (rest) feedContentLine(cur, rest);
+      continue;
+    }
+    if (!cur) { preamble.push(line); continue; }
+    const am = line.match(ANS_RE);
+    if (am) { cur.answerRaw = am[1]; continue; }
+    feedContentLine(cur, line);
+  }
+  flush();
+  if (preamble.length) skipped.unshift('Phần đầu file không thuộc câu hỏi nào: "' + trunc(preamble.join(' '), 90) + '"');
+  return { questions, skipped, warnings, total: questions.length + skipped.length };
+}
+
 // ---------- API ----------
 async function api(req, res, url) {
   const p = url.pathname;
@@ -473,6 +859,28 @@ async function api(req, res, url) {
     const stored = uid() + '.' + ext;
     fs.writeFileSync(path.join(UPL, stored), fp.data);
     return sendJSON(res, 200, { stored, name: fp.filename.slice(0, 160), kind: kindOf(fp.filename), size: fp.data.length });
+  }
+
+  // Nhap de tu file (.docx / .txt / .pdf) — CHI giao vien. Server chi phan tich va tra
+  // ban nhap cau hoi; file khong luu xuong dia, de khong tu luu (giao vien xem lai roi Luu).
+  if (p === '/api/exams/import' && method === 'POST') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    if (!isTeacher(u)) return sendJSON(res, 403, { error: 'teacher' });
+    const ct = req.headers['content-type'] || '';
+    const bm = ct.match(/boundary=(.+)$/); if (!bm) return sendJSON(res, 400, { error: 'Không đọc được dữ liệu tải lên.' });
+    if (Number(req.headers['content-length'] || 0) > 11 * 1024 * 1024) return sendJSON(res, 400, { error: 'File quá lớn — chỉ nhận file tối đa 10MB.' });
+    let buf;
+    try { buf = await readBody(req, 10 * 1024 * 1024); } catch (e) { return sendJSON(res, 400, { error: 'File quá lớn — chỉ nhận file tối đa 10MB.' }); }
+    const parts = parseMultipart(buf, bm[1].trim());
+    const fp = parts.find(x => x.name === 'file' && x.filename);
+    if (!fp) return sendJSON(res, 400, { error: 'Chưa chọn file.' });
+    const ext = (fp.filename.split('.').pop() || '').toLowerCase();
+    if (!['txt', 'docx', 'pdf'].includes(ext)) return sendJSON(res, 400, { error: 'Chỉ nhận file .docx, .txt hoặc .pdf. Hãy kiểm tra lại file đã chọn.' });
+    let text;
+    try { text = extractExamText(fp.data, ext); } catch (e) { return sendJSON(res, 400, { error: e.message }); }
+    if (text.replace(/\s+/g, '').length < 10) return sendJSON(res, 400, { error: 'Không đọc được nội dung nào trong file — file có thể bị hỏng hoặc trống.' });
+    return sendJSON(res, 200, parseExamText(text));
   }
 
   const u = needLogin(req, res); if (!u) return;

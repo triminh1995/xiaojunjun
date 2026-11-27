@@ -1,0 +1,40 @@
+FILE MẪU ĐỀ KIỂM TRA — Lớp Học Tiếng Trung
+------------------------------------------
+Cách dùng: soạn đề theo đúng mẫu dưới đây trong Word hoặc Notepad, lưu thành
+file .docx hoặc .txt (file .pdf có chữ cũng được), rồi vào trình tạo đề trên
+web, bấm "Nhập từ file" — trang sẽ tự nhận dạng và điền sẵn các câu hỏi.
+- Mỗi câu bắt đầu bằng "Câu 1:", "Câu 2:"... (hoặc "1.", "2."...)
+- Trắc nghiệm: các lựa chọn ghi "A." "B." "C." "D." (mỗi lựa chọn một dòng
+  hoặc viết chung một dòng đều được), đáp án ở dòng "Đáp án: B"
+- Đúng/Sai: ghi dòng "Đáp án: Đúng" hoặc "Đáp án: Sai"
+- Điền từ: để chỗ trống ___ trong câu, đáp án ở dòng "Đáp án: ..."
+  (nhiều đáp án đúng cách nhau bằng dấu |)
+- Tự luận: ghi thêm [Tự luận] ở đầu câu, không cần dòng đáp án
+- Điểm: ghi "(2 điểm)" trong câu hỏi; không ghi thì mặc định 1 điểm
+Phần hướng dẫn ở đầu file này sẽ được web tự bỏ qua khi nhập file.
+------------------------------------------
+
+Câu 1: “你好” nghĩa là gì?
+A. Tạm biệt
+B. Xin chào
+C. Cảm ơn
+D. Xin lỗi
+Đáp án: B
+
+Câu 2: “我叫小明” nghĩa là gì? A. Tôi là giáo viên B. Tôi tên là Tiểu Minh C. Tôi đi học D. Tôi cảm ơn bạn
+Đáp án: B
+
+Câu 3: “谢谢” nghĩa là “Cảm ơn”.
+Đáp án: Đúng
+
+Câu 4: Điền pinyin của “你好”: ___
+Đáp án: ni hao|nǐ hǎo|nihao
+
+Câu 5: [Tự luận] Viết 2–3 câu tiếng Trung tự giới thiệu bản thân (tên, tuổi).
+
+Câu 6: Từ nào nghĩa là “giáo viên”? (2 điểm)
+A. 学生
+B. 爸爸
+C. 老师
+D. 妈妈
+Đáp án: C

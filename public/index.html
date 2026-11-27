@@ -115,9 +115,19 @@ h2.sec{font-size:22px;font-weight:800;color:var(--red-d);margin:22px 0 12px;bord
 .dlg{padding:10px 6px;border-bottom:1px dashed var(--line)}
 .dlg .who{font-weight:700;color:var(--red);margin-right:6px}
 .dlg .han{font-size:19.5px}
-.flash{perspective:800px;margin:10px 0}
-.flash .inner{background:linear-gradient(150deg,#fff,#fdf0e0);border:1.5px solid var(--gold);border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
-.flash .han{font-size:40px;font-weight:800}
+/* Luoi the ghi nho: nhieu the nho cung luc, moi the tu lat 3D doc lap */
+.flash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+@media(min-width:720px){.flash-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.flash-grid{grid-template-columns:repeat(4,1fr)}}
+.fcard{perspective:700px;height:132px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.35,.05,.25,1)}
+.fcard.flipped .fcard-inner{transform:rotateY(180deg)}
+.fcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(150deg,#fff,#fdf0e0);border:1.5px solid var(--gold);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 10px;text-align:center;box-shadow:var(--shadow);overflow:hidden}
+.fcard-back{transform:rotateY(180deg);background:linear-gradient(150deg,#fff,#e6f4f2)}
+.fcard .han{font-size:30px;font-weight:800;line-height:1.25}
+.fcard .py{font-size:16px;color:var(--teal);font-weight:700;line-height:1.3}
+.fcard .mean{font-size:16.5px;line-height:1.35}
+.fcard-spk{position:absolute;right:6px;bottom:6px;width:32px;height:32px;font-size:14px;z-index:2}
 video.vid{width:100%;border-radius:14px;background:#000}
 iframe.pdf{width:100%;height:70dvh;border:1px solid var(--line);border-radius:14px;background:#fff}
 .file-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;box-shadow:var(--shadow)}
@@ -127,9 +137,24 @@ a.file-row:hover{background:#fffaf0}
 a.file-row:active{transform:scale(.995)}
 .mat-ic{flex:none;width:44px;height:44px;border-radius:13px;background:var(--red-soft);display:flex;align-items:center;justify-content:center;font-size:21px}
 /* exam */
-.timer{position:sticky;top:124px;z-index:20;background:linear-gradient(120deg,#33231d,#4a2c20);color:#fff;border-radius:16px;padding:13px 18px;font-weight:800;font-size:21px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow-lg);letter-spacing:.5px}
-.timer.low{background:linear-gradient(120deg,var(--red-d),var(--red));animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(158,43,37,.18)}}
+/* dong ho lam bai: cum noi gon o goc duoi phai (vien thuoc + vong tien trinh + nut nop bai) */
+.ftimer{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px}
+.ft-pill{display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#8c2f27,var(--red-d));color:#fff;border-radius:999px;padding:7px 15px 7px 8px;box-shadow:0 10px 26px rgba(124,31,26,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.ft-ring{width:34px;height:34px;flex:none;transform:rotate(-90deg)}
+.ft-ring .bgc{fill:none;stroke:rgba(255,255,255,.28);stroke-width:4.5}
+.ft-ring .fgc{fill:none;stroke:var(--gold);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear,stroke .3s ease}
+.ft-txt{display:flex;flex-direction:column}
+.ft-clock{font-size:19px;font-weight:800;letter-spacing:.5px;line-height:1.05;font-variant-numeric:tabular-nums}
+.ft-lab{font-size:10.5px;font-weight:700;letter-spacing:.6px;opacity:.85;line-height:1.15;text-transform:uppercase}
+.ft-submit{border:none;border-radius:999px;padding:12px 18px;font-size:15.5px;font-weight:800;line-height:1.25;color:#6d4a08;background:linear-gradient(135deg,#ffe9b8,var(--gold));box-shadow:0 10px 26px rgba(124,31,26,.3),inset 0 1px 0 rgba(255,255,255,.5);transition:all .18s ease}
+.ft-submit:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.ft-submit:active{transform:translateY(1px)}
+.ftimer.warn .ft-pill{background:linear-gradient(135deg,#d97706,#b45309)}
+.ftimer.warn .ft-ring .fgc{stroke:#ffe9b8}
+.ftimer.low .ft-pill{background:linear-gradient(135deg,#e03428,#b42318);animation:pulse 1s infinite}
+.ftimer.low .ft-ring .fgc{stroke:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(217,45,32,.22)}}
+.exam-pad{height:104px}
 .q{margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
 .q .qt{font-weight:700;margin-bottom:9px;font-size:17.5px;line-height:1.5}
 .q .pts{color:var(--gold);font-weight:800;font-size:14.5px;white-space:nowrap}
@@ -195,7 +220,9 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   .hero-deco .hd1{font-size:118px;top:-20px;right:8px}
   .hero-deco .hd2{font-size:62px;right:80px;bottom:-16px}
   .hero-deco .hd3{font-size:16px;letter-spacing:6px;right:16px;bottom:12px}
-  .timer{top:118px}
+  .ftimer{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .ft-clock{font-size:17px}
+  .ft-submit{padding:11px 15px;font-size:15px}
   main{padding:16px 12px 60px}
 }
 /* Popup dung chung trong trang (thay prompt/confirm cua trinh duyet) */
@@ -239,6 +266,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .bell{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:19px;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0;transition:all .15s ease}
 .bell:hover{border-color:var(--gold);background:var(--gold-soft)}
 .bell-badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:999px;background:#c0271b;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff;box-sizing:content-box}
+.bell svg{width:20px;height:20px;fill:var(--red-d);display:block}
+.bell:hover svg{fill:var(--red)}
 .notif-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-start;justify-content:center;background:rgba(43,20,12,.55);padding:18px}
 .notif-overlay.open{display:flex}
 .notif-card{background:#fffdf7;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);max-width:540px;width:100%;max-height:82vh;display:flex;flex-direction:column;padding:20px;margin-top:4vh;animation:uiPop .16s ease-out}
@@ -296,6 +325,17 @@ body{overflow-wrap:break-word}
     </div>
   </div>
 </div>
+<div class="ui-modal" id="ui-choice">
+  <div class="ui-card" role="dialog" aria-modal="true" aria-labelledby="ui-choice-title">
+    <h3 id="ui-choice-title"></h3>
+    <p class="ui-msg" id="ui-choice-msg"></p>
+    <div class="ui-actions">
+      <button class="btn ghost" id="ui-choice-cancel" type="button">Huỷ</button>
+      <button class="btn ghost" id="ui-choice-replace" type="button">Thay thế toàn bộ</button>
+      <button class="btn" id="ui-choice-append" type="button">Thêm nối tiếp</button>
+    </div>
+  </div>
+</div>
 <div class="notif-overlay" id="notif-panel">
   <div class="notif-card" role="dialog" aria-modal="true" aria-label="Thông báo">
     <div class="notif-head"><b>🔔 Thông báo</b><button class="btn small ghost" type="button" onclick="closeNotifs()">Đóng</button></div>
@@ -348,6 +388,21 @@ function uiConfirm(title, message, okLabel, danger) {
 $('#ui-modal').addEventListener('click', e => { if (e.target.id === 'ui-modal') uiModalCancel(); });
 $('#ui-modal-ok').addEventListener('click', uiModalOk);
 $('#ui-modal-cancel').addEventListener('click', uiModalCancel);
+/* Hop chon 3 nut cho luong nhap de tu file: them noi tiep / thay the toan bo / huy */
+let uiChoiceResolve = null;
+function uiChoiceDone(v) { $('#ui-choice').classList.remove('open'); if (uiChoiceResolve) { const r = uiChoiceResolve; uiChoiceResolve = null; r(v); } }
+function uiImportChoice(existing, incoming) {
+  return new Promise(res => {
+    uiChoiceResolve = res;
+    $('#ui-choice-title').textContent = 'Trình soạn đang có ' + existing + ' câu';
+    $('#ui-choice-msg').textContent = 'File vừa đọc được ' + incoming + ' câu. Bạn muốn thêm nối tiếp vào cuối danh sách, hay thay thế toàn bộ ' + existing + ' câu đang soạn?';
+    $('#ui-choice').classList.add('open');
+  });
+}
+$('#ui-choice-append').addEventListener('click', () => uiChoiceDone('append'));
+$('#ui-choice-replace').addEventListener('click', () => uiChoiceDone('replace'));
+$('#ui-choice-cancel').addEventListener('click', () => uiChoiceDone(null));
+$('#ui-choice').addEventListener('click', e => { if (e.target.id === 'ui-choice') uiChoiceDone(null); });
 async function api(path, opts) {
   const r = await fetch(path, { credentials: 'same-origin', ...(opts || {}) });
   if (r.status === 401) { location.reload(); throw new Error('login'); }
@@ -571,7 +626,7 @@ function renderApp() {
     : [['hoc', '📚 Bài học'], ['thi', '📝 Kiểm tra'], ['tailieu', '📁 Tài liệu tham khảo'], ['kq', '📊 Kết quả của tôi']];
   $('#root').innerHTML = `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${t ? '<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo học viên nộp bài">🔔<span class="bell-badge" id="notif-badge" style="display:none"></span></button>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${t ? '<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo học viên nộp bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>' : ''}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <nav class="tabs">${tabs.map(([k, v]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${v}</button>`).join('')}</nav>
   <main id="view"></main>`;
@@ -612,7 +667,6 @@ function lessonFilesHTML(l) {
 function lessonCardHTML(l) {
   const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length;
   return `<button class="lesson-card" onclick="openLesson('${l.id}')">
-    <span class="lesson-badge">Bài ${l.order || ''}</span>
     <span class="lesson-name">${esc(l.title)}</span>
     ${l.intro ? `<span class="lesson-intro">${esc(l.intro)}</span>` : ''}
     <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}${(l.files || []).some(f => f.kind === 'video') ? '<span>🎬 Có video</span>' : ''}${(l.files || []).some(f => f.kind === 'slide') ? '<span>📊 Trình chiếu</span>' : ''}</span>
@@ -655,14 +709,16 @@ function viewLessonDetail(v, l) {
   if (c) c.addEventListener('contextmenu', e => e.preventDefault());
   if (l.vocab && l.vocab.length) renderFlash(l.vocab);
 }
-let flashIdx = 0, flashFlip = false;
+/* The ghi nho dang LUOI: moi the tu lat doc lap bang class .flipped (CSS transition 3D),
+   khong re-render nen hieu ung muot va khong anh huong the khac. Nut loa nam tren tung
+   mat the, dung stopPropagation de khong bi thao tac lat nuot mat. */
 function renderFlash(vocab) {
   const z = $('#flash-zone'); if (!z) return;
-  const w = vocab[flashIdx % vocab.length];
-  z.innerHTML = `<div class="flash"><div class="inner" onclick="flashFlip=!flashFlip;renderFlash(S.openLesson.vocab)">
-    ${flashFlip ? `<div class="py" style="font-size:20px;color:var(--teal)">${esc(w.pinyin)}</div><div style="font-size:22px">${esc(w.mean)}</div>` : `<div class="han">${esc(w.han)}</div><div class="mut">Chạm để lật thẻ</div>`}
-  </div></div>
-  <div class="row"><button class="btn small ghost" onclick="flashIdx--;flashFlip=false;renderFlash(S.openLesson.vocab)">‹ Trước</button><span class="mut grow" style="text-align:center">${(flashIdx % vocab.length) + 1} / ${vocab.length}</span><button class="btn small ghost" onclick="flashIdx++;flashFlip=false;renderFlash(S.openLesson.vocab)">Sau ›</button><button class="spk" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`;
+  const card = w => `<div class="fcard" onclick="this.classList.toggle('flipped')"><div class="fcard-inner">
+    <div class="fcard-face fcard-front"><div class="han">${esc(w.han)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
+    <div class="fcard-face fcard-back"><div class="py">${esc(w.pinyin)}</div><div class="mean">${esc(w.mean)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
+  </div></div>`;
+  z.innerHTML = `<p class="mut" style="margin-bottom:2px">Chạm vào từng thẻ để lật xem pinyin và nghĩa, bấm 🔊 trên thẻ để nghe phát âm.</p><div class="flash-grid">${vocab.map(card).join('')}</div>`;
 }
 
 /* ---------- hoc vien: kiem tra ---------- */
@@ -704,20 +760,27 @@ function examPageHide() {
   } catch (e) {}
 }
 function tickTimer() {
-  const el = $('#timer'); if (!el || !S.examRun) return;
+  const el = $('#ftimer'); if (!el || !S.examRun) return;
   const remain = S.examRun.attempt.deadline - (Date.now() + S.examRun.offset);
   if (remain <= 0) { finishExam('timeout'); return; }
   const s = Math.ceil(remain / 1000);
-  el.textContent = '⏱ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const clock = $('#ft-clock');
+  if (clock) clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const total = (S.examRun.attempt.deadline - S.examRun.attempt.startedAt) || (S.examRun.exam.minutes * 60000);
+  const frac = total > 0 ? Math.max(0, Math.min(1, remain / total)) : 0;
+  const ring = $('#ft-ring-fg');
+  if (ring) ring.style.strokeDashoffset = (100 * (1 - frac)).toFixed(2);
+  el.classList.toggle('warn', remain < 300000 && remain >= 60000);
   el.classList.toggle('low', remain < 60000);
 }
 function viewExamRun(v) {
   const { exam, attempt } = S.examRun;
-  v.innerHTML = `<div class="timer" id="timer">⏱ --:--</div>
-  <div class="card"><h3>${esc(exam.title)}</h3><p class="mut">Đáp án được lưu ngay khi chọn. Thoát ra là bài dừng và khóa lại.</p>
+  v.innerHTML = `<div class="card"><h3>${esc(exam.title)}</h3><p class="mut">Đáp án được lưu ngay khi chọn. Thoát ra là bài dừng và khóa lại.</p>
   <div class="saved-note" id="saved-note"></div></div>
   ${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
-  <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>`;
+  <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>
+  <div class="exam-pad"></div>
+  <div class="ftimer" id="ftimer"><div class="ft-pill"><svg class="ft-ring" viewBox="0 0 42 42" aria-hidden="true"><circle class="bgc" cx="21" cy="21" r="18" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="21" cy="21" r="18" pathLength="100"></circle></svg><span class="ft-txt"><span class="ft-clock" id="ft-clock">--:--</span><span class="ft-lab">còn lại</span></span></div><button class="ft-submit" onclick="finishExam('submit')">Nộp bài</button></div>`;
   tickTimer();
 }
 function qHTML(q, i, given) {
@@ -994,10 +1057,7 @@ function viewLessonEditor(v) {
     <label class="lb">Tải file lên (PowerPoint, PDF, video…)</label>
     <div class="row"><input type="file" id="le-file" style="flex:1"><button class="btn teal" onclick="doUpload()">Tải lên</button></div>
     <p class="mut" style="margin-top:6px">PDF và video xem/chạy ngay trong bài; file PowerPoint sẽ hiện nút tải về để mở bằng ứng dụng trình chiếu.</p>
-    <label class="lb">Quay video bài giảng ngay tại đây</label>
-    <video id="rec-preview" class="vid hidden" autoplay muted playsinline></video>
-    <div class="row"><button class="btn ghost" id="rec-start" onclick="recStart()">⏺ Bắt đầu quay</button><button class="btn hidden" id="rec-stop" onclick="recStop()">⏹ Dừng & tải lên</button><span class="mut" id="rec-note"></span></div>
-  </div>` : '<p class="mut" style="margin-top:10px">Lưu bài học trước, rồi quay lại để tải file trình chiếu/video hoặc quay video bài giảng.</p>'}`;
+  </div>` : '<p class="mut" style="margin-top:10px">Lưu bài học trước, rồi quay lại để tải file trình chiếu/video lên.</p>'}`;
 }
 function collectLesson() {
   const l = S.editLesson;
@@ -1029,30 +1089,7 @@ async function uploadToLesson(file) {
   return r.json();
 }
 async function delFile(fid) { if (!(await uiConfirm('Xóa file', 'Xóa file này?', 'Xóa', true))) return; await api('/api/lessons/' + S.editLesson.id + '/files/' + fid, { method: 'DELETE' }); await loadData(); S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(x => x.id === S.editLesson.id))); renderView(); }
-let recStream = null, recMR = null, recChunks = [];
-async function recStart() {
-  try {
-    recStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-    const pv = $('#rec-preview'); pv.srcObject = recStream; pv.classList.remove('hidden');
-    recChunks = []; recMR = new MediaRecorder(recStream);
-    recMR.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
-    recMR.start(500);
-    $('#rec-start').classList.add('hidden'); $('#rec-stop').classList.remove('hidden');
-    $('#rec-note').textContent = 'Đang quay…';
-  } catch (e) { toast('Không mở được camera/mic — kiểm tra quyền truy cập của trình duyệt'); }
-}
-async function recStop() {
-  if (!recMR) return;
-  const done = new Promise(r => { recMR.onstop = r; });
-  recMR.stop(); await done;
-  recStream.getTracks().forEach(t => t.stop());
-  $('#rec-note').textContent = 'Đang tải video lên…';
-  const blob = new Blob(recChunks, { type: 'video/webm' });
-  const file = new File([blob], 'bai-giang-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.webm', { type: 'video/webm' });
-  await uploadToLesson(file);
-  toast('Đã tải video bài giảng lên');
-  await loadData(); S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(x => x.id === S.editLesson.id))); renderView();
-}
+
 
 /* ---------- giao vien: de kiem tra ---------- */
 function viewExamAdmin(v) {
@@ -1115,7 +1152,31 @@ function viewExamEditor(v) {
     <span style="flex:1"><label class="lb">Thuộc cấp độ</label><select id="ee-level"><option value="">—</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === e.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></span></div>
     <label class="lb"><input type="checkbox" id="ee-pub" style="width:auto" ${e.published ? 'checked' : ''}> Xuất bản cho học viên</label>
     <label class="lb">Câu hỏi<span class="sum-pill" id="ee-sum"></span></label><div id="ee-qs">${e.questions.map(qrow).join('')}</div>
-    <button class="btn small ghost" onclick="addQ()">+ Thêm câu</button>
+    <div class="row">
+      <button class="btn small ghost" onclick="addQ()">+ Thêm câu</button>
+      <button class="btn small ghost" type="button" onclick="document.getElementById('ee-import-file').click()">📥 Nhập từ file</button>
+      <input type="file" id="ee-import-file" accept=".docx,.txt,.pdf" style="display:none" onchange="importExamFile(this)">
+    </div>
+    <div style="margin-top:12px;background:#fffdf4;border:1.5px dashed var(--gold);border-radius:14px;padding:12px 14px">
+      <b>Nhập đề từ file có sẵn (.docx / .txt / .pdf)</b>
+      <p class="mut" style="margin-top:4px">Đã soạn đề sẵn trong Word? Bấm "📥 Nhập từ file" ở trên, trang sẽ tự nhận dạng câu hỏi, các lựa chọn và đáp án rồi điền vào trình soạn để bạn xem lại — không cần gõ lại từng câu. File PDF phải là bản có chữ (xuất từ Word/Google Docs); PDF scan/ảnh chụp sẽ không đọc được. Chỉ nhận dạng được 4 dạng: trắc nghiệm, đúng/sai, điền từ, tự luận.</p>
+      <pre style="white-space:pre-wrap;font:inherit;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px">Câu 1: “你好” nghĩa là gì?
+A. Tạm biệt
+B. Xin chào
+C. Cảm ơn
+D. Xin lỗi
+Đáp án: B
+
+Câu 2: “谢谢” nghĩa là “Cảm ơn”.
+Đáp án: Đúng
+
+Câu 3: Điền pinyin của “你好”: ___
+Đáp án: ni hao|nǐ hǎo
+
+Câu 4: [Tự luận] Viết 2–3 câu tự giới thiệu bản thân.</pre>
+      <p class="mut" style="margin-top:8px">Quy ước viết file: mỗi câu bắt đầu bằng "Câu 1:", "Câu 2:"… (hoặc "1.", "2."…); các lựa chọn ghi "A." "B." "C." "D." (mỗi lựa chọn một dòng hoặc viết chung một dòng đều được); đáp án ghi ở dòng riêng "Đáp án: …"; câu điền từ để chỗ trống ___ trong câu; câu tự luận ghi thêm [Tự luận] ở đầu câu; muốn đổi điểm thì ghi "(2 điểm)" trong câu hỏi, không ghi thì mặc định 1 điểm.</p>
+      <p style="margin-top:6px">📄 Tải file mẫu về sửa theo: <a href="/mau-de-thi.docx" download><b>mau-de-thi.docx</b></a> · <a href="/mau-de-thi.txt" download><b>mau-de-thi.txt</b></a></p>
+    </div>
     <div style="margin-top:16px"><button class="btn" onclick="saveExam()">Lưu đề</button></div>
   </div>`;
   updateExamSum();
@@ -1264,6 +1325,44 @@ async function saveExam() {
   const body = { title: e.title, minutes: e.minutes, levelId: e.levelId, published: e.published, questions: e.questions };
   if (e.id) await apiJSON('/api/exams/' + e.id, 'PUT', body); else await apiJSON('/api/exams', 'POST', body);
   await loadData(); S.editExam = null; toast('Đã lưu đề'); renderView();
+}
+/* Nhap de tu file: gui file len /api/exams/import, nhan ban nhap cau hoi roi dien vao
+   trinh soan (them noi tiep hoac thay the, hoi truoc neu dang co cau san).
+   KHONG tu luu thanh de — giao vien xem lai/sua roi bam "Luu de" nhu thuong. */
+async function importExamFile(inp) {
+  const file = inp.files && inp.files[0];
+  inp.value = '';
+  if (!file) return;
+  collectExam();
+  toast('Đang đọc file…');
+  const fd = new FormData(); fd.append('file', file);
+  let data = null, ok = false;
+  try {
+    const r = await fetch('/api/exams/import', { method: 'POST', body: fd, credentials: 'same-origin' });
+    data = await r.json().catch(() => null);
+    ok = r.ok;
+  } catch (e) { /* loi mang */ }
+  if (!ok || !data) { await uiConfirm('Không nhập được file', (data && data.error) || 'Đã có lỗi khi đọc file. Bạn thử lại nhé.', 'Đã hiểu'); return; }
+  const qs = data.questions || [];
+  if (!qs.length) {
+    let msg = 'Không nhận dạng được câu hỏi nào trong file.';
+    if (data.skipped && data.skipped.length) msg += '\n\nCác phần đã bỏ qua:\n• ' + data.skipped.join('\n• ');
+    msg += '\n\nBạn kiểm tra lại file theo mẫu quy ước trong phần hướng dẫn ngay dưới nút Nhập từ file nhé.';
+    await uiConfirm('Không nhập được câu nào', msg, 'Đã hiểu');
+    return;
+  }
+  let mode = 'append';
+  if (S.editExam.questions.length) {
+    mode = await uiImportChoice(S.editExam.questions.length, qs.length);
+    if (!mode) return;
+  }
+  if (mode === 'replace') S.editExam.questions = qs;
+  else S.editExam.questions = S.editExam.questions.concat(qs);
+  renderView();
+  let msg = 'Đã điền ' + qs.length + ' câu từ file vào trình soạn. Bạn xem lại, sửa nếu cần rồi bấm "Lưu đề" nhé.';
+  if (data.skipped && data.skipped.length) msg += '\n\n⚠️ Đã bỏ qua ' + data.skipped.length + ' phần không nhận dạng được (nhập tay nếu cần):\n• ' + data.skipped.join('\n• ');
+  if (data.warnings && data.warnings.length) msg += '\n\n🔎 Cần kiểm tra lại:\n• ' + data.warnings.join('\n• ');
+  await uiConfirm('Đã nhập xong', msg, 'Đã hiểu');
 }
 
 /* ---------- tai lieu tham khao ---------- */

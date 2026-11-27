@@ -12,14 +12,42 @@ Máy tự chấm: **Trắc nghiệm**, **Đúng/Sai**, **Điền từ** (nhiều
 
 Giáo viên chấm tay trong mục Kết quả: **Tự luận**, **Đặt câu**, **Viết đoạn văn với từ đã cho** (khai các từ đã cho cách nhau bằng dấu 、 hoặc dấu phẩy).
 
+## Nhập đề kiểm tra từ file
+
+Trong trình tạo đề có nút **📥 Nhập từ file**: giáo viên chọn file đề soạn sẵn, trang tự nhận dạng câu hỏi và điền vào trình soạn để xem lại/sửa rồi mới bấm Lưu (không tự lưu thành đề). Nhận file **.docx**, **.txt** và **.pdf** (PDF phải có lớp chữ — xuất từ Word/Google Docs; PDF scan/ảnh chụp không đọc được). Quy ước viết file (có file mẫu `public/mau-de-thi.txt` và `public/mau-de-thi.docx` để tải về sửa theo): mỗi câu bắt đầu bằng "Câu 1:" (hoặc "1."); lựa chọn ghi "A." "B."… (chung một dòng cũng được); đáp án ở dòng "Đáp án: …" (chữ cái cho trắc nghiệm, Đúng/Sai cho câu đúng-sai, từ cần điền cho câu điền từ — nhiều đáp án cách nhau bằng dấu |); câu tự luận ghi thêm [Tự luận]; điểm ghi "(2 điểm)" trong câu hỏi, mặc định 1 điểm. Chỉ nhận dạng 4 dạng: trắc nghiệm, đúng/sai, điền từ, tự luận; phần nào không nhận dạng được trang sẽ báo rõ để nhập tay. Nếu trình soạn đang có câu, trang hỏi trước khi thêm nối tiếp hay thay thế toàn bộ.
+
+## Cấp độ của học viên
+
+Giáo viên xếp cấp cho từng học viên trong mục **Tài khoản** (ô chọn "Cấp độ" trong thẻ của học viên). Học viên **chỉ học và làm kiểm tra đúng cấp độ của mình**:
+
+- Trang chủ chỉ hiện các bài học thuộc cấp của mình; danh sách đề chỉ có đề thuộc cấp của mình và **đề chung** (đề không gắn cấp độ thì cấp nào cũng làm được).
+- **Tài liệu tham khảo KHÔNG theo cấp độ**: học viên xem được tài liệu của mọi cấp và tự chọn cấp bằng ô chọn cấp độ trong mục Tài liệu (xem mục "Tài liệu tham khảo" bên dưới).
+- Máy chủ chặn thật (không chỉ ẩn giao diện): gọi API lấy bài học cấp khác, bắt đầu làm đề cấp khác, hay mở file của bài học cấp khác đều bị từ chối (403). (File thuộc tài liệu tham khảo thì không chặn theo cấp.)
+- Học viên **chưa được xếp cấp** sẽ thấy thông báo "Bạn chưa được xếp cấp độ. Hãy liên hệ giáo viên…" ở tab Bài học và Kiểm tra, và không thấy bài học/đề nào — nhưng vẫn dùng mục Tài liệu tham khảo bình thường.
+- Kết quả các bài đã làm từ trước (kể cả đề khác cấp) vẫn xem lại bình thường trong mục Kết quả.
+
+## Quyền tải file của học viên
+
+Mỗi học viên có quyền tải file **riêng** (`canDownload`), **mặc định là khóa** cho mọi học viên — kể cả tài khoản mới đăng nhập lần đầu. Giáo viên điều khiển trong mục **Tài khoản**:
+
+- Trong thẻ của từng học viên có công tắc **"Tải file"**: bật riêng cho học viên nào thì học viên đó tải được.
+- Thẻ "Quyền tải file của học viên" ở trên cùng là công tắc tổng: bật = mở cho **tất cả**, tắt = khóa **tất cả**; dòng trạng thái hiện dạng đếm, vd "Đang mở cho 2/5 học viên" (công tắc tổng chỉ hiện bật khi mọi học viên đều được mở).
+- Khi bị khóa: học viên vẫn xem/phát được trong trang các file xem được (PDF, hình, video, âm thanh) nhưng không tải được các file thuộc diện chỉ-tải (slide/file đính kèm bài học và tài liệu) — máy chủ trả 403 kể cả khi xin file trực tiếp qua đường dẫn. Giáo viên luôn tải được.
+
 ## Tài liệu tham khảo
 
 Mục **Tài liệu tham khảo** (cả giáo viên và học viên đều thấy trên thanh mục): tài liệu được tổ chức theo hai chiều — **mục** và **cấp độ**.
 
 - Có sẵn hai mục mặc định: **Tài liệu bài học** (danh sách xếp theo *số thứ tự bài học* tăng dần) và **Tài liệu ôn tập** (xếp theo ngày tải lên, mới nhất trước). Giáo viên tạo thêm / đổi tên / xóa mục tùy ý (xóa mục sẽ xóa luôn các tài liệu và file trong mục).
 - Giáo viên bấm **Tải tài liệu lên**: chọn file, nhập tiêu đề, chọn mục + cấp độ, ghi số thứ tự bài học (cho mục Tài liệu bài học) và ghi chú nếu cần; sửa/xóa từng tài liệu được. Chỉ tài khoản giáo viên mới tải lên/sửa/xóa được (máy chủ kiểm tra quyền).
-- Học viên chọn mục → chọn cấp độ → thấy đúng các tài liệu thuộc mục + cấp độ đó. PDF, hình ảnh, video và âm thanh xem/phát ngay trong trang; định dạng khác (PPT, DOC…) tải về mở.
+- Học viên chọn mục → chọn cấp độ bằng ô chọn cấp (mặc định là cấp của mình nếu đã được xếp cấp) → xem được tài liệu của **mọi cấp độ**, kể cả khi chưa được xếp cấp. PDF, hình ảnh, video và âm thanh xem/phát ngay trong trang; định dạng khác (PPT, DOC…) tải về mở (nếu được giáo viên mở quyền tải).
+- Người xem **có quyền tải** (giáo viên luôn có; học viên khi được mở quyền) thấy thêm một hàng **"Tải file gốc về máy"** ngay dưới khung xem của các file xem-trong-trang (PDF/hình/video/âm thanh) trong mục Tài liệu; không có quyền thì không hiện gì thêm. (Cách hiển thị file trong bài học không đổi.)
 - Khi giáo viên xóa tài liệu, file đính kèm trên máy chủ cũng bị xóa theo (giống cách xóa file của bài học).
+
+## Tự động cập nhật & thông báo nộp bài
+
+- **Tự động cập nhật phía học viên**: trang của học viên tự thăm dò máy chủ mỗi **10 giây** (và mỗi khi quay lại tab) qua `GET /api/sync`. Khi giáo viên thêm/sửa/xóa bài học, đề, tài liệu, xếp lại cấp độ, đổi vai trò hay mở/khóa quyền tải, trang học viên **tự cập nhật ngay tại chỗ — không tải lại trang** (độ trễ tối đa thực tế = một chu kỳ thăm dò, ~10 giây). Nếu học viên đang làm bài kiểm tra dở, đang đọc chi tiết bài học/tài liệu, hoặc giáo viên đang soạn bài/đề dở, bản cập nhật được **hoãn** và áp dụng ngay khi quay về trạng thái bình thường (riêng trang chi tiết bài học/tài liệu thì được làm mới tại chỗ nếu mục đó còn tồn tại) — tuyệt đối không làm mất bài đang làm hay nội dung đang soạn.
+- **Thông báo cho giáo viên**: mỗi khi một bài làm kết thúc (nộp bài / hết giờ / dừng giữa chừng), máy chủ tạo một thông báo. Giáo viên thấy biểu tượng chuông 🔔 ở đầu trang kèm huy hiệu đỏ đếm số chưa đọc (cập nhật theo cùng chu kỳ thăm dò); bấm chuông để xem danh sách (tên học viên, tên đề, trạng thái, điểm, thời gian — mới nhất ở trên), mở xem là tự đánh dấu đã đọc. Giữ tối đa 100 thông báo mới nhất.
 
 ## Chạy trên máy tính để xem thử
 
@@ -48,4 +76,5 @@ Khi chạy thử, đặt biến môi trường `DEV_LOGIN=1` để có ô "vào 
 - Dữ liệu (giáo trình, đề, kết quả, file/video đã tải lên) nằm trong thư mục `data/` trên máy chủ.
 - Gói Render miễn phí dùng ổ đĩa tạm: dữ liệu **mất khi trang bị deploy lại/khởi động lại**. Muốn giữ lâu dài, gắn thêm ổ đĩa bền (Persistent Disk) trỏ vào thư mục `data`, hoặc nâng gói trả phí.
 - File PowerPoint học viên tải về để mở bằng ứng dụng trình chiếu; PDF và video xem/chạy ngay trong bài học.
-- Video quay trực tiếp trên trang dùng camera/mic của trình duyệt (cần cấp quyền).
+- Video bài giảng được tải lên từ file có sẵn trong trình soạn bài học (không còn tính năng quay video trực tiếp trên trang).
+- Thẻ ghi nhớ trong bài học hiển thị dạng lưới nhiều thẻ cùng lúc (điện thoại 2 cột, màn hình rộng 3–4 cột); chạm vào từng thẻ để lật 3D xem pinyin/nghĩa, nút 🔊 trên thẻ vẫn bấm nghe phát âm bình thường.
