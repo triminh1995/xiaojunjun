@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--red:#9e2b25;--red-d:#7c1f1a;--red-soft:#fdeeec;--teal:#0f766e;--teal-soft:#e6f4f2;--ink:#2b2320;--mut:#8a7a72;--bg:#f6f1e8;--card:#ffffff;--line:#eadfd2;--gold:#d9a441;--gold-soft:#fdf3dd;--shadow:0 2px 10px rgba(124,31,26,.06),0 10px 30px rgba(124,31,26,.05);--shadow-lg:0 18px 50px rgba(124,31,26,.16);--font:'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--cjk:'Noto Sans SC','PingFang SC','Microsoft YaHei','Be Vietnam Pro',sans-serif}
+:root{--vvb:0px;--red:#9e2b25;--red-d:#7c1f1a;--red-soft:#fdeeec;--teal:#0f766e;--teal-soft:#e6f4f2;--ink:#2b2320;--mut:#8a7a72;--bg:#f6f1e8;--card:#ffffff;--line:#eadfd2;--gold:#d9a441;--gold-soft:#fdf3dd;--shadow:0 2px 10px rgba(124,31,26,.06),0 10px 30px rgba(124,31,26,.05);--shadow-lg:0 18px 50px rgba(124,31,26,.16);--font:'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--cjk:'Noto Sans SC','PingFang SC','Microsoft YaHei','Be Vietnam Pro',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#fffdf7}
 body{font-family:var(--font);background-color:var(--bg);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Ctext x='36' y='150' font-size='118' font-weight='700' fill='%239e2b25' fill-opacity='0.05'%3E%E6%BC%A2%3C/text%3E%3Ctext x='330' y='336' font-size='94' font-weight='700' fill='%239e2b25' fill-opacity='0.045'%3E%E5%AD%B8%3C/text%3E%3Ctext x='96' y='478' font-size='70' font-weight='700' fill='%23d9a441' fill-opacity='0.06'%3E%E6%96%87%3C/text%3E%3Ctext x='404' y='92' font-size='62' font-weight='700' fill='%239e2b25' fill-opacity='0.04'%3E%E4%B8%AD%3C/text%3E%3C/svg%3E"),linear-gradient(rgba(158,43,37,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(158,43,37,.05) 1px,transparent 1px);background-size:560px 560px,28px 28px,28px 28px;color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased;font-size:17.5px;line-height:1.55}
@@ -59,7 +59,7 @@ main{max-width:1060px;margin:0 auto;padding:20px 16px 70px}
 .lesson-grid .notice{grid-column:1/-1}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
-h2.sec{font-size:22px;font-weight:800;color:var(--red-d);margin:22px 0 12px;border-left:5px solid var(--red);padding-left:11px;line-height:1.3}
+h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;border-left:5px solid var(--red);padding-left:11px;line-height:1.3}
 .level-title{font-size:19px;font-weight:800;color:var(--red-d);margin:18px 0 10px;border-left:5px solid var(--red);padding-left:10px;line-height:1.3}
 /* ----- banner chao + the bai hoc (trang chu hoc vien) ----- */
 .hero{background:linear-gradient(125deg,#67140f 0%,#8e241d 38%,#b03a2e 74%,#c65a3d 100%);border-radius:24px;padding:30px 26px;color:#fff;margin-bottom:22px;box-shadow:0 14px 34px rgba(124,31,26,.28);position:relative;overflow:hidden}
@@ -76,17 +76,17 @@ h2.sec{font-size:22px;font-weight:800;color:var(--red-d);margin:22px 0 12px;bord
 .hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:6px 14px;font-size:14.5px;font-weight:700}
 .hero-pill i{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:0 0 auto}
-.level-head{display:flex;align-items:center;gap:12px;margin:22px 0 12px}
-.level-badge{flex:none;width:42px;height:42px;border-radius:13px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:20px}
-.level-title2{font-size:20px;font-weight:800;color:var(--red-d)}
-.lesson-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.level-head{display:flex;align-items:center;gap:11px;margin:18px 0 10px}
+.level-badge{flex:none;width:38px;height:38px;border-radius:12px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:18px}
+.level-title2{font-size:19px;font-weight:800;color:var(--red-d)}
+.lesson-grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:720px){.lesson-grid{grid-template-columns:1fr 1fr}}
-.lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
 .lesson-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .lesson-badge{align-self:flex-start;background:var(--red);color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;letter-spacing:.4px}
-.lesson-name{font-size:18.5px;font-weight:800;line-height:1.35}
-.lesson-intro{font-size:15px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lesson-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--mut);font-weight:600}
+.lesson-name{font-size:17.5px;font-weight:800;line-height:1.35}
+.lesson-intro{font-size:14.5px;color:var(--mut);line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;color:var(--mut);font-weight:600}
 .lesson-go{margin-top:2px;color:var(--red);font-weight:800;font-size:15px}
 .lesson-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
 .lesson-item .t{flex:1;font-weight:600}
@@ -113,18 +113,27 @@ h2.sec{font-size:22px;font-weight:800;color:var(--red-d);margin:22px 0 12px;bord
 .dev-box input{margin-bottom:8px}
 /* lesson */
 .lesson-body{position:relative}
+.lesson-body .card{padding:16px 15px}
 .lesson-body .nosc{-webkit-user-select:none;user-select:none}
 .wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 .wm span{position:absolute;font-size:15px;color:rgba(158,43,37,.12);transform:rotate(-24deg);white-space:nowrap;font-weight:700}
-.vocab{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px dashed var(--line)}
-.vocab .han{font-size:26px;font-weight:700;min-width:74px}
+.vocab{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px dashed var(--line)}
+.vocab .han{font-size:23px;font-weight:700;min-width:64px}
 .vocab .py{color:var(--teal);font-size:15.5px;font-weight:600}
 .vocab .mn{flex:1}
 .spk{border:none;background:#fdf0e6;border-radius:50%;width:38px;height:38px;font-size:17px;flex:none;transition:background .15s}
 .spk:hover{background:#fbe0cd}
-.dlg{padding:10px 6px;border-bottom:1px dashed var(--line)}
+.dlg{padding:8px 6px;border-bottom:1px dashed var(--line)}
 .dlg .who{font-weight:700;color:var(--red);margin-right:6px}
-.dlg .han{font-size:19.5px}
+.dlg .han{font-size:18.5px}
+.grm{padding:10px 6px;border-bottom:1px dashed var(--line)}
+.grm .pat{font-size:17.5px;font-weight:800;color:var(--red-d);line-height:1.4}
+.grm .exp{white-space:pre-wrap;margin-top:5px;line-height:1.55}
+.grm .ex{display:flex;align-items:center;gap:9px;padding-top:8px}
+.grm .ex .zh{font-size:18.5px;font-weight:600}
+.grm .ex .py{color:var(--teal);font-size:14.5px;font-weight:600}
+.grm-block{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.grm-block textarea{width:100%}
 /* Luoi the ghi nho: nhieu the nho cung luc, moi the tu lat 3D doc lap */
 .flash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
 @media(min-width:720px){.flash-grid{grid-template-columns:repeat(3,1fr)}}
@@ -166,6 +175,43 @@ a.file-row:active{transform:scale(.995)}
 .ftimer.low .ft-clockic{stroke:#fff}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(217,45,32,.22)}}
 .exam-pad{height:104px}
+/* ----- Luyen go pinyin: the tu lon lam diem nhan, dung tong do tram + vang cua app ----- */
+.ty-wrap{max-width:640px;margin:0 auto}
+.ty-optrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ty-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:44px;color:var(--ink)}
+.ty-chip.on{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(158,43,37,.3)}
+.ty-prog{height:10px;background:#efe3d3;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.ty-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .35s ease}
+.ty-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.ty-stat{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:800;font-size:15px}
+.ty-stat svg{width:16px;height:16px;flex:none}
+.ty-card{position:relative;background:linear-gradient(160deg,#fffef9,#fdf3e0);border:1.5px solid var(--gold);border-radius:26px;box-shadow:0 18px 40px rgba(124,31,26,.16);padding:34px 20px 28px;text-align:center;margin-top:12px;animation:tyIn .38s cubic-bezier(.3,.9,.3,1.15)}
+@keyframes tyIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.ty-card.ok{border-color:#2e9e5b;box-shadow:0 18px 44px rgba(46,158,91,.35);animation:tyOk .45s ease}
+@keyframes tyOk{0%{transform:scale(1)}35%{transform:scale(1.03)}100%{transform:scale(1)}}
+.ty-card.bad{border-color:#d92d20;animation:tyShake .45s ease}
+@keyframes tyShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.ty-han{font-size:86px;font-weight:800;line-height:1.15;font-family:var(--cjk);color:var(--red-d);overflow-wrap:break-word}
+.ty-mean{font-size:19px;color:var(--mut);margin-top:6px;font-weight:600}
+.ty-gain{position:absolute;top:14px;right:18px;font-size:23px;font-weight:800;color:#1d7a41;animation:tyFloat .9s ease forwards}
+@keyframes tyFloat{from{opacity:0;transform:translateY(8px)}25%{opacity:1}to{opacity:0;transform:translateY(-20px)}}
+.ty-form{display:flex;gap:9px;max-width:520px;margin:18px auto 0}
+.ty-in{flex:1;font-size:22px;text-align:center;padding:13px 12px;border-radius:16px;border:2px solid var(--gold);background:#fff;min-width:0;color:var(--ink)}
+.ty-in:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(158,43,37,.13)}
+.ty-quick{display:flex;gap:7px;justify-content:center;margin-top:10px;min-height:40px}
+.ty-quick button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:19px;font-weight:700;cursor:pointer;color:var(--ink);padding:0}
+.ty-quick button:hover{border-color:var(--gold);background:var(--gold-soft)}
+.ty-fb{min-height:30px;margin-top:12px;font-size:17.5px;font-weight:700;text-align:center}
+.ty-fb.ok{color:#1d7a41}
+.ty-fb.bad{color:#c0271b}
+.ty-fb .cor{font-size:21px;color:var(--red-d)}
+.ty-done{text-align:center}
+.ty-score{font-size:52px;font-weight:800;color:var(--red-d);line-height:1.1}
+.ty-wrong{text-align:left;margin-top:6px}
+.ty-wrong .wr{display:flex;align-items:baseline;gap:10px;padding:8px 4px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.ty-wrong .wr .h{font-size:21px;font-weight:700;font-family:var(--cjk)}
+.ty-wrong .wr .p{color:var(--teal);font-weight:700}
+@media(max-width:560px){.ty-han{font-size:66px}.ty-card{padding:26px 14px 22px}.ty-in{font-size:20px}}
 .q{margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
 .q .qt{font-weight:700;margin-bottom:9px;font-size:17.5px;line-height:1.5}
 .q .pts{color:var(--gold);font-weight:800;font-size:14.5px;white-space:nowrap}
@@ -180,7 +226,6 @@ a.file-row:active{transform:scale(.995)}
 .chip.used{opacity:.32;pointer-events:none}
 .chip.picked{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(158,43,37,.3)}
 .ord-answer{min-height:46px;border:1.5px dashed var(--teal);border-radius:12px;padding:7px;background:#fbf7f1}
-.ord-answer:empty::before{content:'Chạm vào các thẻ bên dưới để xếp theo thứ tự…';color:var(--mut);font-size:14.5px}
 .sent-block{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:7px;font-size:17px;cursor:pointer}
 .sent-block.used{opacity:.32;pointer-events:none}
 .sent-picked{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--teal);background:var(--teal-soft);border-radius:12px;padding:11px 13px;margin-bottom:7px;cursor:pointer;font-size:17px;width:100%;text-align:left}
@@ -254,21 +299,34 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 /* Dien thoai + may tinh bang (<=1024px): thanh tab bien thanh TASKBAR co dinh o DAY man hinh,
    cac nut chia deu be ngang, khong cuon ngang; noi dung co dem day de khong bi che. */
 @media(max-width:1024px){
-  nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:45;border-bottom:none;border-top:1px solid var(--line);background:#fffdf7;overflow-x:visible;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(124,31,26,.1);justify-content:space-between;gap:2px}
+  nav.tabs{position:fixed;top:auto;bottom:var(--vvb,0px);left:0;right:0;z-index:45;border-bottom:none;border-top:1px solid var(--line);background:#fffdf7;overflow-x:visible;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(124,31,26,.1);justify-content:space-between;gap:2px}
   nav.tabs button{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border:none;border-radius:14px;background:transparent;color:var(--mut);box-shadow:none;white-space:normal;text-align:center;line-height:1.15}
   nav.tabs button:hover{background:transparent;color:var(--red-d)}
   nav.tabs button.on{background:transparent;border-color:transparent;color:var(--red-d);box-shadow:none}
-  nav.tabs .tab-ic{font-size:22px;line-height:1.1;padding:3px 15px;border-radius:999px;transition:background .18s ease}
+  nav.tabs .tab-ic{font-size:22px;line-height:1.1;padding:3px 10px;border-radius:999px;transition:background .18s ease}
   nav.tabs .tab-ic svg{width:22px;height:22px}
   nav.tabs button.on .tab-ic{background:var(--red-soft)}
   nav.tabs .tab-tx,nav.tabs .tab-tx-short{font-size:11.5px;font-weight:700;line-height:1.15;white-space:nowrap}
   nav.tabs button.has-short .tab-tx{display:none}
   nav.tabs button.has-short .tab-tx-short{display:block}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .listen-player{top:66px}
-  .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
+  /* Dang nhap lieu (ban phim mo): an taskbar, tranh thanh nhay theo ban phim */
+  body.kb-open nav.tabs{display:none}
 }
+@media(max-width:430px){
+  nav.tabs{padding-left:5px;padding-right:5px;gap:1px}
+  nav.tabs .tab-tx,nav.tabs .tab-tx-short{font-size:10.8px}
+}
+/* Tablet (744-1024): cum nut taskbar gioi han be rong + can giua, nen thanh van full-width */
+@media(min-width:744px) and (max-width:1024px){
+  nav.tabs{justify-content:center;gap:6px}
+  nav.tabs button{flex:0 1 128px}
+}
+/* Luoi bai hoc: 3 cot khi du rong */
+@media(min-width:1100px){.lesson-grid{grid-template-columns:repeat(3,1fr)}}
 /* Popup dung chung trong trang (thay prompt/confirm cua trinh duyet) */
 .ui-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(43,20,12,.55);padding:18px}
 .ui-modal.open{display:flex}
@@ -298,6 +356,22 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .imp-detail{max-height:190px;overflow-y:auto;background:#fff;border:1px dashed var(--line);border-radius:11px;padding:10px 12px;font-size:14px;line-height:1.55;white-space:pre-line;margin-bottom:4px}
 .imp-actions{flex:none;margin-top:14px}
 .btn.danger{background:linear-gradient(135deg,#93261a,#7c1f1a 55%,#571209);box-shadow:0 6px 16px rgba(124,31,26,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+/* Giao trinh giao vien: luoi o THU MUC tung cap do; bam vao o mo popup chua bai hoc cua cap */
+.lv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+@media(min-width:720px){.lv-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.lv-grid{grid-template-columns:repeat(4,1fr)}}
+.lv-folder{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;transition:transform .12s,box-shadow .12s;color:var(--ink)}
+.lv-folder:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.lv-folder .lv-ic{width:46px;height:46px;border-radius:13px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--red-d)}
+.lv-folder .lv-ic svg{width:26px;height:26px}
+.lv-folder .lv-name{font-size:18.5px;font-weight:800;line-height:1.3}
+.lv-folder .lv-meta{font-size:14px;color:var(--mut);font-weight:600}
+#lv-modal{z-index:900}
+.lv-card{max-width:620px;display:flex;flex-direction:column;max-height:85dvh;padding:20px}
+.lv-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex:none}
+.lv-head h3{flex:1;margin:0;min-width:0}
+.lv-body{overflow-y:auto;min-height:0}
+.lv-actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex:none;flex-wrap:wrap}
 /* The tai khoan (muc Tai khoan cua giao vien) */
 .acct-list{display:flex;flex-direction:column;gap:12px}
 .acct-card{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;flex-wrap:wrap}
@@ -412,6 +486,17 @@ body{overflow-wrap:break-word}
       <div class="imp-detail" id="imp-detail" style="display:none"></div>
     </div>
     <div class="ui-actions imp-actions"><button class="btn" id="imp-ok" type="button">Đã hiểu</button></div>
+  </div>
+</div>
+<div class="ui-modal" id="lv-modal">
+  <div class="ui-card lv-card" role="dialog" aria-modal="true" aria-labelledby="lv-title">
+    <div class="lv-head"><h3 id="lv-title"></h3><button type="button" class="btn small ghost" onclick="closeLevelPopup()">✕ Đóng</button></div>
+    <div class="lv-body" id="lv-list"></div>
+    <div class="lv-actions">
+      <button type="button" class="btn teal" onclick="newLessonFromPopup()">+ Thêm bài học</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" onclick="delLevelFromPopup()">Xóa cấp độ</button>
+    </div>
   </div>
 </div>
 <div class="notif-overlay" id="notif-panel">
@@ -562,6 +647,7 @@ function uiImportResult(title, intro, data) {
 function impDone() { $('#ui-import').classList.remove('open'); if (impResolve) { const r = impResolve; impResolve = null; r(true); } }
 $('#imp-ok').addEventListener('click', impDone);
 $('#ui-import').addEventListener('click', e => { if (e.target.id === 'ui-import') impDone(); });
+$('#lv-modal').addEventListener('click', e => { if (e.target.id === 'lv-modal') closeLevelPopup(); });
 $('#imp-toggle').addEventListener('click', () => {
   const det = $('#imp-detail'), open = det.style.display !== 'none';
   det.style.display = open ? 'none' : '';
@@ -719,7 +805,7 @@ async function syncLoadData() {
 // dang soan / mat o nhap diem). Rieng trang doc CHI TIET bai hoc/tai lieu thi khong chan:
 // syncApply cap nhat ngay tai cho trong trang chi tiet do.
 function syncHardBlocked() {
-  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail);
+  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail || (S.typing && S.typing.phase === 'run'));
 }
 function syncBlocked() { return syncHardBlocked() || !!(S.openLesson || S.openMaterial); }
 async function syncApply() {
@@ -883,6 +969,7 @@ const TAB_ICONS = {
   exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14.8 2.1 2.1 4-4.7"/></svg>',
   folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20v-10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
+  kbd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="6" width="18.8" height="12" rx="2.6"/><path d="M6.2 10h.01"/><path d="M10.1 10h.01"/><path d="M14 10h.01"/><path d="M17.9 10h.01"/><path d="M6.2 14h.01"/><path d="M17.9 14h.01"/><path d="M9.6 14h4.8"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9.7" r="2.9"/><path d="M6.9 18.3c1-2.2 2.9-3.3 5.1-3.3s4.1 1.1 5.1 3.3"/></svg>'
 };
 function renderApp() {
@@ -892,7 +979,7 @@ function renderApp() {
   const pvBar = S.preview ? `<div class="preview-bar"><span>👀 Đang xem như học viên${pvLv ? ' — ' + esc(pvLv.title) : ''} · thao tác như học viên thật</span><button type="button" onclick="exitPreview()">Thoát xem thử</button></div>` : '';
   const tabs = t
     ? [['giaotrinh', TAB_ICONS.book, 'Giáo trình'], ['de', TAB_ICONS.exam, 'Đề kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['ketqua', TAB_ICONS.chart, 'Kết quả'], ['taikhoan', TAB_ICONS.user, 'Tài khoản']]
-    : [['hoc', TAB_ICONS.book, 'Bài học'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi']];
+    : [['hoc', TAB_ICONS.book, 'Bài học'], ['luyen', TAB_ICONS.kbd, 'Luyện gõ'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
   $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
     <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}<a href="/auth/logout" class="mut">Thoát</a></div>
@@ -918,6 +1005,7 @@ async function renderView() {
   if (S.tab === 'hoc') return viewLessons(v);
   if (S.tab === 'thi') return viewExams(v);
   if (S.tab === 'kq') return viewMyResults(v);
+  if (S.tab === 'luyen') return viewTyping(v);
   if (S.tab === 'tailieu') return viewMaterials(v);
   if (S.tab === 'giaotrinh') return viewCurriculumAdmin(v);
   if (S.tab === 'de') return viewExamAdmin(v);
@@ -935,12 +1023,11 @@ function lessonFilesHTML(l) {
   }).join('');
 }
 function lessonCardHTML(l) {
-  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length;
+  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length, ng = (l.grammar || []).length;
   return `<button class="lesson-card" onclick="openLesson('${l.id}')">
     <span class="lesson-name">${esc(l.title)}</span>
     ${l.intro ? `<span class="lesson-intro">${esc(l.intro)}</span>` : ''}
-    <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}${(l.files || []).some(f => f.kind === 'video') ? '<span>🎬 Có video</span>' : ''}${(l.files || []).some(f => f.kind === 'slide') ? '<span>📊 Trình chiếu</span>' : ''}</span>
-    <span class="lesson-go">Vào học ›</span>
+    <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${ng ? `<span>📖 ${ng} điểm ngữ pháp</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}</span>
   </button>`;
 }
 const NO_LEVEL_NOTICE = '<div class="notice">Bạn chưa được xếp cấp độ.<br>Hãy liên hệ giáo viên để được xếp cấp — sau đó bạn sẽ thấy bài học, đề kiểm tra và tài liệu đúng cấp của mình.</div>';
@@ -970,6 +1057,7 @@ function viewLessonDetail(v, l) {
       <h3 style="font-size:19px">${esc(l.title)}</h3>
       ${l.intro ? `<p style="white-space:pre-wrap;margin-top:6px">${esc(l.intro)}</p>` : ''}
       ${l.vocab && l.vocab.length ? `<h2 class="sec">Từ vựng</h2>` + l.vocab.map(w => `<div class="vocab"><span class="han">${esc(w.han)}</span><span><span class="py">${esc(w.pinyin)}</span><br><span class="mn">${esc(w.mean)}</span></span><span class="grow"></span><button class="spk" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') : ''}
+      ${l.grammar && l.grammar.length ? `<h2 class="sec">Ngữ pháp</h2>` + l.grammar.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(e => `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:30px;height:30px;font-size:13px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`).join('')}</div>`).join('') : ''}
       ${l.dialogue && l.dialogue.length ? `<h2 class="sec">Hội thoại</h2>` + l.dialogue.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:30px;height:30px;font-size:13px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
       ${l.vocab && l.vocab.length ? `<h2 class="sec">Thẻ ghi nhớ</h2><div id="flash-zone"></div>` : ''}
     </div>
@@ -988,7 +1076,7 @@ function renderFlash(vocab) {
     <div class="fcard-face fcard-front"><div class="han">${esc(w.han)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
     <div class="fcard-face fcard-back"><div class="py">${esc(w.pinyin)}</div><div class="mean">${esc(w.mean)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
   </div></div>`;
-  z.innerHTML = `<p class="mut" style="margin-bottom:2px">Chạm vào từng thẻ để lật xem pinyin và nghĩa, bấm 🔊 trên thẻ để nghe phát âm.</p><div class="flash-grid">${vocab.map(card).join('')}</div>`;
+  z.innerHTML = `<div class="flash-grid">${vocab.map(card).join('')}</div>`;
 }
 
 /* ---------- hoc vien: kiem tra ---------- */
@@ -1089,12 +1177,12 @@ function ordHTML(q, i, given) {
     return `<div class="q">${head}
     <div class="ord-answer chips">${chosen.map((w, ci) => `<button type="button" class="chip picked" onclick="ordRemove('${q.id}', ${ci})">${esc(w)}</button>`).join('')}</div>
     <div class="chips">${pool.map((w, pi) => `<button type="button" class="chip ${isUsed(w) ? 'used' : ''}" onclick="ordPickIdx('${q.id}', ${pi})">${esc(w)}</button>`).join('')}</div>
-    <p class="mut">Chạm vào từng từ để xếp thành câu; chạm vào từ đã xếp để bỏ ra.</p></div>`;
+    </div>`;
   }
   return `<div class="q">${head}
   <div>${chosen.map((s2, ci) => `<button type="button" class="sent-picked" onclick="ordRemove('${q.id}', ${ci})"><span class="n">${ci + 1}.</span><span>${esc(s2)}</span></button>`).join('')}</div>
   <div>${pool.map((s2, pi) => `<button type="button" class="sent-block ${isUsed(s2) ? 'used' : ''}" onclick="ordPickIdx('${q.id}', ${pi})">${esc(s2)}</button>`).join('')}</div>
-  <p class="mut">Chạm vào từng câu để xếp thành đoạn văn; chạm vào câu đã xếp để bỏ ra.</p></div>`;
+  </div>`;
 }
 function ordPickIdx(qid, pi) {
   if (!S.examRun) return;
@@ -1139,7 +1227,7 @@ function matchHTML(q, i, given) {
   <div class="match-pool">${(q.pool || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
   ${(q.items || []).map((it, j) => `<div class="match-item"><div class="txt">${j + 1}. ${esc(it.text)}</div>
     <div class="chips">${(q.pool || []).map((_, k) => `<button type="button" class="chip ${chosen[j] === k ? 'picked' : ''}" onclick="matchPick('${q.id}', ${j}, ${k})">${letterOf(k)}</button>`).join('')}</div></div>`).join('')}
-  <p class="mut">Chạm vào chữ cái của câu trong bảng chung ghép đúng với từng câu; chạm lại để bỏ chọn.</p></div>`;
+  </div>`;
 }
 function matchPick(qid, j, k) {
   if (!S.examRun) return;
@@ -1328,20 +1416,43 @@ function viewCurriculumAdmin(v) {
   if (S.editLesson !== undefined && S.editLesson !== null) return viewLessonEditor(v);
   v.innerHTML = `
   <div class="row"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button></div>
-  ${S.levels.map(lv => `<div class="level-title">${esc(lv.title)}</div>
-    ${S.lessons.filter(l => l.levelId === lv.id).map(l => `<div class="file-row"><span class="nm">${esc(l.title)} ${l.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'}</span><button class="btn small ghost" onclick="editLesson('${l.id}')">Sửa</button><button class="btn small ghost" onclick="delLesson('${l.id}')">Xóa</button></div>`).join('')}
-    <button class="btn small teal" onclick="newLesson('${lv.id}')">+ Thêm bài học</button>
-    <button class="btn small ghost" onclick="delLevel('${lv.id}')">Xóa cấp độ</button>`).join('')}`;
+  <div class="lv-grid">${S.levels.map(lv => { const nl = S.lessons.filter(l => l.levelId === lv.id).length; const ne = (S.exams || []).filter(e => e.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openLevelPopup('${lv.id}')">
+    <span class="lv-ic">${TAB_ICONS.folder}</span>
+    <span class="lv-name">${esc(lv.title)}</span>
+    <span class="lv-meta">${nl} bài học${ne ? ` • ${ne} đề kiểm tra` : ''}</span>
+  </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>`;
 }
+/* Popup bai hoc cua MOT cap do: sua/xoa/them bai ngay trong popup; vao trinh soan thi
+   dong popup, luu xong quay lai luoi o (so dem da cap nhat). Xoa cap thi dong popup. */
+function openLevelPopup(id) { S.lvPopup = id; renderLevelPopup(); $('#lv-modal').classList.add('open'); }
+function closeLevelPopup() { S.lvPopup = null; const m = $('#lv-modal'); if (m) m.classList.remove('open'); }
+function renderLevelPopup() {
+  const lv = (S.levels || []).find(l => l.id === S.lvPopup);
+  if (!lv) { closeLevelPopup(); return; }
+  const ls = S.lessons.filter(l => l.levelId === lv.id);
+  $('#lv-title').textContent = lv.title + ' — ' + ls.length + ' bài học';
+  $('#lv-list').innerHTML = ls.map(l => `<div class="file-row"><span class="nm">${esc(l.title)} ${l.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'}</span><button class="btn small ghost" onclick="editLessonFromPopup('${l.id}')">Sửa</button><button class="btn small ghost" onclick="delLessonFromPopup('${l.id}')">Xóa</button></div>`).join('') || '<div class="notice mini">Cấp này chưa có bài học nào.</div>';
+}
+function editLessonFromPopup(id) { closeLevelPopup(); editLesson(id); }
+function newLessonFromPopup() { const id = S.lvPopup; closeLevelPopup(); if (id) newLesson(id); }
+async function delLessonFromPopup(id) { await delLesson(id); if (S.lvPopup) renderLevelPopup(); }
+async function delLevelFromPopup() { const id = S.lvPopup; if (!id) return; await delLevel(id); if (!(S.levels || []).some(l => l.id === id)) closeLevelPopup(); else renderLevelPopup(); }
+
 async function addLevel() { const t = await uiPrompt('Thêm cấp độ mới', ''); if (t === null) return; const title = String(t).trim(); if (!title) return toast('Nhập tên cấp độ'); await apiJSON('/api/levels', 'POST', { title }); await loadData(); renderView(); toast('Đã thêm cấp độ "' + title + '"'); }
 async function delLevel(id) { if (!(await uiConfirm('Xóa cấp độ', 'Xóa cấp độ này? Các bài học thuộc cấp độ sẽ không còn nhóm.', 'Xóa', true))) return; await api('/api/levels/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
-function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order: 99, published: true, intro: '', vocab: [], dialogue: [], files: [] }; renderView(); }
-function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); renderView(); }
+function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order: 99, published: true, intro: '', vocab: [], dialogue: [], grammar: [], files: [] }; renderView(); }
+function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); if (!Array.isArray(S.editLesson.grammar)) S.editLesson.grammar = []; S.editLesson.grammar.forEach(p => { if (!Array.isArray(p.examples)) p.examples = []; }); renderView(); }
 async function delLesson(id) { if (!(await uiConfirm('Xóa bài học', 'Xóa bài học này và các file đính kèm?', 'Xóa', true))) return; await api('/api/lessons/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 function viewLessonEditor(v) {
   const l = S.editLesson;
   const vrow = (w, i) => `<div class="row" style="margin-bottom:6px"><input style="flex:1.2" data-v="han" data-i="${i}" value="${esc(w.han)}" placeholder="Chữ Hán"><input style="flex:1.2" data-v="pinyin" data-i="${i}" value="${esc(w.pinyin)}" placeholder="Pinyin"><input style="flex:1.6" data-v="mean" data-i="${i}" value="${esc(w.mean)}" placeholder="Nghĩa"><button class="btn small ghost" onclick="delVocab(${i})">✕</button></div>`;
   const drow = (d, i) => `<div class="row" style="margin-bottom:6px"><input style="flex:.5" data-d="who" data-i="${i}" value="${esc(d.who)}" placeholder="A"><input style="flex:1.6" data-d="han" data-i="${i}" value="${esc(d.han)}" placeholder="Câu tiếng Trung"><input style="flex:1.2" data-d="pinyin" data-i="${i}" value="${esc(d.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-d="mean" data-i="${i}" value="${esc(d.mean)}" placeholder="Nghĩa"><button class="btn small ghost" onclick="delDlg(${i})">✕</button></div>`;
+  const grow = (g, gi) => `<div class="grm-block">
+    <div class="row" style="margin-bottom:6px"><input style="flex:1" data-g="pattern" value="${esc(g.pattern)}" placeholder="Cấu trúc / mẫu câu — vd: 了 (đã hoàn thành)"><button class="btn small ghost" onclick="delGrammar(${gi})">✕</button></div>
+    <textarea data-g="explanation" placeholder="Giải thích bằng tiếng Việt (nhiều dòng)" style="margin-bottom:6px">${esc(g.explanation)}</textarea>
+    <div>${(g.examples || []).map((e, ei) => `<div class="row" style="margin-bottom:6px"><input style="flex:1.4" data-e="zh" value="${esc(e.zh)}" placeholder="Câu ví dụ (tiếng Trung)"><input style="flex:1.1" data-e="pinyin" value="${esc(e.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-e="vi" value="${esc(e.vi)}" placeholder="Nghĩa tiếng Việt"><button class="btn small ghost" onclick="delGrmExample(${gi},${ei})">✕</button></div>`).join('')}</div>
+    <button class="btn small ghost" onclick="addGrmExample(${gi})">+ Thêm ví dụ</button>
+  </div>`;
   v.innerHTML = `<button class="btn small ghost" onclick="S.editLesson=null;renderView()">‹ Quay lại</button>
   <div class="card" style="margin-top:12px"><h3>${l.id ? 'Sửa bài học' : 'Bài học mới'}</h3>
     <label class="lb">Tiêu đề</label><input id="le-title" value="${esc(l.title)}">
@@ -1352,6 +1463,8 @@ function viewLessonEditor(v) {
     <button class="btn small ghost" onclick="addVocab()">+ Thêm từ</button>
     <label class="lb">Hội thoại</label><div id="le-dlg">${l.dialogue.map(drow).join('')}</div>
     <button class="btn small ghost" onclick="addDlg()">+ Thêm câu</button>
+    <label class="lb">Ngữ pháp</label><div id="le-grammar">${(l.grammar || []).map(grow).join('')}</div>
+    <button class="btn small ghost" onclick="addGrammar()">+ Thêm điểm ngữ pháp</button>
     <div style="margin-top:16px"><button class="btn" onclick="saveLesson()">Lưu bài học</button></div>
   </div>
   ${l.id ? `<div class="card"><h3>File trình chiếu & video bài giảng</h3>
@@ -1366,15 +1479,24 @@ function collectLesson() {
   l.title = $('#le-title').value; l.levelId = $('#le-level').value; l.intro = $('#le-intro').value; l.published = $('#le-pub').checked;
   l.vocab = $$('#le-vocab [data-v="han"]').map((inp, i) => ({ han: inp.value, pinyin: $$('#le-vocab [data-v="pinyin"]')[i].value, mean: $$('#le-vocab [data-v="mean"]')[i].value })).filter(w => w.han.trim());
   l.dialogue = $$('#le-dlg [data-d="who"]').map((inp, i) => ({ who: inp.value, han: $$('#le-dlg [data-d="han"]')[i].value, pinyin: $$('#le-dlg [data-d="pinyin"]')[i].value, mean: $$('#le-dlg [data-d="mean"]')[i].value })).filter(d => d.han.trim());
+  l.grammar = $$('#le-grammar .grm-block').map(block => ({
+    pattern: block.querySelector('[data-g="pattern"]').value,
+    explanation: block.querySelector('[data-g="explanation"]').value,
+    examples: $$('[data-e="zh"]', block).map((inp, i) => ({ zh: inp.value, pinyin: $$('[data-e="pinyin"]', block)[i].value, vi: $$('[data-e="vi"]', block)[i].value }))
+  }));
 }
 function addVocab() { collectLesson(); S.editLesson.vocab.push({ han: '', pinyin: '', mean: '' }); renderView(); }
 function delVocab(i) { collectLesson(); S.editLesson.vocab.splice(i, 1); renderView(); }
 function addDlg() { collectLesson(); S.editLesson.dialogue.push({ who: 'A', han: '', pinyin: '', mean: '' }); renderView(); }
 function delDlg(i) { collectLesson(); S.editLesson.dialogue.splice(i, 1); renderView(); }
+function addGrammar() { collectLesson(); if (!Array.isArray(S.editLesson.grammar)) S.editLesson.grammar = []; S.editLesson.grammar.push({ pattern: '', explanation: '', examples: [] }); renderView(); }
+function delGrammar(i) { collectLesson(); S.editLesson.grammar.splice(i, 1); renderView(); }
+function addGrmExample(gi) { collectLesson(); S.editLesson.grammar[gi].examples.push({ zh: '', pinyin: '', vi: '' }); renderView(); }
+function delGrmExample(gi, ei) { collectLesson(); S.editLesson.grammar[gi].examples.splice(ei, 1); renderView(); }
 async function saveLesson() {
   collectLesson();
   const l = S.editLesson;
-  const body = { levelId: l.levelId, title: l.title, order: l.order, published: l.published, intro: l.intro, vocab: l.vocab, dialogue: l.dialogue };
+  const body = { levelId: l.levelId, title: l.title, order: l.order, published: l.published, intro: l.intro, vocab: l.vocab, dialogue: l.dialogue, grammar: l.grammar };
   const saved = l.id ? await apiJSON('/api/lessons/' + l.id, 'PUT', body) : await apiJSON('/api/lessons', 'POST', body);
   await loadData(); S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(x => x.id === saved.id)));
   toast('Đã lưu bài học'); renderView();
@@ -1392,6 +1514,224 @@ async function uploadToLesson(file) {
 }
 async function delFile(fid) { if (!(await uiConfirm('Xóa file', 'Xóa file này?', 'Xóa', true))) return; await api('/api/lessons/' + S.editLesson.id + '/files/' + fid, { method: 'DELETE' }); await loadData(); S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(x => x.id === S.editLesson.id))); renderView(); }
 
+
+
+/* ---------- Luyen go pinyin (chi hoc vien; luyen ca nhan, KHONG gui ket qua len server) ---------- */
+const TY_TONES = { a: ['ā', 'á', 'ǎ', 'à'], e: ['ē', 'é', 'ě', 'è'], i: ['ī', 'í', 'ǐ', 'ì'], o: ['ō', 'ó', 'ǒ', 'ò'], u: ['ū', 'ú', 'ǔ', 'ù'], 'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ'] };
+const TY_BASE = {};
+Object.entries(TY_TONES).forEach(([b, arr]) => arr.forEach((ch, i) => { TY_BASE[ch] = { b, t: i + 1 }; }));
+/* Dat dau cho mot am tiet: uu tien a/e, "ou" lay o, con lai lay nguyen am cuoi cung */
+function tyToneSyllable(syl, tone) {
+  if (!syl || tone < 1 || tone > 4) return syl;
+  const low = syl.toLowerCase();
+  let idx = -1;
+  if (low.includes('a')) idx = low.indexOf('a');
+  else if (low.includes('e')) idx = low.indexOf('e');
+  else if (low.includes('ou')) idx = low.indexOf('o');
+  else { for (let i = low.length - 1; i >= 0; i--) { if ('aeiouü'.includes(low[i])) { idx = i; break; } } }
+  if (idx < 0) return syl;
+  const marked = (TY_TONES[low[idx]] || [])[tone - 1];
+  if (!marked) return syl;
+  return syl.slice(0, idx) + marked + syl.slice(idx + 1);
+}
+/* Chuyen chuoi go tho: v -> ü, so 1-5 dung cuoi am tiet -> dau thanh (5 = khong dau) */
+function tyConvert(raw) {
+  const s = String(raw || '').replace(/u:/gi, 'ü').replace(/v/g, 'ü').replace(/V/g, 'Ü');
+  let out = '', seg = '';
+  const flush = tone => { out += tone ? tyToneSyllable(seg, tone) : seg; seg = ''; };
+  for (const ch of s) {
+    if (ch >= '1' && ch <= '5') flush(ch === '5' ? 0 : Number(ch));
+    else if (/[a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(ch)) seg += ch;
+    else { flush(0); out += ch; }
+  }
+  flush(0);
+  return out;
+}
+function tyStripMarks(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D'); }
+
+function tyNorm(s, toned) {
+  let x = tyConvert(String(s || '')).toLowerCase().replace(/[''ʼ]/g, '').replace(/\s+/g, '');
+  if (!toned) x = tyStripMarks(x).replace(/ü/g, 'u');
+  return x;
+}
+function tyHasTones(p) { return /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(String(p || '')); }
+const tyBankCache = {};
+async function tyLoadBank(levelId) {
+  const lv = (S.allLevels || []).find(l => l.id === levelId) || (S.levels || []).find(l => l.id === levelId);
+  const m = lv && /(\d+)/.exec(lv.title || '');
+  if (!m) return [];
+  const n = m[1];
+  if (tyBankCache[n]) return tyBankCache[n];
+  try {
+    const r = await fetch('/bank/hsk' + n + '.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('no bank');
+    const j = await r.json();
+    tyBankCache[n] = (Array.isArray(j) ? j : []).filter(w => w && w.h && String(w.p || '').trim()).map(w => ({ h: String(w.h), p: String(w.p || ''), v: String(w.v || ''), bank: true }));
+  } catch (e) { tyBankCache[n] = []; }
+  return tyBankCache[n];
+}
+function tyPool(levelId) {
+  const lv = (S.allLevels || []).find(l => l.id === levelId) || (S.levels || []).find(l => l.id === levelId);
+  const m = lv && /(\d+)/.exec(lv.title || '');
+  const bank = m ? (tyBankCache[m[1]] || []) : [];
+  const seen = new Set(); const pool = [];
+  for (const w of bank) { if (!seen.has(w.h)) { seen.add(w.h); pool.push(w); } }
+  for (const l of (S.lessons || [])) {
+    if (l.levelId !== levelId) continue;
+    for (const w of (l.vocab || [])) {
+      if (!w.han || !String(w.pinyin || '').trim() || seen.has(w.han)) continue;
+      seen.add(w.han); pool.push({ h: w.han, p: w.pinyin || '', v: w.mean || '', bank: false });
+    }
+  }
+  return pool;
+}
+function tyShuffle(a) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
+function tyState() {
+  if (!S.typing) S.typing = { phase: 'setup', levelId: (S.preview ? S.preview.levelId : (S.me && S.me.levelId)) || ((S.allLevels[0] || {}).id || ''), size: 10, queue: [], total: 0, idx: 0, score: 0, streak: 0, best: 0, correct: 0, wrong: [], fb: null, gain: 0, given: '', _bankFor: '' };
+  return S.typing;
+}
+function tySetLevel(id) { const T = tyState(); T.levelId = id; renderView(); }
+function tySetSize(n) { tyState().size = n; renderView(); }
+function tyStart(fromWrong) {
+  const T = tyState();
+  const pool = fromWrong ? T.wrong.map(x => x.word) : tyPool(T.levelId);
+  if (!pool.length) return toast('Cấp này chưa có từ để luyện');
+  let q = tyShuffle(pool);
+  T.total = fromWrong ? q.length : (T.size > 0 ? Math.min(T.size, q.length) : 0);
+  if (!fromWrong && T.size > 0) q = q.slice(0, T.total);
+  T.queue = q; T.idx = 0; T.score = 0; T.streak = 0; T.best = 0; T.correct = 0; T.wrong = []; T.fb = null; T.given = ''; T.phase = 'run';
+  renderView();
+}
+function tyCheck() {
+  const T = tyState();
+  if (T.phase !== 'run') return;
+  if (T.fb === 'bad') return tyNext();
+  if (T.fb === 'ok') return;
+  const inp = $('#ty-in'); const w = T.queue[T.idx];
+  if (!inp || !w) return;
+  const toned = tyHasTones(w.p);
+  const given = tyNorm(inp.value, toned);
+  const good = given !== '' && given === tyNorm(w.p, toned);
+  if (good) {
+    T.streak++; T.best = Math.max(T.best, T.streak); T.correct++;
+    T.gain = 10 + (T.streak >= 3 ? 5 : 0); T.score += T.gain; T.fb = 'ok';
+    renderView();
+    setTimeout(() => { if (S.typing === T && T.phase === 'run' && T.fb === 'ok') tyNext(); }, 800);
+  } else {
+    T.streak = 0; T.fb = 'bad'; T.given = inp.value; T.wrong.push({ word: w, given: inp.value });
+    renderView();
+  }
+}
+function tyNext() {
+  const T = tyState();
+  T.fb = null; T.given = ''; T.idx++;
+  if (T.total > 0 && T.idx >= T.total) { T.phase = 'done'; renderView(); return; }
+  if (T.idx >= T.queue.length) {
+    let more = tyShuffle(tyPool(T.levelId));
+    if (!more.length) { T.phase = 'done'; renderView(); return; }
+    if (more.length > 1 && T.queue.length && more[0].h === T.queue[T.queue.length - 1].h) more.push(more.shift());
+    T.queue = T.queue.concat(more);
+  }
+  renderView();
+}
+function tyFinish() { const T = tyState(); if (T.phase === 'run') { T.phase = 'done'; renderView(); } }
+function tyOnInput(el) {
+  const conv = tyConvert(el.value);
+  if (conv !== el.value) { const pos = el.selectionStart; el.value = conv; try { el.setSelectionRange(pos, pos); } catch (e) {} }
+  tyQuickRender(el.value);
+}
+let tyQuickIdx = -1;
+function tyQuickRender(val) {
+  const box = $('#ty-quick'); if (!box) return;
+  val = String(val || '');
+  let idx = -1, base = '';
+  for (let i = val.length - 1; i >= 0 && i >= val.length - 5; i--) {
+    const ch = val[i].toLowerCase();
+    if ('aeiouü'.includes(ch)) { idx = i; base = ch; break; }
+    if (TY_BASE[ch]) { idx = i; base = TY_BASE[ch].b; break; }
+  }
+  tyQuickIdx = idx;
+  if (idx < 0 || !TY_TONES[base]) { box.innerHTML = ''; return; }
+  box.innerHTML = TY_TONES[base].map(ch => `<button type="button" tabindex="-1" onmousedown="event.preventDefault();tyQuickPick('${ch}')">${ch}</button>`).join('');
+}
+function tyQuickPick(ch) {
+  const inp = $('#ty-in'); if (!inp || tyQuickIdx < 0) return;
+  const v = inp.value;
+  inp.value = v.slice(0, tyQuickIdx) + ch + v.slice(tyQuickIdx + 1);
+  inp.focus();
+  try { inp.setSelectionRange(tyQuickIdx + 1, tyQuickIdx + 1); } catch (e) {}
+  tyQuickRender(inp.value);
+}
+const TY_BOLT = '<svg viewBox="0 0 24 24" fill="#d97706" aria-hidden="true"><path d="M13 2 4.6 13.4h6L9.7 22l8.5-11.4h-6.1L13 2z"/></svg>';
+function viewTyping(v) {
+  const T = tyState();
+  if (T._bankFor !== T.levelId) { const lid = T.levelId; T._bankFor = lid; tyLoadBank(lid).then(() => { if (S.tab === 'luyen' && tyState()._bankFor === lid) renderView(); }); }
+  const lvOpts = (S.allLevels && S.allLevels.length ? S.allLevels : S.levels) || [];
+  if (T.phase === 'setup') {
+    const bankN = ((/(\d+)/.exec(((lvOpts.find(l => l.id === T.levelId) || {}).title || '')) || [])[1]);
+    const bankLoaded = bankN ? tyBankCache[bankN] !== undefined : true;
+    const pool = bankLoaded ? tyPool(T.levelId) : null;
+    v.innerHTML = `<div class="ty-wrap"><div class="card">
+      <h3 style="font-size:21px">Luyện gõ pinyin</h3>
+      <p class="mut" style="margin-top:4px">Nhìn chữ Hán và nghĩa tiếng Việt, gõ pinyin của từ. Gõ số thanh điệu ở cuối âm tiết (ví dụ <b>ni3</b>) trang sẽ tự đổi thành <b>nǐ</b>; gõ <b>v</b> thay cho <b>ü</b> cũng được.</p>
+      <label class="lb">Cấp độ</label>
+      <div class="ty-optrow">${lvOpts.map(lv => `<button type="button" class="ty-chip ${lv.id === T.levelId ? 'on' : ''}" onclick="tySetLevel('${lv.id}')">${esc(lv.title)}</button>`).join('')}</div>
+      <label class="lb">Số từ mỗi lượt</label>
+      <div class="ty-optrow">${[10, 20, 30].map(n => `<button type="button" class="ty-chip ${T.size === n ? 'on' : ''}" onclick="tySetSize(${n})">${n} từ</button>`).join('')}<button type="button" class="ty-chip ${T.size === 0 ? 'on' : ''}" onclick="tySetSize(0)">Không giới hạn</button></div>
+      <p class="mut" style="margin:12px 0">${pool === null ? 'Đang tải kho từ…' : (pool.length ? `Kho từ của cấp này: <b>${pool.length} từ</b> (ngân hàng từ + từ vựng trong các bài học).` : 'Cấp này chưa có từ nào trong ngân hàng từ và bài học.')}</p>
+      <button class="btn big-btn" style="width:100%" onclick="tyStart(false)" ${pool && pool.length ? '' : 'disabled'}>Bắt đầu luyện</button>
+    </div></div>`;
+    return;
+  }
+  if (T.phase === 'run') {
+    const w = T.queue[T.idx];
+    if (!w) { T.phase = 'done'; renderView(); return; }
+    const answered = T.correct + T.wrong.length;
+    const prog = T.total > 0 ? Math.round(answered / T.total * 100) : 0;
+    const fbHtml = T.fb === 'ok' ? '✓ Đúng rồi!' : (T.fb === 'bad' ? `Chưa đúng — pinyin đúng là: <span class="cor">${esc(w.p)}</span>` : '');
+    v.innerHTML = `<div class="ty-wrap">
+      <div class="ty-stats">
+        <span class="ty-stat">Điểm: ${T.score}</span>
+        <span class="ty-stat">${TY_BOLT} Chuỗi đúng: ${T.streak}</span>
+        <span class="ty-stat">Đúng ${T.correct}/${answered}</span>
+        <span class="grow"></span>
+        <button type="button" class="btn small ghost" onclick="tyFinish()">Kết thúc lượt</button>
+      </div>
+      ${T.total > 0 ? `<div class="ty-prog"><i style="width:${prog}%"></i></div><p class="mut" style="font-size:14px">Từ ${Math.min(T.idx + 1, T.total)}/${T.total}</p>` : `<p class="mut" style="font-size:14px;margin-top:8px">Từ thứ ${T.idx + 1} — chế độ không giới hạn</p>`}
+      <div class="ty-card ${T.fb || ''}">
+        ${T.fb === 'ok' ? `<span class="ty-gain">+${T.gain}</span>` : ''}
+        <div class="ty-han">${esc(w.h)}</div>
+        <div class="ty-mean">${esc(w.v || '')}</div>
+      </div>
+      <div class="ty-form">
+        <input id="ty-in" class="ty-in" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ pinyin…" value="${T.fb === 'bad' ? esc(T.given) : ''}" ${T.fb ? 'disabled' : ''} oninput="tyOnInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();tyCheck();}">
+        <button type="button" class="btn" onclick="tyCheck()">${T.fb === 'bad' ? 'Từ tiếp ›' : 'Kiểm tra'}</button>
+      </div>
+      <div class="ty-quick" id="ty-quick"></div>
+      <div class="ty-fb ${T.fb || ''}">${fbHtml}</div>
+    </div>`;
+    if (!T.fb) setTimeout(() => { const i = $('#ty-in'); if (i) i.focus(); }, 40);
+    return;
+  }
+  /* phase done: tong ket */
+  const total = T.correct + T.wrong.length;
+  const acc = total ? Math.round(T.correct / total * 100) : 0;
+  v.innerHTML = `<div class="ty-wrap"><div class="card ty-done">
+    <h3 style="font-size:21px">Tổng kết lượt luyện</h3>
+    <div class="ty-score">${T.score}<span style="font-size:20px;color:var(--mut)"> điểm</span></div>
+    <div class="ty-stats" style="justify-content:center">
+      <span class="ty-stat">Đúng ${T.correct}/${total}</span>
+      <span class="ty-stat">Chính xác ${acc}%</span>
+      <span class="ty-stat">${TY_BOLT} Chuỗi đúng dài nhất: ${T.best}</span>
+    </div>
+    ${T.wrong.length ? `<h2 class="sec" style="text-align:left">Từ đã sai (${T.wrong.length})</h2><div class="ty-wrong">${T.wrong.map(x => `<div class="wr"><span class="h">${esc(x.word.h)}</span><span class="p">${esc(x.word.p)}</span><span class="mut">${esc(x.word.v || '')}</span><span class="grow"></span><span class="mut">Bạn gõ: ${esc(x.given || '—')}</span></div>`).join('')}</div>` : '<p style="font-weight:700;color:#1d7a41;margin-top:10px">Hoàn hảo — không sai từ nào!</p>'}
+    <div class="row" style="justify-content:center;margin-top:18px">
+      ${T.wrong.length ? `<button type="button" class="btn" onclick="tyStart(true)">Luyện lại các từ sai</button>` : ''}
+      <button type="button" class="btn ${T.wrong.length ? 'ghost' : ''}" onclick="tyStart(false)">Lượt mới</button>
+      <button type="button" class="btn ghost" onclick="tyState().phase='setup';renderView()">Đổi cấp / số từ</button>
+    </div>
+  </div></div>`;
+}
 
 /* ---------- giao vien: de kiem tra ---------- */
 function fmtDate(ts) { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
@@ -1411,7 +1751,7 @@ function viewExamEditor(v) {
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
     <input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">
-    ${q.type === 'mc' ? `<div style="margin-top:8px">${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-opt="${oi}" value="${esc((q.options || [])[oi] || '')}" placeholder="Đáp án ${oi + 1}"></div>`).join('')}<p class="mut">Chọn nút tròn ở đáp án đúng.</p></div>` : ''}
+    ${q.type === 'mc' ? `<div style="margin-top:8px">${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-opt="${oi}" value="${esc((q.options || [])[oi] || '')}" placeholder="Đáp án ${oi + 1}"></div>`).join('')}</div>` : ''}
     ${q.type === 'tf' ? `<div class="row" style="margin-top:8px"><span class="mut">Đáp án đúng:</span><select data-q="answer" style="flex:1"><option value="true" ${q.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${q.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>` : ''}
     ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
     ${q.type === 'pinyin-fill' ? `<div style="margin-top:8px"><div class="row"><span style="flex:1"><label class="lb">Pinyin gợi ý (in phía trên chỗ trống)</label><input data-q="pinyin" value="${esc(q.pinyin || '')}" placeholder="Vd: huā" oninput="updateExamSum()"></span><span style="flex:1.4"><label class="lb">Đáp án đúng (chữ Hán)</label><input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Vd: 花 — nhiều đáp án cách nhau bằng dấu |"></span></div><p class="mut" style="margin-top:4px">Gõ <b>___</b> vào ô "Nội dung câu hỏi" phía trên tại đúng vị trí chỗ trống trong câu, vd: 我爸爸为了买它，___了近 60 万块钱。 Khi làm bài, học viên thấy pinyin in nhỏ phía trên ô nhập ngay tại chỗ trống và gõ chữ Hán vào đó. Máy tự chấm như câu điền từ.</p></div>` : ''}
@@ -1744,15 +2084,23 @@ function matSorted(list, cat) {
   return arr;
 }
 const KIND_ICON = { pdf: '📑', video: '🎬', slide: '📊', image: '🖼', audio: '🎧', file: '📄' };
-function matFileHTML(f, title) {
-  // File xem-trong-trang: nguoi co quyen tai (dlBlocked() === false; giao vien luon co)
-  // thay them mot hang tai file GOC ngay duoi khung xem; khong co quyen thi khong hien gi them.
-  const dlRow = dlBlocked() ? '' : `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>⬇</span><span class="nm">Tải file gốc về máy</span></a>`;
-  if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="/uploads/${esc(f.stored)}"></video></div>${dlRow}`;
-  if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>${dlRow}`;
-  if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="/uploads/${esc(f.stored)}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>${dlRow}`;
-  if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="/uploads/${esc(f.stored)}" style="width:100%"></audio></div>${dlRow}`;
-  if (dlBlocked()) return `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span></div>`;
+const MAT_VIEWABLE = ['pdf', 'image', 'video', 'audio'];
+function matFileHTML(m, title) {
+  const f = m.file;
+  const excl = m.downloadable === false;
+  // Tai lieu DOC QUYEN: xem qua endpoint co kiem tra dang nhap /api/materials/:id/file
+  // (server da an ten file vat ly voi hoc vien), tuyet doi khong co nut tai o dau ca.
+  // Tai lieu duoc tai: giu duong /uploads/ cu + hang "Tai file goc" — co downloadable cua
+  // tung file quyet dinh, moi hoc vien deu tai duoc (khong phu thuoc canDownload).
+  const src = excl ? `/api/materials/${m.id}/file` : `/uploads/${esc(f.stored)}`;
+  const dlRow = !excl ? `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>⬇</span><span class="nm">Tải file gốc về máy</span></a>` : '';
+  if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="${src}"></video></div>${dlRow}`;
+  if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="${src}"></iframe></div>${dlRow}`;
+  if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="${src}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>${dlRow}`;
+  if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="${src}" style="width:100%"></audio></div>${dlRow}`;
+  if (excl) return (S.me && S.me.role === 'teacher')
+    ? `<div class="file-row"><span>🔒</span><span class="nm">${esc(f.name)}<br><span class="pill">Tài liệu độc quyền</span> <span class="mut">Định dạng này không xem trực tiếp được trên trang.</span></span></div>`
+    : `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span></div>`;
   return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📄</span><span class="nm">${esc(f.name)}</span></a>`;
 }
 function catManagerHTML() {
@@ -1778,23 +2126,25 @@ function viewMaterials(v) {
   <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
   <div class="chips">${lvList.map(lv => `<button type="button" class="chip ${lv.id === S.matLevelId ? 'picked' : ''}" onclick="S.matLevelId='${lv.id}';renderView()">${esc(lv.title)}</button>`).join('')}</div>
   ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">Tải tài liệu lên</button></div>` : ''}
-  <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
+  <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span>${(t || m.downloadable !== false || MAT_VIEWABLE.includes(m.file.kind)) ? `<button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
 }
 function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
 function viewMaterialDetail(v, m) {
   if (!m) { S.openMaterial = null; return viewMaterials(v); }
+  const t = S.me && S.me.role === 'teacher';
   const cat = S.matcats.find(c => c.id === m.categoryId);
   const lv = ((S.matLevels && S.matLevels.length) ? S.matLevels : S.levels).find(l => l.id === m.levelId);
   v.innerHTML = `<button class="btn small ghost" onclick="S.openMaterial=null;renderView()">‹ Tất cả tài liệu</button>
   <div style="margin-top:12px"><h3 style="font-size:19px">${esc(m.title)}</h3>
-  <p class="mut">${esc(cat ? cat.title : '')}${lv ? ' • ' + esc(lv.title) : ''}${m.lessonNo != null ? ' • Bài ' + m.lessonNo : ''}</p>
+  <p class="mut">${esc(cat ? cat.title : '')}${lv ? ' • ' + esc(lv.title) : ''}${m.lessonNo != null ? ' • Bài ' + m.lessonNo : ''}${t && m.downloadable === false ? ' • <span class="pill">🔒 Tài liệu độc quyền — chỉ xem trên trang</span>' : ''}</p>
   ${m.note ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(m.note)}</p>` : ''}
-  <div style="margin-top:10px">${matFileHTML(m.file, m.title)}</div></div>`;
+  <div style="margin-top:10px">${matFileHTML(m, m.title)}</div></div>`;
 }
-function newMaterial() { S.editMaterial = { id: '', title: '', categoryId: S.matCatId || (S.matcats[0] || {}).id || '', levelId: S.matLevelId || (S.levels[0] || {}).id || '', note: '', lessonNo: '', file: null }; renderView(); }
-function editMaterialFn(id) { const m = S.materials.find(x => x.id === id); if (!m) return; S.editMaterial = { id: m.id, title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note || '', lessonNo: m.lessonNo == null ? '' : m.lessonNo, file: m.file }; renderView(); }
+function newMaterial() { S.editMaterial = { id: '', title: '', categoryId: S.matCatId || (S.matcats[0] || {}).id || '', levelId: S.matLevelId || (S.levels[0] || {}).id || '', note: '', lessonNo: '', file: null, downloadable: false }; renderView(); }
+function editMaterialFn(id) { const m = S.materials.find(x => x.id === id); if (!m) return; S.editMaterial = { id: m.id, title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note || '', lessonNo: m.lessonNo == null ? '' : m.lessonNo, file: m.file, downloadable: m.downloadable !== false }; renderView(); }
 function viewMaterialEditor(v) {
   const m = S.editMaterial;
+  const dlWarn = !!(m.file && !MAT_VIEWABLE.includes(m.file.kind) && m.downloadable === false);
   v.innerHTML = `<button class="btn small ghost" onclick="S.editMaterial=null;renderView()">‹ Quay lại</button>
   <div class="card" style="margin-top:12px"><h3>${m.id ? 'Sửa tài liệu' : 'Tải tài liệu lên'}</h3>
     ${m.file ? `<p class="mut" style="margin:8px 0">📎 File: <b>${esc(m.file.name)}</b> (${(m.file.size / 1048576).toFixed(2)} MB)${m.id ? '<br>Khi sửa không thay được file — muốn đổi file, hãy xóa tài liệu này rồi tải lên lại.' : ''}</p>` : `
@@ -1806,8 +2156,19 @@ function viewMaterialEditor(v) {
     <label class="lb">Cấp độ</label><select id="mt-level">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === m.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
     <label class="lb">Số thứ tự bài học (dùng cho mục "Tài liệu bài học" — danh sách xếp theo số này tăng dần; mục khác để trống)</label><input id="mt-lessonno" type="number" min="0" step="1" value="${m.lessonNo === '' || m.lessonNo == null ? '' : m.lessonNo}" placeholder="Vd: 3">
     <label class="lb">Ghi chú (không bắt buộc)</label><textarea id="mt-note">${esc(m.note || '')}</textarea>
+    <label class="lb">Quyền của học viên với tài liệu này</label>
+    <select id="mt-dl" onchange="matDlHint()">
+      <option value="0" ${m.downloadable === false ? 'selected' : ''}>🔒 Độc quyền — chỉ xem trên trang, không tải về được</option>
+      <option value="1" ${m.downloadable !== false ? 'selected' : ''}>⬇ Cho phép học viên tải về</option>
+    </select>
+    <p class="mut" id="mt-dl-warn" style="margin-top:6px;${dlWarn ? '' : 'display:none'}">⚠ File dạng này (PowerPoint, Word…) không xem trực tiếp được trên trang — nếu để Độc quyền, học viên sẽ không mở xem được tài liệu này, chỉ thấy tên tài liệu trong danh sách.</p>
     <div style="margin-top:16px"><button class="btn" onclick="saveMaterial()">Lưu tài liệu</button></div>
   </div>`;
+}
+function matDlHint() {
+  const sel = $('#mt-dl'), w = $('#mt-dl-warn'); if (!sel || !w) return;
+  const f = S.editMaterial && S.editMaterial.file;
+  w.style.display = (sel.value === '0' && f && !MAT_VIEWABLE.includes(f.kind)) ? '' : 'none';
 }
 function collectMaterialForm() {
   const m = S.editMaterial; if (!m) return;
@@ -1816,6 +2177,7 @@ function collectMaterialForm() {
   const lv = $('#mt-level'); if (lv) m.levelId = lv.value;
   const ln = $('#mt-lessonno'); if (ln) m.lessonNo = ln.value;
   const n = $('#mt-note'); if (n) m.note = n.value;
+  const dl = $('#mt-dl'); if (dl) m.downloadable = dl.value === '1';
 }
 async function uploadMaterialFile() {
   const inp = $('#mt-file'); if (!inp || !inp.files[0]) return toast('Chọn file trước đã');
@@ -1834,8 +2196,8 @@ async function saveMaterial() {
   if (!String(m.title || '').trim()) return toast('Nhập tiêu đề tài liệu');
   const lessonNo = (m.lessonNo === '' || m.lessonNo === null || m.lessonNo === undefined) ? null : Number(m.lessonNo);
   try {
-    if (m.id) await apiJSON('/api/materials/' + m.id, 'PUT', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo });
-    else await apiJSON('/api/materials', 'POST', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo, stored: m.file.stored, name: m.file.name, kind: m.file.kind, size: m.file.size });
+    if (m.id) await apiJSON('/api/materials/' + m.id, 'PUT', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo, downloadable: !!m.downloadable });
+    else await apiJSON('/api/materials', 'POST', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo, downloadable: !!m.downloadable, stored: m.file.stored, name: m.file.name, kind: m.file.kind, size: m.file.size });
   } catch (e) { return toast('Chưa lưu được: ' + e.message); }
   S.matCatId = m.categoryId; S.matLevelId = m.levelId;
   S.editMaterial = null;
@@ -1946,6 +2308,38 @@ async function setUserDownload(email, cur) {
   toast(r.canDownload ? 'Đã mở quyền tải file cho học viên này' : 'Đã khóa tải file của học viên này');
   renderView();
 }
+/* ---------- dong bo taskbar theo VISUAL VIEWPORT (sua loi iOS Safari) ----------
+   position:fixed;bottom:0 neo theo LAYOUT viewport, nhung Safari khi an thanh cong cu
+   duoi luc cuon thi VISUAL viewport cao xuong tan day vat ly con layout viewport thi
+   khong -> taskbar bi "treo" phia tren day that, lo dai nen trang phia duoi (con body
+   dung min-height:100dvh nen nen van son xuong tan day). Bu do lech day cua visual
+   viewport vao bien --vvb: day thanh (va cum dong ho lam bai .ftimer, toast phia tren
+   no) luon trung day vung dang nhin thay. Khi dang nhap lieu (ban phim mo) thi an
+   taskbar va tra --vvb ve 0 de cac cum noi khac khong bi day len theo ban phim. */
+let vvRaf = 0;
+function syncVV() {
+  if (vvRaf) return;
+  vvRaf = requestAnimationFrame(() => {
+    vvRaf = 0;
+    const ae = document.activeElement;
+    const kb = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable));
+    document.body.classList.toggle('kb-open', kb);
+    let gap = 0;
+    const vv = window.visualViewport;
+    if (!kb && vv) gap = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+    document.documentElement.style.setProperty('--vvb', gap + 'px');
+  });
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncVV);
+  window.visualViewport.addEventListener('scroll', syncVV);
+}
+window.addEventListener('resize', syncVV);
+window.addEventListener('orientationchange', syncVV);
+window.addEventListener('scroll', syncVV, { passive: true });
+document.addEventListener('focusin', syncVV);
+document.addEventListener('focusout', syncVV);
+syncVV();
 boot();
 </script>
 </body>

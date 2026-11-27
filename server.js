@@ -17,6 +17,10 @@ const PUB = path.join(ROOT, 'public');
 const DATA = path.join(ROOT, 'data');
 const UPL = path.join(DATA, 'uploads');
 fs.mkdirSync(UPL, { recursive: true });
+// Thu muc RIENG cho file tai lieu DOC QUYEN: khong nam trong vung phuc vu tinh,
+// chi phat qua endpoint co kiem tra dang nhap GET /api/materials/:id/file.
+const PRIV = path.join(DATA, 'private');
+fs.mkdirSync(PRIV, { recursive: true });
 
 const DB_FILE = path.join(DATA, 'db.json');
 const uid = () => crypto.randomBytes(8).toString('hex');
@@ -42,7 +46,7 @@ const OLD_LEVEL_LADDER = ['Cấp 1 — Nhập môn', 'Cấp 2 — Sơ cấp', 'C
 function seed() {
   const levels = LEVEL_LADDER.map((title, i) => ({ id: uid(), title, order: i + 1 }));
   const lv = levels[0];
-  const mk = (title, order, intro, vocab, dialogue) => ({ id: uid(), levelId: lv.id, title, order, published: true, intro, vocab, dialogue, files: [] });
+  const mk = (title, order, intro, vocab, dialogue) => ({ id: uid(), levelId: lv.id, title, order, published: true, intro, vocab, dialogue, grammar: [], files: [] });
   const lessons = [
     mk('Bài 1: Chào hỏi', 1, 'Học cách chào hỏi cơ bản và giới thiệu tên.', [
       { han: '你好', pinyin: 'nǐ hǎo', mean: 'Xin chào' },
@@ -89,6 +93,17 @@ function seed() {
   };
   return { users: {}, levels, lessons, exams: [exam], attempts: [], sessions: {}, settings: { downloadsLocked: true } };
 }
+function cleanGrammar(g) {
+  if (!Array.isArray(g)) return [];
+  const s = (x, n) => String(x == null ? '' : x).slice(0, n);
+  return g.slice(0, 50).map(p => {
+    p = p || {};
+    const examples = (Array.isArray(p.examples) ? p.examples : []).slice(0, 30)
+      .map(e => { e = e || {}; return { zh: s(e.zh, 300), pinyin: s(e.pinyin, 300), vi: s(e.vi, 300) }; })
+      .filter(e => e.zh.trim());
+    return { pattern: s(p.pattern, 300), explanation: s(p.explanation, 5000), examples };
+  }).filter(p => p.pattern.trim() || p.explanation.trim() || p.examples.length);
+}
 function loadDB() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch (e) { db = seed(); saveDB(); }
@@ -129,18 +144,22 @@ loadDB();
 const userCanDownload = u => !!u && (u.role === 'teacher' || u.canDownload === true);
 function storedFileInfo(stored) {
   for (const l of (db.lessons || [])) for (const f of (l.files || [])) if (f.stored === stored) return { kind: f.kind, source: 'lesson', levelId: l.levelId || '' };
-  for (const m of (db.materials || [])) if (m.file && m.file.stored === stored) return { kind: m.file.kind, source: 'material', levelId: m.levelId || '' };
+  for (const m of (db.materials || [])) if (m.file && m.file.stored === stored) return { kind: m.file.kind, source: 'material', levelId: m.levelId || '', downloadable: m.downloadable !== false };
   return null;
 }
 // Chan tai file chi-tai khi hoc vien khong co quyen tai ca nhan: chi ap dung cho hoc vien da dang nhap.
-// File xem duoc trong trang khong bi chan: bai hoc -> pdf/video; tai lieu -> pdf/anh/video/audio.
+// File xem duoc trong trang khong bi chan: bai hoc -> pdf/video.
+// Tai lieu tham khao KHONG bi chan o day: co downloadable cua tung file quyet dinh rieng.
 // File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan.
 function isDownloadBlocked(stored, u) {
   if (!u || u.role === 'teacher' || userCanDownload(u)) return false;
   const info = storedFileInfo(stored);
   if (!info) return false;
   if (info.source === 'lesson') return !['pdf', 'video'].includes(info.kind);
-  return !['pdf', 'image', 'video', 'audio'].includes(info.kind);
+  // Tai lieu tham khao: co downloadable cua TUNG FILE la yeu to quyet dinh duy nhat —
+  // duoc tai thi moi hoc vien deu tai duoc, khong phu thuoc canDownload nua. File doc
+  // quyen khong nam o UPL (nam o PRIV) va con bi chan rieng o route /uploads/ ben duoi.
+  return false;
 }
 // Hoc vien chi mo duoc file thuoc bai hoc/tai lieu cua DUNG cap do cua minh (chan ca file xem trong trang).
 // File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan; giao vien khong bi chan.
@@ -149,10 +168,35 @@ function isLevelBlocked(stored, u) {
   const info = storedFileInfo(stored);
   if (!info) return false;
   // Tai lieu tham khao KHONG theo cap do: file thuoc tai lieu khong bao gio bi chan theo cap
-  // (chi con chan theo quyen tai canDownload o isDownloadBlocked). File bai hoc van chan.
+  // (viec tai do co downloadable cua tung file quyet dinh, khong qua canDownload). File bai hoc van chan.
   if (info.source === 'material') return false;
   return info.levelId !== (u.levelId || '');
 }
+
+// ---------- Tai lieu doc quyen (downloadable) ----------
+// Ban ghi tai lieu co truong downloadable: false = DOC QUYEN (chi xem trong trang),
+// true = duoc tai ve. Ban ghi CU khong co truong nay -> mac dinh true (duoc tai),
+// giu nguyen hanh vi truoc day. File doc quyen nam o PRIV (m.file.private === true),
+// file duoc tai nam o UPL nhu cu; applyMatPrivacy dua file ve dung thu muc theo co.
+const matDownloadable = m => !!m && m.downloadable !== false;
+function matFilePath(m) {
+  if (!m || !m.file || !m.file.stored) return null;
+  return path.join(m.file.private ? PRIV : UPL, m.file.stored);
+}
+function unlinkMatFile(m) { const fp = matFilePath(m); if (fp) { try { fs.unlinkSync(fp); } catch (e) {} } }
+function applyMatPrivacy(m) {
+  if (!m || !m.file || !m.file.stored) return false;
+  const wantPrivate = !matDownloadable(m);
+  const isPrivate = !!m.file.private;
+  if (wantPrivate === isPrivate) return false;
+  const from = path.join(isPrivate ? PRIV : UPL, m.file.stored);
+  const to = path.join(wantPrivate ? PRIV : UPL, m.file.stored);
+  try { if (fs.existsSync(from)) fs.renameSync(from, to); } catch (e) {}
+  m.file.private = wantPrivate;
+  return true;
+}
+// Don dep luc khoi dong: dua moi file tai lieu ve dung thu muc theo co da luu trong DB.
+{ let dirty = false; for (const m of (db.materials || [])) if (applyMatPrivacy(m)) dirty = true; if (dirty) saveDB(); }
 
 // ---------- helpers ----------
 function send(res, code, body, type) {
@@ -490,21 +534,29 @@ async function tts(req, res, url) {
 
 // ---------- uploads streaming (Range cho video/PDF) ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.pptx': 'application/octet-stream', '.ppt': 'application/octet-stream', '.odp': 'application/octet-stream' };
-function serveFile(req, res, file) {
+function serveFile(req, res, file, opts) {
   const ext = path.extname(file).toLowerCase();
   const stat = fs.statSync(file);
+  const extra = {};
+  if (opts && opts.inlineName) {
+    // Phat de XEM TRONG TRANG (tai lieu doc quyen): inline + no-store, khong de trinh duyet luu ban sao.
+    const fn = String(opts.inlineName);
+    const ascii = fn.replace(/[^\x20-\x7E]/g, '').replace(/"/g, '') || 'file';
+    extra['Content-Disposition'] = 'inline; filename="' + ascii + '"; filename*=UTF-8\'\'' + encodeURIComponent(fn);
+    extra['Cache-Control'] = 'no-store';
+  }
   const range = req.headers.range;
   if (range) {
     const m = range.match(/bytes=(\d*)-(\d*)/);
     if (m) {
       const start = m[1] ? parseInt(m[1]) : 0;
       const end = m[2] ? parseInt(m[2]) : stat.size - 1;
-      res.writeHead(206, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Range': 'bytes ' + start + '-' + end + '/' + stat.size, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
+      res.writeHead(206, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Range': 'bytes ' + start + '-' + end + '/' + stat.size, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1, ...extra });
       fs.createReadStream(file, { start, end }).pipe(res);
       return;
     }
   }
-  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': stat.size, 'Accept-Ranges': 'bytes' });
+  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': stat.size, 'Accept-Ranges': 'bytes', ...extra });
   fs.createReadStream(file).pipe(res);
 }
 
@@ -1259,7 +1311,7 @@ async function api(req, res, url) {
   if (p === '/api/lessons' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     const b = await readJSON(req);
-    const l = { id: uid(), levelId: b.levelId || (db.levels[0] || {}).id || '', title: String(b.title || 'Bài mới').slice(0, 160), order: Number(b.order) || 99, published: !!b.published, intro: String(b.intro || ''), vocab: Array.isArray(b.vocab) ? b.vocab : [], dialogue: Array.isArray(b.dialogue) ? b.dialogue : [], files: [] };
+    const l = { id: uid(), levelId: b.levelId || (db.levels[0] || {}).id || '', title: String(b.title || 'Bài mới').slice(0, 160), order: Number(b.order) || 99, published: !!b.published, intro: String(b.intro || ''), vocab: Array.isArray(b.vocab) ? b.vocab : [], dialogue: Array.isArray(b.dialogue) ? b.dialogue : [], grammar: cleanGrammar(b.grammar), files: [] };
     db.lessons.push(l); saveDB(); return sendJSON(res, 200, l);
   }
   if (seg[1] === 'lessons' && seg[2] && !seg[3] && method === 'PUT') {
@@ -1271,6 +1323,7 @@ async function api(req, res, url) {
     if (b.published !== undefined) l.published = !!b.published;
     if (Array.isArray(b.vocab)) l.vocab = b.vocab;
     if (Array.isArray(b.dialogue)) l.dialogue = b.dialogue;
+    if (Array.isArray(b.grammar)) l.grammar = cleanGrammar(b.grammar);
     saveDB(); return sendJSON(res, 200, l);
   }
   if (seg[1] === 'lessons' && seg[2] && !seg[3] && method === 'DELETE') {
@@ -1464,7 +1517,11 @@ async function api(req, res, url) {
     // deu nhan tai lieu cua MOI cap; kem theo danh sach cap day du de phia hoc vien
     // co o chon cap (S.levels cua hoc vien chi co cap cua minh tu /api/curriculum).
     const levels = [...db.levels].sort((a, b) => a.order - b.order);
-    return sendJSON(res, 200, { categories, materials: db.materials, levels });
+    // Hoc vien (va nguoi chua dang nhap / dang xem thu) KHONG nhan ten file vat ly cua
+    // tai lieu doc quyen — file chi mo qua /api/materials/:id/file. Giao vien nhan day du.
+    const teacherView = isTeacher(effOf(reqUser));
+    const materials = teacherView ? db.materials : db.materials.map(m => matDownloadable(m) ? m : { ...m, file: { ...m.file, stored: '' } });
+    return sendJSON(res, 200, { categories, materials, levels });
   }
   if (p === '/api/matcats' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -1482,10 +1539,22 @@ async function api(req, res, url) {
   if (seg[1] === 'matcats' && seg[2] && method === 'DELETE') {
     if (!needTeacher(req, res)) return;
     // Xoa muc kem toan bo tai lieu thuoc muc (xoa ca file vat ly, nhu khi xoa bai hoc).
-    for (const m of db.materials.filter(x => x.categoryId === seg[2])) { try { fs.unlinkSync(path.join(UPL, m.file.stored)); } catch (e) {} }
+    for (const m of db.materials.filter(x => x.categoryId === seg[2])) unlinkMatFile(m);
     db.materials = db.materials.filter(x => x.categoryId !== seg[2]);
     db.matcats = db.matcats.filter(x => x.id !== seg[2]);
     saveDB(); return sendJSON(res, 200, { ok: true });
+  }
+  // Phat file cua mot tai lieu: BAT BUOC dang nhap (hoc vien/giao vien deu xem duoc;
+  // tai lieu khong theo cap). Day la duong duy nhat mo file DOC QUYEN (inline, no-store,
+  // ho tro Range cho video/audio/PDF). File duoc tai van phat qua /uploads/ nhu cu,
+  // endpoint nay chi la duong du phong nhat quan.
+  if (seg[1] === 'materials' && seg[2] && seg[3] === 'file' && method === 'GET') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    const m = db.materials.find(x => x.id === seg[2]); if (!m) return sendJSON(res, 404, { error: 'not found' });
+    const fp = matFilePath(m);
+    if (!fp || !fs.existsSync(fp)) { send(res, 404, 'not found'); return; }
+    serveFile(req, res, fp, { inlineName: m.file.name || 'file' });
+    return;
   }
   if (p === '/api/materials' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -1500,8 +1569,10 @@ async function api(req, res, url) {
       note: String(b.note || '').slice(0, 1000),
       lessonNo: (b.lessonNo === '' || b.lessonNo === null || b.lessonNo === undefined) ? null : (Number(b.lessonNo) || null),
       file: { stored: String(b.stored), name: fname.slice(0, 160), kind: String(b.kind || kindOf(fname)), size: Number(b.size) || 0 },
+      downloadable: b.downloadable === true,
       createdAt: now()
     };
+    applyMatPrivacy(m);
     db.materials.push(m); saveDB(); return sendJSON(res, 200, m);
   }
   if (seg[1] === 'materials' && seg[2] && method === 'PUT') {
@@ -1513,12 +1584,13 @@ async function api(req, res, url) {
     if (b.levelId !== undefined) m.levelId = b.levelId;
     if (b.note !== undefined) m.note = String(b.note).slice(0, 1000);
     if (b.lessonNo !== undefined) m.lessonNo = (b.lessonNo === '' || b.lessonNo === null) ? null : (Number(b.lessonNo) || null);
+    if (b.downloadable !== undefined) { m.downloadable = b.downloadable === true; applyMatPrivacy(m); }
     saveDB(); return sendJSON(res, 200, m);
   }
   if (seg[1] === 'materials' && seg[2] && method === 'DELETE') {
     if (!needTeacher(req, res)) return;
     const m = db.materials.find(x => x.id === seg[2]);
-    if (m) { try { fs.unlinkSync(path.join(UPL, m.file.stored)); } catch (e) {} }
+    if (m) unlinkMatFile(m);
     db.materials = db.materials.filter(x => x.id !== seg[2]);
     saveDB(); return sendJSON(res, 200, { ok: true });
   }
@@ -1607,6 +1679,8 @@ const server = http.createServer(async (req, res) => {
       // Dang xem thu: quyen file tinh nhu hoc vien cua cap xem thu, chua duoc cap quyen tai.
       const pv = su ? previewOf(req) : null;
       const eu = pv ? { ...su, role: 'student', levelId: pv.levelId, canDownload: false } : su;
+      const minfo = storedFileInfo(stored);
+      if (minfo && minfo.source === 'material' && minfo.downloadable === false && !(eu && eu.role === 'teacher')) { send(res, 403, 'exclusive'); return; }
       if (isLevelBlocked(stored, eu)) { send(res, 403, 'level locked'); return; }
       if (isDownloadBlocked(stored, eu)) { send(res, 403, 'downloads locked'); return; }
       serveFile(req, res, file); return;
