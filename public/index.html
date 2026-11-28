@@ -92,6 +92,18 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .lesson-item .t{flex:1;font-weight:600}
 .pill{font-size:12.5px;border-radius:999px;padding:2.5px 9px;background:var(--gold-soft);color:#8a6d1f;font-weight:700;white-space:nowrap}
 .pill.green{background:#dff2e2;color:#1d6b34}.pill.gray{background:#eee;color:#777}.pill.red{background:#fbe3df;color:var(--red-d)}
+/* ----- the Ket qua cua toi (hoc vien): ten de + cap + trang thai/cham + tong diem + so cau dung + thoi gian ----- */
+.myres-item{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit}
+.myres-item:hover{border-color:var(--gold)}
+.myres-head{display:flex;align-items:flex-start;gap:8px}
+.myres-title{flex:1;min-width:0;font-weight:800;font-size:16.5px;line-height:1.35}
+.myres-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.myres-score{margin-left:auto;font-size:14px;white-space:nowrap}
+.myres-score b{color:var(--red-d);font-size:17px}
+.myres-sub{display:flex;align-items:center;gap:3px 12px;flex-wrap:wrap;font-size:13px;color:var(--mut);font-weight:600}
+.myres-ok{color:#1d6b34}
+.myres-go{margin-left:auto;color:var(--red);font-weight:800;font-size:13.5px;white-space:nowrap}
+@media(max-width:640px){.myres-item{padding:11px 12px}.myres-title{font-size:15.5px}}
 /* ----- the de kiem tra ----- */
 .exam-card h3{font-size:20px}
 .info-chips{margin:8px 0 2px}
@@ -154,16 +166,33 @@ iframe.pdf{width:100%;height:70dvh;border:1px solid var(--line);border-radius:14
 .pdfcv-page canvas{display:block;width:100%;height:auto}
 .pdfcv-note{padding:26px 12px;text-align:center;color:var(--mut);font-size:15px}
 .pdfcv-err{padding:22px 14px;text-align:center;color:var(--red-d);background:var(--red-soft);border:1px solid var(--line);border-radius:10px;font-size:15.5px}
+.matview{background:linear-gradient(180deg,#f8f0de,#f3e9d1);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.matview-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.matview-ic{flex:none;width:36px;height:36px;border-radius:11px;background:#fffdf7;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 4px rgba(124,31,26,.07)}
+.matview-name{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.matview-bar .btn{flex:none}
+.matview-body{min-width:0}
+.matview-media{display:block;width:100%;border-radius:10px;background:#fff;box-shadow:0 3px 14px rgba(124,31,26,.13)}
+iframe.pdf.matview-media{border:1px solid var(--line)}
+video.vid.matview-media{background:#000}
+.matview-img{height:auto}
+.matview-audio{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 3px 14px rgba(124,31,26,.1)}
+.matview-info{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 3px 14px rgba(124,31,26,.08)}
+.matview-info-ic{font-size:22px;line-height:1.25}
+.pdfcv-page{position:relative;border:none;border-radius:6px;box-shadow:0 3px 14px rgba(124,31,26,.16)}
+.pdfcv-pgnum{position:absolute;right:8px;bottom:8px;background:rgba(43,35,32,.72);color:#fff;font-size:11.5px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;pointer-events:none}
+@media(max-width:640px){.matview{padding:10px;border-radius:16px}.matview-name{font-size:14px}}
 /* ----- Ket qua giao vien: bo loc + dai tong quan ----- */
 .res-filters{padding:14px 16px;margin-bottom:12px}
 .res-frow{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
-.res-flabel{flex:0 0 74px;font-weight:800;font-size:14.5px;color:var(--mut);padding-top:9px}
+.res-flabel{flex:0 0 94px;white-space:nowrap;font-weight:800;font-size:14.5px;color:var(--mut);padding-top:9px}
 .res-frow .chips{flex:1;min-width:0;margin:0}
 .res-filters #res-q{margin-top:2px}
 .res-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
 .res-sum-txt{font-size:15px;color:var(--mut)}
 .res-sum-chip{border:1.5px solid var(--gold);background:var(--gold-soft);color:#8a5a00;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
 .res-sum-chip.on{background:var(--gold);color:#fff}
+table.tb.res-tb td.res-status{white-space:nowrap}
 table.tb.res-tb td.res-time{font-size:15px;white-space:nowrap}
 table.tb.res-tb td.res-time .mut{font-size:13.5px}
 .file-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;box-shadow:var(--shadow)}
@@ -332,12 +361,32 @@ table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:10px 8px;tex
 table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
 .qedit{border:1.5px dashed var(--gold);border-radius:16px;padding:14px;margin-bottom:12px;background:#fffdf7}
 .qedit .row{margin-bottom:8px}
+.qtype-native{display:none!important}
+.qdd{position:relative;min-width:0}
+.qdd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease, box-shadow .15s ease}
+.qdd-btn:hover{border-color:var(--gold)}
+.qdd-btn:focus-visible{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(158,43,37,.12)}
+.qdd-lab{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qdd-chev{flex:none;display:inline-flex;color:var(--red-d);transition:transform .18s ease}
+.qdd.open .qdd-chev{transform:rotate(180deg)}
+.qdd-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fffdf7;border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;max-height:320px;overflow-y:auto;display:none}
+.qdd.open .qdd-panel{display:block}
+.qdd.up .qdd-panel{top:auto;bottom:calc(100% + 6px)}
+.qdd-gtitle{font-size:12.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--red-d);background:var(--gold-soft);border-radius:8px;padding:5px 10px;margin:8px 2px 4px}
+.qdd-gtitle:first-child{margin-top:2px}
+.qdd-opt{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:none;background:transparent;border-radius:9px;font:inherit;font-size:15.5px;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
+.qdd-opt:hover{background:var(--red-soft)}
+.qdd-opt.sel{background:var(--red-soft);color:var(--red-d);font-weight:700}
+.qdd-check{flex:none;display:inline-flex;width:16px;color:var(--red-d);visibility:hidden}
+.qdd-opt.sel .qdd-check{visibility:visible}
 .qnum{flex:none;background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:8px 15px;font-size:15.5px;white-space:nowrap}
 .sum-pill{display:inline-block;background:var(--gold-soft);color:#8a6d1f;font-weight:800;border-radius:999px;padding:5px 14px;font-size:15px;white-space:nowrap;margin-left:8px;vertical-align:2px}
 .exam-info{margin:2px 0 4px;background:#f7f1e3;border:1px solid var(--gold);border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.6}
 .exam-desc{font-size:14.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
 .hidden{display:none!important}
+.back-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;background:#fffdf7;color:var(--red-d);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:var(--shadow-lg);cursor:pointer;font-family:inherit}
+.back-fab:active{transform:scale(.97)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2320;color:#fff;padding:11px 20px;border-radius:999px;font-size:15.5px;font-weight:600;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:var(--shadow-lg)}
 .toast.show{opacity:1}
 @media(max-width:560px){
@@ -360,6 +409,18 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 }
 /* Dien thoai + may tinh bang (<=1024px): thanh tab bien thanh TASKBAR co dinh o DAY man hinh,
    cac nut chia deu be ngang, khong cuon ngang; noi dung co dem day de khong bi che. */
+/* Desktop (>=1025px): hang tab GOP vao cung hang voi logo trong header — mot hang
+   duy nhat: logo + ten trang | cac tab | cum tai khoan. Duoi 1025px giu nguyen
+   (tab la taskbar co dinh o day nhu cu). */
+@media(min-width:1025px){
+  header.app nav.tabs{position:static;flex:1;min-width:0;border-bottom:none;background:transparent;padding:0 2px;overflow-x:auto}
+  header.app .who{flex:none}
+}
+@media(min-width:1025px) and (max-width:1240px){
+  header.app{padding:10px 12px;gap:10px}
+  header.app h1{font-size:17.5px}
+  header.app nav.tabs button{padding:7px 11px;font-size:14.5px;gap:5px}
+}
 @media(max-width:1024px){
   nav.tabs{position:fixed;top:auto;bottom:var(--vvb,0px);left:0;right:0;z-index:45;border-bottom:none;border-top:1px solid var(--line);background:#fffdf7;overflow-x:visible;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(124,31,26,.1);justify-content:space-between;gap:2px}
   nav.tabs button{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border:none;border-radius:14px;background:transparent;color:var(--mut);box-shadow:none;white-space:normal;text-align:center;line-height:1.15}
@@ -371,10 +432,11 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   nav.tabs .tab-tx,nav.tabs .tab-tx-short{font-size:11.5px;font-weight:700;line-height:1.15;white-space:nowrap}
   nav.tabs button.has-short .tab-tx{display:none}
   nav.tabs button.has-short .tab-tx-short{display:block}
-  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .listen-player{top:66px}
   .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
+  .back-fab{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));padding:9px 16px;font-size:14.5px}
 }
 @media(max-width:430px){
   nav.tabs{padding-left:5px;padding-right:5px;gap:1px}
@@ -497,7 +559,7 @@ body{overflow-wrap:break-word}
   table.tb.res-tb td.res-name .mut{font-weight:400;font-size:12.5px;word-break:break-all}
   table.tb.res-tb td.res-exam{flex:1 1 100%;margin-top:2px;font-size:14px;line-height:1.35}
   table.tb.res-tb td.res-exam .pill{font-size:11.5px;padding:1.5px 8px}
-  table.tb.res-tb td.res-status{flex:1 1 auto;margin-top:6px;font-weight:600;font-size:13.5px}
+  table.tb.res-tb td.res-status{flex:1 1 auto;margin-top:6px;font-weight:600;font-size:13.5px;white-space:nowrap}
   table.tb.res-tb td.res-status .pill{margin:0 0 0 4px;font-size:11.5px;padding:1.5px 8px;vertical-align:1px}
   table.tb.res-tb td.res-score{flex:0 0 auto;margin-top:6px}
   table.tb.res-tb td.res-score b{font-size:17px;color:var(--red-d)}
@@ -517,6 +579,7 @@ body{overflow-wrap:break-word}
   table.tb.res-tb td.res-acts .btn{flex:1 1 0;min-height:40px;padding:6px 10px;font-size:14px}
   /* O chon loai cau hoi trong trinh soan de/cau con: khong bi bop thanh dai hep */
   .qedit>.row:first-child select[data-q="type"]{flex:1 1 calc(100% - 96px)!important}
+  .qedit>.row:first-child .qdd{flex:1 1 calc(100% - 96px)!important}
   .qedit>.row:first-child input[data-q="points"]{flex:1 1 90px!important}
   .qedit .subedit>.row:first-child select[data-rs-type]{flex:1 1 calc(100% - 112px)!important}
   .qedit .subedit>.row:first-child input[data-rs-points]{flex:1 1 76px!important}
@@ -526,6 +589,7 @@ body{overflow-wrap:break-word}
 <body>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
+<button type="button" id="back-fab" class="back-fab" style="display:none" onclick="backFabGo()">‹ Quay lại</button>
 <div class="ui-modal" id="ui-modal">
   <div class="ui-card" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
     <h3 id="ui-modal-title"></h3>
@@ -881,6 +945,27 @@ function syncHardBlocked() {
   return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail || (S.typing && S.typing.phase === 'run'));
 }
 function syncBlocked() { return syncHardBlocked() || !!(S.openLesson || S.openMaterial); }
+function mineAttSig(a) { return a ? [a.status, a.score, a.maxScore, a.pendingEssay ? 1 : 0, JSON.stringify(a.essayScores || {})].join(':') : ''; }
+/* Lam moi KET QUA CUA HOC VIEN ngay khi giao vien cham xong (mineRev tu /api/sync
+   thay doi): tai lai /api/attempts/mine roi cap nhat TAI CHO — o danh sach Ket qua
+   cua toi thi ve lai danh sach; dang mo man XEM LAI thi thay du lieu cua dung bai
+   do (man chi doc, ve lai an toan, tong diem + trang thai cham doi ngay); o man
+   khac chi cap nhat du lieu nen. Dang LAM BAI THI (examRun) thi bo qua han —
+   mineDirty giu nguyen, khong dung vao man lam bai. */
+async function syncMineRefresh() {
+  if (S.examRun || !S.me || S.me.role === 'teacher') return;
+  let mn = null;
+  try { mn = await syncFetchJSON('/api/attempts/mine'); } catch (e) { return; }
+  if (!mn) { stopSync(); return; }
+  S.mine = mn; S.mineDirty = false;
+  if (S.reviewAttempt) {
+    const na = mn.find(a => a.id === S.reviewAttempt.id);
+    if (!na) { S.reviewAttempt = null; renderView(); }
+    else if (mineAttSig(na) !== mineAttSig(S.reviewAttempt)) { S.reviewAttempt = na; renderView(); }
+    return;
+  }
+  if (S.tab === 'kq' && !syncHardBlocked()) renderView();
+}
 async function syncApply() {
   if (S.syncApplying) return;
   if (syncHardBlocked()) { S.syncPending = true; return; }
@@ -930,6 +1015,13 @@ async function syncTick() {
       if (old.role !== 'teacher' && !S.preview && S.notifSeenInit && r.unreadCount > prevUnread) notifyGradedToast();
       S.notifSeenInit = true;
     }
+    // mineRev: chu ky bai lam cua rieng hoc vien — doi la giao vien vua cham
+    // xong / sua diem / xoa bai cua hoc vien nay -> lam moi tai cho ngay vong nay.
+    if (typeof r.mineRev === 'string') {
+      if (S.mineRev === undefined) S.mineRev = r.mineRev;
+      else if (r.mineRev !== S.mineRev) { S.mineRev = r.mineRev; S.mineDirty = true; }
+    }
+    if (S.mineDirty) await syncMineRefresh();
     if (S.syncRev === null) { S.syncRev = r.rev; return; }
     const changed = r.rev !== S.syncRev;
     S.syncRev = r.rev;
@@ -1045,7 +1137,17 @@ const TAB_ICONS = {
   kbd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="6" width="18.8" height="12" rx="2.6"/><path d="M6.2 10h.01"/><path d="M10.1 10h.01"/><path d="M14 10h.01"/><path d="M17.9 10h.01"/><path d="M6.2 14h.01"/><path d="M17.9 14h.01"/><path d="M9.6 14h4.8"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9.7" r="2.9"/><path d="M6.9 18.3c1-2.2 2.9-3.3 5.1-3.3s4.1 1.1 5.1 3.3"/></svg>'
 };
+/* ---------- nut QUAY LAI NOI (chi o cac man chi tiet) ---------- */
+// Vien thuoc noi khop nut quay lai o dau trang cua tung man chi tiet: nhan + hanh
+// dong do chinh man do dang ky qua setBackFab. renderApp/renderView goi
+// hideBackFab() truoc moi lan ve nen nut khong bao gio sot lai o man danh sach;
+// phan tu la mot nut tinh duy nhat ngoai #root nen polling ve lai khong nhan doi.
+function setBackFab(label, act) { S.backFab = { label, act }; syncBackFab(); }
+function hideBackFab() { if (S.backFab) S.backFab = null; syncBackFab(); }
+function syncBackFab() { const b = document.getElementById('back-fab'); if (!b) return; if (S.backFab) { b.textContent = S.backFab.label; b.style.display = ''; } else b.style.display = 'none'; }
+function backFabGo() { const f = S.backFab; if (f && typeof f.act === 'function') f.act(); }
 function renderApp() {
+  hideBackFab();
   const t = S.me.role === 'teacher';
   document.body.classList.toggle('has-pvbar', !!S.preview);
   const pvLv = S.preview ? ((S.allLevels || []).find(l => l.id === S.preview.levelId) || (S.levels || []).find(l => l.id === S.preview.levelId)) : null;
@@ -1055,9 +1157,9 @@ function renderApp() {
     : [['hoc', TAB_ICONS.book, 'Bài học'], ['luyen', TAB_ICONS.kbd, 'Luyện gõ'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
   $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
+  <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
     <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
-  <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
   <main id="view"></main>`;
   if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
   updateNotifBadge();
@@ -1072,6 +1174,7 @@ function goTab(k) {
 }
 async function renderView() {
   const v = $('#view'); if (!v) return;
+  hideBackFab();
   // Co cap nhat dang bi hoan (luc dang lam bai/soan/doc chi tiet) va gio da ve trang thai
   // binh thuong -> ap dung ngay tai day (tai du lieu + ve lai), khong reload trang.
   if (S.syncPending && !syncHardBlocked()) { S.syncPending = false; syncApply(); return; }
@@ -1119,6 +1222,7 @@ function viewLessons(v) {
 }
 function openLesson(id) { S.openLesson = S.lessons.find(l => l.id === id); renderView(); window.scrollTo(0, 0); }
 function viewLessonDetail(v, l) {
+  setBackFab('‹ Tất cả bài học', () => { S.openLesson = null; renderView(); });
   const wm = [];
   const label = esc(myLabel() + ' • ' + S.me.email);
   for (let i = 0; i < 14; i++) wm.push(`<span style="left:${(i % 3) * 34}%;top:${Math.floor(i / 3) * 22 + 4}%">${label}</span>`);
@@ -1582,6 +1686,7 @@ function rvReadingHTML(q, r, isListen) {
     return `<div style="margin:7px 0"><div>${j + 1}. ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${inner}${rvStatusLine(sbr, sb.points)}</div>`; }).join('');
 }
 function viewReview(v, at) {
+  setBackFab('‹ Quay lại', () => { S.reviewAttempt = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
   const qs = exam ? exam.questions : [];
   v.innerHTML = `<button class="btn small ghost" onclick="S.reviewAttempt=null;renderView()">‹ Quay lại</button>
@@ -1615,11 +1720,37 @@ function givenTextOf(q, given) {
   if (q.type === 'order-sentences') { const a = parseArr(given); return a.length ? a.join(' → ') : '(chưa trả lời)'; }
   return String(given);
 }
+/* So cau dung/tong so cau cua mot bai lam: chi tinh tu perQ server da cham san.
+   Cau/cau con TU CHAM co correct true/false; cau cham tay correct=null (khong co
+   khai niem dung/sai) nen khong tinh vao. Nhom cau (doc hieu/nghe/ghep cap/dien
+   doan van) dem theo tung cau con trong subs. Khong tinh duoc -> null (khong hien). */
+function myResCorrect(a) {
+  const pq = a && a.perQ; if (!pq) return null;
+  let ok = 0, tot = 0;
+  for (const k in pq) {
+    const r = pq[k]; if (!r) continue;
+    if (Array.isArray(r.subs)) { for (const s of r.subs) { if (s && typeof s.correct === 'boolean') { tot++; if (s.correct) ok++; } } }
+    else if (typeof r.correct === 'boolean') { tot++; if (r.correct) ok++; }
+  }
+  return tot ? { ok, tot } : null;
+}
 function viewMyResults(v) {
   if (S.reviewAttempt) return viewReview(v, S.reviewAttempt);
+  const lvList = (S.allLevels && S.allLevels.length) ? S.allLevels : (S.levels || []);
   v.innerHTML = S.mine.map(a => {
     const exam = S.exams.find(e => e.id === a.examId);
-    return `<button class="lesson-item" onclick="openReview('${a.id}')"><span class="t">${esc(exam ? exam.title : '(đề đã xóa)')}</span><span class="pill ${a.status === 'submitted' ? 'green' : a.status === 'running' ? '' : 'red'}">${esc(STATUS_VI[a.status] || a.status)}</span><span><b>${a.status === 'running' ? '—' : a.score + '/' + a.maxScore}</b></span></button>`;
+    const lv = exam && exam.levelId ? lvList.find(l => l.id === exam.levelId) : null;
+    const lvPill = exam ? (lv ? `<span class="pill">${esc(lv.title)}</span>` : '<span class="pill gray">Đề chung</span>') : '';
+    const stCls = a.status === 'submitted' ? 'green' : a.status === 'running' ? '' : 'red';
+    const gradePill = a.status === 'running' ? '' : (a.pendingEssay ? '<span class="pill">Chờ giáo viên chấm</span>' : '<span class="pill green">Đã chấm xong</span>');
+    const cc = a.status === 'running' ? null : myResCorrect(a);
+    const when = a.finishedAt ? `🕐 Nộp: ${fmtDateTime(a.finishedAt)}` : (a.startedAt ? `🕐 Bắt đầu: ${fmtDateTime(a.startedAt)}` : '');
+    const dur = (a.finishedAt && a.startedAt) ? `<span>⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
+    return `<button class="myres-item" onclick="openReview('${a.id}')">
+      <span class="myres-head"><span class="myres-title">${esc(exam ? exam.title : '(đề đã xóa)')}</span>${lvPill}</span>
+      <span class="myres-line"><span class="pill ${stCls}">${esc(STATUS_VI[a.status] || a.status)}</span>${gradePill}<span class="myres-score">Tổng điểm: <b>${a.status === 'running' ? '—' : a.score + '/' + a.maxScore}</b></span></span>
+      <span class="myres-sub">${cc ? `<span class="myres-ok">✓ Đúng ${cc.ok}/${cc.tot} câu</span>` : ''}${when ? `<span>${when}</span>` : ''}${dur}<span class="myres-go">Xem lại ›</span></span>
+    </button>`;
   }).join('') || '<div class="notice">Bạn chưa làm bài kiểm tra nào.</div>';
 }
 function openReview(id) { S.reviewAttempt = S.mine.find(a => a.id === id); renderView(); }
@@ -1657,6 +1788,7 @@ function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order
 function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); if (!Array.isArray(S.editLesson.grammar)) S.editLesson.grammar = []; S.editLesson.grammar.forEach(p => { if (!Array.isArray(p.examples)) p.examples = []; }); renderView(); }
 async function delLesson(id) { if (!(await uiConfirm('Xóa bài học', 'Xóa bài học này và các file đính kèm?', 'Xóa', true))) return; await api('/api/lessons/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 function viewLessonEditor(v) {
+  setBackFab('‹ Quay lại', () => { S.editLesson = null; renderView(); });
   const l = S.editLesson;
   const vrow = (w, i) => `<div class="row" style="margin-bottom:6px"><input style="flex:1.2" data-v="han" data-i="${i}" value="${esc(w.han)}" placeholder="Chữ Hán"><input style="flex:1.2" data-v="pinyin" data-i="${i}" value="${esc(w.pinyin)}" placeholder="Pinyin"><input style="flex:1.6" data-v="mean" data-i="${i}" value="${esc(w.mean)}" placeholder="Nghĩa"><button class="btn small ghost" onclick="delVocab(${i})">✕</button></div>`;
   const drow = (d, i) => `<div class="row" style="margin-bottom:6px"><input style="flex:.5" data-d="who" data-i="${i}" value="${esc(d.who)}" placeholder="A"><input style="flex:1.6" data-d="han" data-i="${i}" value="${esc(d.han)}" placeholder="Câu tiếng Trung"><input style="flex:1.2" data-d="pinyin" data-i="${i}" value="${esc(d.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-d="mean" data-i="${i}" value="${esc(d.mean)}" placeholder="Nghĩa"><button class="btn small ghost" onclick="delDlg(${i})">✕</button></div>`;
@@ -1964,11 +2096,55 @@ function viewExamAdmin(v) {
 function newExam() { S.editExam = { id: '', title: '', minutes: 10, levelId: '', published: true, description: '', questions: [] }; renderView(); }
 function editExam(id) { S.editExam = JSON.parse(JSON.stringify(S.exams.find(e => e.id === id))); renderView(); }
 async function delExam(id) { if (!(await uiConfirm('Xóa đề kiểm tra', 'Xóa đề này?', 'Xóa', true))) return; await api('/api/exams/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
+/* Danh sach loai cau hoi day du, chia 4 nhom theo ky nang cho o chon loai trong
+   trinh soan de (de quet chon, khoi danh sach phang dai). Nhan + value giu nguyen. */
+const QTYPE_GROUPS = [
+  ['Trắc nghiệm & điền từ', [['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ'], ['pinyin-fill', 'Điền chữ theo pinyin gợi ý']]],
+  ['Nghe', [['listen-picture', 'Nghe — chọn hình'], ['listening', 'Nghe hiểu (1 file nghe + nhiều câu hỏi)']]],
+  ['Đọc', [['reading', 'Đọc hiểu (đoạn văn + câu hỏi con)'], ['match', 'Ghép cặp câu (bảng đáp án chung)'], ['passage-fill', 'Điền câu vào đoạn văn'], ['order-sentences', 'Sắp xếp câu thành đoạn']]],
+  ['Viết', [['order-words', 'Sắp xếp từ thành câu'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận']]]
+];
+function qTypeOptionsHTML(cur) { return QTYPE_GROUPS.map(([g, items]) => `<optgroup label="${g}">${items.map(([val, lab]) => `<option value="${val}" ${cur === val ? 'selected' : ''}>${lab}</option>`).join('')}</optgroup>`).join(''); }
+function qTypeLabel(val) { for (const [g, items] of QTYPE_GROUPS) for (const [v, l] of items) if (v === val) return l; return val; }
+/* Dropdown chon loai cau TU VE theo chu de trang (thay danh sach tha xuong goc
+   cua trinh duyet). Gia tri van nam o <select data-q="type"> AN trong cung hang
+   cau hoi -> collectExam/updateExamSum doc y nhu cu; chon xong goi chgQType
+   dung nhu onchange cua select goc. */
+function qddHTML(q, i) {
+  return `<div class="qdd" style="flex:1">
+    <button type="button" class="qdd-btn" onclick="qddToggle(this,event)" aria-haspopup="listbox" aria-expanded="false"><span class="qdd-lab">${esc(qTypeLabel(q.type))}</span><span class="qdd-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <div class="qdd-panel" role="listbox">${QTYPE_GROUPS.map(([g, items]) => `<div class="qdd-gtitle">${g}</div>` + items.map(([val, lab]) => `<button type="button" class="qdd-opt ${q.type === val ? 'sel' : ''}" role="option" aria-selected="${q.type === val}" onclick="qddPick(this,${i},'${val}')"><span class="qdd-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span>${lab}</span></button>`).join('')).join('')}</div>
+  </div>`;
+}
+function qddCloseAll() { $$('.qdd.open').forEach(x => { x.classList.remove('open'); const b = $('.qdd-btn', x); if (b) b.setAttribute('aria-expanded', 'false'); }); }
+function qddToggle(btn, ev) {
+  if (ev) ev.stopPropagation();
+  const dd = btn.closest('.qdd');
+  const wasOpen = dd.classList.contains('open');
+  qddCloseAll();
+  if (wasOpen) return;
+  const r = btn.getBoundingClientRect();
+  const reserve = window.innerWidth <= 1024 ? 92 : 16;
+  const need = Math.min(330, window.innerHeight * 0.6);
+  dd.classList.toggle('up', (window.innerHeight - r.bottom - reserve) < need && r.top > need);
+  dd.classList.add('open');
+  btn.setAttribute('aria-expanded', 'true');
+}
+function qddPick(opt, i, val) {
+  const box = opt.closest('.qedit');
+  const sel = box ? $('[data-q="type"]', box) : null;
+  if (sel) sel.value = val;
+  qddCloseAll();
+  chgQType(i, val);
+}
+document.addEventListener('click', e => { if (!e.target.closest('.qdd')) qddCloseAll(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') qddCloseAll(); });
 function viewExamEditor(v) {
+  setBackFab('‹ Quay lại', () => { S.editExam = null; renderView(); });
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
-    <div class="row"><span class="qnum">Câu ${i + 1}</span><select data-q="type" style="flex:1" onchange="chgQType(${i}, this.value)">
-      ${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ'], ['pinyin-fill', 'Điền chữ theo pinyin gợi ý'], ['order-words', 'Sắp xếp từ thành câu'], ['order-sentences', 'Sắp xếp câu thành đoạn'], ['listen-picture', 'Nghe — chọn hình'], ['match', 'Ghép cặp câu (bảng đáp án chung)'], ['passage-fill', 'Điền câu vào đoạn văn'], ['reading', 'Đọc hiểu (đoạn văn + câu hỏi con)'], ['listening', 'Nghe hiểu (1 file nghe + nhiều câu hỏi)'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận']].map(([val, lab]) => `<option value="${val}" ${q.type === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
+    <div class="row"><span class="qnum">Câu ${i + 1}</span><select data-q="type" class="qtype-native" onchange="chgQType(${i}, this.value)" aria-hidden="true" tabindex="-1">${qTypeOptionsHTML(q.type)}</select>
+      ${qddHTML(q, i)}
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
     ${q.type === 'passage-fill' ? `<textarea data-q="text" rows="6" placeholder="Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền" onchange="pfTextChanged(${i})">${esc(q.text || '')}</textarea>` : `<input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">`}
@@ -2278,7 +2454,7 @@ async function rdUploadFile(i, btn) {
           if (rec.subs && rec.subs.length) { q2.subs = (q2.subs || []).concat(rec.subs); added = rec.subs.length; }
           const parts = [];
           if (filledPassage) parts.push('đã điền đoạn văn trích từ file');
-          if (added) parts.push('thêm ' + added + ' câu hỏi con nhận dạng được — bạn kiểm tra lại đáp án từng câu con nhé');
+          if (added) parts.push('thêm ' + added + ' câu hỏi con nhận dạng được' + (rec.tempAnswers ? ' — file không có đáp án, đã đặt tạm đáp án A cho các câu trắc nghiệm, hãy kiểm tra lại' : ' — bạn kiểm tra lại đáp án từng câu con nhé'));
           if (!filledPassage && !added) parts.push('không nhận diện được đoạn văn/câu hỏi con nào trong file — bạn tự điền như thường');
           else if (!added) parts.push('không nhận diện được câu hỏi con — bạn tự thêm như thường');
           q2.rdNote = '📄 Nhận dạng file: ' + parts.join('; ') + '.';
@@ -2414,24 +2590,25 @@ function matFileHTML(m, title) {
   const excl = m.downloadable === false;
   // Tai lieu DOC QUYEN: xem qua endpoint co kiem tra dang nhap /api/materials/:id/file
   // (server da an ten file vat ly voi hoc vien), tuyet doi khong co nut tai o dau ca.
-  // Tai lieu duoc tai: giu duong /uploads/ cu + hang "Tai file goc" — co downloadable cua
-  // tung file quyet dinh, moi hoc vien deu tai duoc (khong phu thuoc canDownload).
+  // Tai lieu duoc tai: giu duong /uploads/ cu; nut Tai ve nam o thanh dau khung xem.
   const src = excl ? `/api/materials/${m.id}/file` : `/uploads/${esc(f.stored)}`;
-  const dlRow = !excl ? `<a class="file-row" href="/api/materials/${m.id}/download" download><span>⬇</span><span class="nm">Tải file gốc về máy</span></a>` : '';
-  if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="${src}"></video></div>${dlRow}`;
-  if (f.kind === 'pdf') {
+  const isT = !!(S.me && S.me.role === 'teacher');
+  const dlBtn = !excl ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : '';
+  const bar = `<div class="matview-bar"><span class="matview-ic">${KIND_ICON[f.kind] || '📄'}</span><span class="matview-name" title="${esc(f.name)}">${esc(f.name)}</span>${dlBtn}</div>`;
+  let body = '';
+  if (f.kind === 'video') body = `<video class="vid matview-media" controls preload="metadata" src="${src}"></video>`;
+  else if (f.kind === 'pdf') {
     // PDF DOC QUYEN phia hoc vien (va giao vien dang XEM THU, role tra ve la student):
     // ve bang PDF.js len canvas trong app — KHONG dung trinh xem PDF goc cua trinh duyet
     // vi thanh cong cu cua no co san nut Luu/Tai, bam la tai duoc file ve.
-    if (excl && !(S.me && S.me.role === 'teacher')) return `<div class="card"><h3>📑 ${esc(title)}</h3><div class="pdfcv" data-pdfcv="/api/materials/${m.id}/file"><div class="pdfcv-note">Đang tải tài liệu…</div></div></div>`;
-    return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="${src}"></iframe></div>${dlRow}`;
+    if (excl && !isT) body = `<div class="pdfcv" data-pdfcv="/api/materials/${m.id}/file"><div class="pdfcv-note">Đang tải tài liệu…</div></div>`;
+    else body = `<iframe class="pdf matview-media" src="${src}"></iframe>`;
   }
-  if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="${src}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>${dlRow}`;
-  if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="${src}" style="width:100%"></audio></div>${dlRow}`;
-  if (excl) return (S.me && S.me.role === 'teacher')
-    ? `<div class="file-row"><span>🔒</span><span class="nm">${esc(f.name)}<br><span class="pill">Tài liệu độc quyền</span> <span class="mut">Định dạng này không xem trực tiếp được trên trang.</span></span></div>`
-    : `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span></div>`;
-  return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📄</span><span class="nm">${esc(f.name)}</span></a>`;
+  else if (f.kind === 'image') body = `<img class="matview-media matview-img" src="${src}" alt="${esc(title)}">`;
+  else if (f.kind === 'audio') body = `<div class="matview-audio"><audio controls preload="metadata" src="${src}" style="width:100%"></audio></div>`;
+  else if (excl) body = `<div class="matview-info"><span class="matview-info-ic">${isT ? '🔒' : '📄'}</span><div><b>${esc(f.name)}</b><br><span class="mut">Định dạng này không xem trực tiếp được trên trang.</span></div></div>`;
+  else body = `<div class="matview-info"><span class="matview-info-ic">📄</span><div><b>${esc(f.name)}</b><br><span class="mut">Bấm nút Tải về ở thanh trên để mở file này.</span></div></div>`;
+  return `<div class="matview">${bar}<div class="matview-body">${body}</div></div>`;
 }
 /* ---------- trinh xem PDF doc quyen bang canvas (PDF.js) ----------
    Hoc vien (va giao vien dang XEM THU) xem PDF doc quyen bang PDF.js ve tung trang
@@ -2514,6 +2691,10 @@ async function renderPdfCanvas(box) {
         holder.style.aspectRatio = '';
         holder.innerHTML = '';
         holder.appendChild(cv);
+        const pgChip = document.createElement('span');
+        pgChip.className = 'pdfcv-pgnum';
+        pgChip.textContent = n + ' / ' + doc.numPages;
+        holder.appendChild(pgChip);
         await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
       } catch (e) {}
     });
@@ -2564,6 +2745,7 @@ function viewMaterials(v) {
 function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
 function viewMaterialDetail(v, m) {
   if (!m) { S.openMaterial = null; return viewMaterials(v); }
+  setBackFab('‹ Tất cả tài liệu', () => { S.openMaterial = null; renderView(); });
   const t = S.me && S.me.role === 'teacher';
   const cat = S.matcats.find(c => c.id === m.categoryId);
   const lv = ((S.matLevels && S.matLevels.length) ? S.matLevels : S.levels).find(l => l.id === m.levelId);
@@ -2577,6 +2759,7 @@ function viewMaterialDetail(v, m) {
 function newMaterial() { S.editMaterial = { id: '', title: '', categoryId: S.matCatId || (S.matcats[0] || {}).id || '', levelId: S.matLevelId || (S.levels[0] || {}).id || '', note: '', lessonNo: '', file: null, downloadable: false }; renderView(); }
 function editMaterialFn(id) { const m = S.materials.find(x => x.id === id); if (!m) return; S.editMaterial = { id: m.id, title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note || '', lessonNo: m.lessonNo == null ? '' : m.lessonNo, file: m.file, downloadable: m.downloadable !== false }; renderView(); }
 function viewMaterialEditor(v) {
+  setBackFab('‹ Quay lại', () => { S.editMaterial = null; renderView(); });
   const m = S.editMaterial;
   const dlWarn = !!(m.file && !MAT_VIEWABLE.includes(m.file.kind) && m.downloadable === false);
   v.innerHTML = `<button class="btn small ghost" onclick="S.editMaterial=null;renderView()">‹ Quay lại</button>
@@ -2707,6 +2890,7 @@ const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'writ
 const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para'];
 function viewResultDetail(v, at) {
   if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
+  setBackFab('‹ Quay lại', () => { S.resultDetail = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId);
   const qs = exam ? exam.questions : [];
   const handQs = qs.filter(q => HAND_TYPES_C.includes(q.type));

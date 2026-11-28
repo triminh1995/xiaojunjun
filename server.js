@@ -509,6 +509,22 @@ function examStats(examId) {
 // Payload hoc vien: bo ca mo ta + moc thoi gian quan ly cua de (chi giao vien moi thay).
 const stripAnswers = (exam, pools) => { const { description, createdAt, updatedAt, ...rest } = exam; return { ...rest, questions: exam.questions.map(q => stripQ(q, pools)) }; };
 const publicAttempt = at => { const { ...rest } = at; return rest; };
+// Chu ky trang thai bai lam cua RIENG mot hoc vien (tinh tu du lieu co san trong
+// bo nho, khong them truy van): gom trang thai + diem + co cho cham tay + diem
+// cac cau cham tay cua tung bai. Doi la phia client biet bai cua hoc vien vua bi
+// giao vien cham xong / sua diem / xoa de tu lam moi ngay, ke ca khi dang mo man
+// xem lai (luong dataRev toan cuc bi hoan o man do). Bo qua bai xem thu.
+function mineSig(email) {
+  const parts = [];
+  for (const a of db.attempts) {
+    if (a.email !== email || a.preview) continue;
+    parts.push(a.id + ':' + a.status + ':' + (a.score || 0) + '/' + (a.maxScore || 0) + ':' + (a.pendingEssay ? 1 : 0) + ':' + JSON.stringify(a.essayScores || {}));
+  }
+  parts.sort();
+  let h = 5381; const s = parts.join('|');
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return 'm' + (h >>> 0).toString(36) + '.' + parts.length;
+}
 
 // ---------- Google OAuth ----------
 async function googleCallback(req, res, url) {
@@ -899,8 +915,7 @@ function extractExamText(buf, ext) {
 // Tra ve { questions, skipped, warnings, total }: questions la ban nhap dung cau truc noi bo;
 // skipped la cac khoi khong nhan dang duoc (khong nuot mat); warnings la cau da nhap duoc
 // nhung giao vien can kiem tra lai (vd thieu dong dap an).
-function parseExamText(rawText) {
-  const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+function parseExamTextCore(text) {
   const questions = [], skipped = [], warnings = [];
   const Q_START1 = /^\s*câu\s*(\d{1,3})\s*[:.\)]\s*(.*)$/i;
   const Q_START2 = /^\s*(\d{1,3})\s*[\.\)]\s*(.*)$/;
@@ -920,6 +935,7 @@ function parseExamText(rawText) {
   // dong chu ngay sau tieu de la ngan hang tu.
   const ctx = { picture: false, wordbankFill: false, bankDisplay: null };
   let bareNoAns = 0;   // so cau chi co lua chon, chua co noi dung + dap an (de nghe HSK)
+  let tempAnsCount = 0; // so cau trac nghiem phai de TAM dap an A vi file khong in dap an
   let unclearCount = 0; // so cau khong ro kieu -> de tam tu luan
   // Tach cac lua chon lien tiep A, B, C... trong mot dong (ke ca nhieu lua chon cung dong).
   function splitOptionLine(line, startIdx) {
@@ -1065,8 +1081,8 @@ function parseExamText(rawText) {
         if (b.options.some(o => !o)) warnings.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
         if (ans != null && /^[A-Fa-f]$/.test(ans)) {
           const ai = ans.toUpperCase().charCodeAt(0) - 65;
-          if (ai < b.options.length) q.answer = String(ai); else { q.answer = ''; bareNoAns++; }
-        } else { q.answer = ''; bareNoAns++; }
+          if (ai < b.options.length) q.answer = String(ai); else { q.answer = ''; bareNoAns++; tempAnsCount++; }
+        } else { q.answer = ''; bareNoAns++; tempAnsCount++; }
         return { q };
       }
       if (b.options.length > 6) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 6 lựa chọn, hãy nhập tay câu này' };
@@ -1079,11 +1095,11 @@ function parseExamText(rawText) {
       if (ans != null && /^[A-Fa-f]$/.test(ans)) {
         const ai = ans.toUpperCase().charCodeAt(0) - 65;
         if (ai < b.options.length) q.answer = String(ai);
-        else { q.answer = '0'; warnings.push(label + ': đáp án "' + ans.toUpperCase() + '" nằm ngoài số lựa chọn — đã để tạm A, hãy kiểm tra lại'); }
+        else { q.answer = '0'; tempAnsCount++; warnings.push(label + ': đáp án "' + ans.toUpperCase() + '" nằm ngoài số lựa chọn — đã để tạm A, hãy kiểm tra lại'); }
       } else if (ans) {
-        q.answer = '0'; warnings.push(label + ': dòng đáp án "' + trunc(ans, 40) + '" không phải chữ cái lựa chọn — đã để tạm A, hãy kiểm tra lại');
+        q.answer = '0'; tempAnsCount++; warnings.push(label + ': dòng đáp án "' + trunc(ans, 40) + '" không phải chữ cái lựa chọn — đã để tạm A, hãy kiểm tra lại');
       } else {
-        q.answer = '0'; warnings.push(label + ': chưa thấy dòng "Đáp án:" — đã để tạm đáp án A, hãy chọn lại đáp án đúng');
+        q.answer = '0'; tempAnsCount++; warnings.push(label + ': chưa thấy dòng "Đáp án:" — đã để tạm đáp án A, hãy chọn lại đáp án đúng');
       }
       return { q };
     }
@@ -1195,7 +1211,82 @@ function parseExamText(rawText) {
   if (preamble.length) skipped.unshift('Phần đầu file không thuộc câu hỏi nào: "' + trunc(preamble.join(' '), 90) + '"');
   if (bareNoAns > 0) warnings.push(bareNoAns + ' câu chỉ có lựa chọn, chưa có nội dung câu hỏi và đáp án — bạn tự điền đáp án trong trình soạn');
   if (unclearCount > 0) warnings.push(unclearCount + ' câu chưa rõ kiểu — đang để tạm dạng tự luận, bạn đổi kiểu trong trình soạn nếu cần');
-  return { questions, skipped, warnings, total: questions.length + skipped.length, preambleText: preamble.join('\n') };
+  return { questions, skipped, warnings, total: questions.length + skipped.length, preambleText: preamble.join('\n'), tempAnsCount };
+}
+// Tach cac lua chon chu cai (A-F) nam LIEN trong mot khoi van ban: moc la chu cai
+// dung sau khoang trang (hoac dau khoi) va ngay sau no la khoang trang, xep dung
+// thu tu A, B, C... Phan chu truoc moc A la noi dung cau hoi.
+function splitInlineOptions(body) {
+  const re = /(^|\s)([A-F])(?=\s)/g;
+  const marks = [];
+  let m;
+  while ((m = re.exec(body))) {
+    const li = m[2].charCodeAt(0) - 65;
+    if (li === marks.length) marks.push({ at: m.index + m[1].length, textStart: m.index + m[0].length });
+    else if (li > marks.length) break;
+    if (marks.length >= 6) break;
+  }
+  if (marks.length < 2) return null;
+  const stem = body.slice(0, marks[0].at).trim();
+  if (!stem) return null;
+  const options = marks.map((mk, i) => body.slice(mk.textStart, i + 1 < marks.length ? marks[i + 1].at : body.length).trim());
+  if (options.some(o => !o)) return null;
+  return { stem, options };
+}
+// TIEN PHAN DOAN cho van ban MOT KHOI LIEN (vd file .docx chi gom 1 doan van:
+// bai doc + cac cau hoi danh so + lua chon A-D nam lien tren cung dong, so cau
+// khong nhat thiet bat dau tu 1). Tach theo moc so cau (so 1-3 chu so + dau cham
+// tron/dung/go), phan chu truoc cau dau tien la doan van; moi cau viet lai thanh
+// dong "N. <noi dung>" + cac dong "A. <lua chon>"... theo mau quy uoc de parser
+// theo dong xu ly nhu thuong. Chi tra ve van ban moi khi tim duoc mot day so cau
+// TANG DAN ma MOI khoi deu tach duoc noi dung + it nhat 2 lua chon; ngoai ra tra
+// null de giu nguyen van ban goc.
+function inlineResegment(t) {
+  const QRE = /(^|[\s\u3000])(\d{1,3})[．.、]\s*/g;
+  const cands = [];
+  let m;
+  while ((m = QRE.exec(t))) cands.push({ num: parseInt(m[2], 10), start: m.index + m[1].length, end: m.index + m[0].length });
+  if (cands.length < 2) return null;
+  let best = null;
+  for (let s = 0; s < cands.length; s++) {
+    const chain = [cands[s]];
+    for (let k = s + 1; k < cands.length; k++) if (cands[k].num > chain[chain.length - 1].num) chain.push(cands[k]);
+    if (chain.length < 2) continue;
+    if (best && chain.length <= best.chain.length) continue;
+    const parts = [];
+    let valid = true;
+    for (let i = 0; i < chain.length; i++) {
+      const from = chain[i].end;
+      const to = i + 1 < chain.length ? chain[i + 1].start : t.length;
+      const split = splitInlineOptions(t.slice(from, to).trim());
+      if (!split) { valid = false; break; }
+      parts.push({ num: chain[i].num, stem: split.stem, options: split.options });
+    }
+    if (valid) best = { chain, parts };
+  }
+  if (!best) return null;
+  const out = [];
+  const passage = t.slice(0, best.chain[0].start).trim();
+  if (passage) out.push(passage);
+  for (const p of best.parts) {
+    out.push(p.num + '. ' + p.stem);
+    p.options.forEach((o, oi) => out.push('ABCDEF'[oi] + '. ' + o));
+  }
+  return out.join('\n');
+}
+// Diem vao dung chung: chay parser theo dong nhu cu; chi khi KHONG ra cau nao
+// moi thu tien phan doan khoi lien va chay lai — file da nhan dang duoc theo mau
+// quy uoc (de mau, de HSK nhieu dong...) khong bi anh huong gi.
+function parseExamText(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const r = parseExamTextCore(text);
+  if (r.questions.length) return r;
+  const t2 = inlineResegment(text);
+  if (t2 && t2 !== text) {
+    const r2 = parseExamTextCore(t2);
+    if (r2.questions.length) return r2;
+  }
+  return r;
 }
 // ---------- API ----------
 async function api(req, res, url) {
@@ -1221,7 +1312,7 @@ async function api(req, res, url) {
   if (p === '/api/sync') {
     if (!reqUser) return sendJSON(res, 401, { error: 'login' });
     const u = effOf(reqUser);
-    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), preview: reqPreview ? { levelId: reqPreview.levelId } : null });
+    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), mineRev: (!isTeacher(reqUser) && !reqPreview) ? mineSig(reqUser.email) : null, preview: reqPreview ? { levelId: reqPreview.levelId } : null });
   }
   // Dang XEM THU: chan moi thao tac ghi/quan tri (che do chi doc) — tru chinh hai
   // endpoint bat/tat xem thu. Chan that o server, khong chi an nut phia client.
@@ -1360,7 +1451,7 @@ async function api(req, res, url) {
       else if (q.type === 'tf') subs.push({ type: 'tf', text: q.text || '', options: [], answer: q.answer === 'false' ? 'false' : 'true', points: Number(q.points) || 1 });
       else if (q.type === 'fill') subs.push({ type: 'fill', text: q.text || '', options: [], answer: String(q.answer || ''), points: Number(q.points) || 1 });
     }
-    return sendJSON(res, 200, { passage: String(parsed.preambleText || '').trim(), subs, totalQuestions: parsed.questions.length, warnings: parsed.warnings || [] });
+    return sendJSON(res, 200, { passage: String(parsed.preambleText || '').trim(), subs, totalQuestions: parsed.questions.length, warnings: parsed.warnings || [], tempAnswers: (parsed.tempAnsCount || 0) > 0 });
   }
 
   const u = needLogin(req, res); if (!u) return;
