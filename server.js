@@ -1325,16 +1325,123 @@ function inlineResegment(t) {
 // Diem vao dung chung: chay parser theo dong nhu cu; chi khi KHONG ra cau nao
 // moi thu tien phan doan khoi lien va chay lai — file da nhan dang duoc theo mau
 // quy uoc (de mau, de HSK nhieu dong...) khong bi anh huong gi.
+// NHAN DANG KHOI "DIEN CAU VAO DOAN VAN" (passage-fill) cua de HSK: mot doan van
+// dai co nhieu cho trong danh so dang (76) / （76） nam ngay trong cau, theo sau
+// la NGAN HANG cau gan chu cai A, B, C... (moi cau mot dong, hoac dinh lien trong
+// cung mot khoi nhu file .docx chi co mot doan). Parser theo dong khong bat duoc
+// dang nay (toan bo dinh vao phan mo dau) nen phai phat hien rieng tren van ban
+// tho. Dieu kien chat: doan van chua >= 2 cho trong danh so VA co ngan hang >= 3
+// cau gan chu cai lien tiep tu A, bat dau SAU cho trong cuoi cung; doan chi co
+// (NN) ma khong co ngan hang theo sau thi tra null (khong ep thanh passage-fill).
+// Khoa dap an (neu file in kem): dang tung so "76. E" / "76-E" / "76：E" hoac
+// dang khoang "76-80: E D C B A". Cho trong nao khong co khoa thi de TAM dap an
+// A (chi so 0) nhu tien le cua bo nhap, kem canh bao dem so cau thuoc dien nay.
+function detectPassageFill(text) {
+const BLANK_RE = /[（(]\s*(\d{1,3})\s*[）)]/g;
+const blanks = [];
+let bm;
+while ((bm = BLANK_RE.exec(text))) blanks.push({ num: parseInt(bm[1], 10), start: bm.index, end: bm.index + bm[0].length });
+if (blanks.length < 2) return null;
+const lastBlankEnd = blanks[blanks.length - 1].end;
+const blankNums = new Set(blanks.map(b => b.num));
+const MARK_RE = /(^|[\s\u3000])([A-H])(?=[\s．.、：:）)])/g;
+const marks = [];
+let mm;
+while ((mm = MARK_RE.exec(text))) {
+let ts = mm.index + mm[0].length;
+while (ts < text.length && /[\s．.、：:]/.test(text[ts])) ts++;
+marks.push({ letter: mm[2], li: mm[2].charCodeAt(0) - 65, at: mm.index + mm[1].length, textStart: ts });
+}
+const cleanItem = s => String(s || '').replace(/\s+/g, ' ').replace(/\s+([，。；：、！？）】」』％])/g, '$1').replace(/([（【「『])\s+/g, '$1').trim();
+let best = null;
+for (let s = 0; s < marks.length; s++) {
+if (marks[s].letter !== 'A' || marks[s].at < lastBlankEnd) continue;
+const chain = [marks[s]];
+for (let k = s + 1; k < marks.length && chain.length < 8; k++) {
+const want = chain.length;
+if (marks[k].li < want) continue;
+if (marks[k].li > want) break;
+const seg = cleanItem(text.slice(chain[chain.length - 1].textStart, marks[k].at));
+if (!seg || seg.length > 200 || (seg.match(/[\u4e00-\u9fff]/g) || []).length < 2) break;
+chain.push(marks[k]);
+}
+if (chain.length >= 3 && (!best || chain.length > best.length)) best = chain;
+}
+if (!best) return null;
+const bankStart = best[0].at;
+const tail = text.slice(bankStart);
+const keyMap = new Map();
+let keyAt = -1;
+const RANGE_KEY_RE = /(\d{1,3})\s*[-–—~～]\s*(\d{1,3})\s*[:：]\s*((?:[A-H][\s,，、]*)+)/g;
+let km;
+while ((km = RANGE_KEY_RE.exec(tail))) {
+const lo = parseInt(km[1], 10), hi = parseInt(km[2], 10);
+const letters = km[3].match(/[A-H]/g) || [];
+if (hi >= lo && letters.length === hi - lo + 1) {
+for (let n = lo; n <= hi; n++) if (blankNums.has(n)) keyMap.set(n, letters[n - lo].charCodeAt(0) - 65);
+if (keyAt < 0) keyAt = km.index;
+}
+}
+const ONE_KEY_RE = /(\d{1,3})\s*[.．、:：]\s*([A-H])(?![A-Za-z\u4e00-\u9fff])|(\d{1,3})\s*[-–—]\s*([A-H])(?![A-Za-z\u4e00-\u9fff])/g;
+while ((km = ONE_KEY_RE.exec(tail))) {
+const num = parseInt(km[1] || km[3], 10);
+const li = (km[2] || km[4]).charCodeAt(0) - 65;
+if (blankNums.has(num) && li < best.length) { if (!keyMap.has(num)) keyMap.set(num, li); if (keyAt < 0) keyAt = km.index; }
+}
+const bankEnd = keyAt >= 0 ? bankStart + keyAt : text.length;
+const bankItems = best.map((mk, i) => cleanItem(text.slice(mk.textStart, i + 1 < best.length ? best[i + 1].at : bankEnd)));
+if (bankItems.some(it => !it || it.length > 200)) return null;
+const HDR_RE = /^第[一二三四五六七八九十\d]+部分\s*[:：]?.*$|^第[一二三四五六七八九十\d]+[题題]\s*[：:].*$|^第?\s*\d{1,3}\s*[-–—~～]\s*\d{1,3}\s*[题題]\s*[：:]?.*$/;
+const skipped = [];
+const plines = text.slice(0, bankStart).split('\n');
+while (plines.length && HDR_RE.test(plines[0].trim()) && !/[（(]\s*\d{1,3}\s*[）)]/.test(plines[0])) {
+skipped.push('Tiêu đề phần (đã bỏ qua): "' + plines.shift().trim().slice(0, 60) + '"');
+}
+const ptext = plines.join('\n')
+.replace(/[（(]\s*\d{1,3}\s*[）)]/g, '___')
+.replace(/([\u4e00-\u9fff，。；：、！？])\n+(?=[\u4e00-\u9fff])/g, '$1')
+.replace(/\n+/g, ' ')
+.replace(/\s+/g, ' ')
+.replace(/([，。；：、！？])\s+___/g, '$1___')
+.replace(/___\s+(?=[，。；：、！？])/g, '___')
+.replace(/\s+([，。；：、！？）】」』％])/g, '$1')
+.replace(/([（【「『])\s+/g, '$1')
+.trim();
+const nBlanks = Math.max(0, ptext.split('___').length - 1);
+if (nBlanks !== blanks.length || ptext.length < 30) return null;
+let tempBlanks = 0;
+const blanksArr = blanks.map(b => {
+const ki = keyMap.get(b.num);
+if (ki !== undefined && ki < bankItems.length) return { answer: ki, points: 1 };
+tempBlanks++;
+return { answer: 0, points: 1 };
+});
+const warnings = [];
+let tempAnsCount = 0;
+if (tempBlanks > 0) {
+tempAnsCount = tempBlanks;
+warnings.push('1 câu Điền câu vào đoạn văn (' + blanks.length + ' chỗ trống) chưa có đáp án in trong file — đã để tạm đáp án A cho mỗi chỗ trống, hãy thiết lập lại đáp án đúng trong trình soạn');
+}
+const q = { id: uid(), type: 'passage-fill', text: ptext, points: blanksArr.reduce((s2, b) => s2 + b.points, 0), options: bankItems, answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs: [], blanks: blanksArr };
+return { questions: [q], skipped, warnings, total: 1 + skipped.length, preambleText: '', tempAnsCount };
+}
+
 function parseExamText(rawText) {
-  const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const r = parseExamTextCore(text);
-  if (r.questions.length) return r;
-  const t2 = inlineResegment(text);
-  if (t2 && t2 !== text) {
-    const r2 = parseExamTextCore(t2);
-    if (r2.questions.length) return r2;
-  }
-  return r;
+const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+// Khoi passage-fill (doan van + cho trong (NN) + ngan hang chu cai) phai nhan
+// dang TRUOC parser theo dong: khoa dap an in kem dang "76. E" bi parser loi
+// hieu nham la cau hoi moi. detectPassageFill chi tra ket qua khi dung dinh
+// dang chat (co ngan hang theo sau), cac file khac tra null va di tiep nhu cu.
+const pf = detectPassageFill(text);
+if (pf) return pf;
+const r = parseExamTextCore(text);
+if (r.questions.length) return r;
+const t2 = inlineResegment(text);
+if (t2 && t2 !== text) {
+const r2 = parseExamTextCore(t2);
+if (r2.questions.length) return r2;
+}
+return r;
 }
 // ---------- API ----------
 async function api(req, res, url) {

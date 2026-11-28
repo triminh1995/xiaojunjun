@@ -455,6 +455,16 @@ table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:10px 8px;tex
 table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
 .qedit{border:1.5px dashed var(--gold);border-radius:16px;padding:14px;margin-bottom:12px;background:#fffdf7}
 .qedit .row{margin-bottom:8px}
+.ed1row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:6px}
+.ed1row>input{flex:1;min-width:0;width:auto}
+.ed1row>select{width:auto}
+.ltb{flex:none;width:27px;height:27px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center}
+.pv-box{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;line-height:1.8;white-space:pre-wrap;word-break:break-word;font-size:15.5px}
+.pv-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:var(--gold-soft);border:1.5px solid var(--gold);color:#8a6d1f;font-weight:800;font-size:13.5px;vertical-align:1px;margin:0 1px}
+.ans-prev{min-width:0;color:var(--mut);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed2{display:block}
+@media(min-width:1025px){.ed2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:4px 18px;align-items:start}.ed2 .stick{position:sticky;top:84px}}
+@media(max-width:640px){.pf-ansrow{flex-wrap:wrap}.pf-ansrow .ans-prev{flex:1 1 100%;order:9}}
 .qtype-native{display:none!important}
 .qdd{position:relative;min-width:0}
 .qdd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease, box-shadow .15s ease}
@@ -1812,10 +1822,11 @@ function readingSetAnswer(qid, j, val) {
 const pfOptList = q => (q.options && q.options.length) ? q.options : ['', '', '', '', ''];
 function pfBlankRows(q, i) {
   const n = Math.max(0, String(q.text || '').split('___').length - 1);
-  if (!n) return '<p class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn phía trên.</p>';
-  const nOpt = pfOptList(q).length;
+  if (!n) return '<p class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn.</p>';
+  const opts = pfOptList(q);
   return Array.from({ length: n }, (_, bi) => { const b = (q.blanks || [])[bi] || {}; const ans = (b.answer === '' || b.answer === undefined || b.answer === null) ? '' : String(b.answer);
-    return `<div class="row" data-pfrow="${bi}" style="margin-bottom:6px"><span style="flex:1.1">Chỗ trống ${bi + 1}</span><select data-pf-ans style="flex:1.2"><option value="" ${ans === '' ? 'selected' : ''}>— Chưa chọn đáp án —</option>${Array.from({ length: nOpt }, (_, k) => `<option value="${k}" ${ans === String(k) ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select><input data-pf-pts type="number" min="0" step="0.5" value="${b.points !== undefined ? b.points : 1}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()"></div>`; }).join('');
+    const prev = ans === '' ? '' : letterOf(Number(ans)) + '. ' + (opts[Number(ans)] || '');
+    return `<div class="ed1row pf-ansrow" data-pfrow="${bi}"><span style="flex:none;font-weight:700">Chỗ trống ${bi + 1}</span><select data-pf-ans style="flex:none;width:150px" onchange="pfAnsChanged(this)"><option value="" ${ans === '' ? 'selected' : ''}>— Chưa chọn —</option>${opts.map((_, k) => `<option value="${k}" ${ans === String(k) ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select><span class="ans-prev" data-pf-prev title="${esc(prev)}">${esc(prev)}</span><input data-pf-pts type="number" min="0" step="0.5" value="${b.points !== undefined ? b.points : 1}" style="flex:none;width:70px" placeholder="Điểm" oninput="updateExamSum()"></div>`; }).join('');
 }
 function pfTextChanged(i) {
   collectExam();
@@ -1827,6 +1838,25 @@ function pfTextChanged(i) {
   q.blanks.length = n;
   renderView();
 }
+function pfPreviewHTML(text) {
+  const parts = String(text || '').split('___');
+  if (parts.length < 2) return esc(text || '') || '<span class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn.</span>';
+  return parts.map((p, pi) => esc(p) + (pi < parts.length - 1 ? `<span class="pv-n">(${pi + 1})</span>` : '')).join('');
+}
+function edPvInput(ta) { const box = ta.closest('.qedit'); if (!box) return; const pv = $('[data-pv]', box); if (pv) pv.innerHTML = pfPreviewHTML(ta.value); }
+function pfSyncRowPreviews(box) {
+  if (!box) return;
+  $$('[data-pfrow]', box).forEach(row => {
+    const sel = $('[data-pf-ans]', row); const sp = $('[data-pf-prev]', row);
+    if (!sel || !sp) return;
+    const v = sel.value;
+    const inp = v === '' ? null : $(`[data-pfopt="${v}"]`, box);
+    sp.textContent = v === '' ? '' : letterOf(Number(v)) + '. ' + (inp ? inp.value : '');
+    sp.title = sp.textContent;
+  });
+}
+function pfAnsChanged(sel) { pfSyncRowPreviews(sel.closest('.qedit')); }
+function pfBankInput(inp) { pfSyncRowPreviews(inp.closest('.qedit')); }
 function pfAddOpt(i) { const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-pfopt]', box).length : 0; collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.options = q.options || []; while (q.options.length < n) q.options.push(''); if (q.options.length >= 8) { renderView(); return; } q.options.push(''); renderView(); }
 function pfDelOpt(i, oi) {
   const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-pfopt]', box).length : 0;
@@ -2646,7 +2676,7 @@ function viewExamEditor(v) {
       ${qddHTML(q, i)}
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
-    ${(q.type === 'passage-fill' || q.type === 'passage-word') ? `<textarea data-q="text" rows="6" placeholder="Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền" onchange="${q.type === 'passage-fill' ? `pfTextChanged(${i})` : `pwTextChanged(${i})`}">${esc(q.text || '')}</textarea>` : `<input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">`}
+    ${(q.type === 'passage-fill' || q.type === 'passage-word') ? '' : `<input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">`}
     ${q.type === 'mc' ? mcOptRows(q, i) : ''}
     ${q.type === 'tf' ? `<div class="row" style="margin-top:8px"><span class="mut">Đáp án đúng:</span><select data-q="answer" style="flex:1"><option value="true" ${q.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${q.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>` : ''}
     ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
@@ -2673,24 +2703,41 @@ function viewExamEditor(v) {
     </div>` : ''}
     ${q.type === 'word-fill' ? `<div style="margin-top:8px">
       <label class="lb">Ngân hàng từ — mỗi dòng một từ, trang tự đánh chữ A, B, C… theo thứ tự dòng (đúng định dạng 选词填空 của HSK)</label>
-      <textarea data-q="bank" placeholder="Mỗi dòng một từ của ngân hàng từ">${esc((q.bank || []).join('\n'))}</textarea>
-      <label class="lb">Các mục điền — mỗi mục là đoạn văn / hội thoại (giữ xuống dòng A: … / B: …) có đúng một chỗ trống ___ và chọn chữ cái đáp án trong ngân hàng từ</label>
-      ${(q.items || []).map((it, j) => `<div class="row" data-wfi="${j}" style="margin-bottom:6px"><textarea data-wfi-text rows="2" placeholder="Mục ${j + 1} — gõ ___ tại chỗ trống" style="flex:3">${esc(it.text || '')}</textarea><select data-wfi-answer style="flex:.8">${wfLetterOptions(q, it.answer)}</select><input data-wfi-points type="number" min="0" step="0.5" value="${it.points !== undefined ? it.points : 1}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()"><button type="button" class="btn small ghost" onclick="wfDelItem(${i}, ${j})">✕</button></div>`).join('')}
+      <textarea data-q="bank" placeholder="Mỗi dòng một từ của ngân hàng từ" oninput="wfBankInput(this)">${esc((q.bank || []).join('\n'))}</textarea>
+      <label class="lb">Các mục điền — mỗi mục là đoạn văn / hội thoại (giữ xuống dòng A: … / B: …) có đúng một chỗ trống ___ và chọn chữ cái đáp án trong ngân hàng từ; từ đã chọn hiện ngay cạnh ô chọn</label>
+      ${(q.items || []).map((it, j) => `<div class="row" data-wfi="${j}" style="margin-bottom:6px"><textarea data-wfi-text rows="2" placeholder="Mục ${j + 1} — gõ ___ tại chỗ trống" style="flex:3">${esc(it.text || '')}</textarea><select data-wfi-answer style="flex:.8" onchange="wfAnsChanged(this)">${wfLetterOptions(q, it.answer)}</select><span class="ans-prev" data-wfi-prev style="flex:1.1" title="${esc(wfPrevText(q, it))}">${esc(wfPrevText(q, it))}</span><input data-wfi-points type="number" min="0" step="0.5" value="${it.points !== undefined ? it.points : 1}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()"><button type="button" class="btn small ghost" onclick="wfDelItem(${i}, ${j})">✕</button></div>`).join('')}
       <button type="button" class="btn small ghost" onclick="wfAddItem(${i})">+ Thêm mục</button>
       <p class="mut" style="margin-top:4px">Ô "Nội dung câu hỏi" phía trên là lời dẫn của cả nhóm (vd: "Chọn từ thích hợp điền vào chỗ trống"). Điểm của cả câu = tổng điểm các mục (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng mục; phía học viên, từ đã chọn cho mục khác sẽ mờ đi làm gợi ý (không khóa cứng).</p>
     </div>` : ''}
-    ${q.type === 'passage-word' ? `<div style="margin-top:8px">
-      <label class="lb">Lựa chọn theo từng chỗ trống — số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn phía trên; mỗi trống có bộ lựa chọn riêng (2–6), tích vào đáp án đúng và nhập điểm</label>
+    ${q.type === 'passage-word' ? `<div class="ed2" style="margin-top:8px">
+      <div class="ed2-a stick">
+      <label class="lb" style="margin-top:0">Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền</label>
+      <textarea data-q="text" rows="6" placeholder="Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền" onchange="pwTextChanged(${i})" oninput="edPvInput(this)">${esc(q.text || '')}</textarea>
+      <label class="lb">Xem trước — đoạn văn với các chỗ trống đã đánh số</label>
+      <div class="pv-box" data-pv>${pfPreviewHTML(q.text)}</div>
+      <p class="mut" style="margin-top:4px">Đúng định dạng chọn từ điền vào đoạn văn của HSK: mỗi trống một bộ lựa chọn riêng. Sửa đoạn văn xong, bấm ra ngoài ô để danh sách chỗ trống cập nhật (đáp án còn hợp lệ được giữ nguyên).</p>
+      </div>
+      <div class="ed2-b">
+      <label class="lb" style="margin-top:0">Lựa chọn theo từng chỗ trống — số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn; mỗi trống có bộ lựa chọn riêng (2–6), tích vào đáp án đúng và nhập điểm; đáp án đã chọn hiện ngay ở đầu mỗi khối trống</label>
       ${pwBlankRows(q, i)}
-      <p class="mut" style="margin-top:4px">Trong đoạn văn phía trên, gõ <b>___</b> tại mỗi chỗ trống (đúng định dạng chọn từ điền vào đoạn văn của HSK: mỗi trống một bộ lựa chọn A–D riêng). Sửa đoạn văn xong, bấm ra ngoài ô để danh sách chỗ trống cập nhật (đáp án còn hợp lệ được giữ nguyên). Điểm của cả câu = tổng điểm các chỗ trống. Máy tự chấm theo từng chỗ trống.</p>
+      <p class="mut" style="margin-top:4px">Điểm của cả câu = tổng điểm các chỗ trống. Máy tự chấm theo từng chỗ trống.</p>
+      </div>
     </div>` : ''}
-    ${q.type === 'passage-fill' ? `<div style="margin-top:8px">
+    ${q.type === 'passage-fill' ? `<div class="ed2" style="margin-top:8px">
+      <div class="ed2-a">
+      <label class="lb" style="margin-top:0">Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền</label>
+      <textarea data-q="text" rows="6" placeholder="Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền" onchange="pfTextChanged(${i})" oninput="edPvInput(this)">${esc(q.text || '')}</textarea>
       <label class="lb">Ngân hàng câu — các câu hoàn chỉnh cho học viên chọn điền vào chỗ trống (2–8 câu, trang tự đánh chữ A, B, C… theo thứ tự)</label>
-      ${pfOptList(q).map((opv, oi) => `<div class="row" style="margin-bottom:6px"><span class="qnum" style="min-width:26px">${letterOf(oi)}</span><input data-pfopt="${oi}" value="${esc(opv || '')}" placeholder="Câu lựa chọn ${letterOf(oi)}">${pfOptList(q).length > 2 ? `<button type="button" class="btn small ghost" onclick="pfDelOpt(${i}, ${oi})">✕</button>` : ''}</div>`).join('')}
+      ${pfOptList(q).map((opv, oi) => `<div class="ed1row"><span class="ltb">${letterOf(oi)}</span><input data-pfopt="${oi}" value="${esc(opv || '')}" placeholder="Câu lựa chọn ${letterOf(oi)}" oninput="pfBankInput(this)">${pfOptList(q).length > 2 ? `<button type="button" class="btn small ghost" onclick="pfDelOpt(${i}, ${oi})">✕</button>` : ''}</div>`).join('')}
       ${pfOptList(q).length < 8 ? `<button type="button" class="btn small ghost" onclick="pfAddOpt(${i})">+ Thêm câu lựa chọn</button>` : ''}
-      <label class="lb" style="margin-top:10px">Đáp án theo từng chỗ trống — số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn phía trên</label>
+      </div>
+      <div class="ed2-b stick">
+      <label class="lb" style="margin-top:0">Xem trước — đoạn văn với các chỗ trống đã đánh số</label>
+      <div class="pv-box" data-pv>${pfPreviewHTML(q.text)}</div>
+      <label class="lb">Đáp án theo từng chỗ trống — chọn xong thấy ngay nội dung câu đã chọn ở cùng hàng</label>
       ${pfBlankRows(q, i)}
-      <p class="mut" style="margin-top:4px">Trong đoạn văn phía trên, gõ <b>___</b> tại mỗi chỗ trống. Sửa đoạn văn xong, bấm ra ngoài ô để hàng đáp án cập nhật theo số chỗ trống mới (đáp án còn hợp lệ được giữ nguyên). Điểm của cả câu = tổng điểm các chỗ trống (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng chỗ trống.</p>
+      <p class="mut" style="margin-top:4px">Số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn. Sửa đoạn văn xong, bấm ra ngoài ô để hàng đáp án cập nhật theo số chỗ trống mới (đáp án còn hợp lệ được giữ nguyên). Điểm của cả câu = tổng điểm các chỗ trống (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng chỗ trống.</p>
+      </div>
     </div>` : ''}
     ${q.type === 'reading' ? `<div style="margin-top:8px">
       <label class="lb">Đoạn văn đọc hiểu — gõ trực tiếp vào ô dưới, và/hoặc tải file tài liệu đọc lên (dùng một hoặc cả hai)</label>
@@ -2942,6 +2989,21 @@ function wfLetterOptions(q, sel) {
   const n = Math.max((q.bank || []).length, 6, (Number(sel) || 0) + 1);
   return Array.from({ length: n }, (_, k) => `<option value="${k}" ${Number(sel) === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('');
 }
+function wfPrevText(q, it) { const bank = (q && q.bank) || []; if (!it || it.answer === '' || it.answer === undefined || it.answer === null || !bank.length) return ''; const a = Number(it.answer); return letterOf(a) + '. ' + (bank[a] || ''); }
+function wfSyncPreviews(box) {
+  if (!box) return;
+  const bankEl = $('[data-q="bank"]', box);
+  const words = bankEl ? bankEl.value.split(/\n+/).map(s => s.trim()) : [];
+  $$('[data-wfi]', box).forEach(row => {
+    const sel = $('[data-wfi-answer]', row); const sp = $('[data-wfi-prev]', row);
+    if (!sel || !sp) return;
+    const v = sel.value;
+    sp.textContent = v === '' ? '' : letterOf(Number(v)) + '. ' + (words[Number(v)] || '');
+    sp.title = sp.textContent;
+  });
+}
+function wfAnsChanged(sel) { wfSyncPreviews(sel.closest('.qedit')); }
+function wfBankInput(ta) { wfSyncPreviews(ta.closest('.qedit')); }
 function wfAddItem(i) { collectExam(); const q = S.editExam.questions[i]; q.items = q.items || []; q.items.push({ text: '', answer: 0, points: 1 }); renderView(); }
 function wfDelItem(i, j) { collectExam(); const q = S.editExam.questions[i]; if (q && q.items) q.items.splice(j, 1); renderView(); }
 function pwBlankCount(q) { return Math.max(0, String(q.text || '').split('___').length - 1); }
@@ -2953,13 +3015,24 @@ function pwBlankList(q) {
 }
 function pwBlankRows(q, i) {
   const list = pwBlankList(q);
-  if (!list.length) return '<p class="mut">Chưa có chỗ trống nào — gõ ___ trong đoạn văn phía trên rồi bấm ra ngoài ô để cập nhật.</p>';
-  return list.map((b, j) => `<div data-pwb="${j}" style="border:1px dashed var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px">
-    <div class="row" style="margin-bottom:6px"><span class="qnum">Chỗ trống ${j + 1}</span><span style="flex:1"></span><span class="mut">Điểm:</span><input data-pwb-points type="number" min="0" step="0.5" value="${b.points}" style="width:76px;flex:none" oninput="updateExamSum()"></div>
-    ${b.options.map((opv, oi) => `<div class="row" style="margin-bottom:5px"><input type="radio" name="pw-correct-${i}-${j}" value="${oi}" onchange="updateExamSum()" ${String(b.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-pwb-opt value="${esc(opv || '')}" placeholder="Lựa chọn ${letterOf(oi)}">${b.options.length > 2 ? `<button type="button" class="btn small ghost" onclick="pwDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('')}
+  if (!list.length) return '<p class="mut">Chưa có chỗ trống nào — gõ ___ trong đoạn văn rồi bấm ra ngoài ô để cập nhật.</p>';
+  return list.map((b, j) => { const prev = pwPrevText(b); return `<div data-pwb="${j}" style="border:1px dashed var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px">
+    <div class="ed1row" style="margin-bottom:7px"><span class="qnum">Chỗ trống ${j + 1}</span><span class="ans-prev" data-pwb-prev style="flex:1" title="${esc(prev)}">${esc(prev)}</span><span class="mut" style="flex:none">Điểm:</span><input data-pwb-points type="number" min="0" step="0.5" value="${b.points}" style="width:70px;flex:none" oninput="updateExamSum()"></div>
+    ${b.options.map((opv, oi) => `<div class="ed1row" style="margin-bottom:5px"><input type="radio" name="pw-correct-${i}-${j}" value="${oi}" onchange="pwRadioChanged(this)" ${String(b.answer) === String(oi) ? 'checked' : ''} style="width:auto;flex:none"><span class="ed-lt">${letterOf(oi)}</span><input data-pwb-opt value="${esc(opv || '')}" placeholder="Lựa chọn ${letterOf(oi)}" oninput="pwOptInput(this)">${b.options.length > 2 ? `<button type="button" class="btn small ghost" onclick="pwDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('')}
     ${b.options.length < 6 ? `<button type="button" class="btn small ghost" onclick="pwAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : ''}
-  </div>`).join('');
+  </div>`; }).join('');
 }
+function pwPrevText(b) { const opts = (b && b.options) || []; if (!b || b.answer === '' || b.answer === undefined || b.answer === null || !opts.length) return ''; const a = Number(b.answer); return 'Đáp án: ' + letterOf(a) + '. ' + (opts[a] || ''); }
+function pwSyncRowHead(row) {
+  if (!row) return;
+  const sp = $('[data-pwb-prev]', row); if (!sp) return;
+  const c = $('input[type="radio"]:checked', row);
+  const opts = $$('[data-pwb-opt]', row);
+  const t = !c ? '' : 'Đáp án: ' + letterOf(Number(c.value)) + '. ' + ((opts[Number(c.value)] || {}).value || '');
+  sp.textContent = t; sp.title = t;
+}
+function pwRadioChanged(r) { updateExamSum(); pwSyncRowHead(r.closest('[data-pwb]')); }
+function pwOptInput(inp) { pwSyncRowHead(inp.closest('[data-pwb]')); }
 function pwTextChanged(i) { collectExam(); renderView(); }
 function pwAddOpt(i, j) { collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.blanks = pwBlankList(q); if (q.blanks[j].options.length >= 6) { renderView(); return; } q.blanks[j].options.push(''); renderView(); }
 function pwDelOpt(i, j, oi) { collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.blanks = pwBlankList(q); const b = q.blanks[j]; if (!b || b.options.length <= 2) { renderView(); return; } b.options.splice(oi, 1); if (Number(b.answer) >= b.options.length) b.answer = '0'; else if (Number(b.answer) > oi) b.answer = String(Number(b.answer) - 1); renderView(); }
