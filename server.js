@@ -297,7 +297,7 @@ function gradeAttempt(at) {
       else { at.perQ[q.id] = { earned: prev, max: q.points, correct: null, given: given || '' }; at.score += prev; }
     } else if (q.type === 'fill' || q.type === 'pinyin-fill') {
       const ok = given !== undefined && String(q.answer).split('|').map(normFill).includes(normFill(given));
-      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '' };
+      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '', key: String(q.answer || '') };
       at.score += ok ? q.points : 0;
     } else if (q.type === 'order-words' || q.type === 'order-sentences') {
       const orig = q.type === 'order-words' ? (q.words || []) : (q.sentences || []);
@@ -306,7 +306,7 @@ function gradeAttempt(at) {
         const arr = JSON.parse(given || '[]');
         ok = Array.isArray(arr) && arr.length === orig.length && arr.every((x, i) => String(x) === String(orig[i]));
       } catch (e) {}
-      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '' };
+      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '', key: orig };
       at.score += ok ? q.points : 0;
     } else if (q.type === 'match') {
       // Ghep cap cau: answers[qid] la JSON mang chi so bang chung da chon cho tung cau con.
@@ -320,10 +320,27 @@ function gradeAttempt(at) {
         const ok = has && Number(g) === Number(it.answer);
         const pts = Number(it.points) || 0;
         if (ok) earned += pts;
-        return { given: has ? Number(g) : null, correct: ok, earned: ok ? pts : 0, max: pts };
+        return { given: has ? Number(g) : null, correct: ok, earned: ok ? pts : 0, max: pts, key: Number(it.answer) };
       });
       const mTotal = subs.reduce((s, x) => s + x.max, 0);
       at.perQ[q.id] = { earned, max: mTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
+      at.score += earned;
+    } else if (q.type === 'passage-fill') {
+      // Dien cau vao doan van: answers[qid] la JSON mang chi so cau da chon cho
+      // tung cho trong; tu cham theo tung cho, perQ.subs giu chi tiet nhu match.
+      let chosen = [];
+      try { const a = JSON.parse(given || '[]'); if (Array.isArray(a)) chosen = a; } catch (e) {}
+      let earned = 0;
+      const subs = (q.blanks || []).map((b, bi) => {
+        const g = chosen[bi];
+        const has = g !== undefined && g !== null && g !== '' && Number.isInteger(Number(g)) && Number(g) >= 0;
+        const ok = has && b.answer !== '' && b.answer !== undefined && b.answer !== null && Number(g) === Number(b.answer);
+        const pts = Number(b.points) || 0;
+        if (ok) earned += pts;
+        return { given: has ? Number(g) : null, correct: ok, earned: ok ? pts : 0, max: pts, key: (b.answer === '' || b.answer === undefined || b.answer === null) ? null : Number(b.answer) };
+      });
+      const pfTotal = subs.reduce((sm, x) => sm + x.max, 0);
+      at.perQ[q.id] = { earned, max: pfTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
       at.score += earned;
     } else if (q.type === 'reading' || q.type === 'listening') {
       // Doc hieu: answers[qid] la JSON mang dap an (chuoi) cua tung cau hoi con.
@@ -340,14 +357,14 @@ function gradeAttempt(at) {
           else ok = String(g) === String(sb.answer);
         }
         if (ok) earned += pts;
-        return { given: (g === undefined || g === null) ? '' : String(g), correct: ok, earned: ok ? pts : 0, max: pts };
+        return { given: (g === undefined || g === null) ? '' : String(g), correct: ok, earned: ok ? pts : 0, max: pts, key: (sb.answer === undefined || sb.answer === null) ? '' : String(sb.answer) };
       });
       const rTotal = subs.reduce((s, x) => s + x.max, 0);
       at.perQ[q.id] = { earned, max: rTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
       at.score += earned;
     } else {
       const ok = given !== undefined && String(given) === String(q.answer);
-      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given === undefined ? '' : given };
+      at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given === undefined ? '' : given, key: q.answer === undefined ? '' : String(q.answer) };
       at.score += ok ? q.points : 0;
     }
   }
@@ -390,6 +407,8 @@ function stripQ(q, pools) {
   if (q.type === 'order-sentences') return { ...rest, sentences: (pools && pools[q.id]) || shuffleArr(q.sentences || []) };
   // Kieu match: dap an dung nam trong tung cau con (items[].answer) -> phai bo het.
   if (q.type === 'match') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
+  // Kieu passage-fill: dap an dung nam trong blanks[].answer -> bo het, chi giu diem tung cho.
+  if (q.type === 'passage-fill') return { ...rest, blanks: (q.blanks || []).map(b => ({ points: b.points })) };
   // Kieu reading: dap an dung nam trong tung cau hoi con (subs[].answer) -> phai bo het;
   // giu nguyen doan van (passage) va file doc (fileStored/fileName/fileKind).
   if (q.type === 'reading' || q.type === 'listening') return { ...rest, subs: (q.subs || []).map(sb => { const { answer, ...sr } = sb || {}; return sr; }) };
@@ -439,6 +458,37 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
     const out = [];
     imgs.forEach((im, k) => { if (im) { if (k === ans) newAns = out.length; out.push(im); } });
     return { ...q, images: out, answer: String(newAns >= 0 ? newAns : 0) };
+  }
+  if (q && q.type === 'mc') {
+    // So lua chon DONG 2-6: bo lua chon trong o cuoi day, kep toi da 6; dap an
+    // la chi so trong pham vi lua chon, ngoai pham vi -> chua dat ('').
+    const opts = (Array.isArray(q.options) ? q.options : []).map(o => String(o == null ? '' : o));
+    while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
+    const clean = opts.slice(0, 6);
+    let ans = (q.answer === '' || q.answer === null || q.answer === undefined) ? '' : Number(q.answer);
+    if (!Number.isInteger(ans) || ans < 0 || ans >= clean.length) ans = '';
+    return { ...q, options: clean, answer: ans === '' ? '' : String(ans) };
+  }
+  if (q && q.type === 'passage-fill') {
+    // Dien cau vao doan van: options la ngan hang cau (2-8 cau), blanks theo thu
+    // tu cho trong ___ trong text; dap an tung cho la chi so (hoac chu cai A-H).
+    // Diem cau = tong diem cac cho trong (tu cong nhu match/reading).
+    const opts = (Array.isArray(q.options) ? q.options : []).map(o => String(o == null ? '' : o));
+    while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
+    const cleanOpts = opts.slice(0, 8);
+    const text = String(q.text || '');
+    const nBlanks = Math.max(0, text.split('___').length - 1);
+    const rawBlanks = Array.isArray(q.blanks) ? q.blanks : [];
+    const blanks = [];
+    for (let bi = 0; bi < nBlanks; bi++) {
+      const rb = rawBlanks[bi] || {};
+      let ans = rb.answer;
+      if (typeof ans === 'string' && /^[A-Ha-h]$/.test(ans.trim())) ans = ans.trim().toUpperCase().charCodeAt(0) - 65;
+      ans = (ans === '' || ans === null || ans === undefined) ? '' : Number(ans);
+      if (!Number.isInteger(ans) || ans < 0 || ans >= cleanOpts.length) ans = '';
+      blanks.push({ answer: ans, points: Number(rb.points) || 0 });
+    }
+    return { ...q, text, options: cleanOpts, blanks, points: blanks.reduce((sm, b) => sm + b.points, 0) };
   }
   return q;
 });
@@ -544,6 +594,13 @@ function serveFile(req, res, file, opts) {
     const ascii = fn.replace(/[^\x20-\x7E]/g, '').replace(/"/g, '') || 'file';
     extra['Content-Disposition'] = 'inline; filename="' + ascii + '"; filename*=UTF-8\'\'' + encodeURIComponent(fn);
     extra['Cache-Control'] = 'no-store';
+  }
+  if (opts && opts.attachmentName) {
+    // Phat de TAI VE (route /api/materials/:id/download): attachment + ten file goc,
+    // trinh duyet tai xuong ngay ke ca dinh dang thuong bi mo inline (PDF, anh...).
+    const fn = String(opts.attachmentName);
+    const ascii = fn.replace(/[^\x20-\x7E]/g, '').replace(/"/g, '') || 'file';
+    extra['Content-Disposition'] = 'attachment; filename="' + ascii + '"; filename*=UTF-8\'' + encodeURIComponent(fn);
   }
   const range = req.headers.range;
   if (range) {
@@ -1003,7 +1060,7 @@ function parseExamText(rawText) {
     if (!stem) {
       // Muc chi co so thu tu + lua chon (de nghe HSK): giu dang trac nghiem,
       // noi dung de trong, dap an CHUA DAT — giao vien tu dien dap an trong trinh soan.
-      if (b.options.length >= 2 && b.options.length <= 4) {
+      if (b.options.length >= 2 && b.options.length <= 6) {
         const q = { ...base, type: 'mc', options: b.options.slice() };
         if (b.options.some(o => !o)) warnings.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
         if (ans != null && /^[A-Fa-f]$/.test(ans)) {
@@ -1012,11 +1069,11 @@ function parseExamText(rawText) {
         } else { q.answer = ''; bareNoAns++; }
         return { q };
       }
-      if (b.options.length > 4) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 4 lựa chọn, hãy nhập tay câu này' };
+      if (b.options.length > 6) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 6 lựa chọn, hãy nhập tay câu này' };
       return { skip: label + ': không có nội dung câu hỏi' };
     }
     if (b.options.length >= 2) {
-      if (b.options.length > 4) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 4 lựa chọn, hãy nhập tay câu này' };
+      if (b.options.length > 6) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 6 lựa chọn, hãy nhập tay câu này' };
       const q = { ...base, type: 'mc', options: b.options.slice() };
       if (b.options.some(o => !o)) warnings.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
       if (ans != null && /^[A-Fa-f]$/.test(ans)) {
@@ -1138,7 +1195,7 @@ function parseExamText(rawText) {
   if (preamble.length) skipped.unshift('Phần đầu file không thuộc câu hỏi nào: "' + trunc(preamble.join(' '), 90) + '"');
   if (bareNoAns > 0) warnings.push(bareNoAns + ' câu chỉ có lựa chọn, chưa có nội dung câu hỏi và đáp án — bạn tự điền đáp án trong trình soạn');
   if (unclearCount > 0) warnings.push(unclearCount + ' câu chưa rõ kiểu — đang để tạm dạng tự luận, bạn đổi kiểu trong trình soạn nếu cần');
-  return { questions, skipped, warnings, total: questions.length + skipped.length };
+  return { questions, skipped, warnings, total: questions.length + skipped.length, preambleText: preamble.join('\n') };
 }
 // ---------- API ----------
 async function api(req, res, url) {
@@ -1272,6 +1329,38 @@ async function api(req, res, url) {
     try { text = extractExamText(fp.data, ext); } catch (e) { return sendJSON(res, 400, { error: e.message }); }
     if (text.replace(/\s+/g, '').length < 10) return sendJSON(res, 400, { error: 'Không đọc được nội dung nào trong file — file có thể bị hỏng hoặc trống.' });
     return sendJSON(res, 200, parseExamText(text));
+  }
+
+  // Nhan dang noi dung file cho cau DOC HIEU — CHI giao vien. Dung chung
+  // extractExamText + parseExamText voi Nhap de: phan chu truoc cau hoi dau tien
+  // la doan van (preambleText); cac cau hoi con nhan dang duoc (mc/tf/fill) tra
+  // ve dang subs de trinh soan dien vao cau doc hieu. File khong luu xuong dia.
+  if (p === '/api/exams/reading-recognize' && method === 'POST') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    if (!isTeacher(u)) return sendJSON(res, 403, { error: 'teacher' });
+    const ct = req.headers['content-type'] || '';
+    const bm = ct.match(/boundary=(.+)$/); if (!bm) return sendJSON(res, 400, { error: 'Không đọc được dữ liệu tải lên.' });
+    if (Number(req.headers['content-length'] || 0) > 11 * 1024 * 1024) return sendJSON(res, 400, { error: 'File quá lớn — chỉ nhận file tối đa 10MB.' });
+    let buf;
+    try { buf = await readBody(req, 10 * 1024 * 1024); } catch (e) { return sendJSON(res, 400, { error: 'File quá lớn — chỉ nhận file tối đa 10MB.' }); }
+    const parts = parseMultipart(buf, bm[1].trim());
+    const fp = parts.find(x => x.name === 'file' && x.filename);
+    if (!fp) return sendJSON(res, 400, { error: 'Chưa chọn file.' });
+    const ext = (fp.filename.split('.').pop() || '').toLowerCase();
+    if (!['txt', 'docx', 'pdf'].includes(ext)) return sendJSON(res, 400, { error: 'Chỉ nhận dạng được file .docx, .txt hoặc .pdf.' });
+    let text;
+    try { text = extractExamText(fp.data, ext); } catch (e) { return sendJSON(res, 400, { error: e.message }); }
+    if (text.replace(/\s+/g, '').length < 30) return sendJSON(res, 400, { error: 'Không trích được nội dung chữ từ file — nếu đây là PDF scan/ảnh chụp thì bản scan không có lớp chữ. Bạn thử dùng bản .docx hoặc .txt của tài liệu nhé.' });
+    const parsed = parseExamText(text);
+    const subs = [];
+    for (const q of parsed.questions) {
+      if (subs.length >= 20) break;
+      if (q.type === 'mc') subs.push({ type: 'mc', text: q.text || '', options: (q.options || []).slice(), answer: (q.answer === '' || q.answer === undefined || q.answer === null) ? '0' : String(q.answer), points: Number(q.points) || 1 });
+      else if (q.type === 'tf') subs.push({ type: 'tf', text: q.text || '', options: [], answer: q.answer === 'false' ? 'false' : 'true', points: Number(q.points) || 1 });
+      else if (q.type === 'fill') subs.push({ type: 'fill', text: q.text || '', options: [], answer: String(q.answer || ''), points: Number(q.points) || 1 });
+    }
+    return sendJSON(res, 200, { passage: String(parsed.preambleText || '').trim(), subs, totalQuestions: parsed.questions.length, warnings: parsed.warnings || [] });
   }
 
   const u = needLogin(req, res); if (!u) return;
@@ -1554,6 +1643,20 @@ async function api(req, res, url) {
     const fp = matFilePath(m);
     if (!fp || !fs.existsSync(fp)) { send(res, 404, 'not found'); return; }
     serveFile(req, res, fp, { inlineName: m.file.name || 'file' });
+    return;
+  }
+  // Tai file cua mot tai lieu ve may: BAT BUOC dang nhap; CHI phuc vu khi tai lieu
+  // duoc phep tai (downloadable=true) — tai lieu doc quyen bi tu choi 403. Tra
+  // Content-Disposition: attachment de trinh duyet tai xuong ngay, ke ca PDF/anh
+  // (cac dinh dang thuong bi trinh duyet mo inline khi di qua /uploads/).
+  // Quyen canDownload KHONG ap dung cho tai lieu tham khao (chi can dang nhap + co cua file).
+  if (seg[1] === 'materials' && seg[2] && seg[3] === 'download' && method === 'GET') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    const m = db.materials.find(x => x.id === seg[2]); if (!m) return sendJSON(res, 404, { error: 'not found' });
+    if (!matDownloadable(m)) return sendJSON(res, 403, { error: 'exclusive' });
+    const fp = matFilePath(m);
+    if (!fp || !fs.existsSync(fp)) { send(res, 404, 'not found'); return; }
+    serveFile(req, res, fp, { attachmentName: m.file.name || 'file' });
     return;
   }
   if (p === '/api/materials' && method === 'POST') {

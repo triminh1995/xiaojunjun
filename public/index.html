@@ -149,6 +149,23 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .fcard-spk{position:absolute;right:6px;bottom:6px;width:32px;height:32px;font-size:14px;z-index:2}
 video.vid{width:100%;border-radius:14px;background:#000}
 iframe.pdf{width:100%;height:70dvh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.pdfcv{display:flex;flex-direction:column;gap:12px}
+.pdfcv-page{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pdfcv-page canvas{display:block;width:100%;height:auto}
+.pdfcv-note{padding:26px 12px;text-align:center;color:var(--mut);font-size:15px}
+.pdfcv-err{padding:22px 14px;text-align:center;color:var(--red-d);background:var(--red-soft);border:1px solid var(--line);border-radius:10px;font-size:15.5px}
+/* ----- Ket qua giao vien: bo loc + dai tong quan ----- */
+.res-filters{padding:14px 16px;margin-bottom:12px}
+.res-frow{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.res-flabel{flex:0 0 74px;font-weight:800;font-size:14.5px;color:var(--mut);padding-top:9px}
+.res-frow .chips{flex:1;min-width:0;margin:0}
+.res-filters #res-q{margin-top:2px}
+.res-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.res-sum-txt{font-size:15px;color:var(--mut)}
+.res-sum-chip{border:1.5px solid var(--gold);background:var(--gold-soft);color:#8a5a00;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.res-sum-chip.on{background:var(--gold);color:#fff}
+table.tb.res-tb td.res-time{font-size:15px;white-space:nowrap}
+table.tb.res-tb td.res-time .mut{font-size:13.5px}
 .file-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;box-shadow:var(--shadow)}
 .file-row .nm{flex:1;font-weight:600;font-size:16px;word-break:break-word;line-height:1.45}
 a.file-row{text-decoration:none;color:inherit;cursor:pointer;transition:background .15s,transform .15s}
@@ -176,42 +193,68 @@ a.file-row:active{transform:scale(.995)}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(217,45,32,.22)}}
 .exam-pad{height:104px}
 /* ----- Luyen go pinyin: the tu lon lam diem nhan, dung tong do tram + vang cua app ----- */
-.ty-wrap{max-width:640px;margin:0 auto}
+.ty-wrap{max-width:660px;margin:0 auto}
+.ty-hero{background:linear-gradient(135deg,#b8433a,var(--red) 55%,var(--red-d));border-radius:22px;padding:22px;color:#fff;box-shadow:0 14px 30px rgba(124,31,26,.28);position:relative;overflow:hidden}
+.ty-hero:after{content:'拼';position:absolute;right:4px;top:-30px;font-size:132px;font-weight:800;color:rgba(255,255,255,.08);font-family:var(--cjk);line-height:1;pointer-events:none}
+.ty-hero h3{font-size:23px;display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.ty-hero h3 svg{width:27px;height:27px;flex:none}
+.ty-hero p{color:#ffe9c9;font-size:15px;margin-top:6px;position:relative;z-index:1}
+.ty-panel{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:18px 20px 20px;margin-top:14px}
 .ty-optrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
-.ty-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:44px;color:var(--ink)}
+.ty-chip{border:1.5px solid var(--line);background:#fffdf7;border-radius:14px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:44px;color:var(--ink);transition:all .15s ease}
+.ty-chip:hover{border-color:var(--gold)}
 .ty-chip.on{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(158,43,37,.3)}
-.ty-prog{height:10px;background:#efe3d3;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.ty-pool{background:var(--gold-soft);border:1.5px dashed var(--gold);border-radius:14px;padding:11px 14px;margin-top:14px;font-size:15.5px}
+.ty-prog{height:12px;background:#efe3d3;border-radius:99px;overflow:hidden;margin-top:10px}
 .ty-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .35s ease}
-.ty-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
-.ty-stat{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:800;font-size:15px}
-.ty-stat svg{width:16px;height:16px;flex:none}
-.ty-card{position:relative;background:linear-gradient(160deg,#fffef9,#fdf3e0);border:1.5px solid var(--gold);border-radius:26px;box-shadow:0 18px 40px rgba(124,31,26,.16);padding:34px 20px 28px;text-align:center;margin-top:12px;animation:tyIn .38s cubic-bezier(.3,.9,.3,1.15)}
+.ty-progmeta{display:flex;align-items:center;gap:8px;font-size:15.5px}
+.ty-blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.ty-block{background:#fffdf7;border:1.5px solid var(--line);border-radius:16px;padding:9px 6px 8px;text-align:center;display:flex;flex-direction:column}
+.ty-block .ty-bl{display:flex;align-items:center;justify-content:center;gap:3px;font-size:11.5px;line-height:1.3;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.1px;min-height:31px}
+.ty-block .ty-bl svg{width:13px;height:13px;flex:none}
+.ty-block b{display:block;font-size:24px;line-height:1.15;color:var(--red-d);margin-top:2px}
+.ty-card{position:relative;background:linear-gradient(165deg,#fffef9 0%,#fdf3e0 78%);border:2px solid var(--gold);border-radius:28px;box-shadow:0 22px 44px rgba(124,31,26,.18),inset 0 1px 0 #fff;padding:16px 20px 30px;text-align:center;margin-top:14px;animation:tyIn .38s cubic-bezier(.3,.9,.3,1.15)}
 @keyframes tyIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-.ty-card.ok{border-color:#2e9e5b;box-shadow:0 18px 44px rgba(46,158,91,.35);animation:tyOk .45s ease}
+.ty-card.ok{border-color:#2e9e5b;background:linear-gradient(165deg,#f4fbf5,#e6f6ea);box-shadow:0 22px 48px rgba(46,158,91,.35);animation:tyOk .45s ease}
 @keyframes tyOk{0%{transform:scale(1)}35%{transform:scale(1.03)}100%{transform:scale(1)}}
-.ty-card.bad{border-color:#d92d20;animation:tyShake .45s ease}
+.ty-card.bad{border-color:#d92d20;background:linear-gradient(165deg,#fff8f7,#fdeceb);animation:tyShake .45s ease}
 @keyframes tyShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
-.ty-han{font-size:86px;font-weight:800;line-height:1.15;font-family:var(--cjk);color:var(--red-d);overflow-wrap:break-word}
-.ty-mean{font-size:19px;color:var(--mut);margin-top:6px;font-weight:600}
-.ty-gain{position:absolute;top:14px;right:18px;font-size:23px;font-weight:800;color:#1d7a41;animation:tyFloat .9s ease forwards}
+.ty-cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ty-idxpill{background:rgba(158,43,37,.09);color:var(--red-d);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:800}
+.ty-spk{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--red-d);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 3px 8px rgba(124,31,26,.12);transition:all .15s ease;padding:0}
+.ty-spk:hover{background:var(--gold);color:#fff}
+.ty-spk svg{width:23px;height:23px}
+.ty-spk.small{width:38px;height:38px}
+.ty-spk.small svg{width:19px;height:19px}
+.ty-han{font-size:104px;font-weight:800;line-height:1.12;font-family:var(--cjk);color:var(--red-d);overflow-wrap:break-word;text-shadow:0 3px 0 rgba(217,164,65,.25);margin-top:8px}
+.ty-mean{display:inline-block;font-size:18.5px;color:#8a5a00;background:rgba(255,255,255,.75);border:1px solid var(--gold);border-radius:999px;padding:4px 16px;margin-top:10px;font-weight:700}
+.ty-gain{position:absolute;top:58px;right:20px;font-size:24px;font-weight:800;color:#1d7a41;animation:tyFloat .9s ease forwards;z-index:2}
 @keyframes tyFloat{from{opacity:0;transform:translateY(8px)}25%{opacity:1}to{opacity:0;transform:translateY(-20px)}}
-.ty-form{display:flex;gap:9px;max-width:520px;margin:18px auto 0}
-.ty-in{flex:1;font-size:22px;text-align:center;padding:13px 12px;border-radius:16px;border:2px solid var(--gold);background:#fff;min-width:0;color:var(--ink)}
+.ty-form{display:flex;gap:9px;max-width:540px;margin:18px auto 0}
+.ty-in{flex:1;font-size:23px;text-align:center;padding:14px 12px;border-radius:16px;border:2px solid var(--gold);background:#fff;min-width:0;color:var(--ink);letter-spacing:.5px}
 .ty-in:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(158,43,37,.13)}
-.ty-quick{display:flex;gap:7px;justify-content:center;margin-top:10px;min-height:40px}
-.ty-quick button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:19px;font-weight:700;cursor:pointer;color:var(--ink);padding:0}
+.ty-form .btn{font-size:17.5px;padding:13px 24px}
+.ty-quick{display:flex;gap:7px;justify-content:center;margin-top:10px;min-height:42px}
+.ty-quick button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:19px;font-weight:700;cursor:pointer;color:var(--ink);padding:0}
 .ty-quick button:hover{border-color:var(--gold);background:var(--gold-soft)}
-.ty-fb{min-height:30px;margin-top:12px;font-size:17.5px;font-weight:700;text-align:center}
-.ty-fb.ok{color:#1d7a41}
-.ty-fb.bad{color:#c0271b}
+.ty-fb{min-height:26px;margin:14px auto 0;max-width:560px;font-size:17px;font-weight:700;text-align:center;border-radius:14px;padding:0 14px}
+.ty-fb.ok{color:#1d7a41;background:#e6f6ea;border:1.5px solid #2e9e5b;padding:10px 14px}
+.ty-fb.bad{color:#c0271b;background:#fdeceb;border:1.5px solid #d92d20;padding:10px 14px}
 .ty-fb .cor{font-size:21px;color:var(--red-d)}
 .ty-done{text-align:center}
-.ty-score{font-size:52px;font-weight:800;color:var(--red-d);line-height:1.1}
-.ty-wrong{text-align:left;margin-top:6px}
-.ty-wrong .wr{display:flex;align-items:baseline;gap:10px;padding:8px 4px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
-.ty-wrong .wr .h{font-size:21px;font-weight:700;font-family:var(--cjk)}
-.ty-wrong .wr .p{color:var(--teal);font-weight:700}
-@media(max-width:560px){.ty-han{font-size:66px}.ty-card{padding:26px 14px 22px}.ty-in{font-size:20px}}
+.ty-medal{width:74px;height:74px;margin:2px auto 8px;border-radius:50%;background:linear-gradient(150deg,#f3c96b,var(--gold));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 22px rgba(217,164,65,.4)}
+.ty-medal svg{width:38px;height:38px}
+.ty-score{font-size:56px;font-weight:800;color:var(--red-d);line-height:1.05}
+.ty-score-unit{font-size:20px;color:var(--mut);font-weight:700}
+.ty-perfect{font-weight:700;color:#1d7a41;margin-top:14px;font-size:17px}
+.ty-wgrid{display:grid;grid-template-columns:1fr;gap:9px;margin-top:8px;text-align:left}
+.ty-wcard{display:flex;align-items:center;gap:12px;background:#fffdf7;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}
+.ty-wcard .h{font-size:30px;font-weight:800;font-family:var(--cjk);color:var(--red-d);line-height:1.1;flex:none}
+.ty-wcard .p{color:var(--teal);font-weight:700;font-size:16.5px}
+.ty-wcard .ty-given{color:#c0271b;font-size:14.5px;font-weight:600}
+@media(min-width:720px){.ty-wgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.ty-han{font-size:74px}.ty-card{padding:14px 14px 24px}.ty-in{font-size:20px}.ty-block b{font-size:20px}.ty-hero{padding:18px}.ty-panel{padding:16px 14px}}
+
 .q{margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
 .q .qt{font-weight:700;margin-bottom:9px;font-size:17.5px;line-height:1.5}
 .q .pts{color:var(--gold);font-weight:800;font-size:14.5px;white-space:nowrap}
@@ -242,6 +285,14 @@ a.file-row:active{transform:scale(.995)}
 .match-pool .mi b{color:var(--red-d);min-width:20px}
 .match-item{margin:12px 0 4px}
 .match-item .txt{font-size:17.5px;margin-bottom:2px;white-space:pre-line}
+.pf-passage{white-space:pre-wrap;font-size:17.5px;line-height:2.15;background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0}
+.pf-blank-sel{display:inline-block;vertical-align:middle;margin:0 3px;padding:3px 6px;border:1.5px solid var(--red);border-radius:9px;background:#fff;color:var(--red-d);font-weight:700;font-size:15px;max-width:120px}
+.pf-fill{display:inline-block;padding:1px 9px;border-radius:999px;font-weight:600;margin:0 2px;line-height:1.7}
+.pf-fill.ok{background:#e2f4e5;color:#1e7a34;border:1px solid #9ed3a7}
+.pf-fill.bad{background:#fdeaea;color:#b02a2a;border:1px solid #eda7a7}
+input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
+.opt-lt{font-weight:800;color:var(--red-d)}
+.ed-lt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;font-weight:800;color:var(--red-d);font-size:15px}
 .mi-txt{white-space:pre-line}
 .passage{background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:16px 18px;margin:8px 0;font-size:19px;line-height:1.9;white-space:pre-wrap}
 .pf-sent{font-size:19px;line-height:2.15;margin-top:2px}
@@ -260,6 +311,17 @@ a.file-row:active{transform:scale(.995)}
 .score-big{font-size:40px;font-weight:800;color:var(--red-d);text-align:center;overflow-wrap:anywhere}
 .review-q{border-bottom:1px dashed var(--line);padding:11px 0}
 .review-q.hand-q{background:var(--gold-soft);border:1px solid #ecd28f;border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0}
+.rv-opts{display:grid;gap:6px;margin:8px 0 6px}
+.rv-opt{border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff;display:flex;gap:8px;align-items:flex-start;text-align:left}
+.rv-opt.ok{background:#e3f4e6;border-color:#1e7a34;color:#14532d;font-weight:700}
+.rv-opt.wrong{background:#fdecec;border-color:#c0392b;color:#8f1d12}
+.rv-opt.dim{opacity:.42}
+.rv-mine{margin-left:auto;flex:none;font-size:11px;font-weight:700;background:#efe6da;color:#7a6a58;border-radius:999px;padding:2px 8px}
+.rv-opt.ok .rv-mine{background:#1e7a34;color:#fff}
+.rv-opt.wrong .rv-mine{background:#c0392b;color:#fff}
+.rv-key{color:#1e7a34;font-weight:800}
+.rv-given-bad{color:#c0392b;font-weight:700}
+.score-total{font-size:29px}
 .hand-chip{display:inline-block;background:var(--gold);color:#5c430a;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:7px;vertical-align:2px;white-space:nowrap}
 .hero-level-sel{width:auto;max-width:100%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;font-size:14.5px;font-weight:700;cursor:pointer}
 .hero-level-sel:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
@@ -313,8 +375,6 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .listen-player{top:66px}
   .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
-  /* Dang nhap lieu (ban phim mo): an taskbar, tranh thanh nhay theo ban phim */
-  body.kb-open nav.tabs{display:none}
 }
 @media(max-width:430px){
   nav.tabs{padding-left:5px;padding-right:5px;gap:1px}
@@ -429,19 +489,32 @@ body{overflow-wrap:break-word}
   table.tb.res-tb{display:block;width:100%;background:transparent;border:none;border-radius:0;overflow:visible}
   table.tb.res-tb tbody{display:block;width:100%}
   table.tb.res-tb tr.res-head{display:none}
-  table.tb.res-tb tr.res-row{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:12px}
+  table.tb.res-tb tr.res-row{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:9px 11px;margin-bottom:9px}
   table.tb.res-tb tr.res-empty{display:block;width:100%}
   table.tb.res-tb tr.res-empty td{width:100%}
   table.tb.res-tb td{display:block;border:none;padding:0}
-  table.tb.res-tb td.res-name{flex:1 1 100%;font-weight:700;font-size:16.5px;line-height:1.4}
-  table.tb.res-tb td.res-name .mut{font-weight:400;font-size:14.5px;word-break:break-all}
-  table.tb.res-tb td.res-exam{flex:1 1 100%;margin-top:3px;font-size:16.5px;line-height:1.45}
-  table.tb.res-tb td.res-status{flex:1 1 auto;margin-top:9px;font-weight:600}
-  table.tb.res-tb td.res-status .pill{margin-top:3px}
-  table.tb.res-tb td.res-score{flex:0 0 auto;margin-top:9px}
-  table.tb.res-tb td.res-score b{font-size:20px;color:var(--red-d)}
-  table.tb.res-tb td.res-acts{flex:1 1 100%;margin-top:11px;display:flex;gap:8px;flex-wrap:wrap}
-  table.tb.res-tb td.res-acts .btn{flex:1 1 120px;min-height:44px}
+  table.tb.res-tb td.res-name{flex:1 1 100%;font-weight:700;font-size:15px;line-height:1.3}
+  table.tb.res-tb td.res-name .mut{font-weight:400;font-size:12.5px;word-break:break-all}
+  table.tb.res-tb td.res-exam{flex:1 1 100%;margin-top:2px;font-size:14px;line-height:1.35}
+  table.tb.res-tb td.res-exam .pill{font-size:11.5px;padding:1.5px 8px}
+  table.tb.res-tb td.res-status{flex:1 1 auto;margin-top:6px;font-weight:600;font-size:13.5px}
+  table.tb.res-tb td.res-status .pill{margin:0 0 0 4px;font-size:11.5px;padding:1.5px 8px;vertical-align:1px}
+  table.tb.res-tb td.res-score{flex:0 0 auto;margin-top:6px}
+  table.tb.res-tb td.res-score b{font-size:17px;color:var(--red-d)}
+  table.tb.res-tb td.res-time{flex:1 1 100%;margin-top:4px;font-size:12.5px;color:var(--mut);white-space:normal}
+  table.tb.res-tb td.res-time br{display:none}
+  table.tb.res-tb td.res-time .mut{margin-left:8px}
+  .res-flabel{flex-basis:60px;font-size:13px;padding-top:7px}
+  .res-frow{gap:6px;margin-bottom:7px}
+  .res-frow .chip{font-size:13.5px;padding:5px 11px}
+  .res-frow .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .res-frow .chips::-webkit-scrollbar{display:none}
+  .res-frow .chips .chip{flex:none}
+  .res-summary{margin-bottom:8px}
+  .res-sum-txt{font-size:13.5px}
+  .res-sum-chip{font-size:13.5px;padding:5px 12px}
+  table.tb.res-tb td.res-acts{flex:1 1 100%;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  table.tb.res-tb td.res-acts .btn{flex:1 1 0;min-height:40px;padding:6px 10px;font-size:14px}
   /* O chon loai cau hoi trong trinh soan de/cau con: khong bi bop thanh dai hep */
   .qedit>.row:first-child select[data-q="type"]{flex:1 1 calc(100% - 96px)!important}
   .qedit>.row:first-child input[data-q="points"]{flex:1 1 90px!important}
@@ -1142,13 +1215,14 @@ function viewExamRun(v) {
 }
 function qHTML(q, i, given) {
   const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
-  if (q.type === 'mc') return `<div class="q">${head}${(q.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${esc(op)}</label>`).join('')}</div>`;
+  if (q.type === 'mc') return `<div class="q">${head}${(q.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div>`;
   if (q.type === 'tf') return `<div class="q">${head}${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div>`;
   if (q.type === 'pinyin-fill') return pfHTML(q, i, given);
   if (q.type === 'fill') return `<div class="q">${head}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
   if (q.type === 'order-words' || q.type === 'order-sentences') return ordHTML(q, i, given);
   if (q.type === 'listen-picture') return lpHTML(q, i, given);
   if (q.type === 'match') return matchHTML(q, i, given);
+  if (q.type === 'passage-fill') return passageFillHTML(q, i, given);
   if (q.type === 'reading') return readingHTML(q, i, given);
   if (q.type === 'listening') return listeningHTML(q, i, given);
   if (q.type === 'write-para') return `<div class="q">${head}${(q.givenWords || '').trim() ? `<div class="mut">Dùng các từ đã cho:</div><div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết đoạn văn bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
@@ -1255,7 +1329,7 @@ function readingFileHTML(q) {
 }
 function readingSubHTML(q, sb, j, given) {
   const subHead = `<div class="qt" style="font-size:16.5px">${j + 1}. ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
-  if (sb.type === 'mc') return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${esc(op)}</label>`).join('')}</div>`;
+  if (sb.type === 'mc') return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div>`;
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div>`;
   return `<div class="reading-sub">${subHead}<input type="text" value="${esc(given || '')}" oninput="readingFillDeb('${q.id}', ${j}, this.value)" placeholder="Nhập đáp án"></div>`;
 }
@@ -1271,7 +1345,7 @@ function readingHTML(q, i, given) {
 function listeningSubHTML(q, sb, j, given) {
   const subHead = `<div class="qt" style="font-size:16.5px">${j + 1}. ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div>`;
-  return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${esc(op)}</label>`).join('')}</div>`;
+  return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div>`;
 }
 function listeningHTML(q, i, given) {
   const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Nghe và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points} điểm)</span></div>`;
@@ -1300,6 +1374,84 @@ function readingSetAnswer(qid, j, val) {
   arr[j] = val;
   answerQ(qid, JSON.stringify(arr));
 }
+const pfOptList = q => (q.options && q.options.length) ? q.options : ['', '', '', '', ''];
+function pfBlankRows(q, i) {
+  const n = Math.max(0, String(q.text || '').split('___').length - 1);
+  if (!n) return '<p class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn phía trên.</p>';
+  const nOpt = pfOptList(q).length;
+  return Array.from({ length: n }, (_, bi) => { const b = (q.blanks || [])[bi] || {}; const ans = (b.answer === '' || b.answer === undefined || b.answer === null) ? '' : String(b.answer);
+    return `<div class="row" data-pfrow="${bi}" style="margin-bottom:6px"><span style="flex:1.1">Chỗ trống ${bi + 1}</span><select data-pf-ans style="flex:1.2"><option value="" ${ans === '' ? 'selected' : ''}>— Chưa chọn đáp án —</option>${Array.from({ length: nOpt }, (_, k) => `<option value="${k}" ${ans === String(k) ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select><input data-pf-pts type="number" min="0" step="0.5" value="${b.points !== undefined ? b.points : 1}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()"></div>`; }).join('');
+}
+function pfTextChanged(i) {
+  collectExam();
+  const q = S.editExam.questions[i];
+  if (!q) return;
+  const n = Math.max(0, String(q.text || '').split('___').length - 1);
+  q.blanks = q.blanks || [];
+  while (q.blanks.length < n) q.blanks.push({ answer: '', points: 1 });
+  q.blanks.length = n;
+  renderView();
+}
+function pfAddOpt(i) { const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-pfopt]', box).length : 0; collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.options = q.options || []; while (q.options.length < n) q.options.push(''); if (q.options.length >= 8) { renderView(); return; } q.options.push(''); renderView(); }
+function pfDelOpt(i, oi) {
+  const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-pfopt]', box).length : 0;
+  collectExam();
+  const q = S.editExam.questions[i];
+  if (!q || n <= 2) return;
+  q.options = q.options || [];
+  while (q.options.length < n) q.options.push('');
+  q.options.splice(oi, 1);
+  (q.blanks || []).forEach(b => { if (b.answer === '' || b.answer === undefined || b.answer === null) return; const a = Number(b.answer); if (a === oi) b.answer = ''; else if (a > oi) b.answer = String(a - 1); });
+  renderView();
+}
+function passageFillHTML(q, i, given) {
+  const chosen = parseArr(given).map(x => (x === null || x === undefined || x === '' || x === 'null' ? null : Number(x)));
+  const parts = String(q.text || '').split('___');
+  let body = '';
+  parts.forEach((part, pi) => {
+    body += esc(part);
+    if (pi < parts.length - 1) {
+      body += `<select class="pf-blank-sel" aria-label="Chỗ trống ${pi + 1}" onchange="pfPick('${q.id}', ${pi}, this.value)"><option value="">(${pi + 1})…</option>${(q.options || []).map((_, k) => `<option value="${k}" ${chosen[pi] === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select>`;
+    }
+  });
+  return `<div class="q"><div class="qt">Câu ${i + 1}. Điền câu thích hợp vào chỗ trống trong đoạn văn <span class="pts">(${q.points} điểm)</span></div>
+  <div class="pf-passage">${body}</div>
+  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div></div>`;
+}
+function pfPick(qid, bi, val) {
+  if (!S.examRun) return;
+  const q = S.examRun.exam.questions.find(x => x.id === qid);
+  if (!q) return;
+  const n = Math.max(0, String(q.text || '').split('___').length - 1);
+  const chosen = parseArr(S.examRun.attempt.answers[qid]).map(x => (x === null || x === undefined || x === '' || x === 'null' ? null : Number(x)));
+  while (chosen.length < n) chosen.push(null);
+  chosen[bi] = (val === '' || val === null || val === undefined) ? null : Number(val);
+  answerQ(qid, JSON.stringify(chosen));
+  const wrap = document.getElementById('qwrap-' + qid);
+  if (wrap && S.examRun) {
+    const idx = S.examRun.exam.questions.findIndex(x => x.id === qid);
+    wrap.innerHTML = qHTML(S.examRun.exam.questions[idx], idx, S.examRun.attempt.answers[qid]);
+  }
+}
+function passageFillReviewHTML(q, r, showKey) {
+  const subs = (r && r.subs) || [];
+  const parts = String(q.text || '').split('___');
+  let body = '';
+  parts.forEach((part, pi) => {
+    body += esc(part);
+    if (pi < parts.length - 1) {
+      const sb = subs[pi] || {};
+      const g = sb.given;
+      const gTxt = (g === null || g === undefined) ? '— chưa chọn' : letterOf(g) + '. ' + esc((q.options || [])[g] || '');
+      let key = '';
+      if (!sb.correct && showKey) { const b = (q.blanks || [])[pi] || {}; const ca = b.answer; if (ca !== '' && ca !== undefined && ca !== null) key = ` <span class="mut">(đáp án đúng: <b>${letterOf(ca)}. ${esc((q.options || [])[ca] || '')}</b>)</span>`; }
+      body += `<span class="pf-fill ${sb.correct ? 'ok' : 'bad'}">${gTxt}</span>${key}`;
+    }
+  });
+  return `<div class="pf-passage">${body}</div>
+  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
+  ${(q.blanks || []).map((b, bi) => { const sb = subs[bi] || {}; return `<div class="mut">Chỗ trống ${bi + 1}: ${sb.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${sb.earned || 0}/${sb.max !== undefined ? sb.max : b.points} điểm)</span></div>`; }).join('')}`;
+}
 function readingPick(qid, j, val) {
   readingSetAnswer(qid, j, val);
   $$(`input[name="q-${qid}-${j}"]`).forEach(inp => { const lab = inp.closest('.opt'); if (lab) lab.classList.toggle('sel', inp.checked); });
@@ -1316,12 +1468,12 @@ function matchReviewHTML(q, r, showKey) {
 }
 function readingSubGivenText(sb, g) {
   if (g === undefined || g === null || g === '') return '(chưa trả lời)';
-  if (sb.type === 'mc') return (sb.options && sb.options[Number(g)] !== undefined) ? sb.options[Number(g)] : '(chưa trả lời)';
+  if (sb.type === 'mc') return (sb.options && sb.options[Number(g)] !== undefined) ? letterOf(g) + '. ' + sb.options[Number(g)] : '(chưa trả lời)';
   if (sb.type === 'tf') return g === 'true' ? 'Đúng' : g === 'false' ? 'Sai' : '(chưa trả lời)';
   return String(g);
 }
 function readingCorrectText(sb) {
-  if (sb.type === 'mc') return (sb.options && sb.options[Number(sb.answer)] !== undefined) ? sb.options[Number(sb.answer)] : '';
+  if (sb.type === 'mc') return (sb.options && sb.options[Number(sb.answer)] !== undefined) ? letterOf(sb.answer) + '. ' + sb.options[Number(sb.answer)] : '';
   if (sb.type === 'tf') return sb.answer === 'true' ? 'Đúng' : 'Sai';
   return String(sb.answer || '');
 }
@@ -1376,27 +1528,88 @@ async function exitExamConfirm(after) {
   const done = () => { if (after) after(); };
   finishExam('exit').then(done);
 }
+function rvOptsHTML(options, given, key) {
+  const gi = (given === '' || given === null || given === undefined) ? -1 : Number(given);
+  const ki = (key === '' || key === null || key === undefined) ? -1 : Number(key);
+  return `<div class="rv-opts">${(options || []).map((op, oi) => { const cls = oi === ki ? 'ok' : (oi === gi ? 'wrong' : 'dim'); return `<div class="rv-opt ${cls}"><span><b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</span>${oi === gi ? '<span class="rv-mine">Bạn chọn</span>' : ''}</div>`; }).join('')}</div>`;
+}
+function rvTfHTML(given, key) {
+  return `<div class="rv-opts">${['true', 'false'].map(val => { const isK = key === val; const isG = given === val; const cls = isK ? 'ok' : (isG ? 'wrong' : 'dim'); return `<div class="rv-opt ${cls}"><span>${val === 'true' ? 'Đúng' : 'Sai'}</span>${isG ? '<span class="rv-mine">Bạn chọn</span>' : ''}</div>`; }).join('')}</div>`;
+}
+function rvFillLines(given, key, correct) {
+  return `<div class="mut">Bạn trả lời: ${given ? `<span class="${correct ? 'rv-key' : 'rv-given-bad'}">${esc(given)}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(key || '')}</span></div>`;
+}
+function rvStatusLine(r, max) {
+  return `<div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : max} điểm)</span></div>`;
+}
+function rvMatchHTML(q, r) {
+  const subs = (r && r.subs) || [];
+  return `<div class="match-pool">${(q.pool || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
+  ${(q.items || []).map((it, j) => { const sb = subs[j] || {}; const g = sb.given; const k = (sb.key === undefined || sb.key === null) ? null : Number(sb.key);
+    return `<div style="margin:7px 0"><div class="mi-txt">${j + 1}. ${esc(it.text)}</div>
+    <div class="mut">Bạn chọn: ${g === null || g === undefined ? '—' : `<b class="${sb.correct ? 'rv-key' : 'rv-given-bad'}">${letterOf(g)}. ${esc((q.pool || [])[g] || '')}</b>`}${!sb.correct && k !== null ? ` • Đáp án đúng: <span class="rv-key">${letterOf(k)}. ${esc((q.pool || [])[k] || '')}</span>` : ''}</div>
+    ${rvStatusLine(sb, it.points)}</div>`; }).join('')}`;
+}
+function rvPassageHTML(q, r) {
+  const subs = (r && r.subs) || [];
+  const parts = String(q.text || '').split('___');
+  let body = '';
+  parts.forEach((part, pi) => {
+    body += esc(part);
+    if (pi < parts.length - 1) {
+      const sb = subs[pi] || {};
+      const g = sb.given;
+      const gTxt = (g === null || g === undefined) ? '— chưa chọn' : letterOf(g) + '. ' + esc((q.options || [])[g] || '');
+      body += `<span class="pf-fill ${sb.correct ? 'ok' : 'bad'}">${gTxt}</span>`;
+    }
+  });
+  return `<div class="pf-passage">${body}</div>
+  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
+  ${(q.blanks || []).map((b, bi) => { const sb = subs[bi] || {}; const k = (sb.key === undefined || sb.key === null) ? null : Number(sb.key);
+    const tail = sb.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>' + (sb.given === null || sb.given === undefined ? ' — Bạn chưa chọn' : ` — Bạn chọn: <b class="rv-given-bad">${letterOf(sb.given)}</b>`) + (k !== null ? ` • Đáp án đúng: <span class="rv-key">${letterOf(k)}. ${esc((q.options || [])[k] || '')}</span>` : '');
+    return `<div class="mut">Chỗ trống ${bi + 1}: ${tail} <span class="mut">(${sb.earned || 0}/${sb.max !== undefined ? sb.max : b.points} điểm)</span></div>`; }).join('')}`;
+}
+function rvReadingHTML(q, r, isListen) {
+  const subs = (r && r.subs) || [];
+  const head = isListen
+    ? (q.audioStored ? `<p class="mut" style="margin:4px 0">🎧 Nhóm nghe — một file nghe cho cả nhóm</p>` : '')
+    : `${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${q.fileStored ? `<p class="mut" style="margin:4px 0">📎 Tài liệu đọc kèm theo: ${esc(q.fileName || q.fileStored)}</p>` : ''}`;
+  return head + (q.subs || []).map((sb, j) => { const sbr = subs[j] || {}; const g = sbr.given;
+    let inner = '';
+    if (sb.type === 'mc') inner = rvOptsHTML(sb.options, g, sbr.key);
+    else if (sb.type === 'tf') inner = rvTfHTML(g === undefined || g === null ? '' : String(g), sbr.key === undefined || sbr.key === null ? '' : String(sbr.key));
+    else inner = rvFillLines(g, sbr.key, sbr.correct);
+    return `<div style="margin:7px 0"><div>${j + 1}. ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${inner}${rvStatusLine(sbr, sb.points)}</div>`; }).join('');
+}
 function viewReview(v, at) {
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
   const qs = exam ? exam.questions : [];
   v.innerHTML = `<button class="btn small ghost" onclick="S.reviewAttempt=null;renderView()">‹ Quay lại</button>
   <h3 class="exam-run-title" style="margin-top:12px">${esc(exam ? exam.title : '(đề đã xóa)')}</h3>
   <div class="card"><p class="mut">Trạng thái: <b>${esc(STATUS_VI[at.status] || at.status)}</b> • Thời gian làm: ${at.finishedAt ? Math.max(0, Math.round((at.finishedAt - at.startedAt) / 1000)) + ' giây' : '—'}</p>
-    <div class="score-big">${at.score}/${at.maxScore}</div>
+    <div class="score-big score-total">Tổng điểm: ${at.score}/${at.maxScore}</div>
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
     ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
-      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, false)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`;
-      if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, false) : readingReviewHTML(q, r, false)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`;
-      if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`;
-      const isHand = HAND_TYPES_C.includes(q.type); return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}</div>`;
+      if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Điền câu vào đoạn văn</div>${rvPassageHTML(q, r)}</div>`;
+      if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvReadingHTML(q, r, q.type === 'listening')}</div>`;
+      if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}</div>`;
+      const isHand = HAND_TYPES_C.includes(q.type);
+      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}</div>`;
+      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}</div>`;
+      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}</div>`;
+      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">Hình ${(r.key === '' || r.key === undefined || r.key === null) ? '—' : Number(r.key) + 1}</span></div>${rvStatusLine(r, q.points)}</div>`;
+      if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}</div>`; }
+      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
   </div>`;
 }
 function givenTextOf(q, given) {
   if (given === undefined || given === null || given === '') return '(chưa trả lời)';
-  if (q.type === 'mc') return (q.options && q.options[Number(given)] !== undefined) ? q.options[Number(given)] : '(chưa trả lời)';
+  if (q.type === 'mc') return (q.options && q.options[Number(given)] !== undefined) ? letterOf(given) + '. ' + q.options[Number(given)] : '(chưa trả lời)';
   if (q.type === 'tf') return given === 'true' ? 'Đúng' : given === 'false' ? 'Sai' : '(chưa trả lời)';
   if (q.type === 'listen-picture') return 'Hình ' + (Number(given) + 1);
   if (q.type === 'match') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.items || []).map((it, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]))).join(', '); }
+  if (q.type === 'passage-fill') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.blanks || []).map((b, j) => (j + 1) + '→' + (a[j] === undefined || a[j] === '' || a[j] === 'null' ? '—' : letterOf(a[j]))).join(', '); }
   if (q.type === 'reading' || q.type === 'listening') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.subs || []).map((sb, j) => (j + 1) + '. ' + readingSubGivenText(sb, a[j])).join('; '); }
   if (q.type === 'order-words') { const a = parseArr(given); return a.length ? a.join(' ') : '(chưa trả lời)'; }
   if (q.type === 'order-sentences') { const a = parseArr(given); return a.length ? a.join(' → ') : '(chưa trả lời)'; }
@@ -1662,7 +1875,11 @@ function tyQuickPick(ch) {
   try { inp.setSelectionRange(tyQuickIdx + 1, tyQuickIdx + 1); } catch (e) {}
   tyQuickRender(inp.value);
 }
-const TY_BOLT = '<svg viewBox="0 0 24 24" fill="#d97706" aria-hidden="true"><path d="M13 2 4.6 13.4h6L9.7 22l8.5-11.4h-6.1L13 2z"/></svg>';
+const TY_FLAME = '<svg viewBox="0 0 24 24" fill="none" stroke="#e07b24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
+const TY_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>';
+const TY_KB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>';
+const TY_TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8.5 20h7M12 17c-1.2 0-1.8 1.2-2 3h4c-.2-1.8-.8-3-2-3z"/></svg>';
+function tySpeakBtn(text, cls) { return `<button type="button" class="ty-spk ${cls || ''}" onclick="speak('${esc(text).replace(/'/g, "\\'")}')" aria-label="Nghe phát âm">${TY_SPK}</button>`; }
 function viewTyping(v) {
   const T = tyState();
   if (T._bankFor !== T.levelId) { const lid = T.levelId; T._bankFor = lid; tyLoadBank(lid).then(() => { if (S.tab === 'luyen' && tyState()._bankFor === lid) renderView(); }); }
@@ -1671,16 +1888,17 @@ function viewTyping(v) {
     const bankN = ((/(\d+)/.exec(((lvOpts.find(l => l.id === T.levelId) || {}).title || '')) || [])[1]);
     const bankLoaded = bankN ? tyBankCache[bankN] !== undefined : true;
     const pool = bankLoaded ? tyPool(T.levelId) : null;
-    v.innerHTML = `<div class="ty-wrap"><div class="card">
-      <h3 style="font-size:21px">Luyện gõ pinyin</h3>
-      <p class="mut" style="margin-top:4px">Nhìn chữ Hán và nghĩa tiếng Việt, gõ pinyin của từ. Gõ số thanh điệu ở cuối âm tiết (ví dụ <b>ni3</b>) trang sẽ tự đổi thành <b>nǐ</b>; gõ <b>v</b> thay cho <b>ü</b> cũng được.</p>
+    v.innerHTML = `<div class="ty-wrap">
+      <div class="ty-hero"><h3>${TY_KB} Luyện gõ pinyin</h3>
+      <p>Nhìn chữ Hán và nghĩa tiếng Việt, gõ pinyin của từ. Gõ số thanh điệu ở cuối âm tiết (ví dụ <b>ni3</b>) trang sẽ tự đổi thành <b>nǐ</b>; gõ <b>v</b> thay cho <b>ü</b> cũng được.</p></div>
+      <div class="ty-panel">
       <label class="lb">Cấp độ</label>
       <div class="ty-optrow">${lvOpts.map(lv => `<button type="button" class="ty-chip ${lv.id === T.levelId ? 'on' : ''}" onclick="tySetLevel('${lv.id}')">${esc(lv.title)}</button>`).join('')}</div>
       <label class="lb">Số từ mỗi lượt</label>
       <div class="ty-optrow">${[10, 20, 30].map(n => `<button type="button" class="ty-chip ${T.size === n ? 'on' : ''}" onclick="tySetSize(${n})">${n} từ</button>`).join('')}<button type="button" class="ty-chip ${T.size === 0 ? 'on' : ''}" onclick="tySetSize(0)">Không giới hạn</button></div>
-      <p class="mut" style="margin:12px 0">${pool === null ? 'Đang tải kho từ…' : (pool.length ? `Kho từ của cấp này: <b>${pool.length} từ</b> (ngân hàng từ + từ vựng trong các bài học).` : 'Cấp này chưa có từ nào trong ngân hàng từ và bài học.')}</p>
-      <button class="btn big-btn" style="width:100%" onclick="tyStart(false)" ${pool && pool.length ? '' : 'disabled'}>Bắt đầu luyện</button>
-    </div></div>`;
+      <div class="ty-pool">${pool === null ? 'Đang tải kho từ…' : (pool.length ? `📚 Kho từ của cấp này: <b>${pool.length} từ</b> — ngân hàng từ HSK + từ vựng trong các bài học.` : 'Cấp này chưa có từ nào trong ngân hàng từ và bài học.')}</div>
+      <button class="btn big-btn" style="width:100%;margin-top:14px" onclick="tyStart(false)" ${pool && pool.length ? '' : 'disabled'}>Bắt đầu luyện</button>
+      </div></div>`;
     return;
   }
   if (T.phase === 'run') {
@@ -1688,20 +1906,22 @@ function viewTyping(v) {
     if (!w) { T.phase = 'done'; renderView(); return; }
     const answered = T.correct + T.wrong.length;
     const prog = T.total > 0 ? Math.round(answered / T.total * 100) : 0;
-    const fbHtml = T.fb === 'ok' ? '✓ Đúng rồi!' : (T.fb === 'bad' ? `Chưa đúng — pinyin đúng là: <span class="cor">${esc(w.p)}</span>` : '');
+    const fbHtml = T.fb === 'ok' ? '✓ Đúng rồi!' : (T.fb === 'bad' ? `✗ Chưa đúng — pinyin đúng là: <span class="cor">${esc(w.p)}</span>` : '');
     v.innerHTML = `<div class="ty-wrap">
-      <div class="ty-stats">
-        <span class="ty-stat">Điểm: ${T.score}</span>
-        <span class="ty-stat">${TY_BOLT} Chuỗi đúng: ${T.streak}</span>
-        <span class="ty-stat">Đúng ${T.correct}/${answered}</span>
-        <span class="grow"></span>
-        <button type="button" class="btn small ghost" onclick="tyFinish()">Kết thúc lượt</button>
+      <div class="ty-panel" style="margin-top:0">
+        <div class="ty-progmeta"><span>${T.total > 0 ? `Từ <b>${Math.min(T.idx + 1, T.total)}/${T.total}</b>` : `Từ thứ <b>${T.idx + 1}</b> — chế độ không giới hạn`}</span><span class="grow"></span><button type="button" class="btn small ghost" onclick="tyFinish()">Kết thúc lượt</button></div>
+        ${T.total > 0 ? `<div class="ty-prog"><i style="width:${prog}%"></i></div>` : ''}
+        <div class="ty-blocks">
+          <div class="ty-block"><span class="ty-bl">Điểm</span><b>${T.score}</b></div>
+          <div class="ty-block"><span class="ty-bl">${TY_FLAME}Chuỗi đúng</span><b>${T.streak}</b></div>
+          <div class="ty-block"><span class="ty-bl">Đúng</span><b>${T.correct}/${answered}</b></div>
+        </div>
       </div>
-      ${T.total > 0 ? `<div class="ty-prog"><i style="width:${prog}%"></i></div><p class="mut" style="font-size:14px">Từ ${Math.min(T.idx + 1, T.total)}/${T.total}</p>` : `<p class="mut" style="font-size:14px;margin-top:8px">Từ thứ ${T.idx + 1} — chế độ không giới hạn</p>`}
       <div class="ty-card ${T.fb || ''}">
         ${T.fb === 'ok' ? `<span class="ty-gain">+${T.gain}</span>` : ''}
+        <div class="ty-cardtop"><span class="ty-idxpill">${T.total > 0 ? `Từ ${Math.min(T.idx + 1, T.total)}/${T.total}` : `Từ ${T.idx + 1}`}</span>${tySpeakBtn(w.h)}</div>
         <div class="ty-han">${esc(w.h)}</div>
-        <div class="ty-mean">${esc(w.v || '')}</div>
+        <div><span class="ty-mean">${esc(w.v || '')}</span></div>
       </div>
       <div class="ty-form">
         <input id="ty-in" class="ty-in" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ pinyin…" value="${T.fb === 'bad' ? esc(T.given) : ''}" ${T.fb ? 'disabled' : ''} oninput="tyOnInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();tyCheck();}">
@@ -1716,15 +1936,16 @@ function viewTyping(v) {
   /* phase done: tong ket */
   const total = T.correct + T.wrong.length;
   const acc = total ? Math.round(T.correct / total * 100) : 0;
-  v.innerHTML = `<div class="ty-wrap"><div class="card ty-done">
+  v.innerHTML = `<div class="ty-wrap"><div class="ty-panel ty-done" style="margin-top:0">
+    <div class="ty-medal">${TY_TROPHY}</div>
     <h3 style="font-size:21px">Tổng kết lượt luyện</h3>
-    <div class="ty-score">${T.score}<span style="font-size:20px;color:var(--mut)"> điểm</span></div>
-    <div class="ty-stats" style="justify-content:center">
-      <span class="ty-stat">Đúng ${T.correct}/${total}</span>
-      <span class="ty-stat">Chính xác ${acc}%</span>
-      <span class="ty-stat">${TY_BOLT} Chuỗi đúng dài nhất: ${T.best}</span>
+    <div class="ty-score">${T.score}<span class="ty-score-unit"> điểm</span></div>
+    <div class="ty-blocks">
+      <div class="ty-block"><span class="ty-bl">Đúng</span><b>${T.correct}/${total}</b></div>
+      <div class="ty-block"><span class="ty-bl">Chính xác</span><b>${acc}%</b></div>
+      <div class="ty-block"><span class="ty-bl">${TY_FLAME}Chuỗi dài nhất</span><b>${T.best}</b></div>
     </div>
-    ${T.wrong.length ? `<h2 class="sec" style="text-align:left">Từ đã sai (${T.wrong.length})</h2><div class="ty-wrong">${T.wrong.map(x => `<div class="wr"><span class="h">${esc(x.word.h)}</span><span class="p">${esc(x.word.p)}</span><span class="mut">${esc(x.word.v || '')}</span><span class="grow"></span><span class="mut">Bạn gõ: ${esc(x.given || '—')}</span></div>`).join('')}</div>` : '<p style="font-weight:700;color:#1d7a41;margin-top:10px">Hoàn hảo — không sai từ nào!</p>'}
+    ${T.wrong.length ? `<h2 class="sec" style="text-align:left">Từ đã sai (${T.wrong.length})</h2><div class="ty-wgrid">${T.wrong.map(x => `<div class="ty-wcard"><span class="h">${esc(x.word.h)}</span><span style="min-width:0"><span class="p">${esc(x.word.p)}</span><br><span class="mut">${esc(x.word.v || '')}</span><br><span class="ty-given">Bạn gõ: ${esc(x.given || '—')}</span></span><span class="grow"></span>${tySpeakBtn(x.word.h, 'small')}</div>`).join('')}</div>` : '<p class="ty-perfect">Hoàn hảo — không sai từ nào!</p>'}
     <div class="row" style="justify-content:center;margin-top:18px">
       ${T.wrong.length ? `<button type="button" class="btn" onclick="tyStart(true)">Luyện lại các từ sai</button>` : ''}
       <button type="button" class="btn ${T.wrong.length ? 'ghost' : ''}" onclick="tyStart(false)">Lượt mới</button>
@@ -1747,11 +1968,11 @@ function viewExamEditor(v) {
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
     <div class="row"><span class="qnum">Câu ${i + 1}</span><select data-q="type" style="flex:1" onchange="chgQType(${i}, this.value)">
-      ${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ'], ['pinyin-fill', 'Điền chữ theo pinyin gợi ý'], ['order-words', 'Sắp xếp từ thành câu'], ['order-sentences', 'Sắp xếp câu thành đoạn'], ['listen-picture', 'Nghe — chọn hình'], ['match', 'Ghép cặp câu (bảng đáp án chung)'], ['reading', 'Đọc hiểu (đoạn văn + câu hỏi con)'], ['listening', 'Nghe hiểu (1 file nghe + nhiều câu hỏi)'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận']].map(([val, lab]) => `<option value="${val}" ${q.type === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
+      ${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ'], ['pinyin-fill', 'Điền chữ theo pinyin gợi ý'], ['order-words', 'Sắp xếp từ thành câu'], ['order-sentences', 'Sắp xếp câu thành đoạn'], ['listen-picture', 'Nghe — chọn hình'], ['match', 'Ghép cặp câu (bảng đáp án chung)'], ['passage-fill', 'Điền câu vào đoạn văn'], ['reading', 'Đọc hiểu (đoạn văn + câu hỏi con)'], ['listening', 'Nghe hiểu (1 file nghe + nhiều câu hỏi)'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận']].map(([val, lab]) => `<option value="${val}" ${q.type === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
-    <input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">
-    ${q.type === 'mc' ? `<div style="margin-top:8px">${[0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-opt="${oi}" value="${esc((q.options || [])[oi] || '')}" placeholder="Đáp án ${oi + 1}"></div>`).join('')}</div>` : ''}
+    ${q.type === 'passage-fill' ? `<textarea data-q="text" rows="6" placeholder="Đoạn văn — gõ ___ tại mỗi chỗ trống cần điền" onchange="pfTextChanged(${i})">${esc(q.text || '')}</textarea>` : `<input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">`}
+    ${q.type === 'mc' ? mcOptRows(q, i) : ''}
     ${q.type === 'tf' ? `<div class="row" style="margin-top:8px"><span class="mut">Đáp án đúng:</span><select data-q="answer" style="flex:1"><option value="true" ${q.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${q.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>` : ''}
     ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
     ${q.type === 'pinyin-fill' ? `<div style="margin-top:8px"><div class="row"><span style="flex:1"><label class="lb">Pinyin gợi ý (in phía trên chỗ trống)</label><input data-q="pinyin" value="${esc(q.pinyin || '')}" placeholder="Vd: huā" oninput="updateExamSum()"></span><span style="flex:1.4"><label class="lb">Đáp án đúng (chữ Hán)</label><input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Vd: 花 — nhiều đáp án cách nhau bằng dấu |"></span></div><p class="mut" style="margin-top:4px">Gõ <b>___</b> vào ô "Nội dung câu hỏi" phía trên tại đúng vị trí chỗ trống trong câu, vd: 我爸爸为了买它，___了近 60 万块钱。 Khi làm bài, học viên thấy pinyin in nhỏ phía trên ô nhập ngay tại chỗ trống và gõ chữ Hán vào đó. Máy tự chấm như câu điền từ.</p></div>` : ''}
@@ -1775,11 +1996,20 @@ function viewExamEditor(v) {
       <button type="button" class="btn small ghost" onclick="matchAddItem(${i})">+ Thêm câu con</button>
       <p class="mut" style="margin-top:4px">Ô "Nội dung câu hỏi" phía trên là lời dẫn của cả nhóm (vd: "Chọn câu trong bảng chung ghép đúng với mỗi câu sau"). Điểm của cả nhóm = tổng điểm các câu con (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng câu con.</p>
     </div>` : ''}
+    ${q.type === 'passage-fill' ? `<div style="margin-top:8px">
+      <label class="lb">Ngân hàng câu — các câu hoàn chỉnh cho học viên chọn điền vào chỗ trống (2–8 câu, trang tự đánh chữ A, B, C… theo thứ tự)</label>
+      ${pfOptList(q).map((opv, oi) => `<div class="row" style="margin-bottom:6px"><span class="qnum" style="min-width:26px">${letterOf(oi)}</span><input data-pfopt="${oi}" value="${esc(opv || '')}" placeholder="Câu lựa chọn ${letterOf(oi)}">${pfOptList(q).length > 2 ? `<button type="button" class="btn small ghost" onclick="pfDelOpt(${i}, ${oi})">✕</button>` : ''}</div>`).join('')}
+      ${pfOptList(q).length < 8 ? `<button type="button" class="btn small ghost" onclick="pfAddOpt(${i})">+ Thêm câu lựa chọn</button>` : ''}
+      <label class="lb" style="margin-top:10px">Đáp án theo từng chỗ trống — số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn phía trên</label>
+      ${pfBlankRows(q, i)}
+      <p class="mut" style="margin-top:4px">Trong đoạn văn phía trên, gõ <b>___</b> tại mỗi chỗ trống. Sửa đoạn văn xong, bấm ra ngoài ô để hàng đáp án cập nhật theo số chỗ trống mới (đáp án còn hợp lệ được giữ nguyên). Điểm của cả câu = tổng điểm các chỗ trống (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng chỗ trống.</p>
+    </div>` : ''}
     ${q.type === 'reading' ? `<div style="margin-top:8px">
       <label class="lb">Đoạn văn đọc hiểu — gõ trực tiếp vào ô dưới, và/hoặc tải file tài liệu đọc lên (dùng một hoặc cả hai)</label>
       <textarea data-q="passage" placeholder="Dán / gõ đoạn văn tiếng Trung vào đây" style="min-height:110px">${esc(q.passage || '')}</textarea>
       <label class="lb">File tài liệu đọc (PDF, hình ảnh…)</label>
-      ${q.fileStored ? `<div class="row"><span style="flex:1">📎 <b>${esc(q.fileName || q.fileStored)}</b></span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" target="_blank" rel="noopener">Xem</a><button type="button" class="btn small ghost" onclick="rdClearFile(${i})">Bỏ file đọc</button></div>` : `<div class="row"><input type="file" accept=".pdf,image/*,.doc,.docx,.ppt,.pptx" data-media="rdfile" style="flex:1"><button type="button" class="btn small teal" onclick="rdUploadFile(${i}, this)">Tải file đọc lên</button></div>`}
+      ${q.fileStored ? `<div class="row"><span style="flex:1">📎 <b>${esc(q.fileName || q.fileStored)}</b></span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" target="_blank" rel="noopener">Xem</a><button type="button" class="btn small ghost" onclick="rdClearFile(${i})">Bỏ file đọc</button></div>` : `<div class="row"><input type="file" accept=".pdf,.txt,image/*,.doc,.docx,.ppt,.pptx" data-media="rdfile" style="flex:1"><button type="button" class="btn small teal" onclick="rdUploadFile(${i}, this)">Tải file đọc lên</button></div>`}
+      ${q.rdNote ? `<p class="mut" style="margin-top:6px">${esc(q.rdNote)}</p>` : ''}
       <label class="lb">Các câu hỏi con — mỗi câu chọn dạng (trắc nghiệm / đúng sai / điền từ), nhập đáp án đúng và điểm</label>
       ${(q.subs || []).map((sb, j) => rdSubRowHTML(q, i, sb, j)).join('')}
       <button type="button" class="btn small ghost" onclick="rdAddSub(${i})">+ Thêm câu hỏi con</button>
@@ -1865,6 +2095,11 @@ function collectExam() {
       q.items = $$('[data-mi]', box).map(row => ({ text: $('[data-mi-text]', row).value, answer: Number($('[data-mi-answer]', row).value) || 0, points: Number($('[data-mi-points]', row).value) || 0 }));
       q.points = q.items.reduce((s, it) => s + (Number(it.points) || 0), 0);
     }
+    if (type === 'passage-fill') {
+      q.options = $$('[data-pfopt]', box).map(inp => inp.value);
+      q.blanks = $$('[data-pfrow]', box).map(row => ({ answer: $('[data-pf-ans]', row).value, points: Number($('[data-pf-pts]', row).value) || 0 }));
+      q.points = q.blanks.reduce((s, b) => s + (Number(b.points) || 0), 0);
+    }
     if (type === 'reading') {
       q.passage = gv('[data-q="passage"]');
       q.subs = $$('[data-rs]', box).map(row => {
@@ -1943,12 +2178,62 @@ function matchLetterOptions(q, sel) {
   const n = Math.max((q.pool || []).length, 8, (Number(sel) || 0) + 1);
   return Array.from({ length: n }, (_, k) => `<option value="${k}" ${Number(sel) === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('');
 }
+function mcOptRows(q, i) {
+  const opts = (q.options && q.options.length) ? q.options : ['', '', '', ''];
+  return `<div style="margin-top:8px">${opts.map((opv, oi) => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-opt="${oi}" value="${esc(opv || '')}" placeholder="Đáp án ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="mcDelOpt(${i}, ${oi})" title="Xóa lựa chọn này">✕</button>` : ''}</div>`).join('')}${opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="mcAddOpt(${i})">+ Thêm đáp án</button>` : ''}<p class="mut" style="margin-top:4px">Mỗi câu trắc nghiệm có từ 2 đến 6 đáp án — tích nút tròn ở đáp án đúng.</p></div>`;
+}
+function mcAddOpt(i) { const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-opt]', box).length : 0; collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.options = q.options || []; while (q.options.length < n) q.options.push(''); if (q.options.length >= 6) { renderView(); return; } q.options.push(''); renderView(); }
+function mcDelOpt(i, oi) {
+  const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-opt]', box).length : 0;
+  collectExam();
+  const q = S.editExam.questions[i];
+  if (!q || n <= 2) return;
+  q.options = q.options || [];
+  while (q.options.length < n) q.options.push('');
+  q.options.splice(oi, 1);
+  if (q.answer !== '' && q.answer !== undefined && q.answer !== null) { const a = Number(q.answer); if (a === oi) q.answer = ''; else if (a > oi) q.answer = String(a - 1); }
+  renderView();
+}
+function rdOptRows(i, sb, j) {
+  const opts = (sb.options && sb.options.length) ? sb.options : ['', '', '', ''];
+  return opts.map((opv, oi) => `<div class="row" style="margin-bottom:6px"><input type="radio" name="rd-correct-${i}-${j}" value="${oi}" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-rs-opt="${oi}" value="${esc(opv || '')}" placeholder="Lựa chọn ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="rdDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('') + (opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="rdAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : '');
+}
+function rdAddOpt(i, j) { const box = $$('#ee-qs .qedit')[i]; const row = box ? $$('[data-rs]', box)[j] : null; const n = row ? $$('[data-rs-opt]', row).length : 0; collectExam(); const q = S.editExam.questions[i]; const sb = q && q.subs ? q.subs[j] : null; if (!sb) return; sb.options = sb.options || []; while (sb.options.length < n) sb.options.push(''); if (sb.options.length >= 6) { renderView(); return; } sb.options.push(''); renderView(); }
+function rdDelOpt(i, j, oi) {
+  const box = $$('#ee-qs .qedit')[i]; const row = box ? $$('[data-rs]', box)[j] : null; const n = row ? $$('[data-rs-opt]', row).length : 0;
+  collectExam();
+  const q = S.editExam.questions[i];
+  const sb = q && q.subs ? q.subs[j] : null;
+  if (!sb || n <= 2) return;
+  sb.options = sb.options || [];
+  while (sb.options.length < n) sb.options.push('');
+  sb.options.splice(oi, 1);
+  if (sb.answer !== '' && sb.answer !== undefined && sb.answer !== null) { const a = Number(sb.answer); if (a === oi) sb.answer = ''; else if (a > oi) sb.answer = String(a - 1); }
+  renderView();
+}
+function lnOptRows(i, sb, j) {
+  const opts = (sb.options && sb.options.length) ? sb.options : ['', '', '', ''];
+  return opts.map((opv, oi) => `<div class="row" style="margin-bottom:6px"><input type="radio" name="ln-correct-${i}-${j}" value="${oi}" onchange="updateExamSum()" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-ls-opt="${oi}" value="${esc(opv || '')}" placeholder="Lựa chọn ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="lnDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('') + (opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="lnAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : '');
+}
+function lnAddOpt(i, j) { const box = $$('#ee-qs .qedit')[i]; const row = box ? $$('[data-ls]', box)[j] : null; const n = row ? $$('[data-ls-opt]', row).length : 0; collectExam(); const q = S.editExam.questions[i]; const sb = q && q.subs ? q.subs[j] : null; if (!sb) return; sb.options = sb.options || []; while (sb.options.length < n) sb.options.push(''); if (sb.options.length >= 6) { renderView(); return; } sb.options.push(''); renderView(); }
+function lnDelOpt(i, j, oi) {
+  const box = $$('#ee-qs .qedit')[i]; const row = box ? $$('[data-ls]', box)[j] : null; const n = row ? $$('[data-ls-opt]', row).length : 0;
+  collectExam();
+  const q = S.editExam.questions[i];
+  const sb = q && q.subs ? q.subs[j] : null;
+  if (!sb || n <= 2) return;
+  sb.options = sb.options || [];
+  while (sb.options.length < n) sb.options.push('');
+  sb.options.splice(oi, 1);
+  if (sb.answer !== '' && sb.answer !== undefined && sb.answer !== null) { const a = Number(sb.answer); if (a === oi) sb.answer = ''; else if (a > oi) sb.answer = String(a - 1); }
+  renderView();
+}
 function matchAddItem(i) { collectExam(); const q = S.editExam.questions[i]; q.items = q.items || []; q.items.push({ text: '', answer: 0, points: 1 }); renderView(); }
 function matchDelItem(i, j) { collectExam(); const q = S.editExam.questions[i]; if (q && q.items) q.items.splice(j, 1); renderView(); }
 function rdSubRowHTML(q, i, sb, j) {
   const t = sb.type || 'mc';
   let ans = '';
-  if (t === 'mc') ans = [0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="rd-correct-${i}-${j}" value="${oi}" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-rs-opt="${oi}" value="${esc((sb.options || [])[oi] || '')}" placeholder="Lựa chọn ${oi + 1}"></div>`).join('');
+  if (t === 'mc') ans = rdOptRows(i, sb, j);
   else if (t === 'tf') ans = `<div class="row"><span class="mut">Đáp án đúng:</span><select data-rs-answer style="flex:1"><option value="true" ${sb.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${sb.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>`;
   else ans = `<input data-rs-answer value="${esc(sb.answer || '')}" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |">`;
   return `<div class="subedit" data-rs="${j}">
@@ -1967,20 +2252,57 @@ async function rdUploadFile(i, btn) {
   const box = btn.closest('.qedit');
   const inp = $('input[data-media="rdfile"]', box);
   if (!inp || !inp.files[0]) return toast('Chọn file đọc trước đã');
+  const file = inp.files[0];
   collectExam();
   try {
-    const up = await uploadExamMedia(inp.files[0]);
+    const up = await uploadExamMedia(file);
     const q = S.editExam.questions[i];
     q.fileStored = up.stored; q.fileName = up.name; q.fileKind = up.kind;
-    toast('Đã tải file đọc lên'); renderView();
+    toast('Đã tải file đọc lên');
+    // File van ban (.docx/.txt/.pdf co lop chu): trich noi dung tu file dien vao
+    // doan van + tao cau hoi con (co che dung chung voi Nhap de tu file). File
+    // van dinh kem nhu cu du nhan dang thanh cong hay khong.
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (['docx', 'txt', 'pdf'].includes(ext)) {
+      toast('Đang nhận dạng nội dung file…');
+      const rec = await recognizeReadingFile(file);
+      const q2 = S.editExam.questions[i];
+      if (q2) {
+        if (rec && !rec.error) {
+          let filledPassage = false, added = 0;
+          if (rec.passage) {
+            if (!q2.passage || !q2.passage.trim()) { q2.passage = rec.passage; filledPassage = true; }
+            else if (q2.passage.trim() === rec.passage.trim()) filledPassage = true;
+            else if (await uiConfirm('Thay đoạn văn?', 'Đoạn văn của câu đọc hiểu đã có nội dung. Thay bằng nội dung trích từ file vừa tải lên?', 'Thay đoạn văn')) { q2.passage = rec.passage; filledPassage = true; }
+          }
+          if (rec.subs && rec.subs.length) { q2.subs = (q2.subs || []).concat(rec.subs); added = rec.subs.length; }
+          const parts = [];
+          if (filledPassage) parts.push('đã điền đoạn văn trích từ file');
+          if (added) parts.push('thêm ' + added + ' câu hỏi con nhận dạng được — bạn kiểm tra lại đáp án từng câu con nhé');
+          if (!filledPassage && !added) parts.push('không nhận diện được đoạn văn/câu hỏi con nào trong file — bạn tự điền như thường');
+          else if (!added) parts.push('không nhận diện được câu hỏi con — bạn tự thêm như thường');
+          q2.rdNote = '📄 Nhận dạng file: ' + parts.join('; ') + '.';
+        } else {
+          q2.rdNote = '📄 Không nhận dạng được nội dung file: ' + ((rec && rec.error) || 'đã có lỗi khi đọc file.') + ' File vẫn được đính kèm bình thường.';
+        }
+      }
+    }
+    renderView();
   } catch (e) { toast('Tải file đọc thất bại'); }
+}
+async function recognizeReadingFile(file) {
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const r = await fetch('/api/exams/reading-recognize', { method: 'POST', body: fd, credentials: 'same-origin' });
+    return await r.json().catch(() => null);
+  } catch (e) { return null; }
 }
 function rdClearFile(i) { collectExam(); const q = S.editExam.questions[i]; if (q) { q.fileStored = ''; q.fileName = ''; q.fileKind = ''; } renderView(); }
 function lnSubRowHTML(q, i, sb, j) {
   const t = sb.type || 'mc';
   let ans = '';
   if (t === 'tf') ans = `<div class="row"><span class="mut">Đáp án đúng:</span><select data-ls-answer style="flex:1" onchange="updateExamSum()"><option value="true" ${sb.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${sb.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>`;
-  else ans = [0, 1, 2, 3].map(oi => `<div class="row" style="margin-bottom:6px"><input type="radio" name="ln-correct-${i}-${j}" value="${oi}" onchange="updateExamSum()" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input data-ls-opt="${oi}" value="${esc((sb.options || [])[oi] || '')}" placeholder="Lựa chọn ${oi + 1}"></div>`).join('');
+  else ans = lnOptRows(i, sb, j);
   return `<div class="subedit" data-ls="${j}">
     <div class="row"><span class="qnum" style="padding:5px 12px;font-size:13.5px">Câu con ${j + 1}</span>
       <select data-ls-type style="flex:1" onchange="lnChgSubType(${i}, ${j}, this.value)">${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai']].map(([val, lab]) => `<option value="${val}" ${t === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
@@ -2015,11 +2337,13 @@ function updateExamSum() {
     const type = ($('[data-q="type"]', box) || {}).value;
     if (type) byType[type] = (byType[type] || 0) + 1;
     if (type === 'match') { $$('[data-mi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
+    else if (type === 'passage-fill') { $$('[data-pf-pts]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'reading') { $$('[data-rs-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'listening') { $$('[data-ls-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); $$('[data-ls]', box).forEach(row => { const a = row.querySelector('[data-ls-answer]'); if (a) { if (a.value !== 'true' && a.value !== 'false') missing++; } else if (!row.querySelector('input[type="radio"]:checked')) missing++; }); }
     else { const p = $('[data-q="points"]', box); pts += p ? (Number(p.value) || 0) : 0; }
     if (type === 'mc') { if (!$(`input[name="correct-${i}"]:checked`, box)) missing++; }
     else if (type === 'fill' || type === 'pinyin-fill') { const a = $('[data-q="answer"]', box); if (!a || !a.value.split('|').some(s => s.trim())) missing++; }
+    else if (type === 'passage-fill') { const rows = $$('[data-pfrow]', box); if (!rows.length || rows.some(r => { const sl = $('[data-pf-ans]', r); return !sl || sl.value === ''; })) missing++; }
   });
   const total = Math.round(pts * 100) / 100;
   el.textContent = boxes.length + ' câu · Tổng ' + total + ' điểm';
@@ -2033,7 +2357,7 @@ function updateExamSum() {
 }
 function addQ() { collectExam(); S.editExam.questions.push({ type: 'mc', text: '', points: 1, options: ['', '', '', ''], answer: '0' }); renderView(); }
 function delQ(i) { collectExam(); S.editExam.questions.splice(i, 1); renderView(); }
-function chgQType(i, type) { collectExam(); const q = S.editExam.questions[i]; q.type = type; if (type === 'mc' && !q.options) q.options = ['', '', '', '']; if (type === 'tf') q.answer = 'true'; if ((type === 'reading' || type === 'listening') && !q.subs) q.subs = []; if (type === 'listen-picture') { q.images = q.images || []; while (q.images.length < 4) q.images.push(''); } renderView(); }
+function chgQType(i, type) { collectExam(); const q = S.editExam.questions[i]; q.type = type; if (type === 'mc' && !q.options) q.options = ['', '', '', '']; if (type === 'tf') q.answer = 'true'; if ((type === 'reading' || type === 'listening') && !q.subs) q.subs = []; if (type === 'listen-picture') { q.images = q.images || []; while (q.images.length < 4) q.images.push(''); } if (type === 'passage-fill') { if (!q.options || !q.options.length || q.options.every(o => !String(o).trim())) q.options = ['', '', '', '', '']; if (!q.blanks) q.blanks = []; } renderView(); }
 async function saveExam() {
   collectExam();
   const e = S.editExam;
@@ -2093,15 +2417,124 @@ function matFileHTML(m, title) {
   // Tai lieu duoc tai: giu duong /uploads/ cu + hang "Tai file goc" — co downloadable cua
   // tung file quyet dinh, moi hoc vien deu tai duoc (khong phu thuoc canDownload).
   const src = excl ? `/api/materials/${m.id}/file` : `/uploads/${esc(f.stored)}`;
-  const dlRow = !excl ? `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>⬇</span><span class="nm">Tải file gốc về máy</span></a>` : '';
+  const dlRow = !excl ? `<a class="file-row" href="/api/materials/${m.id}/download" download><span>⬇</span><span class="nm">Tải file gốc về máy</span></a>` : '';
   if (f.kind === 'video') return `<div class="card"><h3>🎬 ${esc(title)}</h3><video class="vid" controls preload="metadata" src="${src}"></video></div>${dlRow}`;
-  if (f.kind === 'pdf') return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="${src}"></iframe></div>${dlRow}`;
+  if (f.kind === 'pdf') {
+    // PDF DOC QUYEN phia hoc vien (va giao vien dang XEM THU, role tra ve la student):
+    // ve bang PDF.js len canvas trong app — KHONG dung trinh xem PDF goc cua trinh duyet
+    // vi thanh cong cu cua no co san nut Luu/Tai, bam la tai duoc file ve.
+    if (excl && !(S.me && S.me.role === 'teacher')) return `<div class="card"><h3>📑 ${esc(title)}</h3><div class="pdfcv" data-pdfcv="/api/materials/${m.id}/file"><div class="pdfcv-note">Đang tải tài liệu…</div></div></div>`;
+    return `<div class="card"><h3>📑 ${esc(title)}</h3><iframe class="pdf" src="${src}"></iframe></div>${dlRow}`;
+  }
   if (f.kind === 'image') return `<div class="card"><h3>🖼 ${esc(title)}</h3><img src="${src}" alt="${esc(title)}" style="width:100%;border-radius:14px;border:1px solid var(--line)"></div>${dlRow}`;
   if (f.kind === 'audio') return `<div class="card"><h3>🎧 ${esc(title)}</h3><audio controls preload="metadata" src="${src}" style="width:100%"></audio></div>${dlRow}`;
   if (excl) return (S.me && S.me.role === 'teacher')
     ? `<div class="file-row"><span>🔒</span><span class="nm">${esc(f.name)}<br><span class="pill">Tài liệu độc quyền</span> <span class="mut">Định dạng này không xem trực tiếp được trên trang.</span></span></div>`
     : `<div class="file-row"><span>📄</span><span class="nm">${esc(f.name)}</span></div>`;
   return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📄</span><span class="nm">${esc(f.name)}</span></a>`;
+}
+/* ---------- trinh xem PDF doc quyen bang canvas (PDF.js) ----------
+   Hoc vien (va giao vien dang XEM THU) xem PDF doc quyen bang PDF.js ve tung trang
+   len canvas xep doc trong khung cua app — khong iframe/object tro thang file PDF,
+   khong thanh cong cu, khong nut Luu/In cua trinh duyet. Neu khong nap duoc PDF.js
+   (mat mang/CDN loi) thi hien thong bao + nut thu lai, TUYET DOI khong quay lai
+   trinh xem goc (khong mo hong duong tai). Giao vien that khong di qua duong nay. */
+const PDFJS_VER = '3.11.174';
+const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
+let _pdfjsLoading = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (_pdfjsLoading) return _pdfjsLoading;
+  _pdfjsLoading = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = PDFJS_BASE + 'pdf.min.js';
+    sc.async = true;
+    sc.onload = () => {
+      if (window.pdfjsLib) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js'; resolve(window.pdfjsLib); }
+      else { _pdfjsLoading = null; reject(new Error('pdfjs-empty')); }
+    };
+    sc.onerror = () => { _pdfjsLoading = null; reject(new Error('pdfjs-load')); };
+    document.head.appendChild(sc);
+  });
+  return _pdfjsLoading;
+}
+function pdfCvError(box) {
+  box.innerHTML = '';
+  const d = document.createElement('div');
+  d.className = 'pdfcv-err';
+  d.textContent = 'Chưa tải được trình xem, thử lại sau.';
+  const br = document.createElement('br');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn small'; b.style.marginTop = '10px'; b.textContent = 'Thử lại';
+  b.onclick = () => { box.innerHTML = '<div class="pdfcv-note">Đang tải tài liệu…</div>'; renderPdfCanvas(box); };
+  d.appendChild(br); d.appendChild(b);
+  box.appendChild(d);
+}
+async function renderPdfCanvas(box) {
+  const url = box.getAttribute('data-pdfcv');
+  if (!url) return;
+  let lib;
+  try { lib = await loadPdfJs(); } catch (e) { if (box.isConnected) pdfCvError(box); return; }
+  let doc;
+  try { doc = await lib.getDocument({ url: url, withCredentials: true }).promise; }
+  catch (e) { if (box.isConnected) pdfCvError(box); return; }
+  if (!box.isConnected) { try { doc.destroy(); } catch (e) {} return; }
+  box.innerHTML = '';
+  const width = box.clientWidth || 340;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let aspect = 1.414;
+  try { const p1 = await doc.getPage(1); const v1 = p1.getViewport({ scale: 1 }); if (v1.width > 0) aspect = v1.height / v1.width; } catch (e) {}
+  if (!box.isConnected) { try { doc.destroy(); } catch (e) {} return; }
+  const holders = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const hd = document.createElement('div');
+    hd.className = 'pdfcv-page';
+    hd.style.aspectRatio = '1 / ' + aspect;
+    hd.innerHTML = '<div class="pdfcv-note">Đang tải trang ' + i + '…</div>';
+    box.appendChild(hd);
+    holders.push(hd);
+  }
+  let active = 0; const queue = [];
+  const pump = () => {
+    while (active < 2 && queue.length) {
+      const job = queue.shift(); active++;
+      job().catch(() => {}).finally(() => { active--; pump(); });
+    }
+  };
+  const renderPage = n => {
+    queue.push(async () => {
+      try {
+        const page = await doc.getPage(n);
+        if (!box.isConnected) return;
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: (width / base.width) * dpr });
+        const cv = document.createElement('canvas');
+        cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+        const holder = holders[n - 1];
+        holder.style.aspectRatio = '';
+        holder.innerHTML = '';
+        holder.appendChild(cv);
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      } catch (e) {}
+    });
+    pump();
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); renderPage(+en.target.getAttribute('data-pg')); } });
+    }, { rootMargin: '700px 0px' });
+    holders.forEach((hd, i) => { hd.setAttribute('data-pg', i + 1); io.observe(hd); });
+  } else {
+    for (let i = 1; i <= doc.numPages; i++) renderPage(i);
+  }
+}
+function initPdfCanvas(v) {
+  v.querySelectorAll('[data-pdfcv]').forEach(box => {
+    if (box._pdfcvInit) return;
+    box._pdfcvInit = true;
+    box.addEventListener('contextmenu', e => e.preventDefault());
+    renderPdfCanvas(box);
+  });
 }
 function catManagerHTML() {
   return `<div class="card"><h3>📁 Quản lý mục tài liệu</h3>
@@ -2126,7 +2559,7 @@ function viewMaterials(v) {
   <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
   <div class="chips">${lvList.map(lv => `<button type="button" class="chip ${lv.id === S.matLevelId ? 'picked' : ''}" onclick="S.matLevelId='${lv.id}';renderView()">${esc(lv.title)}</button>`).join('')}</div>
   ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">Tải tài liệu lên</button></div>` : ''}
-  <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span>${(t || m.downloadable !== false || MAT_VIEWABLE.includes(m.file.kind)) ? `<button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
+  <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${!t && m.downloadable !== false ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
 }
 function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
 function viewMaterialDetail(v, m) {
@@ -2139,6 +2572,7 @@ function viewMaterialDetail(v, m) {
   <p class="mut">${esc(cat ? cat.title : '')}${lv ? ' • ' + esc(lv.title) : ''}${m.lessonNo != null ? ' • Bài ' + m.lessonNo : ''}${t && m.downloadable === false ? ' • <span class="pill">🔒 Tài liệu độc quyền — chỉ xem trên trang</span>' : ''}</p>
   ${m.note ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(m.note)}</p>` : ''}
   <div style="margin-top:10px">${matFileHTML(m, m.title)}</div></div>`;
+  initPdfCanvas(v);
 }
 function newMaterial() { S.editMaterial = { id: '', title: '', categoryId: S.matCatId || (S.matcats[0] || {}).id || '', levelId: S.matLevelId || (S.levels[0] || {}).id || '', note: '', lessonNo: '', file: null, downloadable: false }; renderView(); }
 function editMaterialFn(id) { const m = S.materials.find(x => x.id === id); if (!m) return; S.editMaterial = { id: m.id, title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note || '', lessonNo: m.lessonNo == null ? '' : m.lessonNo, file: m.file, downloadable: m.downloadable !== false }; renderView(); }
@@ -2212,11 +2646,63 @@ async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const
 async function viewResultsAdmin(v) {
   S.results = await api('/api/results');
   if (S.resultDetail) return viewResultDetail(v, S.results.find(a => a.id === S.resultDetail));
-  v.innerHTML = `<table class="tb res-tb"><tr class="res-head"><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th></th></tr>
-  ${S.results.map(a => { const exam = S.exams.find(e => e.id === a.examId); return `<tr class="res-row"><td class="res-name">${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`; }).join('') || '<tr class="res-empty"><td colspan="5"><div class="notice">Chưa có bài làm nào.</div></td></tr>'}
-  </table>`;
+  if (S.resFL === undefined) S.resFL = 'all';
+  if (S.resFS === undefined) S.resFS = 'all';
+  if (S.resQ === undefined) S.resQ = '';
+  const lvList = (S.allLevels && S.allLevels.length) ? S.allLevels : (S.levels || []);
+  const lvPills = [{ id: 'all', title: 'Tất cả' }].concat(lvList.map(l => ({ id: l.id, title: l.title }))).concat([{ id: 'common', title: 'Đề chung' }, { id: 'deleted', title: 'Đề đã xóa' }]);
+  const stPills = [['all', 'Tất cả'], ['pending', 'Chờ chấm tay'], ['done', 'Đã chấm'], ['unfinished', 'Chưa hoàn thành']];
+  v.innerHTML = `<div class="card res-filters">
+    <div class="res-frow"><span class="res-flabel">Cấp độ</span><div class="chips" id="res-lvpills">${lvPills.map(p => `<button type="button" class="chip ${S.resFL === p.id ? 'picked' : ''}" data-lv="${p.id}" onclick="resSetLevel('${p.id}')">${esc(p.title)}</button>`).join('')}</div></div>
+    <div class="res-frow"><span class="res-flabel">Trạng thái</span><div class="chips" id="res-stpills">${stPills.map(([k, t]) => `<button type="button" class="chip ${S.resFS === k ? 'picked' : ''}" data-st="${k}" onclick="resSetStatus('${k}')">${t}</button>`).join('')}</div></div>
+    <input id="res-q" type="search" placeholder="Tìm theo tên hoặc email học viên…" value="${esc(S.resQ)}" oninput="S.resQ=this.value;refreshResList()">
+  </div>
+  <div class="res-summary" id="res-summary"></div>
+  <table class="tb res-tb"><tr class="res-head"><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th>Thời gian nộp</th><th></th></tr><tbody id="res-rows"></tbody></table>`;
+  refreshResList();
 }
-const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', 'pinyin-fill': 'Điền chữ theo pinyin', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'match': 'Ghép cặp câu', 'reading': 'Đọc hiểu', 'listening': 'Nghe hiểu' };
+/* Loc trang Ket qua: cap do lay theo exam.levelId cua de chua bai lam (attempt chi luu
+   examId); de da bi xoa -> nhom rieng 'deleted', de khong gan cap -> 'common'.
+   Trang thai: con cau cham tay chua cham -> 'pending' (ke ca bai dung giua chung/het gio
+   con cau tay — nhom giao vien can xu ly truoc; huy hieu "Cho cham tay" van hien o dong);
+   da nop va khong con cau tay -> 'done'; con lai (dang lam / dung giua chung / het gio
+   khong con cau tay) -> 'unfinished'. Trang thai loc luu trong S nen quay lai tu chi
+   tiet cham bai van giu nguyen, polling cung khong reset (chi doc lai S.results). */
+function resExamOf(a) { return (S.exams || []).find(e => e.id === a.examId) || null; }
+function resLevelKey(a) { const e = resExamOf(a); if (!e) return 'deleted'; return e.levelId || 'common'; }
+function resStatusKey(a) { if (a.pendingEssay) return 'pending'; if (a.status === 'submitted') return 'done'; return 'unfinished'; }
+function resFiltered() {
+  const q = (S.resQ || '').trim().toLowerCase();
+  return (S.results || []).filter(a => {
+    if (S.resFL && S.resFL !== 'all' && resLevelKey(a) !== S.resFL) return false;
+    if (S.resFS && S.resFS !== 'all' && resStatusKey(a) !== S.resFS) return false;
+    if (q && !((a.name || '').toLowerCase().includes(q) || (a.email || '').toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((x, y) => ((y.finishedAt || y.startedAt || 0) - (x.finishedAt || x.startedAt || 0)));
+}
+function resRowHTML(a) {
+  const exam = resExamOf(a);
+  const lv = exam && exam.levelId ? ((S.allLevels || []).find(l => l.id === exam.levelId) || (S.levels || []).find(l => l.id === exam.levelId)) : null;
+  const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
+  const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
+  const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
+  return `<tr class="res-row"><td class="res-name">${esc(a.name)}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+}
+function refreshResList() {
+  const tb = document.getElementById('res-rows'); if (!tb) return;
+  const list = resFiltered();
+  tb.innerHTML = list.map(resRowHTML).join('') || '<tr class="res-empty"><td colspan="6"><div class="notice">Không có bài làm nào khớp bộ lọc.</div></td></tr>';
+  const pend = (S.results || []).filter(a => a.pendingEssay).length;
+  const sm = document.getElementById('res-summary');
+  if (sm) sm.innerHTML = `<span class="res-sum-txt">Đang hiển thị <b>${list.length}</b> / ${(S.results || []).length} bài làm</span><button type="button" class="res-sum-chip ${S.resFS === 'pending' ? 'on' : ''}" onclick="resSetStatus('pending')">⏳ Chờ chấm tay: <b>${pend}</b></button>`;
+  document.querySelectorAll('#res-lvpills .chip').forEach(c => c.classList.toggle('picked', c.getAttribute('data-lv') === (S.resFL || 'all')));
+  document.querySelectorAll('#res-stpills .chip').forEach(c => c.classList.toggle('picked', c.getAttribute('data-st') === (S.resFS || 'all')));
+}
+function resSetLevel(k) { S.resFL = k; refreshResList(); }
+function resSetStatus(k) { S.resFS = (k !== 'all' && S.resFS === k) ? 'all' : k; refreshResList(); }
+function fmtDateTime(ts) { const d = new Date(ts); return fmtDate(ts) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function fmtDur(ms) { const s = Math.max(0, Math.round(ms / 1000)); const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60; if (hh) return hh + ' giờ ' + String(mm).padStart(2, '0') + ' phút'; if (mm) return mm + ' phút ' + String(ss).padStart(2, '0') + ' giây'; return ss + ' giây'; }
+const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', 'pinyin-fill': 'Điền chữ theo pinyin', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'match': 'Ghép cặp câu', 'passage-fill': 'Điền câu vào đoạn văn', 'reading': 'Đọc hiểu', 'listening': 'Nghe hiểu' };
 const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn' };
 const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para'];
 function viewResultDetail(v, at) {
@@ -2229,7 +2715,7 @@ function viewResultDetail(v, at) {
   <h3 class="exam-run-title" style="margin-top:12px">${esc(exam ? exam.title : '(đề đã xóa)')}</h3>
   <div class="card"><h3>${esc(at.name)}</h3>
   <p class="mut">${esc(at.email)} • Trạng thái: ${esc(STATUS_VI[at.status] || at.status)} • Điểm hiện tại: <b>${at.score}/${at.maxScore}</b>${at.pendingEssay ? ' (chưa gồm các câu chấm tay)' : ''}</p>
-  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true) : readingReviewHTML(q, r, true)}<div class="mut">Tổng nhóm: ${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm</div></div>`; if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Điền câu thích hợp vào chỗ trống trong đoạn văn</div>${passageFillReviewHTML(q, r, true)}</div>`; if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true) : readingReviewHTML(q, r, true)}</div>`; if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
   ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
 }
@@ -2314,31 +2800,38 @@ async function setUserDownload(email, cur) {
    khong -> taskbar bi "treo" phia tren day that, lo dai nen trang phia duoi (con body
    dung min-height:100dvh nen nen van son xuong tan day). Bu do lech day cua visual
    viewport vao bien --vvb: day thanh (va cum dong ho lam bai .ftimer, toast phia tren
-   no) luon trung day vung dang nhin thay. Khi dang nhap lieu (ban phim mo) thi an
-   taskbar va tra --vvb ve 0 de cac cum noi khac khong bi day len theo ban phim. */
-let vvRaf = 0;
+   no) luon trung day vung dang nhin thay.
+   GHIM CO DINH (yeu cau cua thay): thanh tab LUAN hien va neo day trong moi trang
+   thai duyet thuong — KHONG con co che an thanh khi focus o nhap (ban phim mo thi
+   thanh nam o day layout, bi ban phim che la binh thuong; dong ban phim la thanh o
+   dung day ngay). --vvb bi KEP trong [0, 100] o moi phep tinh va tinh lai sach khi
+   blur/doi chieu/pageshow, khong bao gio day thanh ra khoi man hinh. */
+let vvRaf = 0, vvTimer = 0;
 function syncVV() {
   if (vvRaf) return;
   vvRaf = requestAnimationFrame(() => {
     vvRaf = 0;
     const ae = document.activeElement;
     const kb = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable));
-    document.body.classList.toggle('kb-open', kb);
     let gap = 0;
     const vv = window.visualViewport;
     if (!kb && vv) gap = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+    if (!isFinite(gap) || gap < 0) gap = 0;
+    if (gap > 100) gap = 100;
     document.documentElement.style.setProperty('--vvb', gap + 'px');
   });
 }
+function syncVVSoon() { syncVV(); clearTimeout(vvTimer); vvTimer = setTimeout(syncVV, 350); }
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', syncVV);
   window.visualViewport.addEventListener('scroll', syncVV);
 }
 window.addEventListener('resize', syncVV);
-window.addEventListener('orientationchange', syncVV);
+window.addEventListener('orientationchange', syncVVSoon);
 window.addEventListener('scroll', syncVV, { passive: true });
+window.addEventListener('pageshow', syncVVSoon);
 document.addEventListener('focusin', syncVV);
-document.addEventListener('focusout', syncVV);
+document.addEventListener('focusout', syncVVSoon);
 syncVV();
 boot();
 </script>
