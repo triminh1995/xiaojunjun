@@ -1426,6 +1426,42 @@ const q = { id: uid(), type: 'passage-fill', text: ptext, points: blanksArr.redu
 return { questions: [q], skipped, warnings, total: 1 + skipped.length, preambleText: '', tempAnsCount };
 }
 
+// NHAN DANG KHOI "DOC HIEU" (reading) cua de HSK: mot doan van dai nam o dau
+// file, theo sau la day cau trac nghiem danh so (lua chon A-D nam lien tren
+// cung dong hoac tach dong nhu de in). Parser theo dong tach cac cau trac
+// nghiem thanh cau mc DOC LAP va doan van roi vao preambleText — luong Nhap
+// de bo qua preamble nen giao vien chi thay cac cau con roi rac, khong thay
+// doan van. Ham nay chay lai dung pipeline cua parseExamText (parser loi, roi
+// tien phan doan mot-khoi neu can) va GOM lai thanh MOT cau reading khi du
+// dieu kien chat: co >= 2 cau, TAT CA deu la mc co noi dung + >= 2 lua chon,
+// va preamble la doan van that (>= 80 ky tu, >= 50 chu Han) — de thuong co
+// nhieu kieu cau tron nhau hoac mo dau la huong dan tieng Viet se tra null.
+// Khoa dap an in kem da duoc parser loi xu ly san (thieu khoa -> tam dap an A
+// + tempAnsCount nhu tien le); canh bao tung cau ve dap an tam duoc thay bang
+// MOT canh bao gop cho ca cau doc hieu.
+function detectReading(text) {
+let r = parseExamTextCore(text);
+if (!r.questions.length) {
+const t2 = inlineResegment(text);
+if (t2 && t2 !== text) {
+const r2 = parseExamTextCore(t2);
+if (r2.questions.length) r = r2;
+}
+}
+const qs = r.questions;
+if (qs.length < 2) return null;
+if (!qs.every(q => q.type === 'mc' && String(q.text || '').trim() && (q.options || []).length >= 2)) return null;
+const passage = String(r.preambleText || '').trim();
+const han = (passage.match(/[\u4e00-\u9fff]/g) || []).length;
+if (passage.length < 80 || han < 50) return null;
+const subs = qs.map(q => ({ type: 'mc', text: q.text || '', options: (q.options || []).slice(), answer: (q.answer === '' || q.answer === undefined || q.answer === null) ? '0' : String(q.answer), points: Number(q.points) || 1 }));
+const keptSkipped = (r.skipped || []).filter(s => !/^Phần đầu file/.test(s));
+const warnings = (r.warnings || []).filter(w => !/chưa thấy dòng/.test(w));
+if ((r.tempAnsCount || 0) > 0) warnings.push('1 câu Đọc hiểu (' + subs.length + ' câu con) chưa có đáp án in trong file — đã để tạm đáp án A cho mỗi câu con trắc nghiệm, hãy kiểm tra lại đáp án đúng trong trình soạn');
+const q = { id: uid(), type: 'reading', text: '', points: subs.reduce((s2, b) => s2 + b.points, 0), options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage, fileStored: '', fileName: '', fileKind: '', subs };
+return { questions: [q], skipped: keptSkipped, warnings, total: 1 + keptSkipped.length, preambleText: '', tempAnsCount: r.tempAnsCount || 0 };
+}
+
 function parseExamText(rawText) {
 const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
 // Khoi passage-fill (doan van + cho trong (NN) + ngan hang chu cai) phai nhan
@@ -1434,6 +1470,12 @@ const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'
 // dang chat (co ngan hang theo sau), cac file khac tra null va di tiep nhu cu.
 const pf = detectPassageFill(text);
 if (pf) return pf;
+// Khoi doc hieu (doan van dai + day cau trac nghiem danh so) cung phai gop
+// lai truoc khi tra ket qua cua parser loi, neu khong doan van bi bo qua va
+// cac cau con thanh cau mc doc lap. detectReading dieu kien chat, cac file
+// khac tra null va di tiep nhu cu.
+const rd = detectReading(text);
+if (rd) return rd;
 const r = parseExamTextCore(text);
 if (r.questions.length) return r;
 const t2 = inlineResegment(text);
@@ -1617,6 +1659,10 @@ async function api(req, res, url) {
     try { text = extractExamText(fp.data, ext); } catch (e) { return sendJSON(res, 400, { error: e.message }); }
     if (text.replace(/\s+/g, '').length < 30) return sendJSON(res, 400, { error: 'Không trích được nội dung chữ từ file — nếu đây là PDF scan/ảnh chụp thì bản scan không có lớp chữ. Bạn thử dùng bản .docx hoặc .txt của tài liệu nhé.' });
     const parsed = parseExamText(text);
+    const rdq = (parsed.questions || []).find(q => q.type === 'reading');
+    if (rdq) {
+      return sendJSON(res, 200, { passage: String(rdq.passage || '').trim(), subs: (rdq.subs || []).slice(0, 20).map(sb => ({ type: 'mc', text: sb.text || '', options: (sb.options || []).slice(), answer: String(sb.answer === undefined || sb.answer === null || sb.answer === '' ? '0' : sb.answer), points: Number(sb.points) || 1 })), totalQuestions: 1, warnings: parsed.warnings || [], tempAnswers: (parsed.tempAnsCount || 0) > 0 });
+    }
     const subs = [];
     for (const q of parsed.questions) {
       if (subs.length >= 20) break;

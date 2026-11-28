@@ -446,6 +446,7 @@ input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
 .myres-cmt.sc-orange{color:#9a5b12}
 .myres-cmt.sc-soft{color:#6d5a72;font-weight:600}
 .hand-chip{display:inline-block;background:var(--gold);color:#5c430a;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:7px;vertical-align:2px;white-space:nowrap}
+.rv-frac{display:inline-block;margin-top:9px;padding:2px 11px;border-radius:999px;background:#fdf1f0;border:1.5px solid var(--red);color:var(--red-d);font-weight:800;font-size:13.5px}.rv-frac.wait{background:#fff8e6;border-color:var(--gold);color:#7a5b12}
 .hero-level-sel{width:auto;max-width:100%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;font-size:14.5px;font-weight:700;cursor:pointer}
 .hero-level-sel:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
 .hero-level-sel option{color:var(--ink);background:#fff}
@@ -461,6 +462,13 @@ table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-
 .ltb{flex:none;width:27px;height:27px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center}
 .pv-box{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;line-height:1.8;white-space:pre-wrap;word-break:break-word;font-size:15.5px}
 .pv-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:var(--gold-soft);border:1.5px solid var(--gold);color:#8a6d1f;font-weight:800;font-size:13.5px;vertical-align:1px;margin:0 1px}
+.pv-n.pf-chip{cursor:pointer;font-family:inherit;line-height:1}
+.pv-n.pf-chip.done{background:var(--red);border-color:var(--red-d);color:#fff}
+.pv-n.pf-chip.open{outline:2px solid var(--red);outline-offset:1px}
+.pv-box{position:relative}.pf-pop{position:absolute;z-index:40;width:min(330px,calc(100vw - 24px));background:#fff;border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;box-shadow:0 12px 30px rgba(90,40,20,.22)}
+.pf-pop-t{font-weight:800;margin-bottom:8px}
+.pf-pop-opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:6px;cursor:pointer;font:inherit;font-size:15px;line-height:1.45}
+.pf-pop-opt.sel{border-color:var(--red);background:#fdf1f0}
 .ans-prev{min-width:0;color:var(--mut);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed2{display:block}
 @media(min-width:1025px){.ed2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:4px 18px;align-items:start}.ed2 .stick{position:sticky;top:84px}}
@@ -1820,14 +1828,103 @@ function readingSetAnswer(qid, j, val) {
   answerQ(qid, JSON.stringify(arr));
 }
 const pfOptList = q => (q.options && q.options.length) ? q.options : ['', '', '', '', ''];
-function pfBlankRows(q, i) {
-  const n = Math.max(0, String(q.text || '').split('___').length - 1);
-  if (!n) return '<p class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn.</p>';
-  const opts = pfOptList(q);
-  return Array.from({ length: n }, (_, bi) => { const b = (q.blanks || [])[bi] || {}; const ans = (b.answer === '' || b.answer === undefined || b.answer === null) ? '' : String(b.answer);
-    const prev = ans === '' ? '' : letterOf(Number(ans)) + '. ' + (opts[Number(ans)] || '');
-    return `<div class="ed1row pf-ansrow" data-pfrow="${bi}"><span style="flex:none;font-weight:700">Chỗ trống ${bi + 1}</span><select data-pf-ans style="flex:none;width:150px" onchange="pfAnsChanged(this)"><option value="" ${ans === '' ? 'selected' : ''}>— Chưa chọn —</option>${opts.map((_, k) => `<option value="${k}" ${ans === String(k) ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select><span class="ans-prev" data-pf-prev title="${esc(prev)}">${esc(prev)}</span><input data-pf-pts type="number" min="0" step="0.5" value="${b.points !== undefined ? b.points : 1}" style="flex:none;width:70px" placeholder="Điểm" oninput="updateExamSum()"></div>`; }).join('');
+function pfChipHTML(text, blanks) {
+  const parts = String(text || '').split('___');
+  if (parts.length < 2) return esc(text || '') || '<span class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn.</span>';
+  return parts.map((p, pi) => {
+    if (pi >= parts.length - 1) return esc(p);
+    const b = (blanks || [])[pi] || {};
+    const ans = (b.answer === '' || b.answer === undefined || b.answer === null) ? '' : String(b.answer);
+    const pts = b.points !== undefined ? b.points : 1;
+    return esc(p) + `<button type="button" class="pv-n pf-chip${ans !== '' ? ' done' : ''}" data-pf-chip="${pi}" data-ans="${ans}" data-pts="${pts}" onclick="pfChipOpen(${pi}, this)">${pi + 1}${ans !== '' ? '·' + letterOf(Number(ans)) : ''}</button>`;
+  }).join('');
 }
+function pfHarvestChips(box) {
+  if (!box) return [];
+  return $$('[data-pf-chip]', box).map(ch => ({ answer: ch.dataset.ans || '', points: Number(ch.dataset.pts) || 0 }));
+}
+function pfChipPaint(chip) {
+  const bi = Number(chip.dataset.pfChip);
+  const ans = chip.dataset.ans || '';
+  chip.textContent = (bi + 1) + (ans === '' ? '' : '·' + letterOf(Number(ans)));
+  chip.classList.toggle('done', ans !== '');
+}
+function pfChipOpen(bi, btn) {
+  const box = btn.closest('.qedit'); if (!box) return;
+  const pop = $('[data-pf-pop]', box); if (!pop) return;
+  if (!pop.hidden && Number(pop.dataset.bi) === bi) { pfPopHide(box); return; }
+  pop.dataset.bi = String(bi);
+  $$('[data-pf-chip]', box).forEach(ch => ch.classList.toggle('open', Number(ch.dataset.pfChip) === bi));
+  pfPopRender(box);
+  pop.hidden = false;
+  pfPopPlace(btn);
+  pfDocHook();
+}
+function pfPopPlace(chip) {
+  const box = chip.closest('.qedit'); if (!box) return;
+  const pop = $('[data-pf-pop]', box); if (!pop) return;
+  const cont = chip.offsetParent; if (!cont) return;
+  const contW = cont.clientWidth;
+  const ddW = pop.offsetWidth;
+  let left = chip.offsetLeft;
+  if (left + ddW > contW - 2) left = chip.offsetLeft + chip.offsetWidth - ddW;
+  if (left + ddW > contW - 2) left = contW - ddW - 2;
+  if (left < 2) left = 2;
+  pop.style.left = left + 'px';
+  pop.style.top = (chip.offsetTop + chip.offsetHeight + 4) + 'px';
+  const r = pop.getBoundingClientRect();
+  if (r.bottom > window.innerHeight - 8) {
+    const above = chip.offsetTop - pop.offsetHeight - 4;
+    if (above >= 0) pop.style.top = above + 'px';
+  }
+  const r2 = pop.getBoundingClientRect();
+  if (r2.right > window.innerWidth - 8) pop.style.left = Math.max(2, left - (r2.right - window.innerWidth + 8)) + 'px';
+  const r3 = pop.getBoundingClientRect();
+  if (r3.left < 8) pop.style.left = (left + (8 - r3.left)) + 'px';
+}
+function pfDocHook() {
+  if (window.__pfHook) return; window.__pfHook = true;
+  const closeAll = () => { $$('[data-pf-pop]').forEach(p => { p.hidden = true; p.dataset.bi = ''; }); $$('[data-pf-chip]').forEach(c => c.classList.remove('open')); };
+  document.addEventListener('mousedown', e => { if (e.target.closest('[data-pf-pop]') || e.target.closest('[data-pf-chip]')) return; closeAll(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+}
+function pfPopRender(box) {
+  const pop = $('[data-pf-pop]', box); if (!pop) return;
+  const bi = Number(pop.dataset.bi);
+  const chip = $(`[data-pf-chip="${bi}"]`, box);
+  if (!chip) { pop.hidden = true; return; }
+  const ans = chip.dataset.ans || '';
+  const pts = (chip.dataset.pts === undefined || chip.dataset.pts === '') ? '1' : chip.dataset.pts;
+  const opts = $$('[data-pfopt]', box).map(inp => inp.value);
+  pop.innerHTML = `<div class="pf-pop-t">Số ${bi + 1} — chọn câu điền vào</div><div data-pf-pop-opts>${pfPopOptsHTML(opts, ans)}</div><div class="ed1row" style="margin-top:2px"><span class="mut" style="flex:none">Điểm của số ${bi + 1}:</span><input type="number" data-pf-pop-pts min="0" step="0.5" value="${esc(pts)}" style="width:80px;flex:none" oninput="pfPopPts(this)"><span style="flex:1"></span><button type="button" class="btn small" onclick="pfPopClose(this)">Xong</button></div>`;
+}
+function pfPopOptsHTML(opts, ans) {
+  return opts.map((opv, k) => `<button type="button" class="pf-pop-opt${ans === String(k) ? ' sel' : ''}" onclick="pfChipPick(this, ${k})"><span class="ltb">${letterOf(k)}</span><span style="flex:1">${esc(opv || '') || '<span class="mut">(câu đang trống)</span>'}</span></button>`).join('') + `<button type="button" class="pf-pop-opt${ans === '' ? ' sel' : ''}" onclick="pfChipPick(this, '')"><span class="ltb">–</span><span class="mut" style="flex:1">Chưa chọn đáp án</span></button>`;
+}
+function pfChipPick(btn, k) {
+  const box = btn.closest('.qedit'); if (!box) return;
+  const pop = $('[data-pf-pop]', box); if (!pop) return;
+  const chip = $(`[data-pf-chip="${pop.dataset.bi}"]`, box); if (!chip) return;
+  chip.dataset.ans = k === '' ? '' : String(k);
+  pfChipPaint(chip);
+  pfPopHide(box);
+  updateExamSum();
+}
+function pfPopPts(inp) {
+  const box = inp.closest('.qedit'); if (!box) return;
+  const pop = $('[data-pf-pop]', box); if (!pop) return;
+  const chip = $(`[data-pf-chip="${pop.dataset.bi}"]`, box);
+  if (chip) chip.dataset.pts = inp.value;
+  updateExamSum();
+}
+function pfPopClose(btn) { pfPopHide(btn.closest('.qedit')); }
+function pfPopHide(box) {
+  if (!box) return;
+  const pop = $('[data-pf-pop]', box);
+  if (pop) { pop.hidden = true; pop.dataset.bi = ''; }
+  $$('[data-pf-chip]', box).forEach(ch => ch.classList.remove('open'));
+}
+
 function pfTextChanged(i) {
   collectExam();
   const q = S.editExam.questions[i];
@@ -1843,20 +1940,8 @@ function pfPreviewHTML(text) {
   if (parts.length < 2) return esc(text || '') || '<span class="mut">Chưa có chỗ trống nào — hãy gõ ___ trong đoạn văn.</span>';
   return parts.map((p, pi) => esc(p) + (pi < parts.length - 1 ? `<span class="pv-n">(${pi + 1})</span>` : '')).join('');
 }
-function edPvInput(ta) { const box = ta.closest('.qedit'); if (!box) return; const pv = $('[data-pv]', box); if (pv) pv.innerHTML = pfPreviewHTML(ta.value); }
-function pfSyncRowPreviews(box) {
-  if (!box) return;
-  $$('[data-pfrow]', box).forEach(row => {
-    const sel = $('[data-pf-ans]', row); const sp = $('[data-pf-prev]', row);
-    if (!sel || !sp) return;
-    const v = sel.value;
-    const inp = v === '' ? null : $(`[data-pfopt="${v}"]`, box);
-    sp.textContent = v === '' ? '' : letterOf(Number(v)) + '. ' + (inp ? inp.value : '');
-    sp.title = sp.textContent;
-  });
-}
-function pfAnsChanged(sel) { pfSyncRowPreviews(sel.closest('.qedit')); }
-function pfBankInput(inp) { pfSyncRowPreviews(inp.closest('.qedit')); }
+function edPvInput(ta) { const box = ta.closest('.qedit'); if (!box) return; const chips = $('[data-pf-chips]', box); if (chips) { const states = pfHarvestChips(box); chips.innerHTML = pfChipHTML(ta.value, states); pfPopHide(box); return; } const pv = $('[data-pv]', box); if (pv) pv.innerHTML = pfPreviewHTML(ta.value); }
+function pfBankInput(inp) { const box = inp.closest('.qedit'); if (!box) return; const pop = $('[data-pf-pop]', box); if (!pop || pop.hidden) return; const c = $('[data-pf-pop-opts]', pop); const chip = $(`[data-pf-chip="${pop.dataset.bi}"]`, box); if (c) c.innerHTML = pfPopOptsHTML($$('[data-pfopt]', box).map(x => x.value), chip ? (chip.dataset.ans || '') : ''); }
 function pfAddOpt(i) { const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-pfopt]', box).length : 0; collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.options = q.options || []; while (q.options.length < n) q.options.push(''); if (q.options.length >= 8) { renderView(); return; } q.options.push(''); renderView(); }
 function pfDelOpt(i, oi) {
   const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-pfopt]', box).length : 0;
@@ -1914,8 +1999,7 @@ function passageFillReviewHTML(q, r, showKey) {
     }
   });
   return `<div class="pf-passage">${body}</div>
-  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
-  ${(q.blanks || []).map((b, bi) => { const sb = subs[bi] || {}; return `<div class="mut">Chỗ trống ${bi + 1}: ${sb.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${sb.earned || 0}/${sb.max !== undefined ? sb.max : b.points} điểm)</span></div>`; }).join('')}`;
+  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>`;
 }
 function readingPick(qid, j, val) {
   readingSetAnswer(qid, j, val);
@@ -2083,14 +2167,13 @@ function rvPassageHTML(q, r) {
       const sb = subs[pi] || {};
       const g = sb.given;
       const gTxt = (g === null || g === undefined) ? '— chưa chọn' : letterOf(g) + '. ' + esc((q.options || [])[g] || '');
-      body += `<span class="pf-fill ${sb.correct ? 'ok' : 'bad'}">${gTxt}</span>`;
+      let key = '';
+      if (!sb.correct && sb.key !== undefined && sb.key !== null) { const kk = Number(sb.key); key = ` <span class="mut">(đáp án đúng: <b>${letterOf(kk)}. ${esc((q.options || [])[kk] || '')}</b>)</span>`; }
+      body += `<span class="pf-fill ${sb.correct ? 'ok' : 'bad'}">${gTxt}</span>${key}`;
     }
   });
   return `<div class="pf-passage">${body}</div>
-  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
-  ${(q.blanks || []).map((b, bi) => { const sb = subs[bi] || {}; const k = (sb.key === undefined || sb.key === null) ? null : Number(sb.key);
-    const tail = sb.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>' + (sb.given === null || sb.given === undefined ? ' — Bạn chưa chọn' : ` — Bạn chọn: <b class="rv-given-bad">${letterOf(sb.given)}</b>`) + (k !== null ? ` • Đáp án đúng: <span class="rv-key">${letterOf(k)}. ${esc((q.options || [])[k] || '')}</span>` : '');
-    return `<div class="mut">Chỗ trống ${bi + 1}: ${tail} <span class="mut">(${sb.earned || 0}/${sb.max !== undefined ? sb.max : b.points} điểm)</span></div>`; }).join('')}`;
+  <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>`;
 }
 function rvReadingHTML(q, r, isListen) {
   const subs = (r && r.subs) || [];
@@ -2172,6 +2255,13 @@ function celebrateScoreFx(tier) {
     else stopConfetti();
   })(t0);
 }
+function rvFracHTML(q, r, at) {
+  const max = (r && r.max !== undefined && r.max !== null) ? Number(r.max) : (Number(q.points) || 0);
+  if (!max || max <= 0) return '';
+  if (HAND_TYPES_C.includes(q.type) && (!at.essayScores || at.essayScores[q.id] === undefined)) return '<span class="rv-frac wait">⏳ Chờ giáo viên chấm</span>';
+  const fmt = n => String(Math.round((Number(n) || 0) * 100) / 100);
+  return `<span class="rv-frac">${fmt(r.earned)}/${fmt(max)}</span>`;
+}
 function viewReview(v, at) {
   setBackFab('‹ Quay lại', () => { S.reviewAttempt = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
@@ -2183,19 +2273,19 @@ function viewReview(v, at) {
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
     ${scoreCommentHTML(at)}
     ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
-      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}</div>`;
-      if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvWordFillHTML(q, r)}</div>`;
-      if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Chọn từ thích hợp điền vào chỗ trống trong đoạn văn</div>${rvPassageWordHTML(q, r)}</div>`;
-      if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Điền câu vào đoạn văn</div>${rvPassageHTML(q, r)}</div>`;
-      if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvReadingHTML(q, r, q.type === 'listening')}</div>`;
-      if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}</div>`;
+      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvWordFillHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Chọn từ thích hợp điền vào chỗ trống trong đoạn văn</div>${rvPassageWordHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Điền câu vào đoạn văn</div>${rvPassageHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvReadingHTML(q, r, q.type === 'listening')}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       const isHand = HAND_TYPES_C.includes(q.type);
-      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}</div>`;
-      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}</div>`;
-      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}</div>`;
-      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">Hình ${(r.key === '' || r.key === undefined || r.key === null) ? '—' : Number(r.key) + 1}</span></div>${rvStatusLine(r, q.points)}</div>`;
-      if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}</div>`; }
-      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">Hình ${(r.key === '' || r.key === undefined || r.key === null) ? '—' : Number(r.key) + 1}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`; }
+      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
   </div>`;
   const _tierFx = scoreTierOf(at); if (_tierFx && _tierFx.fx > 0) celebrateScoreFx(_tierFx);
 }
@@ -2732,23 +2822,25 @@ function viewExamEditor(v) {
       ${pfOptList(q).length < 8 ? `<button type="button" class="btn small ghost" onclick="pfAddOpt(${i})">+ Thêm câu lựa chọn</button>` : ''}
       </div>
       <div class="ed2-b stick">
-      <label class="lb" style="margin-top:0">Xem trước — đoạn văn với các chỗ trống đã đánh số</label>
-      <div class="pv-box" data-pv>${pfPreviewHTML(q.text)}</div>
-      <label class="lb">Đáp án theo từng chỗ trống — chọn xong thấy ngay nội dung câu đã chọn ở cùng hàng</label>
-      ${pfBlankRows(q, i)}
-      <p class="mut" style="margin-top:4px">Số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn. Sửa đoạn văn xong, bấm ra ngoài ô để hàng đáp án cập nhật theo số chỗ trống mới (đáp án còn hợp lệ được giữ nguyên). Điểm của cả câu = tổng điểm các chỗ trống (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng chỗ trống.</p>
+      <label class="lb" style="margin-top:0">Xem trước — bấm vào ô số trong đoạn để chọn đáp án và điểm cho từng số</label>
+      <div class="pv-box"><span data-pf-chips>${pfChipHTML(q.text, q.blanks)}</span><div class="pf-pop" data-pf-pop hidden></div></div>
+      <p class="mut" style="margin-top:4px">Số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn. Ô số đã có đáp án sẽ hiện kèm chữ cái (vd 1·A) và đổi màu đỏ; chưa chọn thì chỉ hiện số. Điểm của cả câu = tổng điểm các số (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng chỗ trống.</p>
       </div>
     </div>` : ''}
-    ${q.type === 'reading' ? `<div style="margin-top:8px">
-      <label class="lb">Đoạn văn đọc hiểu — gõ trực tiếp vào ô dưới, và/hoặc tải file tài liệu đọc lên (dùng một hoặc cả hai)</label>
+    ${q.type === 'reading' ? `<div class="ed2" style="margin-top:8px">
+      <div class="ed2-a stick">
+      <label class="lb" style="margin-top:0">Đoạn văn đọc hiểu — gõ trực tiếp vào ô dưới, và/hoặc tải file tài liệu đọc lên (dùng một hoặc cả hai)</label>
       <textarea data-q="passage" placeholder="Dán / gõ đoạn văn tiếng Trung vào đây" style="min-height:110px">${esc(q.passage || '')}</textarea>
       <label class="lb">File tài liệu đọc (PDF, hình ảnh…)</label>
       ${q.fileStored ? `<div class="row"><span style="flex:1">📎 <b>${esc(q.fileName || q.fileStored)}</b></span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" target="_blank" rel="noopener">Xem</a><button type="button" class="btn small ghost" onclick="rdClearFile(${i})">Bỏ file đọc</button></div>` : `<div class="row"><input type="file" accept=".pdf,.txt,image/*,.doc,.docx,.ppt,.pptx" data-media="rdfile" style="flex:1"><button type="button" class="btn small teal" onclick="rdUploadFile(${i}, this)">Tải file đọc lên</button></div>`}
       ${q.rdNote ? `<p class="mut" style="margin-top:6px">${esc(q.rdNote)}</p>` : ''}
-      <label class="lb">Các câu hỏi con — mỗi câu chọn dạng (trắc nghiệm / đúng sai / điền từ), nhập đáp án đúng và điểm</label>
+      </div>
+      <div class="ed2-b">
+      <label class="lb" style="margin-top:0">Các câu hỏi con — mỗi câu chọn dạng (trắc nghiệm / đúng sai / điền từ), nhập đáp án đúng và điểm</label>
       ${(q.subs || []).map((sb, j) => rdSubRowHTML(q, i, sb, j)).join('')}
       <button type="button" class="btn small ghost" onclick="rdAddSub(${i})">+ Thêm câu hỏi con</button>
       <p class="mut" style="margin-top:4px">Ô "Nội dung câu hỏi" phía trên là lời dẫn của cả nhóm (vd: "Đọc đoạn văn và trả lời các câu hỏi bên dưới"). Điểm của cả nhóm = tổng điểm các câu hỏi con (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng câu hỏi con.</p>
+      </div>
     </div>` : ''}
     ${q.type === 'listening' ? `<div style="margin-top:8px">
       <label class="lb">File nghe — một file cho cả nhóm (MP3/WAV…), học viên nghe và trả lời lần lượt các câu hỏi con bên dưới</label>
@@ -2852,7 +2944,7 @@ function collectExam() {
     if (type === 'make-sentence') { const h = $('[data-ms-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); }
     if (type === 'passage-fill') {
       q.options = $$('[data-pfopt]', box).map(inp => inp.value);
-      q.blanks = $$('[data-pfrow]', box).map(row => ({ answer: $('[data-pf-ans]', row).value, points: Number($('[data-pf-pts]', row).value) || 0 }));
+      q.blanks = pfHarvestChips(box);
       q.points = q.blanks.reduce((s, b) => s + (Number(b.points) || 0), 0);
     }
     if (type === 'reading') {
@@ -2935,7 +3027,7 @@ function matchLetterOptions(q, sel) {
 }
 function mcOptRows(q, i) {
   const opts = (q.options && q.options.length) ? q.options : ['', '', '', ''];
-  return `<div style="margin-top:8px">${opts.map((opv, oi) => `<div class="row" style="margin-bottom:6px"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-opt="${oi}" value="${esc(opv || '')}" placeholder="Đáp án ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="mcDelOpt(${i}, ${oi})" title="Xóa lựa chọn này">✕</button>` : ''}</div>`).join('')}${opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="mcAddOpt(${i})">+ Thêm đáp án</button>` : ''}<p class="mut" style="margin-top:4px">Mỗi câu trắc nghiệm có từ 2 đến 6 đáp án — tích nút tròn ở đáp án đúng.</p></div>`;
+  return `<div style="margin-top:8px">${opts.map((opv, oi) => `<div class="ed1row"><input type="radio" name="correct-${i}" value="${oi}" onchange="updateExamSum()" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto;flex:none"><span class="ed-lt">${letterOf(oi)}</span><input data-opt="${oi}" value="${esc(opv || '')}" placeholder="Đáp án ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="mcDelOpt(${i}, ${oi})" title="Xóa lựa chọn này">✕</button>` : ''}</div>`).join('')}${opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="mcAddOpt(${i})">+ Thêm đáp án</button>` : ''}<p class="mut" style="margin-top:4px">Mỗi câu trắc nghiệm có từ 2 đến 6 đáp án — tích nút tròn ở đáp án đúng.</p></div>`;
 }
 function mcAddOpt(i) { const box = $$('#ee-qs .qedit')[i]; const n = box ? $$('[data-opt]', box).length : 0; collectExam(); const q = S.editExam.questions[i]; if (!q) return; q.options = q.options || []; while (q.options.length < n) q.options.push(''); if (q.options.length >= 6) { renderView(); return; } q.options.push(''); renderView(); }
 function mcDelOpt(i, oi) {
@@ -2951,7 +3043,7 @@ function mcDelOpt(i, oi) {
 }
 function rdOptRows(i, sb, j) {
   const opts = (sb.options && sb.options.length) ? sb.options : ['', '', '', ''];
-  return opts.map((opv, oi) => `<div class="row" style="margin-bottom:6px"><input type="radio" name="rd-correct-${i}-${j}" value="${oi}" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-rs-opt="${oi}" value="${esc(opv || '')}" placeholder="Lựa chọn ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="rdDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('') + (opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="rdAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : '');
+  return opts.map((opv, oi) => `<div class="ed1row"><input type="radio" name="rd-correct-${i}-${j}" value="${oi}" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto;flex:none"><span class="ed-lt">${letterOf(oi)}</span><input data-rs-opt="${oi}" value="${esc(opv || '')}" placeholder="Lựa chọn ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="rdDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('') + (opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="rdAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : '');
 }
 function rdAddOpt(i, j) { const box = $$('#ee-qs .qedit')[i]; const row = box ? $$('[data-rs]', box)[j] : null; const n = row ? $$('[data-rs-opt]', row).length : 0; collectExam(); const q = S.editExam.questions[i]; const sb = q && q.subs ? q.subs[j] : null; if (!sb) return; sb.options = sb.options || []; while (sb.options.length < n) sb.options.push(''); if (sb.options.length >= 6) { renderView(); return; } sb.options.push(''); renderView(); }
 function rdDelOpt(i, j, oi) {
@@ -2968,7 +3060,7 @@ function rdDelOpt(i, j, oi) {
 }
 function lnOptRows(i, sb, j) {
   const opts = (sb.options && sb.options.length) ? sb.options : ['', '', '', ''];
-  return opts.map((opv, oi) => `<div class="row" style="margin-bottom:6px"><input type="radio" name="ln-correct-${i}-${j}" value="${oi}" onchange="updateExamSum()" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto"><span class="ed-lt">${letterOf(oi)}</span><input data-ls-opt="${oi}" value="${esc(opv || '')}" placeholder="Lựa chọn ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="lnDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('') + (opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="lnAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : '');
+  return opts.map((opv, oi) => `<div class="ed1row"><input type="radio" name="ln-correct-${i}-${j}" value="${oi}" onchange="updateExamSum()" ${String(sb.answer) === String(oi) ? 'checked' : ''} style="width:auto;flex:none"><span class="ed-lt">${letterOf(oi)}</span><input data-ls-opt="${oi}" value="${esc(opv || '')}" placeholder="Lựa chọn ${oi + 1}">${opts.length > 2 ? `<button type="button" class="btn small ghost" onclick="lnDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('') + (opts.length < 6 ? `<button type="button" class="btn small ghost" onclick="lnAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : '');
 }
 function lnAddOpt(i, j) { const box = $$('#ee-qs .qedit')[i]; const row = box ? $$('[data-ls]', box)[j] : null; const n = row ? $$('[data-ls-opt]', row).length : 0; collectExam(); const q = S.editExam.questions[i]; const sb = q && q.subs ? q.subs[j] : null; if (!sb) return; sb.options = sb.options || []; while (sb.options.length < n) sb.options.push(''); if (sb.options.length >= 6) { renderView(); return; } sb.options.push(''); renderView(); }
 function lnDelOpt(i, j, oi) {
@@ -3017,7 +3109,7 @@ function pwBlankRows(q, i) {
   const list = pwBlankList(q);
   if (!list.length) return '<p class="mut">Chưa có chỗ trống nào — gõ ___ trong đoạn văn rồi bấm ra ngoài ô để cập nhật.</p>';
   return list.map((b, j) => { const prev = pwPrevText(b); return `<div data-pwb="${j}" style="border:1px dashed var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px">
-    <div class="ed1row" style="margin-bottom:7px"><span class="qnum">Chỗ trống ${j + 1}</span><span class="ans-prev" data-pwb-prev style="flex:1" title="${esc(prev)}">${esc(prev)}</span><span class="mut" style="flex:none">Điểm:</span><input data-pwb-points type="number" min="0" step="0.5" value="${b.points}" style="width:70px;flex:none" oninput="updateExamSum()"></div>
+    <div class="ed1row" style="margin-bottom:7px"><span class="qnum">${j + 1}</span><span class="ans-prev" data-pwb-prev style="flex:1" title="${esc(prev)}">${esc(prev)}</span><span class="mut" style="flex:none">Điểm:</span><input data-pwb-points type="number" min="0" step="0.5" value="${b.points}" style="width:70px;flex:none" oninput="updateExamSum()"></div>
     ${b.options.map((opv, oi) => `<div class="ed1row" style="margin-bottom:5px"><input type="radio" name="pw-correct-${i}-${j}" value="${oi}" onchange="pwRadioChanged(this)" ${String(b.answer) === String(oi) ? 'checked' : ''} style="width:auto;flex:none"><span class="ed-lt">${letterOf(oi)}</span><input data-pwb-opt value="${esc(opv || '')}" placeholder="Lựa chọn ${letterOf(oi)}" oninput="pwOptInput(this)">${b.options.length > 2 ? `<button type="button" class="btn small ghost" onclick="pwDelOpt(${i}, ${j}, ${oi})">✕</button>` : ''}</div>`).join('')}
     ${b.options.length < 6 ? `<button type="button" class="btn small ghost" onclick="pwAddOpt(${i}, ${j})">+ Thêm lựa chọn</button>` : ''}
   </div>`; }).join('');
@@ -3156,13 +3248,13 @@ function updateExamSum() {
     if (type === 'match') { $$('[data-mi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'word-fill') { $$('[data-wfi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'passage-word') { $$('[data-pwb-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
-    else if (type === 'passage-fill') { $$('[data-pf-pts]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
+    else if (type === 'passage-fill') { $$('[data-pf-chip]', box).forEach(ch => { pts += Number(ch.dataset.pts) || 0; }); }
     else if (type === 'reading') { $$('[data-rs-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'listening') { $$('[data-ls-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); $$('[data-ls]', box).forEach(row => { const a = row.querySelector('[data-ls-answer]'); if (a) { if (a.value !== 'true' && a.value !== 'false') missing++; } else if (!row.querySelector('input[type="radio"]:checked')) missing++; }); }
     else { const p = $('[data-q="points"]', box); pts += p ? (Number(p.value) || 0) : 0; }
     if (type === 'mc') { if (!$(`input[name="correct-${i}"]:checked`, box)) missing++; }
     else if (type === 'fill' || type === 'pinyin-fill') { const a = $('[data-q="answer"]', box); if (!a || !a.value.split('|').some(s => s.trim())) missing++; }
-    else if (type === 'passage-fill') { const rows = $$('[data-pfrow]', box); if (!rows.length || rows.some(r => { const sl = $('[data-pf-ans]', r); return !sl || sl.value === ''; })) missing++; }
+    else if (type === 'passage-fill') { const chips = $$('[data-pf-chip]', box); if (!chips.length || chips.some(ch => !ch.dataset.ans)) missing++; }
   });
   const total = Math.round(pts * 100) / 100;
   el.textContent = boxes.length + ' câu · Tổng ' + total + ' điểm';
