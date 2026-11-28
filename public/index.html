@@ -498,6 +498,10 @@ table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-
 .sum-pill{display:inline-block;background:var(--gold-soft);color:#8a6d1f;font-weight:800;border-radius:999px;padding:5px 14px;font-size:15px;white-space:nowrap;margin-left:8px;vertical-align:2px}
 .exam-info{margin:2px 0 4px;background:#f7f1e3;border:1px solid var(--gold);border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.6}
 .exam-desc{font-size:14.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.save-fab{position:fixed;right:20px;bottom:calc(75px + env(safe-area-inset-bottom,0px));z-index:46;border:none;border-radius:999px;padding:11px 22px;font-size:16.5px;line-height:1.25;font-family:inherit;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(158,43,37,.28),inset 0 1px 0 rgba(255,255,255,.22);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility .25s;pointer-events:none}
+.save-fab.show{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+.save-fab:active{transform:scale(.97)}
+.ee-card{margin-bottom:56px}
 label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
 .hidden{display:none!important}
 .back-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;background:#fffdf7;color:var(--red-d);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:var(--shadow-lg);cursor:pointer;font-family:inherit;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility .25s;pointer-events:none}
@@ -585,6 +589,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .listen-player{top:66px}
   .back-fab{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));padding:9px 16px;font-size:14.5px}
+  .save-fab{right:12px;bottom:calc(137px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
+  .ee-card{margin-bottom:100px}
 }
 @media(max-width:430px){
   nav.tabs{padding-left:5px;padding-right:5px;gap:1px}
@@ -737,6 +743,7 @@ body{overflow-wrap:break-word}
 <body>
 <div id="root"></div>
 <button type="button" id="back-fab" class="back-fab" style="display:none" onclick="backFabGo()">‹ Quay lại</button>
+<button type="button" id="save-fab" class="save-fab" style="display:none" onclick="saveExam()">Lưu đề</button>
 <div class="ui-modal" id="ui-modal">
   <div class="ui-card" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
     <h3 id="ui-modal-title"></h3>
@@ -1356,6 +1363,14 @@ const TAB_ICONS = {
 // phan tu la mot nut tinh duy nhat ngoai #root nen polling ve lai khong nhan doi.
 function setBackFab(label, act) { S.backFab = { label, act }; syncBackFab(); }
 function hideBackFab() { if (S.backFab) S.backFab = null; syncBackFab(); }
+function syncSaveFab() {
+  const b = document.getElementById('save-fab'); if (!b) return;
+  if (!S.saveFab) { b.style.display = 'none'; b.classList.remove('show'); return; }
+  b.style.display = '';
+  requestAnimationFrame(() => { if (S.saveFab) b.classList.add('show'); });
+}
+function setSaveFab() { S.saveFab = true; syncSaveFab(); }
+function hideSaveFab() { if (S.saveFab) S.saveFab = false; syncSaveFab(); }
 let backFabIO = null, backFabScrollFn = null, backFabSeq = 0;
 function backFabUnwatch() {
   if (backFabIO) { backFabIO.disconnect(); backFabIO = null; }
@@ -1453,6 +1468,7 @@ function goTab(k) {
 async function renderView() {
   const v = $('#view'); if (!v) return;
   hideBackFab();
+  hideSaveFab();
   // Co cap nhat dang bi hoan (luc dang lam bai/soan/doc chi tiet) va gio da ve trang thai
   // binh thuong -> ap dung ngay tai day (tai du lieu + ve lai), khong reload trang.
   if (S.syncPending && !syncHardBlocked()) { S.syncPending = false; syncApply(); return; }
@@ -2763,6 +2779,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.qdd')) qddClos
 document.addEventListener('keydown', e => { if (e.key === 'Escape') qddCloseAll(); });
 function viewExamEditor(v) {
   setBackFab('‹ Quay lại', () => closeExamEditor());
+  setSaveFab();
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
     <div class="row"><span class="qnum">Câu ${i + 1}</span><select data-q="type" class="qtype-native" onchange="chgQType(${i}, this.value)" aria-hidden="true" tabindex="-1">${qTypeOptionsHTML(q.type)}</select>
@@ -2866,7 +2883,7 @@ function viewExamEditor(v) {
     ${q.type === 'essay' ? '<p class="mut" style="margin-top:8px">Câu tự luận: bạn chấm tay trong mục Kết quả.</p>' : ''}
   </div>`;
   v.innerHTML = `<button class="btn small ghost" onclick="closeExamEditor()">‹ Quay lại</button>
-  <div class="card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
+  <div class="card ee-card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
     <label class="lb">Tên đề</label><input id="ee-title" value="${esc(e.title)}">
     <div class="row"><span style="flex:1"><label class="lb">Thời gian (phút)</label><input id="ee-min" type="number" min="1" value="${e.minutes}"></span>
     <span style="flex:1"><label class="lb">Thuộc cấp độ</label><select id="ee-level" onchange="updateExamSum()"><option value="">—</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === e.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></span></div>
@@ -2878,6 +2895,8 @@ function viewExamEditor(v) {
       <button class="btn small ghost" onclick="addQ()">+ Thêm câu</button>
       <button class="btn small ghost" type="button" onclick="document.getElementById('ee-import-file').click()">📥 Nhập từ file</button>
       <input type="file" id="ee-import-file" accept=".docx,.txt,.pdf" style="display:none" onchange="importExamFile(this)">
+      <button class="btn small ghost" type="button" onclick="document.getElementById('ee-key-file').click()">🔑 Tải file đáp án</button>
+      <input type="file" id="ee-key-file" accept=".docx,.txt,.pdf" style="display:none" onchange="applyAnswerKeyFile(this)">
     </div>
     <div style="margin-top:12px;background:#fffdf4;border:1.5px dashed var(--gold);border-radius:14px;padding:12px 14px">
       <b>Nhập đề từ file có sẵn (.docx / .txt / .pdf)</b>
@@ -2898,8 +2917,8 @@ Câu 3: Điền pinyin của “你好”: ___
 Câu 4: [Tự luận] Viết 2–3 câu tự giới thiệu bản thân.</pre>
       <p class="mut" style="margin-top:8px">Quy ước viết file: mỗi câu bắt đầu bằng "Câu 1:", "Câu 2:"… (hoặc "1.", "2."…); các lựa chọn ghi "A." "B." "C." "D." (mỗi lựa chọn một dòng hoặc viết chung một dòng đều được); đáp án ghi ở dòng riêng "Đáp án: …"; câu điền từ để chỗ trống ___ trong câu; câu tự luận ghi thêm [Tự luận] ở đầu câu; muốn đổi điểm thì ghi "(2 điểm)" trong câu hỏi, không ghi thì mặc định 1 điểm.</p>
       <p style="margin-top:6px">📄 Tải file mẫu về sửa theo: <a href="/mau-de-thi.docx" download><b>mau-de-thi.docx</b></a> · <a href="/mau-de-thi.txt" download><b>mau-de-thi.txt</b></a></p>
+      <p class="mut" style="margin-top:6px">🔑 <b>File đáp án riêng:</b> nếu file nội dung không in đáp án, bạn soạn một file đáp án riêng ghi theo số câu — kiểu "1. A", "2-B" hoặc theo dãy "76-80: E D C B A" — rồi bấm nút "🔑 Tải file đáp án" ở trên: trang tự thiết lập đáp án đúng theo số câu cho các câu đã nhập trong đề đang soạn, bạn kiểm tra lại rồi bấm "Lưu đề".</p>
     </div>
-    <div style="margin-top:16px"><button class="btn" onclick="saveExam()">Lưu đề</button></div>
   </div>`;
   updateExamSum();
 }
@@ -2910,6 +2929,7 @@ function collectExam() {
     const old = e.questions[i] || {};
     const type = $('[data-q="type"]', box).value;
     const q = { id: old.id || ('q' + Math.random().toString(36).slice(2, 9)), type, text: $('[data-q="text"]', box).value, points: Number($('[data-q="points"]', box).value) || 0, options: [], answer: '', words: old.words || [], sentences: old.sentences || [], images: old.images || [], audioStored: old.audioStored || '', audioText: '', givenWords: '', pool: old.pool || [], items: old.items || [], passage: old.passage || '', pinyin: old.pinyin || '', fileStored: old.fileStored || '', fileName: old.fileName || '', fileKind: old.fileKind || '', subs: old.subs || [] };
+    if (old.sourceNo !== undefined && old.sourceNo !== null) q.sourceNo = old.sourceNo;
     const gv = sel => { const el = $(sel, box); return el ? el.value : ''; };
     if (type === 'mc') { q.options = $$('[data-opt]', box).map(inp => inp.value); while (q.options.length > 2 && !q.options[q.options.length - 1].trim()) q.options.pop(); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : ''; if (q.answer !== '' && Number(q.answer) >= q.options.length) q.answer = ''; }
     if (type === 'tf') q.answer = gv('[data-q="answer"]') || 'true';
@@ -2928,12 +2948,12 @@ function collectExam() {
     }
     if (type === 'match') {
       q.pool = gv('[data-q="pool"]').split(/\n+/).map(s => s.trim()).filter(Boolean);
-      q.items = $$('[data-mi]', box).map(row => ({ text: $('[data-mi-text]', row).value, answer: Number($('[data-mi-answer]', row).value) || 0, points: Number($('[data-mi-points]', row).value) || 0 }));
+      q.items = $$('[data-mi]', box).map((row, j) => { const nit = { text: $('[data-mi-text]', row).value, answer: Number($('[data-mi-answer]', row).value) || 0, points: Number($('[data-mi-points]', row).value) || 0 }; const oit = (old.items || [])[j]; if (oit && oit.sourceNo !== undefined) nit.sourceNo = oit.sourceNo; return nit; });
       q.points = q.items.reduce((s, it) => s + (Number(it.points) || 0), 0);
     }
     if (type === 'word-fill') {
       q.bank = gv('[data-q="bank"]').split(/\n+/).map(s => s.trim()).filter(Boolean);
-      q.items = $$('[data-wfi]', box).map(row => ({ text: $('[data-wfi-text]', row).value, answer: Number($('[data-wfi-answer]', row).value) || 0, points: Number($('[data-wfi-points]', row).value) || 0 }));
+      q.items = $$('[data-wfi]', box).map((row, j) => { const nit = { text: $('[data-wfi-text]', row).value, answer: Number($('[data-wfi-answer]', row).value) || 0, points: Number($('[data-wfi-points]', row).value) || 0 }; const oit = (old.items || [])[j]; if (oit && oit.sourceNo !== undefined) nit.sourceNo = oit.sourceNo; return nit; });
       q.points = q.items.reduce((s, it) => s + (Number(it.points) || 0), 0);
     }
     if (type === 'passage-word') {
@@ -2941,38 +2961,42 @@ function collectExam() {
         const opts = $$('[data-pwb-opt]', row).map(inp => inp.value);
         while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
         const c = $(`input[name="pw-correct-${i}-${j}"]:checked`, row);
-        return { options: opts, answer: c ? c.value : '0', points: Number($('[data-pwb-points]', row).value) || 0 };
+        const nb = { options: opts, answer: c ? c.value : '0', points: Number($('[data-pwb-points]', row).value) || 0 };
+        const ob = (old.blanks || [])[j]; if (ob && ob.sourceNo !== undefined) nb.sourceNo = ob.sourceNo;
+        return nb;
       });
       q.points = q.blanks.reduce((s, b) => s + (Number(b.points) || 0), 0);
     }
     if (type === 'make-sentence') { const h = $('[data-ms-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); }
     if (type === 'passage-fill') {
       q.options = $$('[data-pfopt]', box).map(inp => inp.value);
-      q.blanks = pfHarvestChips(box);
+      q.blanks = pfHarvestChips(box).map((hb, j) => { const ob = (old.blanks || [])[j]; if (ob && ob.sourceNo !== undefined) hb.sourceNo = ob.sourceNo; return hb; });
       q.points = q.blanks.reduce((s, b) => s + (Number(b.points) || 0), 0);
     }
     if (type === 'reading') {
       q.passage = gv('[data-q="passage"]');
-      q.subs = $$('[data-rs]', box).map(row => {
+      q.subs = $$('[data-rs]', box).map((row, j) => {
         const st = $('[data-rs-type]', row).value;
         const sb = { type: st, text: $('[data-rs-text]', row).value, options: [], answer: '', points: Number($('[data-rs-points]', row).value) || 0 };
         if (st === 'mc') { sb.options = $$('[data-rs-opt]', row).map(inp => inp.value); const c = $('input[type="radio"]:checked', row); sb.answer = c ? c.value : '0'; }
         else { const a = $('[data-rs-answer]', row); sb.answer = a ? a.value : (st === 'tf' ? 'true' : ''); }
+        const osb = (old.subs || [])[j]; if (osb && osb.sourceNo !== undefined) sb.sourceNo = osb.sourceNo;
         return sb;
       });
       q.points = q.subs.reduce((s, sb) => s + (Number(sb.points) || 0), 0);
     }
     if (type === 'listening') {
       q.audioText = gv('[data-q="audiotext"]').trim();
-      q.subs = $$('[data-ls]', box).map(row => {
+      q.subs = $$('[data-ls]', box).map((row, j) => {
         const stEl = $('[data-ls-type]', row);
         const st = stEl ? stEl.value : 'mc';
-        if (st === 'tf') { const a = $('[data-ls-answer]', row); return { type: 'tf', text: $('[data-ls-text]', row).value, options: [], answer: a ? a.value : 'true', points: Number($('[data-ls-points]', row).value) || 0 }; }
+        if (st === 'tf') { const a = $('[data-ls-answer]', row); const tb = { type: 'tf', text: $('[data-ls-text]', row).value, options: [], answer: a ? a.value : 'true', points: Number($('[data-ls-points]', row).value) || 0 }; const osb2 = (old.subs || [])[j]; if (osb2 && osb2.sourceNo !== undefined) tb.sourceNo = osb2.sourceNo; return tb; }
         const sb = { type: 'mc', text: $('[data-ls-text]', row).value, options: $$('[data-ls-opt]', row).map(inp => inp.value), answer: '0', points: Number($('[data-ls-points]', row).value) || 0 };
         while (sb.options.length > 2 && !sb.options[sb.options.length - 1].trim()) sb.options.pop();
         const c = $('input[type="radio"]:checked', row);
         sb.answer = c ? c.value : '0';
         if (Number(sb.answer) >= sb.options.length) sb.answer = '0';
+        const osb = (old.subs || [])[j]; if (osb && osb.sourceNo !== undefined) sb.sourceNo = osb.sourceNo;
         return sb;
       });
       q.points = q.subs.reduce((s, sb) => s + (Number(sb.points) || 0), 0);
@@ -3311,6 +3335,89 @@ async function importExamFile(inp) {
   else S.editExam.questions = S.editExam.questions.concat(qs);
   renderView();
   await uiImportResult('Đã nhập xong', 'Đã điền ' + qs.length + ' câu từ file vào trình soạn. Bạn xem lại, sửa nếu cần rồi bấm "Lưu đề" nhé.', data);
+}
+
+/* ---------- file dap an rieng ----------
+   Giao vien tai mot file khoa dap an rieng len; trang doi chieu theo SO IN GOC
+   (sourceNo ma bo nhap da ghi lai cho tung cau / cau con / cho trong / muc khi
+   nhan dang file noi dung) va tu thiet lap dap an dung vao de dang mo trong
+   trinh soan. Don vi khong co sourceNo (cau soan tay) thi du phong ap theo
+   THU TU XUAT HIEN khi so khoa con lai khop dung so don vi con lai, va bao lai
+   trong ket qua. Ap xong chua Luu de — giao vien xem lai roi bam "Luu de". */
+function collectKeyUnits() {
+  const units = [];
+  const L = (no, nOpts, set) => units.push({ no: (no === undefined || no === null) ? null : no, kind: 'letter', nOpts: nOpts || 0, set });
+  const T = (no, set) => units.push({ no: (no === undefined || no === null) ? null : no, kind: 'tf', set });
+  for (const q of (S.editExam.questions || [])) {
+    if (q.type === 'mc') L(q.sourceNo, (q.options || []).length, li => { q.answer = String(li); });
+    else if (q.type === 'tf') T(q.sourceNo, v => { q.answer = v ? 'true' : 'false'; });
+    else if (q.type === 'reading' || q.type === 'listening') for (const sb of (q.subs || [])) {
+      if (sb.type === 'mc') L(sb.sourceNo, (sb.options || []).length, li => { sb.answer = String(li); });
+      else if (sb.type === 'tf') T(sb.sourceNo, v => { sb.answer = v ? 'true' : 'false'; });
+    }
+    else if (q.type === 'passage-fill') for (const b of (q.blanks || [])) L(b.sourceNo, (q.options || []).length, li => { b.answer = li; });
+    else if (q.type === 'passage-word') for (const b of (q.blanks || [])) L(b.sourceNo, (b.options || []).length, li => { b.answer = String(li); });
+    else if (q.type === 'word-fill') for (const it of (q.items || [])) L(it.sourceNo, (q.bank || q.pool || []).length, li => { it.answer = li; });
+    else if (q.type === 'match') for (const it of (q.items || [])) L(it.sourceNo, (q.pool || []).length, li => { it.answer = li; });
+  }
+  return units;
+}
+function applyKeyEntries(entries) {
+  const units = collectKeyUnits();
+  const byNo = new Map(entries.map(e => [e.no, e]));
+  const attempted = new Set();
+  const failed = [];
+  let applied = 0, byOrderApplied = 0;
+  const tryApply = (u, e) => {
+    if (e.letter !== undefined) {
+      if (u.kind !== 'letter') { failed.push({ no: e.no, reason: 'khóa là chữ cái nhưng câu tương ứng là câu Đúng/Sai' }); return false; }
+      if (e.letter >= u.nOpts) { failed.push({ no: e.no, reason: 'đáp án ' + letterOf(e.letter) + ' vượt quá số lựa chọn của câu (' + u.nOpts + ' lựa chọn)' }); return false; }
+      u.set(e.letter); return true;
+    }
+    if (u.kind !== 'tf') { failed.push({ no: e.no, reason: 'khóa là Đúng/Sai nhưng câu tương ứng không phải câu Đúng/Sai' }); return false; }
+    u.set(e.tf); return true;
+  };
+  for (const u of units) {
+    if (u.no === null || !byNo.has(u.no) || attempted.has(u.no)) continue;
+    attempted.add(u.no);
+    if (tryApply(u, byNo.get(u.no))) { applied++; u.done = true; }
+  }
+  const restUnits = units.filter(u => !u.done && u.no === null);
+  const restKeys = entries.filter(e => !attempted.has(e.no)).sort((a, b) => a.no - b.no);
+  if (restUnits.length && restKeys.length && restUnits.length === restKeys.length) {
+    restUnits.forEach((u, i) => { attempted.add(restKeys[i].no); if (tryApply(u, restKeys[i])) { applied++; byOrderApplied++; u.done = true; } });
+  }
+  const unmatched = entries.filter(e => !attempted.has(e.no)).map(e => e.no);
+  return { applied, byOrder: byOrderApplied > 0, failed, unmatched, unitCount: units.length };
+}
+async function applyAnswerKeyFile(inp) {
+  const file = inp.files && inp.files[0];
+  inp.value = '';
+  if (!file) return;
+  collectExam();
+  if (!(S.editExam.questions || []).length) { await uiAlert('Đề đang soạn chưa có câu hỏi nào — hãy nhập file nội dung (hoặc thêm câu) trước, rồi mới tải file đáp án.'); return; }
+  const fd = new FormData(); fd.append('file', file);
+  let data = null, ok = false;
+  try {
+    const r = await fetch('/api/exams/answer-key', { method: 'POST', body: fd, credentials: 'same-origin' });
+    data = await r.json().catch(() => null);
+    ok = r.ok;
+  } catch (e) { /* loi mang */ }
+  if (!ok || !data) { await uiAlert((data && data.error) || 'Không đọc được file đáp án. Bạn thử lại nhé.'); return; }
+  const entries = data.entries || [];
+  if (!entries.length) {
+    await uiAlert('Không tìm thấy đáp án nào trong file. File đáp án nên ghi kiểu "1. A", "2-B" hoặc theo dãy "76-80: E D C B A".' + ((data.unknown || []).length ? '\n\nDòng không hiểu được: ' + data.unknown.slice(0, 5).join(' | ') : ''));
+    return;
+  }
+  const res = applyKeyEntries(entries);
+  renderView();
+  let msg = 'Đã áp dụng ' + res.applied + ' đáp án vào đề đang soạn. Bạn kiểm tra lại rồi bấm "Lưu đề" để ghi xuống nhé.';
+  if (res.byOrder) msg += '\n(Một phần đáp án được áp theo thứ tự xuất hiện vì các câu đó chưa có số in gốc.)';
+  const bad = res.failed.map(f => 'Câu ' + f.no + ': ' + f.reason);
+  if (res.unmatched.length) bad.push('Không có câu tương ứng trong đề: số ' + res.unmatched.join(', '));
+  if (bad.length) msg += '\n\nChưa áp dụng được:\n' + bad.join('\n');
+  if ((data.unknown || []).length) msg += '\n\nDòng trong file đáp án không hiểu được: ' + data.unknown.slice(0, 5).join(' | ') + (data.unknown.length > 5 ? '…' : '');
+  await uiAlert(msg);
 }
 
 /* ---------- tai lieu tham khao ---------- */
