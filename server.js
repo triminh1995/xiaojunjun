@@ -1678,7 +1678,16 @@ async function api(req, res, url) {
   if (p === '/api/results' && method === 'GET') {
     if (!needTeacher(req, res)) return;
     sweepTimeouts();
-    return sendJSON(res, 200, db.attempts.filter(a => !a.preview).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
+    // Ten hien thi trong bang Ket qua / man Thanh tich luon la ten HIEN TAI cua
+    // tai khoan hoc vien (tra theo email trong db.users), khong phai ten chup
+    // tren bai lam luc bat dau lam — hoc vien doi ten la bang cap nhat theo.
+    // Tai khoan da bi xoa khoi he thong thi giu nguyen ten da luu tren bai lam.
+    return sendJSON(res, 200, db.attempts.filter(a => !a.preview).sort((a, b) => b.startedAt - a.startedAt).map(at => {
+      const pub = publicAttempt(at);
+      const usr = db.users[at.email];
+      if (usr) pub.name = usr.displayName || usr.name || pub.name;
+      return pub;
+    }));
   }
   // ----- thong bao cho giao vien (hoc vien goi bi 403) -----
   if (p === '/api/notifications' && method === 'GET') {

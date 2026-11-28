@@ -36,11 +36,19 @@ header.app h1.brand-name{font-size:24px;line-height:1.3;padding:2px 0}
 @media (min-width:1025px) and (max-width:1400px){header.app h1.brand-name{font-size:21px}}
 @media (min-width:1025px) and (max-width:1150px){header.app h1.brand-name{font-size:20px}}
 @media (max-width:640px){header.app h1.brand-name{font-size:20px}}
-header.app .who .who-name{cursor:pointer}
-header.app .who .who-name:hover{text-decoration:underline;text-decoration-color:rgba(158,43,37,.45);text-underline-offset:3px}
+header.app .who .who-name{cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--ink)}
+header.app .who .who-name .who-name-tx{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.app .who .who-caret{font-size:10px;color:var(--mut);line-height:1}
 header.app .who .who-name:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+header.app .who .who-menu-wrap{position:relative;display:inline-flex;align-items:center}
+header.app .who .who-menu-wrap{min-width:0}
+header.app .who .who-name{min-width:0}
+@media (max-width:480px){header.app{padding-left:10px;padding-right:10px;gap:8px}header.app .who{gap:6px}header.app .who .who-name .who-name-tx{max-width:96px}header.app h1.brand-name{font-size:18px}}
+header.app .who .who-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:190px;background:#fffdf7;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;z-index:60;display:flex;flex-direction:column;gap:2px}
+header.app .who .who-menu[hidden]{display:none}
+header.app .who .who-menu button,header.app .who .who-menu a{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);padding:10px 12px;border-radius:9px;cursor:pointer;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+header.app .who .who-menu button:hover,header.app .who .who-menu a:hover{background:var(--red-soft);color:var(--red-d)}
 header.app .who{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mut);min-width:0}
-header.app .who>span:first-of-type{font-weight:700;color:var(--ink);max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.app .who img{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold-soft)}
 header.app .who a{color:var(--mut);text-decoration:none;font-weight:600;white-space:nowrap}
 header.app .who a:hover{color:var(--red)}
@@ -214,6 +222,17 @@ table.tb.res-tb td.res-acts{white-space:nowrap}
   table.tb.res-tb tbody tr.res-row{transition:background .15s ease}
   table.tb.res-tb tbody tr.res-row:hover{background:#fffaf1}
 }
+/* Dai tablet (641-920px): bang desktop qua rong (~900px) gay tran ngang o 768/820 —
+   nen bot dem cot, nut hanh dong va pill trang thai cho vua khung, giu nguyen mot hang nut. */
+@media(min-width:641px) and (max-width:920px){
+  table.tb.res-tb th{padding:12px 7px;font-size:14px;letter-spacing:.4px}
+  table.tb.res-tb td{padding:12px 7px}
+  table.tb.res-tb td.res-time{font-size:13.5px}
+  table.tb.res-tb td.res-time .mut{font-size:12.5px}
+  table.tb.res-tb td.res-acts .btn.small{padding:6px 9px;font-size:13.5px}
+  table.tb.res-tb td.res-status .pill{font-size:12px;padding:2px 7px}
+  .new-badge{font-size:11.5px;padding:3px 8px 3px 7px;margin-left:6px}
+}
 /* ----- Lich su lam bai cua mot hoc vien (trang Ket qua giao vien) ----- */
 .res-stu{cursor:pointer}
 .res-stu:hover{color:var(--red-d);text-decoration:underline}
@@ -382,6 +401,15 @@ input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
 .rv-key{color:#1e7a34;font-weight:800}
 .rv-given-bad{color:#c0392b;font-weight:700}
 .score-total{font-size:29px}
+.score-comment{margin:10px auto 2px;max-width:560px;text-align:center;font-weight:800;font-size:17px;line-height:1.45;padding:11px 16px;border-radius:14px;animation:scPop .35s ease-out}
+.score-comment.sc-great{background:#fff3d6;border:1.5px solid var(--gold);color:#8a5a00}
+.score-comment.sc-good{background:var(--red-soft);border:1.5px solid #f0c9c4;color:var(--red-d)}
+.score-comment.sc-soft{background:#f7f3ec;border:1px solid var(--line);color:var(--mut);font-weight:600}
+@keyframes scPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.score-comment{animation:none}}
+.myres-cmt{display:block;font-size:14.5px;font-weight:700;color:var(--red-d);margin-top:2px}
+.myres-cmt.sc-great{color:#8a5a00}
+.myres-cmt.sc-soft{color:var(--mut);font-weight:600}
 .hand-chip{display:inline-block;background:var(--gold);color:#5c430a;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:7px;vertical-align:2px;white-space:nowrap}
 .hero-level-sel{width:auto;max-width:100%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;font-size:14.5px;font-weight:700;cursor:pointer}
 .hero-level-sel:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
@@ -936,7 +964,7 @@ async function saveMyName() {
     S.tab = 'hoc';
     await loadData();
     renderApp();
-    toast('Chào ' + u.displayName + '!');
+    // Khong hien toast chao nua: nhap ten xong vao thang lop hoc lang le.
   } catch (e) { gateNameErr(e.message); }
 }
 /* Hoc vien cu da co ten nhung chua co cap: chi chon cap, khong phai nhap lai ten. */
@@ -996,6 +1024,19 @@ async function renameMyName() {
     } catch (e) { err = e.message || 'Chưa đổi được tên — thử lại nhé.'; }
   }
 }
+/* Dropdown tai khoan o header: an vao TEN thi xo menu (hoc vien co "Doi ten" +
+   "Chuyen tai khoan"; giao vien chi "Chuyen tai khoan" vi nut Thoat da bo).
+   Dong khi bam ra ngoai, bam Esc hoac chon mot muc (muc Doi ten tu dong menu
+   truoc khi mo hop doi ten; muc Chuyen tai khoan la lien ket dang xuat). */
+function toggleWhoMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = $('#who-menu'); if (!m) return;
+  m.hidden = !m.hidden;
+}
+function closeWhoMenu() { const m = $('#who-menu'); if (m) m.hidden = true; }
+function whoMenuRename() { closeWhoMenu(); renameMyName(); }
+document.addEventListener('click', e => { if (!(e.target && e.target.closest && e.target.closest('.who-menu-wrap'))) closeWhoMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWhoMenu(); });
 /* Hoc vien tu doi cap do NGAY TREN BANNER: o chon pill canh nhan cap hien tai,
    doi gia tri la ap dung ngay qua POST /api/me/level (khong can nut Luu rieng).
    Dang xem thu: endpoint doi cap xem thu theo phien dang nhap. */
@@ -1334,7 +1375,7 @@ function renderApp() {
   $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1 class="brand-name">Hán Ngữ Jun Jun</h1>
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}${t ? `<span>${esc(myLabel())}</span>` : `<span class="who-name" role="button" tabindex="0" title="Ấn để đổi tên hiển thị" onclick="renameMyName()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();renameMyName();}">${esc(myLabel())}</span>`}${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}<a href="/auth/logout" class="mut">Thoát</a></div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<a href="/auth/logout">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
   </header>
   <main id="view"></main>`;
   if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
@@ -1389,7 +1430,7 @@ function viewLessons(v) {
   if (S.openLesson) return viewLessonDetail(v, S.openLesson);
   const isT = S.me && S.me.role === 'teacher';
   const lvlT = !isT ? myLevelTitle() : '';
-  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in">${isT ? '<div class="hero-sub">Chào mừng bạn đến với lớp học</div>' : ''}<h2>Xin chào, ${esc(myLabel())} 👋</h2>${isT ? '<p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p>' : ''}<div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${lvlT ? `<span class="hero-pill"><i></i>${esc(lvlT)}</span>` : ''}${!isT ? `<select id="hero-level" class="hero-level-sel" aria-label="Đổi cấp độ" onchange="changeMyLevel(this.value)">${gateLevelOptions(S.me.levelId || '')}</select>` : ''}</div></div></div>`;
+  const banner = `<div class="hero"><div class="hero-deco"><span class="hd1">漢</span><span class="hd2">學</span><span class="hd3">中文</span></div><div class="hero-in">${isT ? '<div class="hero-sub">Chào mừng bạn đến với lớp học</div>' : ''}<h2>Xin chào, ${esc(myLabel())} 👋</h2>${isT ? '<p>Chúc bạn một buổi học thật hiệu quả. Chọn một bài học bên dưới để bắt đầu nhé!</p>' : ''}<div class="hero-pills">${isT ? '<span class="hero-pill"><i></i>Giáo viên</span>' : ''}${!isT ? `<select id="hero-level" class="hero-level-sel" aria-label="Đổi cấp độ" onchange="changeMyLevel(this.value)">${gateLevelOptions(S.me.levelId || '')}</select>` : ''}</div></div></div>`;
   // Hoc vien chua duoc xep cap: chi hien banner + thong bao, khong co bai hoc nao.
   if (!isT && !(S.me && S.me.levelId)) { v.innerHTML = banner + NO_LEVEL_NOTICE; return; }
   v.innerHTML = banner + (S.levels.map(lv => {
@@ -1864,6 +1905,74 @@ function rvReadingHTML(q, r, isListen) {
     else inner = rvFillLines(g, sbr.key, sbr.correct);
     return `<div style="margin:7px 0"><div>${j + 1}. ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${inner}${rvStatusLine(sbr, sb.points)}</div>`; }).join('');
 }
+/* Bac binh luan theo ti le diem cua mot bai lam DA CHAM XONG (khong con cau
+   cho giao vien cham, khong con dang lam, diem toi da > 0). fx = so dot mua
+   giay mau (0 = khong an mung), per = so manh giay moi dot. Bai dang cho
+   cham / dang lam / thieu du lieu -> null (khong binh luan, khong hieu ung). */
+function scoreTierOf(at) {
+  if (!at || at.pendingEssay || at.status === 'running') return null;
+  const max = Number(at.maxScore) || 0; if (!(max > 0)) return null;
+  const r = (Number(at.score) || 0) / max;
+  if (r >= 1) return { r, msg: 'Hoàn hảo! Bạn đạt điểm tuyệt đối!', fx: 3, per: 90, cls: 'sc-great' };
+  if (r >= 0.9) return { r, msg: 'Xuất sắc! Bạn làm bài rất tốt.', fx: 2, per: 75, cls: 'sc-great' };
+  if (r >= 0.8) return { r, msg: 'Rất tốt! Chỉ còn một chút nữa thôi là hoàn hảo.', fx: 2, per: 45, cls: 'sc-good' };
+  if (r >= 0.65) return { r, msg: 'Khá tốt! Ôn lại vài chỗ nữa là vững hẳn.', fx: 1, per: 40, cls: 'sc-good' };
+  if (r >= 0.5) return { r, msg: 'Đạt rồi! Cố gắng thêm chút nữa nhé.', fx: 0, per: 0, cls: 'sc-good' };
+  return { r, msg: 'Đừng nản nhé! Xem lại bài, ôn thêm rồi thử lại — bạn sẽ tiến bộ.', fx: 0, per: 0, cls: 'sc-soft' };
+}
+function scoreCommentHTML(at) { const t = scoreTierOf(at); return t ? `<div class="score-comment ${t.cls}">${t.msg}</div>` : ''; }
+/* Hieu ung mua giay mau (confetti) viet bang canvas thuan, khong thu vien:
+   chay ~2-3 giay roi tu tan, pointer-events none nen khong chan thao tac,
+   bam vao bat ky dau la tat ngay, ton trong prefers-reduced-motion. */
+let _cfx = null;
+function stopConfetti() {
+  if (!_cfx) return;
+  cancelAnimationFrame(_cfx.raf);
+  document.removeEventListener('click', _cfx.onTap, true);
+  if (_cfx.cv && _cfx.cv.parentNode) _cfx.cv.parentNode.removeChild(_cfx.cv);
+  _cfx = null;
+}
+function celebrateScoreFx(tier) {
+  stopConfetti();
+  if (!tier || !tier.fx) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas');
+  cv.id = 'confetti-canvas';
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1500';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+  const COLORS = ['#9e2b25', '#d9a441', '#1e7a34', '#2b6cb0', '#e07b24', '#fff3d6'];
+  let parts = [];
+  const t0 = performance.now();
+  const total = 1600 + tier.fx * 450;
+  let burstDone = 0;
+  function burst(n) {
+    for (let i = 0; i < n; i++) parts.push({
+      x: Math.random() * W, y: -20 - Math.random() * H * 0.25,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      vy: 2.2 + Math.random() * 2.8, vx: -1.2 + Math.random() * 2.4,
+      rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+      c: COLORS[(Math.random() * COLORS.length) | 0]
+    });
+  }
+  burst(tier.per);
+  const onTap = () => stopConfetti();
+  document.addEventListener('click', onTap, true);
+  _cfx = { cv, raf: 0, onTap };
+  (function frame(now) {
+    if (!_cfx || _cfx.cv !== cv) return;
+    const el = now - t0;
+    while (burstDone < tier.fx - 1 && el > (burstDone + 1) * 450) { burstDone++; burst(Math.round(tier.per * 0.8)); }
+    ctx.clearRect(0, 0, W, H);
+    parts.forEach(p => { p.y += p.vy; p.x += p.vx + Math.sin((el / 300) + p.rot) * 0.6; p.rot += p.vr; });
+    parts = parts.filter(p => p.y < H + 30);
+    ctx.globalAlpha = el > total - 500 ? Math.max(0, (total - el) / 500) : 1;
+    for (const p of parts) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (0.4 + 0.6 * Math.abs(Math.sin(p.rot * 2)))); ctx.restore(); }
+    if (el < total) { _cfx.raf = requestAnimationFrame(frame); }
+    else stopConfetti();
+  })(t0);
+}
 function viewReview(v, at) {
   setBackFab('‹ Quay lại', () => { S.reviewAttempt = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
@@ -1873,6 +1982,7 @@ function viewReview(v, at) {
   <div class="card"><p class="mut">Trạng thái: <b>${esc(STATUS_VI[at.status] || at.status)}</b> • Thời gian làm: ${at.finishedAt ? Math.max(0, Math.round((at.finishedAt - at.startedAt) / 1000)) + ' giây' : '—'}</p>
     <div class="score-big score-total">Tổng điểm: ${at.score}/${at.maxScore}</div>
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
+    ${scoreCommentHTML(at)}
     ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
       if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}</div>`;
       if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Điền câu vào đoạn văn</div>${rvPassageHTML(q, r)}</div>`;
@@ -1886,6 +1996,7 @@ function viewReview(v, at) {
       if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}</div>`; }
       return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
   </div>`;
+  const _tierFx = scoreTierOf(at); if (_tierFx && _tierFx.fx > 0) celebrateScoreFx(_tierFx);
 }
 function givenTextOf(q, given) {
   if (given === undefined || given === null || given === '') return '(chưa trả lời)';
@@ -1923,11 +2034,13 @@ function viewMyResults(v) {
     const stCls = a.status === 'submitted' ? 'green' : a.status === 'running' ? '' : 'red';
     const gradePill = a.status === 'running' ? '' : (a.pendingEssay ? '<span class="pill">Chờ giáo viên chấm</span>' : '<span class="pill green">Đã chấm xong</span>');
     const cc = a.status === 'running' ? null : myResCorrect(a);
+    const tier = scoreTierOf(a);
     const when = a.finishedAt ? `🕐 Nộp: ${fmtDateTime(a.finishedAt)}` : (a.startedAt ? `🕐 Bắt đầu: ${fmtDateTime(a.startedAt)}` : '');
     const dur = (a.finishedAt && a.startedAt) ? `<span>⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
     return `<button class="myres-item" onclick="openReview('${a.id}')">
       <span class="myres-head"><span class="myres-title">${esc(exam ? exam.title : '(đề đã xóa)')}</span>${lvPill}</span>
       <span class="myres-line"><span class="pill ${stCls}">${esc(STATUS_VI[a.status] || a.status)}</span>${gradePill}<span class="myres-score">Tổng điểm: <b>${a.status === 'running' ? '—' : a.score + '/' + a.maxScore}</b></span></span>
+      ${tier ? `<span class="myres-cmt ${tier.cls}">${tier.msg}</span>` : ''}
       <span class="myres-sub">${cc ? `<span class="myres-ok">✓ Đúng ${cc.ok}/${cc.tot} câu</span>` : ''}${when ? `<span>${when}</span>` : ''}${dur}<span class="myres-go">Xem lại ›</span></span>
     </button>`;
   }).join('') || '<div class="notice">Bạn chưa làm bài kiểm tra nào.</div>';
@@ -3135,7 +3248,10 @@ function resHistRowHTML(a) {
    cho cham tay), lay tong diem / tong diem toi da cua cac bai do (ra ti le %). */
 async function viewStudentHistory(v, email) {
   setBackFab('‹ Quay lại', () => { S.resHistory = null; renderView(); });
-  if (!S.users || !S.users.length) { try { S.users = await api('/api/users'); } catch (e) {} }
+  // Luon tai lai danh sach nguoi dung: tieu de man Thanh tich lay ten HIEN TAI
+  // cua tai khoan (hoc vien vua doi ten la phai thay ngay, ke ca khi S.users
+  // da nap tu truoc luc doi ten).
+  try { const us = await api('/api/users'); if (Array.isArray(us)) S.users = us; } catch (e) {}
   const list = (S.results || []).filter(a => a.email === email).sort((x, y) => ((y.finishedAt || y.startedAt || 0) - (x.finishedAt || x.startedAt || 0)));
   const usr = (S.users || []).find(x => x.email === email);
   const name = (usr && (usr.displayName || usr.name)) || (list[0] && list[0].name) || email;
