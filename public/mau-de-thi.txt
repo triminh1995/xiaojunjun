@@ -10,6 +10,11 @@ web, bấm "Nhập từ file" — trang sẽ tự nhận dạng và điền sẵ
 - Điền từ: để chỗ trống ___ trong câu, đáp án ở dòng "Đáp án: ..."
   (nhiều đáp án đúng cách nhau bằng dấu |)
 - Tự luận: ghi thêm [Tự luận] ở đầu câu, không cần dòng đáp án
+- Phần nghe: dán lời thoại (transcript) rồi ghi các câu hỏi đánh số ngay dưới
+  mỗi đoạn thoại, web tự gom thành câu Nghe hiểu (lời thoại thành đoạn chữ
+  để trang đọc thành tiếng); file đề nghe chỉ in các lựa chọn A-D cho từng số
+  (câu hỏi nằm trong audio) web cũng tự nhận dạng thành câu Nghe hiểu —
+  bạn thêm file ghi âm/lời thoại và đặt lại đáp án trong trình soạn sau.
 - Điểm: ghi "(2 điểm)" trong câu hỏi; không ghi thì mặc định 1 điểm
 Phần hướng dẫn ở đầu file này sẽ được web tự bỏ qua khi nhập file.
 ------------------------------------------

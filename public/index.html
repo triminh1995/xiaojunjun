@@ -472,6 +472,9 @@ table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-
 .ans-prev{min-width:0;color:var(--mut);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed2{display:block}
 @media(min-width:1025px){.ed2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:4px 18px;align-items:start}.ed2 .stick{position:sticky;top:84px}}
+.rd-passage{min-height:300px}
+.rd-passage.rd-big{min-height:calc(100vh - 170px)}
+@media(min-width:1025px){.ed2-rd{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}.rd-passage{min-height:460px}}
 @media(max-width:640px){.pf-ansrow{flex-wrap:wrap}.pf-ansrow .ans-prev{flex:1 1 100%;order:9}}
 .qtype-native{display:none!important}
 .qdd{position:relative;min-width:0}
@@ -2827,10 +2830,11 @@ function viewExamEditor(v) {
       <p class="mut" style="margin-top:4px">Số chỗ trống tự đếm từ các ký hiệu ___ trong đoạn văn. Ô số đã có đáp án sẽ hiện kèm chữ cái (vd 1·A) và đổi màu đỏ; chưa chọn thì chỉ hiện số. Điểm của cả câu = tổng điểm các số (ô Điểm phía trên tự tính lại khi lưu). Máy tự chấm theo từng chỗ trống.</p>
       </div>
     </div>` : ''}
-    ${q.type === 'reading' ? `<div class="ed2" style="margin-top:8px">
+    ${q.type === 'reading' ? `<div class="ed2 ed2-rd" style="margin-top:8px">
       <div class="ed2-a stick">
       <label class="lb" style="margin-top:0">Đoạn văn đọc hiểu — gõ trực tiếp vào ô dưới, và/hoặc tải file tài liệu đọc lên (dùng một hoặc cả hai)</label>
-      <textarea data-q="passage" placeholder="Dán / gõ đoạn văn tiếng Trung vào đây" style="min-height:110px">${esc(q.passage || '')}</textarea>
+      <textarea class="rd-passage" data-q="passage" placeholder="Dán / gõ đoạn văn tiếng Trung vào đây">${esc(q.passage || '')}</textarea>
+      <div style="margin-top:6px"><button type="button" class="btn small ghost" onclick="rdTogglePassage(this)">⤢ Mở rộng ô đoạn văn</button></div>
       <label class="lb">File tài liệu đọc (PDF, hình ảnh…)</label>
       ${q.fileStored ? `<div class="row"><span style="flex:1">📎 <b>${esc(q.fileName || q.fileStored)}</b></span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" target="_blank" rel="noopener">Xem</a><button type="button" class="btn small ghost" onclick="rdClearFile(${i})">Bỏ file đọc</button></div>` : `<div class="row"><input type="file" accept=".pdf,.txt,image/*,.doc,.docx,.ppt,.pptx" data-media="rdfile" style="flex:1"><button type="button" class="btn small teal" onclick="rdUploadFile(${i}, this)">Tải file đọc lên</button></div>`}
       ${q.rdNote ? `<p class="mut" style="margin-top:6px">${esc(q.rdNote)}</p>` : ''}
@@ -3206,6 +3210,7 @@ async function recognizeReadingFile(file) {
     return await r.json().catch(() => null);
   } catch (e) { return null; }
 }
+function rdTogglePassage(btn) { const box = btn.closest('.ed2-a'); const ta = box && box.querySelector('textarea.rd-passage'); if (!ta) return; const big = ta.classList.toggle('rd-big'); btn.textContent = big ? '⤡ Thu gọn ô đoạn văn' : '⤢ Mở rộng ô đoạn văn'; }
 function rdClearFile(i) { collectExam(); const q = S.editExam.questions[i]; if (q) { q.fileStored = ''; q.fileName = ''; q.fileKind = ''; } renderView(); }
 function lnSubRowHTML(q, i, sb, j) {
   const t = sb.type || 'mc';

@@ -1462,6 +1462,181 @@ const q = { id: uid(), type: 'reading', text: '', points: subs.reduce((s2, b) =>
 return { questions: [q], skipped: keptSkipped, warnings, total: 1 + keptSkipped.length, preambleText: '', tempAnsCount: r.tempAnsCount || 0 };
 }
 
+
+// NHAN DANG PHAN NGHE (listening) cua de HSK — hai dinh dang that:
+// (A) File co LOI THOAI / bai nghe (transcript): tung doan transcript nam
+// ngay truoc nhom cau hoi cua no (hoi thoai co moc ten nguoi noi, hoac doan
+// van ngan), cac cau danh so co noi dung + lua chon. Moi doan thanh MOT cau
+// listening: audioText = transcript (trang doc TTS nhu co che nghe san co),
+// subs = cac cau hoi cua doan do.
+// (B) File chi in LUA CHON — mau de nghe HSK tren giay (file 1.docx cua lop):
+// tieu de phan chua dau hieu nghe ("...voi noi dung da nghe"), cac muc danh
+// so lien tiep, moi muc CHI gom cac lua chon A-D, khong co cau hoi in (cau
+// hoi nam trong audio), khong transcript, thuong khong in khoa dap an. Van
+// ban trich tu de 2 cot bi XAO THU TU (1,7,2,8,...) nen phai SAP XEP lai cac
+// cau con theo so in; dau sau so khong dong nhat ("1." toan chieu va "7."
+// nua chieu) nen nhan ca hai; tieu de ghi khoang (1-15) nhung so muc thuc te
+// co the it hon — tin theo cac muc thuc te. Ket qua la MOT cau listening
+// chua tat ca cac muc lam cau con (noi dung cau con de trong — dang nghe
+// cho phep, cau hoi nam trong am thanh), audioText de trong cho giao vien
+// tu them file ghi am / transcript trong trinh soan.
+// Dieu kien chat de khong nuot nham dang khac: (B) chi nhan khi khoi tieu de
+// truoc muc dau tien co dau hieu nghe VA moi muc deu chi co lua chon VA day
+// so lien tuc; (A) chi nhan khi co tieu de nghe ro rang, HOAC co moc nguoi
+// noi va tach duoc >= 2 nhom transcript. Thieu khoa dap an -> tam A + canh
+// bao gop nhu tien le passage-fill/reading, khong vi thieu khoa ma tu choi.
+function detectListening(text) {
+  const hanCount = s => (String(s || '').match(/[\u4e00-\u9fff]/g) || []).length;
+  const cleanInline = s => String(s || '').replace(/\s+/g, ' ').replace(/\s+([，。；：、！？）】」』％])/g, '$1').replace(/([（【「『])\s+/g, '$1').trim();
+  const HEAD_SIGNAL = /听力|录音原文|听力原文|听力文本|所听|听下面|听录音|听短文|听对话|听后/;
+  const mkListening = (audioText, subs) => ({ id: uid(), type: 'listening', text: '', points: subs.reduce((s2, b) => s2 + b.points, 0), options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: audioText || '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs });
+
+  // ---------- (B) chi co lua chon ----------
+  function tryOptionsOnly() {
+    let work = text;
+    const keyMap = new Map();
+    let keyCut = -1;
+    const RANGE_KEY_RE = /(\d{1,3})\s*[-–—~～]\s*(\d{1,3})\s*[：:]\s*((?:[A-F][\s,，、]*)+)/g;
+    let km;
+    while ((km = RANGE_KEY_RE.exec(text))) {
+      const lo = parseInt(km[1], 10), hi = parseInt(km[2], 10);
+      const letters = km[3].match(/[A-F]/g) || [];
+      if (hi >= lo && letters.length === hi - lo + 1 && hi - lo + 1 >= 3) {
+        for (let n = lo; n <= hi; n++) keyMap.set(n, letters[n - lo].charCodeAt(0) - 65);
+        if (keyCut < 0) keyCut = km.index;
+      }
+    }
+    const ansMark = text.search(/参考答案|正确答案/);
+    if (ansMark >= 0) {
+      const tail = text.slice(ansMark);
+      const ONE_KEY_RE = /(\d{1,3})\s*[.．、:：]\s*([A-F])(?![\u4e00-\u9fffA-Za-z])/g;
+      let om;
+      while ((om = ONE_KEY_RE.exec(tail))) { const n = parseInt(om[1], 10); if (!keyMap.has(n)) keyMap.set(n, om[2].charCodeAt(0) - 65); }
+      if (keyCut < 0 || ansMark < keyCut) keyCut = ansMark;
+    }
+    if (keyCut >= 0) work = text.slice(0, keyCut);
+    const MARK_RE = /(^|[\s\u3000])(\d{1,3})\s*[．.、)）]\s*/g;
+    const cands = [];
+    let mm;
+    while ((mm = MARK_RE.exec(work))) cands.push({ num: parseInt(mm[2], 10), start: mm.index + mm[1].length, end: mm.index + mm[0].length });
+    if (cands.length < 3) return null;
+    const head = work.slice(0, cands[0].start);
+    if (!HEAD_SIGNAL.test(head)) return null;
+    if (head.replace(/\s+/g, '').length > 160) return null;
+    function splitOptsOnly(body) {
+      const re = /(^|\s)([A-F])(?=[\s．.:：、）)])/g;
+      const marks = [];
+      let m2;
+      while ((m2 = re.exec(body))) {
+        const li = m2[2].charCodeAt(0) - 65;
+        if (li === marks.length) {
+          let ts = m2.index + m2[0].length;
+          while (ts < body.length && /[\s．.:：、]/.test(body[ts])) ts++;
+          marks.push({ at: m2.index + m2[1].length, textStart: ts });
+        } else if (li > marks.length) break;
+        if (marks.length >= 6) break;
+      }
+      if (marks.length < 2) return null;
+      if (body.slice(0, marks[0].at).trim()) return null;
+      const opts = marks.map((mk, i2) => cleanInline(body.slice(mk.textStart, i2 + 1 < marks.length ? marks[i2 + 1].at : body.length)));
+      if (opts.some(o => !o || o.length > 120)) return null;
+      return opts;
+    }
+    const items = [];
+    const seen = new Set();
+    for (let i = 0; i < cands.length; i++) {
+      const from = cands[i].end;
+      const to = i + 1 < cands.length ? cands[i + 1].start : work.length;
+      const opts = splitOptsOnly(work.slice(from, to));
+      if (!opts) return null;
+      if (seen.has(cands[i].num)) return null;
+      seen.add(cands[i].num);
+      items.push({ num: cands[i].num, options: opts });
+    }
+    items.sort((a, b) => a.num - b.num);
+    for (let i = 1; i < items.length; i++) if (items[i].num !== items[i - 1].num + 1) return null;
+    let temp = 0;
+    const subs = items.map(it => {
+      const ki = keyMap.get(it.num);
+      if (ki !== undefined && ki < it.options.length) return { type: 'mc', text: '', options: it.options, answer: String(ki), points: 1 };
+      temp++;
+      return { type: 'mc', text: '', options: it.options, answer: '0', points: 1 };
+    });
+    const warnings = ['Câu Nghe hiểu từ file chưa có file âm thanh/transcript — hãy tải file ghi âm hoặc gõ lời thoại vào ô "đoạn chữ để trang đọc" trong trình soạn'];
+    if (temp > 0) warnings.push('1 câu Nghe hiểu (' + subs.length + ' câu con) chưa có đáp án in trong file — đã để tạm đáp án A cho mỗi câu con, hãy thiết lập lại đáp án đúng trong trình soạn');
+    const skipped = ['Tiêu đề phần (đã bỏ qua): "' + cleanInline(head).slice(0, 60) + '"'];
+    return { questions: [mkListening('', subs)], skipped, warnings, total: 1 + skipped.length, preambleText: '', tempAnsCount: temp };
+  }
+
+  // ---------- (A) transcript + cau hoi ----------
+  function tryTranscript() {
+    const HDR_PART = /^第[一二三四五六七八九十\d]+\s*部分/;
+    const HDR_RANGE = /^第?\s*\d{1,3}\s*[-–—~～]\s*\d{1,3}\s*[题題]/;
+    const HDR_SECT = /^第[一二三四五六七八九十\d]+\s*[题題]\s*[：:]/;
+    const HDR_WORD = /^(听力|录音原文|听力原文|听力文本)\s*[：:]?\s*$/;
+    const isHeader = l => HDR_PART.test(l) || HDR_RANGE.test(l) || HDR_SECT.test(l) || HDR_WORD.test(l) || (l.length <= 45 && /听/.test(l) && /(选出|选择|回答|判断|一致)/.test(l));
+    const QSTART = /^\s*(?:câu\s*)?(\d{1,3})\s*[\.\)．、]\s*(.*)$/i;
+    const ANSLINE = /^\s*(?:đáp\s*án(?:\s*đúng)?|answer|答案)\s*[:：]/i;
+    const OPTLINE = /(^|\s)[A-F]\s*[\.\):：．]|(^|\s)[A-F](?=\s)/;
+    const lines = text.split('\n').map(s => s.replace(/\t/g, ' ').trim()).filter(Boolean);
+    let headerSignal = false;
+    const groups = [];
+    let cur = null;
+    let blk = null;
+    let blkHasOpt = false;
+    const closeBlk = () => { if (blk && cur) cur.blocks.push(blk); blk = null; blkHasOpt = false; };
+    const closeGroup = () => { closeBlk(); if (cur && (cur.blocks.length || cur.transcript.length)) groups.push(cur); cur = null; };
+    for (const line of lines) {
+      if (isHeader(line)) {
+        if (HEAD_SIGNAL.test(line)) headerSignal = true;
+        closeBlk();
+        if (cur && cur.blocks.length) closeGroup();
+        continue;
+      }
+      const qm = line.match(QSTART);
+      if (qm && !(qm[2] || '').match(/^\d/)) {
+        if (!cur) cur = { transcript: [], blocks: [] };
+        closeBlk();
+        blk = [line]; blkHasOpt = OPTLINE.test(line);
+        continue;
+      }
+      if (blk && (ANSLINE.test(line) || OPTLINE.test(line))) { blk.push(line); blkHasOpt = true; continue; }
+      if (blk && !blkHasOpt) { blk.push(line); continue; }
+      if (blk && blkHasOpt) { closeGroup(); cur = { transcript: [line], blocks: [] }; continue; }
+      if (!cur) cur = { transcript: [], blocks: [] };
+      cur.transcript.push(line);
+    }
+    closeGroup();
+    const speakerTurns = (text.match(/[男女]\s*[：:]/g) || []).length;
+    if (!headerSignal && !(speakerTurns >= 2 && groups.length >= 2)) return null;
+    if (!groups.length) return null;
+    const out = [];
+    let tempTotal = 0;
+    for (const g of groups) {
+      const transcript = cleanInline(g.transcript.join(' '));
+      if (!g.blocks.length || hanCount(transcript) < 12) return null;
+      const r = parseExamTextCore(g.blocks.map(b => b.join('\n')).join('\n'));
+      if (r.questions.length !== g.blocks.length) return null;
+      if (!r.questions.every(q => (q.type === 'mc' && (q.options || []).length >= 2) || q.type === 'tf')) return null;
+      tempTotal += r.tempAnsCount || 0;
+      const subs = r.questions.map(q => {
+        if (q.type === 'tf') return { type: 'tf', text: q.text || '', options: [], answer: q.answer === 'false' ? 'false' : 'true', points: Number(q.points) || 1 };
+        let a = q.answer;
+        if (a === '' || a === undefined || a === null) { a = '0'; tempTotal++; }
+        return { type: 'mc', text: q.text || '', options: (q.options || []).slice(), answer: String(a), points: Number(q.points) || 1 };
+      });
+      out.push(mkListening(transcript, subs));
+    }
+    const totalSubs = out.reduce((s2, q) => s2 + q.subs.length, 0);
+    if (totalSubs < 2) return null;
+    const warnings = [];
+    if (tempTotal > 0) warnings.push(out.length + ' câu Nghe hiểu (' + totalSubs + ' câu con) chưa có đáp án in trong file — đã để tạm đáp án A cho các câu con thiếu đáp án, hãy kiểm tra lại đáp án đúng trong trình soạn');
+    return { questions: out, skipped: [], warnings, total: out.length, preambleText: '', tempAnsCount: tempTotal };
+  }
+
+  return tryOptionsOnly() || tryTranscript();
+}
+
 function parseExamText(rawText) {
 const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
 // Khoi passage-fill (doan van + cho trong (NN) + ngan hang chu cai) phai nhan
@@ -1470,6 +1645,13 @@ const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'
 // dang chat (co ngan hang theo sau), cac file khac tra null va di tiep nhu cu.
 const pf = detectPassageFill(text);
 if (pf) return pf;
+// Khoi NGHE (transcript + cau hoi, hoac chi lua chon nhu de nghe in tren
+// giay) phai nhan truoc detectReading: doan transcript dai + toan cau mc
+// se bi detectReading gom nham thanh cau doc hieu. detectListening dieu
+// kien chat (dau hieu nghe trong tieu de / moc nguoi noi), file khac tra
+// null va di tiep nhu cu.
+const ln = detectListening(text);
+if (ln) return ln;
 // Khoi doc hieu (doan van dai + day cau trac nghiem danh so) cung phai gop
 // lai truoc khi tra ket qua cua parser loi, neu khong doan van bi bo qua va
 // cac cau con thanh cau mc doc lap. detectReading dieu kien chat, cac file
