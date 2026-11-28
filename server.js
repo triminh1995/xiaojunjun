@@ -125,6 +125,13 @@ function loadDB() {
   }
   if (!Array.isArray(db.materials)) db.materials = [];
   if (!Array.isArray(db.notifications)) db.notifications = [];
+  // Migration nhan "Bai nop moi": thong bao giao vien cu chua co co ack (giao vien
+  // da bam Cham/Xem cua bai do) -> suy tu read hien tai de giu nguyen trang thai
+  // nhan dang thay luc nang cap: da doc qua chuong coi nhu da xem, chua doc coi
+  // nhu chua xem. Tu nay ve sau read va ack tach rieng (xem /api/notifications/ack).
+  let ackMig = false;
+  for (const n of db.notifications) if (!n.forEmail && n.ack === undefined) { n.ack = n.read ? true : false; ackMig = true; }
+  if (ackMig) saveDB();
   // Hai muc tai lieu mac dinh: chi tao khi db chua tung co danh sach muc
   // (db moi hoac db tu truoc khi co tinh nang nay). Giao vien xoa het muc thi giu nguyen rong.
   if (!Array.isArray(db.matcats)) {
@@ -402,7 +409,7 @@ function notifyAttemptDone(at) {
     examTitle: exam ? exam.title : 'Đề đã xóa',
     email: at.email, name: at.name || at.email,
     score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay,
-    status: at.status, read: false
+    status: at.status, read: false, ack: false
   });
   if (db.notifications.length > 100) db.notifications.length = 100;
 }
@@ -1685,6 +1692,20 @@ async function api(req, res, url) {
     for (const n of (db.notifications || [])) if (!n.read && !n.forEmail) { n.read = true; changed = true; }
     if (changed) saveDB();
     return sendJSON(res, 200, { ok: true, unreadCount: 0 });
+  }
+  // Giao vien bam nut Cham/Xem cua mot bai lam: dat co ack cho thong bao cua bai
+  // do -> nhan "Bai nop moi" o trang Ket qua tat BEN VUNG. Co ack DOC LAP voi
+  // read: mo chuong thong bao chi dat read (cho so chua doc cua chuong), khong
+  // dat ack, nen mo chuong/mo man Thanh tich khong lam tat nhan o bang Ket qua.
+  if (p === '/api/notifications/ack' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req).catch(() => ({}));
+    const attemptId = b && b.attemptId;
+    if (!attemptId) return sendJSON(res, 400, { error: 'missing attemptId' });
+    let changed = false;
+    for (const n of (db.notifications || [])) if (!n.forEmail && n.attemptId === attemptId && !n.ack) { n.ack = true; changed = true; }
+    if (changed) saveDB();
+    return sendJSON(res, 200, { ok: true });
   }
   // ----- thong bao cho HOC VIEN (giao vien cham xong bai cua minh) -----
   if (p === '/api/my-notifications' && method === 'GET') {

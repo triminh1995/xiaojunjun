@@ -1,4 +1,4 @@
-# Lớp Học Tiếng Trung — web riêng
+# Hán Ngữ Jun Jun — web riêng
 
 Trang web dạy tiếng Trung độc lập: giáo viên đưa giáo trình và đề kiểm tra lên, học viên đăng nhập bằng **tài khoản Google**, làm bài kiểm tra **tính giờ**, thoát giữa chừng là bài **dừng và khóa tại thời điểm đó**, hệ thống **tự chấm** theo đáp án + thang điểm của giáo viên (câu viết giáo viên chấm tay).
 

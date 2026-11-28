@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lớp Học Tiếng Trung</title>
+<title>Hán Ngữ Jun Jun</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Lobster&display=swap" rel="stylesheet">
 <style>
 :root{--vvb:0px;--red:#9e2b25;--red-d:#7c1f1a;--red-soft:#fdeeec;--teal:#0f766e;--teal-soft:#e6f4f2;--ink:#2b2320;--mut:#8a7a72;--bg:#f6f1e8;--card:#ffffff;--line:#eadfd2;--gold:#d9a441;--gold-soft:#fdf3dd;--shadow:0 2px 10px rgba(124,31,26,.06),0 10px 30px rgba(124,31,26,.05);--shadow-lg:0 18px 50px rgba(124,31,26,.16);--font:'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--cjk:'Noto Sans SC','PingFang SC','Microsoft YaHei','Be Vietnam Pro',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,6 +30,15 @@ button:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid rg
 header.app{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(124,31,26,.05)}
 header.app .logo{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;box-shadow:0 4px 12px rgba(158,43,37,.3);font-family:var(--cjk)}
 header.app h1{font-size:19px;flex:0 1 auto;min-width:0;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-name{font-family:'Lobster','Be Vietnam Pro',cursive;font-weight:400;letter-spacing:.3px}
+header.app h1.brand-name{font-size:24px;line-height:1.3;padding:2px 0}
+.login-card h1.brand-name{font-size:34px;line-height:1.3}
+@media (min-width:1025px) and (max-width:1400px){header.app h1.brand-name{font-size:21px}}
+@media (min-width:1025px) and (max-width:1150px){header.app h1.brand-name{font-size:20px}}
+@media (max-width:640px){header.app h1.brand-name{font-size:20px}}
+header.app .who .who-name{cursor:pointer}
+header.app .who .who-name:hover{text-decoration:underline;text-decoration-color:rgba(158,43,37,.45);text-underline-offset:3px}
+header.app .who .who-name:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
 header.app .who{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mut);min-width:0}
 header.app .who>span:first-of-type{font-weight:700;color:var(--ink);max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.app .who img{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold-soft)}
@@ -189,15 +198,22 @@ video.vid.matview-media{background:#000}
 .res-flabel{flex:0 0 94px;white-space:nowrap;font-weight:800;font-size:14.5px;color:var(--mut);padding-top:9px}
 .res-frow .chips{flex:1;min-width:0;margin:0}
 .res-filters #res-q{margin-top:2px}
-.res-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
-.res-sum-txt{font-size:15px;color:var(--mut)}
-.res-sum-chip{border:1.5px solid var(--gold);background:var(--gold-soft);color:#8a5a00;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
-.res-sum-chip.on{background:var(--gold);color:#fff}
 table.tb.res-tb td.res-status{white-space:nowrap}
 table.tb.res-tb td.res-time{font-size:15px;white-space:nowrap}
 table.tb.res-tb td.res-time .mut{font-size:13.5px}
 /* Cum nut hanh dong (Cham/Xem, Lich su, Xoa) o trang Ket qua: giu tren MOT hang o desktop */
 table.tb.res-tb td.res-acts{white-space:nowrap}
+/* Bang Ket qua (desktop): khung the hien dai, hang tieu de can giua, chu to, dam, do tram */
+@media(min-width:641px){
+  table.tb.res-tb{border-radius:18px;box-shadow:0 4px 18px rgba(124,31,26,.08),0 14px 34px rgba(124,31,26,.06)}
+  table.tb.res-tb th{background:linear-gradient(180deg,#fdf6e9,var(--gold-soft));color:var(--red-d);font-size:15.5px;font-weight:800;letter-spacing:.9px;text-align:center;white-space:nowrap;padding:15px 12px;border-bottom:2px solid var(--gold);vertical-align:middle}
+  table.tb.res-tb td{padding:15px 12px;vertical-align:middle;border-bottom:1px solid #f0e6d8}
+  table.tb.res-tb tbody tr:last-child td{border-bottom:none}
+  table.tb.res-tb td.res-status,table.tb.res-tb td.res-score,table.tb.res-tb td.res-time{text-align:center}
+  table.tb.res-tb td.res-score b{font-size:17px;color:var(--red-d)}
+  table.tb.res-tb tbody tr.res-row{transition:background .15s ease}
+  table.tb.res-tb tbody tr.res-row:hover{background:#fffaf1}
+}
 /* ----- Lich su lam bai cua mot hoc vien (trang Ket qua giao vien) ----- */
 .res-stu{cursor:pointer}
 .res-stu:hover{color:var(--red-d);text-decoration:underline}
@@ -505,6 +521,7 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 @keyframes uiPop{from{transform:scale(.96) translateY(6px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .ui-card h3{font-size:20px;color:var(--red-d);font-weight:800;margin-bottom:10px}
 .ui-msg{white-space:pre-line;font-size:16.5px;line-height:1.55}
+.ui-msg.err{color:var(--red-d);background:var(--red-soft);border:1px solid #f0c6c1;border-radius:10px;padding:9px 12px;font-weight:600;font-size:15px;line-height:1.5;margin-bottom:10px}
 .ui-card input{margin-top:10px}
 .ui-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .ui-actions .btn{min-width:100px}
@@ -538,6 +555,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .lv-folder .lv-name{font-size:18.5px;font-weight:800;line-height:1.3}
 .lv-folder .lv-meta{font-size:14px;color:var(--mut);font-weight:600}
 #lv-modal{z-index:900}
+#ex-modal{z-index:900}
+.lv-card.ex-card{max-width:760px}
 .lv-card{max-width:620px;display:flex;flex-direction:column;max-height:85dvh;padding:20px}
 .lv-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex:none}
 .lv-head h3{flex:1;margin:0;min-width:0}
@@ -600,7 +619,7 @@ body{overflow-wrap:break-word}
   table.tb.res-tb{display:block;width:100%;background:transparent;border:none;border-radius:0;overflow:visible}
   table.tb.res-tb tbody{display:block;width:100%}
   table.tb.res-tb tr.res-head{display:none}
-  table.tb.res-tb tr.res-row{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:9px 11px;margin-bottom:9px}
+  table.tb.res-tb tr.res-row{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:9px 11px;margin-bottom:9px}
   table.tb.res-tb tr.res-empty{display:block;width:100%}
   table.tb.res-tb tr.res-empty td{width:100%}
   table.tb.res-tb td{display:block;border:none;padding:0}
@@ -621,9 +640,6 @@ body{overflow-wrap:break-word}
   .res-frow .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
   .res-frow .chips::-webkit-scrollbar{display:none}
   .res-frow .chips .chip{flex:none}
-  .res-summary{margin-bottom:8px}
-  .res-sum-txt{font-size:13.5px}
-  .res-sum-chip{font-size:13.5px;padding:5px 12px}
   table.tb.res-tb td.res-acts{flex:1 1 100%;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
   table.tb.res-tb td.res-acts .btn{flex:1 1 0;min-height:40px;padding:6px 10px;font-size:14px}
   /* O chon loai cau hoi trong trinh soan de/cau con: khong bi bop thanh dai hep */
@@ -682,6 +698,15 @@ body{overflow-wrap:break-word}
       <button type="button" class="btn teal" onclick="newLessonFromPopup()">+ Thêm bài học</button>
       <span class="grow"></span>
       <button type="button" class="btn ghost" onclick="delLevelFromPopup()">Xóa cấp độ</button>
+    </div>
+  </div>
+</div>
+<div class="ui-modal" id="ex-modal">
+  <div class="ui-card lv-card ex-card" role="dialog" aria-modal="true" aria-labelledby="ex-title">
+    <div class="lv-head"><h3 id="ex-title"></h3><button type="button" class="btn small ghost" onclick="closeExamPopup()">✕ Đóng</button></div>
+    <div class="lv-body" id="ex-list"></div>
+    <div class="lv-actions">
+      <button type="button" class="btn teal" onclick="newExamFromPopup()">+ Thêm đề kiểm tra</button>
     </div>
   </div>
 </div>
@@ -834,6 +859,7 @@ function impDone() { $('#ui-import').classList.remove('open'); if (impResolve) {
 $('#imp-ok').addEventListener('click', impDone);
 $('#ui-import').addEventListener('click', e => { if (e.target.id === 'ui-import') impDone(); });
 $('#lv-modal').addEventListener('click', e => { if (e.target.id === 'lv-modal') closeLevelPopup(); });
+$('#ex-modal').addEventListener('click', e => { if (e.target.id === 'ex-modal') closeExamPopup(); });
 $('#imp-toggle').addEventListener('click', () => {
   const det = $('#imp-detail'), open = det.style.display !== 'none';
   det.style.display = open ? 'none' : '';
@@ -937,6 +963,38 @@ async function saveMyLevel() {
     const lv = (S.allLevels || []).find(l => l.id === S.me.levelId);
     toast(lv ? ('Đã chọn ' + lv.title + ' — chúc bạn học tốt!') : 'Vào lớp học thôi!');
   } catch (e) { toast('Chưa lưu được: ' + e.message); }
+}
+
+/* Hoc vien DOI TEN HIEN THI ngay tren header: an vao ten cua minh (chi hoc
+   vien, giao vien giu nguyen) -> mo uiPrompt dien san ten hien tai. Luu qua
+   POST /api/me/name KHONG gui levelId: tai khoan da thiet lap xong nen server
+   kiem tra trung ten theo cap HIEN TAI cua hoc vien. Loi (trung ten, ten
+   trong...) hien NGAY trong hop nhap de sua lai tai cho, khong dong hop.
+   Thanh cong: cap nhat S.me.displayName + renderApp() -> header, loi chao
+   banner va watermark (deu lay tu myLabel()) cap nhat ngay trong phien. */
+async function renameMyName() {
+  if (!S.me || S.me.role === 'teacher') return;
+  let val = String(S.me.displayName || '').trim() || S.me.name || '';
+  let err = '';
+  const cleanMsg = () => { const m = $('#ui-modal-msg'); if (m) m.className = 'ui-msg'; };
+  for (;;) {
+    const p = uiPrompt('Đổi tên hiển thị', val);
+    if (err) { const m = $('#ui-modal-msg'); if (m) { m.textContent = err; m.style.display = ''; m.className = 'ui-msg err'; } }
+    const t = await p;
+    if (t === null) { cleanMsg(); return; }
+    val = t;
+    const name = String(t).trim();
+    if (!name) { err = 'Tên đang trống — bạn nhập tên nhé.'; continue; }
+    if (name === String(S.me.displayName || '').trim()) { cleanMsg(); return; }
+    try {
+      const u = await apiJSON('/api/me/name', 'POST', { name });
+      S.me.displayName = u.displayName;
+      cleanMsg();
+      renderApp();
+      toast('Đã đổi tên thành "' + u.displayName + '"');
+      return;
+    } catch (e) { err = e.message || 'Chưa đổi được tên — thử lại nhé.'; }
+  }
 }
 /* Hoc vien tu doi cap do NGAY TREN BANNER: o chon pill canh nhan cap hien tai,
    doi gia tri la ap dung ngay qua POST /api/me/level (khong can nut Luu rieng).
@@ -1142,10 +1200,11 @@ async function openNotifs() {
     const r = await api(isT ? '/api/notifications' : '/api/my-notifications');
     const ns = r.notifications || [];
     list.innerHTML = ns.length ? ns.map(isT ? notifHTML : stuNotifHTML).join('') : '<div class="notice">Chưa có thông báo nào.</div>';
-    // Mo xem = danh dau da doc het -> huy hieu bien mat.
+    // Mo xem = danh dau da doc het (chi cho so chua doc cua chuong).
     await apiJSON(isT ? '/api/notifications/read' : '/api/my-notifications/read', 'POST', {});
     S.notifUnread = 0; updateNotifBadge();
-    if (isT && S.resNotifs) { S.resNotifs.forEach(n => { n.read = true; }); if (document.getElementById('res-rows')) refreshResList(); }
+    // Nhan "Bai nop moi" o trang Ket qua KHONG tat theo read o day nua: no chi
+    // tat khi giao vien bam Cham/Xem cua bai do (co ack, xem ackAttemptNew).
   } catch (e) { list.innerHTML = '<p class="mut" style="padding:6px 2px">Không tải được thông báo.</p>'; }
 }
 function closeNotifs() { const p = $('#notif-panel'); if (p) p.classList.remove('open'); }
@@ -1165,7 +1224,7 @@ function renderLogin() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
     <div class="login-logo">漢</div>
-    <h1>Lớp Học Tiếng Trung</h1>
+    <h1 class="brand-name">Hán Ngữ Jun Jun</h1>
     <div class="hanzi-row"><span>你好</span><span>谢谢</span><span>中文</span><span>学习</span></div>
     ${S.googleConfigured ? '<a class="login-btn" href="/auth/google">Đăng nhập</a>' : '<p class="mut" style="margin-top:16px">Trang chưa được cấu hình khóa Google trên máy chủ.</p>'}
     ${S.devLogin ? `<div class="dev-box">
@@ -1273,9 +1332,9 @@ function renderApp() {
     ? [['giaotrinh', TAB_ICONS.book, 'Giáo trình'], ['de', TAB_ICONS.exam, 'Đề kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['ketqua', TAB_ICONS.chart, 'Kết quả'], ['taikhoan', TAB_ICONS.user, 'Tài khoản']]
     : [['hoc', TAB_ICONS.book, 'Bài học'], ['luyen', TAB_ICONS.kbd, 'Luyện gõ'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
   $('#root').innerHTML = pvBar + `
-  <header class="app"><span class="logo">漢</span><h1>Lớp Học Tiếng Trung</h1>
+  <header class="app"><span class="logo">漢</span><h1 class="brand-name">Hán Ngữ Jun Jun</h1>
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span>${esc(myLabel())}</span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}<a href="/auth/logout" class="mut">Thoát</a></div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}${t ? `<span>${esc(myLabel())}</span>` : `<span class="who-name" role="button" tabindex="0" title="Ấn để đổi tên hiển thị" onclick="renameMyName()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();renameMyName();}">${esc(myLabel())}</span>`}${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}<a href="/auth/logout" class="mut">Thoát</a></div>
   </header>
   <main id="view"></main>`;
   if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
@@ -1881,7 +1940,7 @@ function viewCurriculumAdmin(v) {
   v.innerHTML = `
   <div class="row"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button></div>
   <div class="lv-grid">${S.levels.map(lv => { const nl = S.lessons.filter(l => l.levelId === lv.id).length; const ne = (S.exams || []).filter(e => e.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openLevelPopup('${lv.id}')">
-    <span class="lv-ic">${TAB_ICONS.folder}</span>
+    <span class="lv-ic">${TAB_ICONS.book}</span>
     <span class="lv-name">${esc(lv.title)}</span>
     <span class="lv-meta">${nl} bài học${ne ? ` • ${ne} đề kiểm tra` : ''}</span>
   </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>`;
@@ -2158,6 +2217,7 @@ function viewTyping(v) {
     if (!w) { T.phase = 'done'; renderView(); return; }
     const answered = T.correct + T.wrong.length;
     const prog = T.total > 0 ? Math.round(answered / T.total * 100) : 0;
+    // .ty-fb nam NGAY DUOI hang nhap + nut (tren .ty-quick): tren dien thoai taskbar co dinh bi day len boi --vvb, dai nam cuoi trang se bi che nhu anh loi da bao.
     const fbHtml = T.fb === 'ok' ? '✓ Đúng rồi!' : (T.fb === 'bad' ? `✗ Chưa đúng — pinyin đúng là: <span class="cor">${esc(w.p)}</span>` : '');
     v.innerHTML = `<div class="ty-wrap">
       <div class="ty-panel" style="margin-top:0">
@@ -2179,8 +2239,8 @@ function viewTyping(v) {
         <input id="ty-in" class="ty-in" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ pinyin…" value="${T.fb === 'bad' ? esc(T.given) : ''}" ${T.fb ? 'disabled' : ''} oninput="tyOnInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();tyCheck();}">
         <button type="button" class="btn" onclick="tyCheck()">${T.fb === 'bad' ? 'Từ tiếp ›' : 'Kiểm tra'}</button>
       </div>
-      <div class="ty-quick" id="ty-quick"></div>
       <div class="ty-fb ${T.fb || ''}">${fbHtml}</div>
+      <div class="ty-quick" id="ty-quick"></div>
     </div>`;
     if (!T.fb) setTimeout(() => { const i = $('#ty-in'); if (i) i.focus(); }, 40);
     return;
@@ -2208,12 +2268,45 @@ function viewTyping(v) {
 
 /* ---------- giao vien: de kiem tra ---------- */
 function fmtDate(ts) { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
+function examAdminRowHTML(e) { const lv = S.levels.find(x => x.id === e.levelId); const lvName = lv ? lv.title : 'Đề chung'; return `<div class="file-row"><span class="nm">${esc(e.title)} ${e.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'} <span class="pill">${esc(lvName)}</span>${e.description ? `<br><span class="exam-desc">${esc(e.description)}</span>` : ''}<br><span class="mut">⏱ ${e.minutes} phút • ${e.questions.length} câu • ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm${e.createdAt ? ' • Tạo: ' + fmtDate(e.createdAt) : ''} • Đã làm: ${e.attemptCount || 0} lượt</span>${e.pendingCount ? ' <span class="pill red">Chờ giáo viên chấm: ' + e.pendingCount + '</span>' : ''}</span><button class="btn small ghost" onclick="editExamFromPopup('${e.id}')">Sửa</button><button class="btn small ghost" onclick="delExamFromPopup('${e.id}')">Xóa</button></div>`; }
+/* Danh sach de cua giao vien: LUOI THU MUC CAP DO giong het phan Giao trinh —
+   the .lv-folder cho DU moi cap (ke ca cap chua co de) + the "De chung"; icon
+   tren the la icon cua tab De kiem tra (TAB_ICONS.exam) de nhan dien khu vuc.
+   Bam mot the mo popup danh sach de cua cap do (khuon #ex-modal nhu #lv-modal
+   cua bai hoc): chi cac de cua cap do, dung nguyen khuon hang examAdminRowHTML.
+   Tao de trong popup thi de gan san cap cua thu muc dang mo (De chung -> khong
+   thuoc cap nao); vao trinh soan thi dong popup, luu/quay lai se mo lai dung
+   popup cua cap do qua S.exReturn. */
+function examPopupKeyOf(e) { return (e.levelId && (S.levels || []).some(l => l.id === e.levelId)) ? e.levelId : '__common'; }
 function viewExamAdmin(v) {
   if (S.editExam !== undefined && S.editExam !== null) return viewExamEditor(v);
-  v.innerHTML = `<button class="btn" onclick="newExam()">+ Tạo đề mới</button><div style="height:12px"></div>` +
-    S.exams.map(e => { const lv = S.levels.find(x => x.id === e.levelId); const lvName = lv ? lv.title : 'Đề chung'; return `<div class="file-row"><span class="nm">${esc(e.title)} ${e.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'} <span class="pill">${esc(lvName)}</span>${e.description ? `<br><span class="exam-desc">${esc(e.description)}</span>` : ''}<br><span class="mut">⏱ ${e.minutes} phút • ${e.questions.length} câu • ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm${e.createdAt ? ' • Tạo: ' + fmtDate(e.createdAt) : ''} • Đã làm: ${e.attemptCount || 0} lượt</span>${e.pendingCount ? ' <span class="pill red">Chờ chấm: ' + e.pendingCount + '</span>' : ''}</span><button class="btn small ghost" onclick="editExam('${e.id}')">Sửa</button><button class="btn small ghost" onclick="delExam('${e.id}')">Xóa</button></div>`; }).join('');
+  const card = (key, title, n) => `<button type="button" class="lv-folder" onclick="openExamPopup('${key}')">
+    <span class="lv-ic">${TAB_ICONS.exam}</span>
+    <span class="lv-name">${esc(title)}</span>
+    <span class="lv-meta">${n} đề kiểm tra</span>
+  </button>`;
+  const cards = (S.levels || []).map(lv => card(lv.id, lv.title, (S.exams || []).filter(e => e.levelId === lv.id).length)).join('');
+  const nCommon = (S.exams || []).filter(e => examPopupKeyOf(e) === '__common').length;
+  v.innerHTML = `<div class="lv-grid">${cards}${card('__common', 'Đề chung', nCommon)}${(S.levels || []).length ? '' : '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>`;
 }
-function newExam() { S.editExam = { id: '', title: '', minutes: 10, levelId: '', published: true, description: '', questions: [] }; renderView(); }
+/* Popup de cua MOT cap do: sua/xoa/them de ngay trong popup; vao trinh soan thi
+   dong popup, luu xong quay lai dung popup cua cap do. */
+function openExamPopup(key) { S.exPopup = key; renderExamPopup(); $('#ex-modal').classList.add('open'); }
+function closeExamPopup() { S.exPopup = null; const m = $('#ex-modal'); if (m) m.classList.remove('open'); }
+function renderExamPopup() {
+  const key = S.exPopup;
+  if (!key) return;
+  const lv = key === '__common' ? null : (S.levels || []).find(l => l.id === key);
+  if (key !== '__common' && !lv) { closeExamPopup(); return; }
+  const es = (S.exams || []).filter(e => examPopupKeyOf(e) === key);
+  $('#ex-title').textContent = (lv ? lv.title : 'Đề chung') + ' — ' + es.length + ' đề kiểm tra';
+  $('#ex-list').innerHTML = es.map(examAdminRowHTML).join('') || '<div class="notice mini">Cấp này chưa có đề kiểm tra nào.</div>';
+}
+function editExamFromPopup(id) { S.exReturn = S.exPopup; closeExamPopup(); editExam(id); }
+function newExamFromPopup() { const key = S.exPopup; S.exReturn = key; closeExamPopup(); newExam(key === '__common' ? '' : key); }
+async function delExamFromPopup(id) { await delExam(id); if (S.exPopup) renderExamPopup(); }
+function closeExamEditor() { const k = S.exReturn; S.exReturn = null; S.editExam = null; renderView(); if (k) openExamPopup(k); }
+function newExam(levelId) { S.editExam = { id: '', title: '', minutes: 10, levelId: levelId || '', published: true, description: '', questions: [] }; renderView(); }
 function editExam(id) { S.editExam = JSON.parse(JSON.stringify(S.exams.find(e => e.id === id))); renderView(); }
 async function delExam(id) { if (!(await uiConfirm('Xóa đề kiểm tra', 'Xóa đề này?', 'Xóa', true))) return; await api('/api/exams/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 /* Danh sach loai cau hoi day du, chia 4 nhom theo ky nang cho o chon loai trong
@@ -2260,7 +2353,7 @@ function qddPick(opt, i, val) {
 document.addEventListener('click', e => { if (!e.target.closest('.qdd')) qddCloseAll(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') qddCloseAll(); });
 function viewExamEditor(v) {
-  setBackFab('‹ Quay lại', () => { S.editExam = null; renderView(); });
+  setBackFab('‹ Quay lại', () => closeExamEditor());
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
     <div class="row"><span class="qnum">Câu ${i + 1}</span><select data-q="type" class="qtype-native" onchange="chgQType(${i}, this.value)" aria-hidden="true" tabindex="-1">${qTypeOptionsHTML(q.type)}</select>
@@ -2325,7 +2418,7 @@ function viewExamEditor(v) {
     ${q.type === 'write-para' ? `<input data-q="givenwords" value="${esc(q.givenWords || '')}" placeholder="Các từ đã cho, cách nhau bằng dấu 、 hoặc dấu phẩy — vd: 学校、老师、朋友" style="margin-top:8px"><p class="mut" style="margin-top:4px">Viết đoạn văn: ghi yêu cầu ở ô "Nội dung câu hỏi", học viên viết đoạn văn dùng các từ đã cho; bạn chấm tay trong mục Kết quả.</p>` : ''}
     ${q.type === 'essay' ? '<p class="mut" style="margin-top:8px">Câu tự luận: bạn chấm tay trong mục Kết quả.</p>' : ''}
   </div>`;
-  v.innerHTML = `<button class="btn small ghost" onclick="S.editExam=null;renderView()">‹ Quay lại</button>
+  v.innerHTML = `<button class="btn small ghost" onclick="closeExamEditor()">‹ Quay lại</button>
   <div class="card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
     <label class="lb">Tên đề</label><input id="ee-title" value="${esc(e.title)}">
     <div class="row"><span style="flex:1"><label class="lb">Thời gian (phút)</label><input id="ee-min" type="number" min="1" value="${e.minutes}"></span>
@@ -2659,7 +2752,7 @@ async function saveExam() {
   const e = S.editExam;
   const body = { title: e.title, minutes: e.minutes, levelId: e.levelId, published: e.published, description: e.description || '', questions: e.questions };
   if (e.id) await apiJSON('/api/exams/' + e.id, 'PUT', body); else await apiJSON('/api/exams', 'POST', body);
-  await loadData(); S.editExam = null; toast('Đã lưu đề'); renderView();
+  await loadData(); closeExamEditor(); toast('Đã lưu đề');
 }
 /* Nhap de tu file: gui file len /api/exams/import, nhan ban nhap cau hoi roi dien vao
    trinh soan (them noi tiep hoac thay the, hoi truoc neu dang co cau san).
@@ -2956,13 +3049,12 @@ async function viewResultsAdmin(v) {
   if (S.resQ === undefined) S.resQ = '';
   const lvList = (S.allLevels && S.allLevels.length) ? S.allLevels : (S.levels || []);
   const lvPills = [{ id: 'all', title: 'Tất cả' }].concat(lvList.map(l => ({ id: l.id, title: l.title }))).concat([{ id: 'common', title: 'Đề chung' }, { id: 'deleted', title: 'Đề đã xóa' }]);
-  const stPills = [['all', 'Tất cả'], ['pending', 'Chờ chấm tay'], ['done', 'Đã chấm'], ['unfinished', 'Chưa hoàn thành']];
+  const stPills = [['all', 'Tất cả'], ['pending', 'Chờ giáo viên chấm'], ['done', 'Đã chấm'], ['unfinished', 'Chưa hoàn thành']];
   v.innerHTML = `<div class="card res-filters">
     <div class="res-frow"><span class="res-flabel">Cấp độ</span><div class="chips" id="res-lvpills">${lvPills.map(p => `<button type="button" class="chip ${S.resFL === p.id ? 'picked' : ''}" data-lv="${p.id}" onclick="resSetLevel('${p.id}')">${esc(p.title)}</button>`).join('')}</div></div>
     <div class="res-frow"><span class="res-flabel">Trạng thái</span><div class="chips" id="res-stpills">${stPills.map(([k, t]) => `<button type="button" class="chip ${S.resFS === k ? 'picked' : ''}" data-st="${k}" onclick="resSetStatus('${k}')">${t}</button>`).join('')}</div></div>
     <input id="res-q" type="search" placeholder="Tìm theo tên hoặc email học viên…" value="${esc(S.resQ)}" oninput="S.resQ=this.value;refreshResList()">
   </div>
-  <div class="res-summary" id="res-summary"></div>
   <table class="tb res-tb"><tr class="res-head"><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th>Thời gian nộp</th><th></th></tr><tbody id="res-rows"></tbody></table>`;
   refreshResList();
 }
@@ -2981,9 +3073,12 @@ function resStatusKey(a) { if (a.pendingEssay) return 'pending'; if (a.status ==
    (theo finishedAt; bai chua xong tinh theo startedAt) — o De, trang thai,
    diem va bo loc (cap do lay theo de cua bai moi nhat) deu cua bai do.
    _tryCount = TONG so lan lam bai cua hoc vien (moi de); _isNew = bai
-   moi nhat co thong bao nop bai CHUA DOC (lay tu /api/notifications) va
-   giao vien chua mo xem trong phien nay (S.resSeenAtt). Du lieu that trong
-   S.results giu nguyen — man Lich su van liet ke tung bai lam; bo loc va
+   moi nhat co thong bao nop bai CHUA duoc dat co ack (lay tu
+   /api/notifications): nhan "Bai nop moi" chi tat khi giao vien bam nut
+   Cham/Xem cua bai do — server dat ack BEN VUNG qua POST
+   /api/notifications/ack; mo man Thanh tich hay mo chuong deu khong tat.
+   Du lieu that trong S.results giu nguyen — man Thanh tich van liet ke
+   tung bai lam; bo loc va
    dai tong quan tinh tren cac dong da gop; nut Xoa cua mot dong la xoa bai
    moi nhat cua hoc vien, con bai cu hon thi dong tu chuyen sang bai do. */
 function resGrouped() {
@@ -2994,9 +3089,8 @@ function resGrouped() {
     const cur = byKey.get(k);
     if (!cur || (a.finishedAt || a.startedAt || 0) > (cur.finishedAt || cur.startedAt || 0)) byKey.set(k, a);
   }
-  const unread = new Set((S.resNotifs || []).filter(n => !n.read && n.attemptId).map(n => n.attemptId));
-  const seen = S.resSeenAtt || {};
-  return [...byKey.values()].map(a => ({ ...a, _tryCount: counts[(a.email || '')] || 1, _isNew: unread.has(a.id) && !seen[a.id] }));
+  const unacked = new Set((S.resNotifs || []).filter(n => n.attemptId && !n.ack).map(n => n.attemptId));
+  return [...byKey.values()].map(a => ({ ...a, _tryCount: counts[(a.email || '')] || 1, _isNew: unacked.has(a.id) }));
 }
 function resFiltered() {
   const q = (S.resQ || '').trim().toLowerCase();
@@ -3013,19 +3107,16 @@ function resRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-name"><span class="res-stu${a._isNew ? ' is-new' : ''}" onclick="openResHistory('${esc(a.email)}')" title="Xem lịch sử làm bài của học viên này">${esc(a.name)}</span>${a._isNew ? '<span class="new-badge"><i></i>Bài nộp mới</span>' : ''}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Lịch sử</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-name"><span class="res-stu${a._isNew ? ' is-new' : ''}" onclick="openResHistory('${esc(a.email)}')" title="Xem thành tích của học viên này">${esc(a.name)}</span>${a._isNew ? '<span class="new-badge"><i></i>Bài nộp mới</span>' : ''}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Thành tích</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 function refreshResList() {
   const tb = document.getElementById('res-rows'); if (!tb) return;
   const list = resFiltered();
   tb.innerHTML = list.map(resRowHTML).join('') || '<tr class="res-empty"><td colspan="6"><div class="notice">Không có bài làm nào khớp bộ lọc.</div></td></tr>';
-  const pend = resGrouped().filter(a => a.pendingEssay).length;
-  const sm = document.getElementById('res-summary');
-  if (sm) sm.innerHTML = `<span class="res-sum-txt">Đang hiển thị <b>${list.length}</b> / ${resGrouped().length} dòng</span><button type="button" class="res-sum-chip ${S.resFS === 'pending' ? 'on' : ''}" onclick="resSetStatus('pending')">⏳ Chờ chấm tay: <b>${pend}</b></button>`;
   document.querySelectorAll('#res-lvpills .chip').forEach(c => c.classList.toggle('picked', c.getAttribute('data-lv') === (S.resFL || 'all')));
   document.querySelectorAll('#res-stpills .chip').forEach(c => c.classList.toggle('picked', c.getAttribute('data-st') === (S.resFS || 'all')));
 }
-function openResHistory(email) { const seen = (S.resSeenAtt = S.resSeenAtt || {}); (S.results || []).forEach(a => { if (a.email === email) seen[a.id] = true; }); S.resHistory = email; S.resultDetail = null; renderView(); }
+function openResHistory(email) { S.resHistory = email; S.resultDetail = null; renderView(); }
 /* Hang bai lam trong man lich su: cung khuon voi hang Ket qua (resRowHTML) nhung bo
    cot ten hoc vien (da co o dau trang). Nut Xem mo dung chi tiet cham bai hien co;
    nut Quay lai cua chi tiet chi xoa resultDetail nen tu tro ve man lich su nay. */
@@ -3035,7 +3126,7 @@ function resHistRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 /* Man LICH SU LAM BAI cua mot hoc vien: toan bo bai lam cua hoc vien do trong
    S.results (API /api/results tra het, khong loc theo bo loc dang chon o trang
@@ -3058,7 +3149,7 @@ async function viewStudentHistory(v, email) {
   const graded = list.filter(a => a.status !== 'running' && !a.pendingEssay && a.maxScore > 0);
   const avgTxt = graded.length ? String(Math.round(1000 * graded.reduce((s, a) => s + (a.score || 0), 0) / graded.reduce((s, a) => s + a.maxScore, 0)) / 10).replace('.', ',') + '%' : null;
   v.innerHTML = `<button class="btn small ghost" onclick="S.resHistory=null;renderView()">‹ Quay lại</button>
-  <div class="card" style="margin-top:12px"><h3>${esc(name)}${lvPill}</h3>
+  <div class="card" style="margin-top:12px"><h3>Thành tích của ${esc(name)}${lvPill}</h3>
   <p class="mut">${esc(email)}</p>
   <div class="hist-stats">
     <div class="hist-stat"><b>${list.length}</b>Tổng số bài</div>
@@ -3066,7 +3157,7 @@ async function viewStudentHistory(v, email) {
     <div class="hist-stat"><b>${nStop}</b>Dừng giữa chừng</div>
     <div class="hist-stat"><b>${nTout}</b>Hết giờ</div>
     ${nRun ? `<div class="hist-stat"><b>${nRun}</b>Đang làm</div>` : ''}
-    <div class="hist-stat"><b>${nPend}</b>Chờ chấm tay</div>
+    <div class="hist-stat"><b>${nPend}</b>Chờ giáo viên chấm</div>
     ${avgTxt ? `<div class="hist-stat"><b>${avgTxt}</b>Điểm trung bình*</div>` : ''}
   </div>
   ${avgTxt ? '<p class="mut" style="margin-top:8px;font-size:13px">* Điểm trung bình tính trên các bài đã chấm xong.</p>' : ''}
@@ -3080,10 +3171,20 @@ function fmtDur(ms) { const s = Math.max(0, Math.round(ms / 1000)); const hh = M
 const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', 'pinyin-fill': 'Điền chữ theo pinyin', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'match': 'Ghép cặp câu', 'passage-fill': 'Điền câu vào đoạn văn', 'reading': 'Đọc hiểu', 'listening': 'Nghe hiểu' };
 const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn' };
 const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para'];
+/* Dat co ack (giao vien da bam Cham/Xem) cho thong bao cua mot bai lam: cap
+   nhat ngay S.resNotifs trong trang de nhan tat khi quay lai danh sach, dong
+   thoi goi server luu ben vung. Chi goi POST khi co thong bao chua ack de
+   tranh lap lai o cac lan ve sau (mo lai chi tiet, cham diem...). */
+function ackAttemptNew(attemptId) {
+  let changed = false;
+  (S.resNotifs || []).forEach(n => { if (n.attemptId === attemptId && !n.ack) { n.ack = true; changed = true; } });
+  if (changed) apiJSON('/api/notifications/ack', 'POST', { attemptId }).catch(() => {});
+}
 function viewResultDetail(v, at) {
   if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
-  // Giao vien dang mo xem bai nay: ghi nho de tat ky hieu "Moi" cua dong chua no.
-  (S.resSeenAtt = S.resSeenAtt || {})[at.id] = true;
+  // Giao vien mo chi tiet Cham/Xem bai nay: dat co ack phia server de tat
+  // nhan "Bai nop moi" cua bai do mot cach BEN VUNG (qua tai lai trang).
+  ackAttemptNew(at.id);
   setBackFab('‹ Quay lại', () => { S.resultDetail = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId);
   const qs = exam ? exam.questions : [];
