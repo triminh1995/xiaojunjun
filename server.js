@@ -336,7 +336,7 @@ function gradeAttempt(at) {
       } catch (e) {}
       at.perQ[q.id] = { earned: ok ? q.points : 0, max: q.points, correct: ok, given: given || '', key: orig };
       at.score += ok ? q.points : 0;
-    } else if (q.type === 'match') {
+    } else if (q.type === 'match' || q.type === 'word-fill') {
       // Ghep cap cau: answers[qid] la JSON mang chi so bang chung da chon cho tung cau con.
       // Tu cham theo tung cau con; perQ.subs giu chi tiet de giao vien/hoc vien xem lai.
       let chosen = [];
@@ -353,7 +353,7 @@ function gradeAttempt(at) {
       const mTotal = subs.reduce((s, x) => s + x.max, 0);
       at.perQ[q.id] = { earned, max: mTotal, correct: subs.length > 0 && subs.every(x => x.correct), given: given || '', subs };
       at.score += earned;
-    } else if (q.type === 'passage-fill') {
+    } else if (q.type === 'passage-fill' || q.type === 'passage-word') {
       // Dien cau vao doan van: answers[qid] la JSON mang chi so cau da chon cho
       // tung cho trong; tu cham theo tung cho, perQ.subs giu chi tiet nhu match.
       let chosen = [];
@@ -434,9 +434,11 @@ function stripQ(q, pools) {
   if (q.type === 'order-words') return { ...rest, words: (pools && pools[q.id]) || shuffleArr(q.words || []) };
   if (q.type === 'order-sentences') return { ...rest, sentences: (pools && pools[q.id]) || shuffleArr(q.sentences || []) };
   // Kieu match: dap an dung nam trong tung cau con (items[].answer) -> phai bo het.
-  if (q.type === 'match') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
+  if (q.type === 'match' || q.type === 'word-fill') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
   // Kieu passage-fill: dap an dung nam trong blanks[].answer -> bo het, chi giu diem tung cho.
   if (q.type === 'passage-fill') return { ...rest, blanks: (q.blanks || []).map(b => ({ points: b.points })) };
+  // Kieu passage-word: moi cho trong co bo lua chon RIENG -> gui options + diem, bo dap an.
+  if (q.type === 'passage-word') return { ...rest, blanks: (q.blanks || []).map(b => ({ options: b.options || [], points: b.points })) };
   // Kieu reading: dap an dung nam trong tung cau hoi con (subs[].answer) -> phai bo het;
   // giu nguyen doan van (passage) va file doc (fileStored/fileName/fileKind).
   if (q.type === 'reading' || q.type === 'listening') return { ...rest, subs: (q.subs || []).map(sb => { const { answer, ...sr } = sb || {}; return sr; }) };
@@ -444,7 +446,7 @@ function stripQ(q, pools) {
 }
 // Kieu match + reading: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
 const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
-  if (q && q.type === 'match') {
+  if (q && (q.type === 'match' || q.type === 'word-fill')) {
     const items = Array.isArray(q.items) ? q.items : [];
     return { ...q, points: items.reduce((s, it) => s + (Number(it && it.points) || 0), 0) };
   }
@@ -496,6 +498,24 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
     let ans = (q.answer === '' || q.answer === null || q.answer === undefined) ? '' : Number(q.answer);
     if (!Number.isInteger(ans) || ans < 0 || ans >= clean.length) ans = '';
     return { ...q, options: clean, answer: ans === '' ? '' : String(ans) };
+  }
+  if (q && q.type === 'passage-word') {
+    // Chon tu dien vao doan van: moi cho trong ___ co bo lua chon RIENG (2-6)
+    // + dap an dung (chi so); diem cau = tong diem cac cho trong.
+    const pwText = String(q.text || '');
+    const pwN = Math.max(0, pwText.split('___').length - 1);
+    const pwRaw = Array.isArray(q.blanks) ? q.blanks : [];
+    const pwBlanks = [];
+    for (let bi = 0; bi < pwN; bi++) {
+      const rb = pwRaw[bi] || {};
+      const opts = (Array.isArray(rb.options) ? rb.options : []).map(o => String(o == null ? '' : o));
+      while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
+      const clean = opts.slice(0, 6);
+      let ans = (rb.answer !== undefined && rb.answer !== null && rb.answer !== '') ? Number(rb.answer) : 0;
+      if (!Number.isInteger(ans) || ans < 0 || ans >= clean.length) ans = 0;
+      pwBlanks.push({ options: clean, answer: String(ans), points: Number(rb.points) || 0 });
+    }
+    return { ...q, blanks: pwBlanks, points: pwBlanks.reduce((s, b) => s + b.points, 0) };
   }
   if (q && q.type === 'passage-fill') {
     // Dien cau vao doan van: options la ngan hang cau (2-8 cau), blanks theo thu
@@ -1935,7 +1955,10 @@ const server = http.createServer(async (req, res) => {
       const tok = cookies(req).lt_session;
       if (tok) { delete db.sessions[tok]; saveDB(); }
       res.setHeader('Set-Cookie', 'lt_session=; HttpOnly; Path=/; Max-Age=0');
-      res.writeHead(302, { Location: '/' }); res.end(); return;
+      // ?next=google: dang xuat xong di thang vao luong Google (route /auth/google da co prompt=select_account)
+      // -> dung cho muc "Chuyen tai khoan" trong dropdown ten; dang xuat thuong van ve '/'.
+      const dest = url.searchParams.get('next') === 'google' ? '/auth/google' : '/';
+      res.writeHead(302, { Location: dest }); res.end(); return;
     }
     if (p.startsWith('/api/')) { await api(req, res, url); return; }
     if (p.startsWith('/uploads/')) {
