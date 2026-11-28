@@ -91,7 +91,7 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .lesson-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
 .lesson-item .t{flex:1;font-weight:600}
 .pill{font-size:12.5px;border-radius:999px;padding:2.5px 9px;background:var(--gold-soft);color:#8a6d1f;font-weight:700;white-space:nowrap}
-.pill.green{background:#dff2e2;color:#1d6b34}.pill.gray{background:#eee;color:#777}.pill.red{background:#fbe3df;color:var(--red-d)}
+.pill.green{background:#dff2e2;color:#1d6b34}.pill.done{background:#0f766e;color:#fff}.pill.gray{background:#eee;color:#777}.pill.red{background:#fbe3df;color:var(--red-d)}
 /* ----- the Ket qua cua toi (hoc vien): ten de + cap + trang thai/cham + tong diem + so cau dung + thoi gian ----- */
 .myres-item{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit}
 .myres-item:hover{border-color:var(--gold)}
@@ -195,9 +195,14 @@ video.vid.matview-media{background:#000}
 table.tb.res-tb td.res-status{white-space:nowrap}
 table.tb.res-tb td.res-time{font-size:15px;white-space:nowrap}
 table.tb.res-tb td.res-time .mut{font-size:13.5px}
+/* Cum nut hanh dong (Cham/Xem, Lich su, Xoa) o trang Ket qua: giu tren MOT hang o desktop */
+table.tb.res-tb td.res-acts{white-space:nowrap}
 /* ----- Lich su lam bai cua mot hoc vien (trang Ket qua giao vien) ----- */
 .res-stu{cursor:pointer}
 .res-stu:hover{color:var(--red-d);text-decoration:underline}
+/* Ky hieu "Moi": bai nop moi chua xem, canh ten hoc vien o trang Ket qua */
+.new-badge{display:inline-flex;align-items:center;gap:5px;margin-left:8px;background:#fbe3df;color:var(--red-d);font-size:11.5px;font-weight:800;line-height:1;border-radius:999px;padding:3px 8px 3px 6px;vertical-align:2px;white-space:nowrap}
+.new-badge i{width:7px;height:7px;border-radius:50%;background:#d43a2f;flex:none}
 .hist-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .hist-stat{flex:1 1 96px;background:var(--gold-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);text-align:center}
 .hist-stat b{display:block;font-size:19px;color:var(--red-d);line-height:1.25}
@@ -1133,6 +1138,7 @@ async function openNotifs() {
     // Mo xem = danh dau da doc het -> huy hieu bien mat.
     await apiJSON(isT ? '/api/notifications/read' : '/api/my-notifications/read', 'POST', {});
     S.notifUnread = 0; updateNotifBadge();
+    if (isT && S.resNotifs) { S.resNotifs.forEach(n => { n.read = true; }); if (document.getElementById('res-rows')) refreshResList(); }
   } catch (e) { list.innerHTML = '<p class="mut" style="padding:6px 2px">Không tải được thông báo.</p>'; }
 }
 function closeNotifs() { const p = $('#notif-panel'); if (p) p.classList.remove('open'); }
@@ -2935,6 +2941,7 @@ async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const
 /* ---------- giao vien: ket qua & tai khoan ---------- */
 async function viewResultsAdmin(v) {
   S.results = await api('/api/results');
+  try { const nr = await api('/api/notifications'); S.resNotifs = nr.notifications || []; } catch (e) { if (!S.resNotifs) S.resNotifs = []; }
   if (S.resultDetail) return viewResultDetail(v, S.results.find(a => a.id === S.resultDetail));
   if (S.resHistory) return viewStudentHistory(v, S.resHistory);
   if (S.resFL === undefined) S.resFL = 'all';
@@ -2962,9 +2969,29 @@ async function viewResultsAdmin(v) {
 function resExamOf(a) { return (S.exams || []).find(e => e.id === a.examId) || null; }
 function resLevelKey(a) { const e = resExamOf(a); if (!e) return 'deleted'; return e.levelId || 'common'; }
 function resStatusKey(a) { if (a.pendingEssay) return 'pending'; if (a.status === 'submitted') return 'done'; return 'unfinished'; }
+/* Gop trang Ket qua theo cap (hoc vien x de): moi cap chi hien MOT dong,
+   dai dien la BAI LAM MOI NHAT cua cap do (theo finishedAt; bai chua xong
+   tinh theo startedAt). _tryCount = tong so lan lam cua cap; _isNew = bai
+   moi nhat co thong bao nop bai CHUA DOC (lay tu /api/notifications) va
+   giao vien chua mo xem trong phien nay (S.resSeenAtt). Du lieu that trong
+   S.results giu nguyen — man Lich su van liet ke tung bai lam; bo loc va
+   dai tong quan tinh tren cac dong da gop; nut Xoa cua mot dong la xoa bai
+   moi nhat cua cap, con bai cu hon thi dong tu chuyen sang bai do. */
+function resGrouped() {
+  const byKey = new Map(), counts = {};
+  for (const a of (S.results || [])) {
+    const k = (a.email || '') + '|' + a.examId;
+    counts[k] = (counts[k] || 0) + 1;
+    const cur = byKey.get(k);
+    if (!cur || (a.finishedAt || a.startedAt || 0) > (cur.finishedAt || cur.startedAt || 0)) byKey.set(k, a);
+  }
+  const unread = new Set((S.resNotifs || []).filter(n => !n.read && n.attemptId).map(n => n.attemptId));
+  const seen = S.resSeenAtt || {};
+  return [...byKey.values()].map(a => ({ ...a, _tryCount: counts[(a.email || '') + '|' + a.examId] || 1, _isNew: unread.has(a.id) && !seen[a.id] }));
+}
 function resFiltered() {
   const q = (S.resQ || '').trim().toLowerCase();
-  return (S.results || []).filter(a => {
+  return resGrouped().filter(a => {
     if (S.resFL && S.resFL !== 'all' && resLevelKey(a) !== S.resFL) return false;
     if (S.resFS && S.resFS !== 'all' && resStatusKey(a) !== S.resFS) return false;
     if (q && !((a.name || '').toLowerCase().includes(q) || (a.email || '').toLowerCase().includes(q))) return false;
@@ -2977,19 +3004,19 @@ function resRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-name"><span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="Xem lịch sử làm bài của học viên này">${esc(a.name)}</span><br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Lịch sử</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-name"><span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="Xem lịch sử làm bài của học viên này">${esc(a.name)}</span>${a._isNew ? '<span class="new-badge"><i></i>Mới</span>' : ''}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Lịch sử</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 function refreshResList() {
   const tb = document.getElementById('res-rows'); if (!tb) return;
   const list = resFiltered();
   tb.innerHTML = list.map(resRowHTML).join('') || '<tr class="res-empty"><td colspan="6"><div class="notice">Không có bài làm nào khớp bộ lọc.</div></td></tr>';
-  const pend = (S.results || []).filter(a => a.pendingEssay).length;
+  const pend = resGrouped().filter(a => a.pendingEssay).length;
   const sm = document.getElementById('res-summary');
-  if (sm) sm.innerHTML = `<span class="res-sum-txt">Đang hiển thị <b>${list.length}</b> / ${(S.results || []).length} bài làm</span><button type="button" class="res-sum-chip ${S.resFS === 'pending' ? 'on' : ''}" onclick="resSetStatus('pending')">⏳ Chờ chấm tay: <b>${pend}</b></button>`;
+  if (sm) sm.innerHTML = `<span class="res-sum-txt">Đang hiển thị <b>${list.length}</b> / ${resGrouped().length} dòng</span><button type="button" class="res-sum-chip ${S.resFS === 'pending' ? 'on' : ''}" onclick="resSetStatus('pending')">⏳ Chờ chấm tay: <b>${pend}</b></button>`;
   document.querySelectorAll('#res-lvpills .chip').forEach(c => c.classList.toggle('picked', c.getAttribute('data-lv') === (S.resFL || 'all')));
   document.querySelectorAll('#res-stpills .chip').forEach(c => c.classList.toggle('picked', c.getAttribute('data-st') === (S.resFS || 'all')));
 }
-function openResHistory(email) { S.resHistory = email; S.resultDetail = null; renderView(); }
+function openResHistory(email) { const seen = (S.resSeenAtt = S.resSeenAtt || {}); (S.results || []).forEach(a => { if (a.email === email) seen[a.id] = true; }); S.resHistory = email; S.resultDetail = null; renderView(); }
 /* Hang bai lam trong man lich su: cung khuon voi hang Ket qua (resRowHTML) nhung bo
    cot ten hoc vien (da co o dau trang). Nut Xem mo dung chi tiet cham bai hien co;
    nut Quay lai cua chi tiet chi xoa resultDetail nen tu tro ve man lich su nay. */
@@ -2999,7 +3026,7 @@ function resHistRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : ''}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 /* Man LICH SU LAM BAI cua mot hoc vien: toan bo bai lam cua hoc vien do trong
    S.results (API /api/results tra het, khong loc theo bo loc dang chon o trang
@@ -3046,6 +3073,8 @@ const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'writ
 const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para'];
 function viewResultDetail(v, at) {
   if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
+  // Giao vien dang mo xem bai nay: ghi nho de tat ky hieu "Moi" cua dong chua no.
+  (S.resSeenAtt = S.resSeenAtt || {})[at.id] = true;
   setBackFab('‹ Quay lại', () => { S.resultDetail = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId);
   const qs = exam ? exam.questions : [];
