@@ -114,6 +114,7 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .login-wrap::before{content:"漢";position:absolute;right:-70px;bottom:-150px;font-size:430px;font-weight:800;color:rgba(255,255,255,.07);line-height:1;pointer-events:none;font-family:var(--cjk)}
 .login-wrap::after{content:"學";position:absolute;left:-50px;top:-110px;font-size:300px;font-weight:800;color:rgba(255,255,255,.05);line-height:1;pointer-events:none;font-family:var(--cjk)}
 .login-card{background:#fff;border-radius:28px;padding:38px 30px 34px;max-width:400px;width:100%;box-shadow:0 30px 60px rgba(40,5,0,.35);text-align:center;position:relative;z-index:1}
+.gate-err{margin-top:10px;color:var(--red-d);background:var(--red-soft);border:1px solid #f0c6c1;border-radius:10px;padding:9px 12px;font-size:14.5px;line-height:1.5;text-align:left;font-weight:600}
 .login-card .big{font-size:44px}
 .login-logo{width:84px;height:84px;margin:0 auto;border-radius:24px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;box-shadow:0 14px 30px rgba(158,43,37,.4);border:3px solid #f3d9a4;font-family:var(--cjk)}
 .login-card h1{font-size:26px;margin:16px 0 4px;letter-spacing:.2px}
@@ -200,9 +201,12 @@ table.tb.res-tb td.res-acts{white-space:nowrap}
 /* ----- Lich su lam bai cua mot hoc vien (trang Ket qua giao vien) ----- */
 .res-stu{cursor:pointer}
 .res-stu:hover{color:var(--red-d);text-decoration:underline}
+.res-stu.is-new{font-weight:800}
 /* Ky hieu "Moi": bai nop moi chua xem, canh ten hoc vien o trang Ket qua */
-.new-badge{display:inline-flex;align-items:center;gap:5px;margin-left:8px;background:#fbe3df;color:var(--red-d);font-size:11.5px;font-weight:800;line-height:1;border-radius:999px;padding:3px 8px 3px 6px;vertical-align:2px;white-space:nowrap}
-.new-badge i{width:7px;height:7px;border-radius:50%;background:#d43a2f;flex:none}
+.new-badge{display:inline-flex;align-items:center;gap:6px;margin-left:8px;background:#d92d20;color:#fff;font-size:12.5px;font-weight:800;line-height:1;border-radius:999px;padding:4px 10px 4px 8px;vertical-align:2px;white-space:nowrap;box-shadow:0 1px 6px rgba(217,45,32,.4)}
+.new-badge i{width:7px;height:7px;border-radius:50%;background:#fff;flex:none;animation:newDotPulse 1.8s ease-out infinite}
+@keyframes newDotPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 6px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.new-badge i{animation:none}}
 .hist-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .hist-stat{flex:1 1 96px;background:var(--gold-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut);text-align:center}
 .hist-stat b{display:block;font-size:19px;color:var(--red-d);line-height:1.25}
@@ -879,12 +883,14 @@ async function boot() {
 const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.name)) || '';
 const myLevelTitle = () => { const lv = (S.levels || []).find(l => l.id === (S.me && S.me.levelId)); return lv ? lv.title : ''; };
 const gateLevelOptions = sel => (S.allLevels || []).map(lv => `<option value="${lv.id}" ${lv.id === sel ? 'selected' : ''}>${esc(lv.title)}</option>`).join('');
+function gateNameErr(msg) { const el = $('#gate-name-err'); if (!el) return; if (msg) { el.textContent = msg; el.hidden = false; } else { el.hidden = true; el.textContent = ''; } }
 function renderNameGate() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
     <div class="login-logo">漢</div>
     <h1>Bạn tên là gì?</h1>
-    <input id="gate-name" type="text" maxlength="80" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveMyName()">
+    <input id="gate-name" type="text" maxlength="80" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveMyName()" oninput="gateNameErr('')">
+    <div id="gate-name-err" class="gate-err" hidden></div>
     <div style="text-align:left"><label class="lb">Cấp độ</label><select id="gate-level"><option value="">— Chọn cấp độ —</option>${gateLevelOptions(S.me.levelId || '')}</select></div>
     <button class="btn" style="width:100%;margin-top:12px" onclick="saveMyName()">Vào lớp học</button>
     <p class="mut" style="margin-top:12px"><a href="/auth/logout" class="mut">Đăng xuất</a></p>
@@ -892,6 +898,7 @@ function renderNameGate() {
   const inp = $('#gate-name'); if (inp) inp.focus();
 }
 async function saveMyName() {
+  gateNameErr('');
   const name = $('#gate-name').value.trim();
   if (!name) return toast('Bạn nhập tên trước đã nhé');
   const levelId = ($('#gate-level') || {}).value || '';
@@ -904,7 +911,7 @@ async function saveMyName() {
     await loadData();
     renderApp();
     toast('Chào ' + u.displayName + '!');
-  } catch (e) { toast('Chưa lưu được: ' + e.message); }
+  } catch (e) { gateNameErr(e.message); }
 }
 /* Hoc vien cu da co ten nhung chua co cap: chi chon cap, khong phai nhap lai ten. */
 function renderLevelGate() {
@@ -2969,25 +2976,27 @@ async function viewResultsAdmin(v) {
 function resExamOf(a) { return (S.exams || []).find(e => e.id === a.examId) || null; }
 function resLevelKey(a) { const e = resExamOf(a); if (!e) return 'deleted'; return e.levelId || 'common'; }
 function resStatusKey(a) { if (a.pendingEssay) return 'pending'; if (a.status === 'submitted') return 'done'; return 'unfinished'; }
-/* Gop trang Ket qua theo cap (hoc vien x de): moi cap chi hien MOT dong,
-   dai dien la BAI LAM MOI NHAT cua cap do (theo finishedAt; bai chua xong
-   tinh theo startedAt). _tryCount = tong so lan lam cua cap; _isNew = bai
+/* Gop trang Ket qua theo HOC VIEN (email): moi hoc vien chi hien MOT dong
+   duy nhat, dai dien la BAI LAM MOI NHAT cua hoc vien do o BAT KY de nao
+   (theo finishedAt; bai chua xong tinh theo startedAt) — o De, trang thai,
+   diem va bo loc (cap do lay theo de cua bai moi nhat) deu cua bai do.
+   _tryCount = TONG so lan lam bai cua hoc vien (moi de); _isNew = bai
    moi nhat co thong bao nop bai CHUA DOC (lay tu /api/notifications) va
    giao vien chua mo xem trong phien nay (S.resSeenAtt). Du lieu that trong
    S.results giu nguyen — man Lich su van liet ke tung bai lam; bo loc va
    dai tong quan tinh tren cac dong da gop; nut Xoa cua mot dong la xoa bai
-   moi nhat cua cap, con bai cu hon thi dong tu chuyen sang bai do. */
+   moi nhat cua hoc vien, con bai cu hon thi dong tu chuyen sang bai do. */
 function resGrouped() {
   const byKey = new Map(), counts = {};
   for (const a of (S.results || [])) {
-    const k = (a.email || '') + '|' + a.examId;
+    const k = (a.email || '');
     counts[k] = (counts[k] || 0) + 1;
     const cur = byKey.get(k);
     if (!cur || (a.finishedAt || a.startedAt || 0) > (cur.finishedAt || cur.startedAt || 0)) byKey.set(k, a);
   }
   const unread = new Set((S.resNotifs || []).filter(n => !n.read && n.attemptId).map(n => n.attemptId));
   const seen = S.resSeenAtt || {};
-  return [...byKey.values()].map(a => ({ ...a, _tryCount: counts[(a.email || '') + '|' + a.examId] || 1, _isNew: unread.has(a.id) && !seen[a.id] }));
+  return [...byKey.values()].map(a => ({ ...a, _tryCount: counts[(a.email || '')] || 1, _isNew: unread.has(a.id) && !seen[a.id] }));
 }
 function resFiltered() {
   const q = (S.resQ || '').trim().toLowerCase();
@@ -3004,7 +3013,7 @@ function resRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-name"><span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="Xem lịch sử làm bài của học viên này">${esc(a.name)}</span>${a._isNew ? '<span class="new-badge"><i></i>Mới</span>' : ''}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Lịch sử</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-name"><span class="res-stu${a._isNew ? ' is-new' : ''}" onclick="openResHistory('${esc(a.email)}')" title="Xem lịch sử làm bài của học viên này">${esc(a.name)}</span>${a._isNew ? '<span class="new-badge"><i></i>Bài nộp mới</span>' : ''}<br><span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ chấm tay</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Lịch sử</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 function refreshResList() {
   const tb = document.getElementById('res-rows'); if (!tb) return;
@@ -3147,7 +3156,7 @@ async function exitPreview() {
   try { await apiJSON('/api/preview/stop', 'POST', {}); } catch (e) {}
   location.reload();
 }
-async function setUserLevel(email, levelId) { await apiJSON('/api/users/level', 'POST', { email, levelId }); toast(levelId ? 'Đã xếp cấp độ cho học viên' : 'Đã bỏ xếp cấp'); }
+async function setUserLevel(email, levelId) { try { await apiJSON('/api/users/level', 'POST', { email, levelId }); toast(levelId ? 'Đã xếp cấp độ cho học viên' : 'Đã bỏ xếp cấp'); } catch (e) { toast('Chưa xếp được cấp độ: ' + e.message); renderView(); } }
 const dlBlocked = () => S.downloadsLocked !== false && S.me && S.me.role !== 'teacher';
 async function toggleDownloadsLock() {
   // Cong tac tong: dang mo het thi khoa tat ca, chua mo het thi mo cho tat ca.

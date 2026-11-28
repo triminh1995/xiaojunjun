@@ -284,6 +284,27 @@ function needTeacher(req, res) { const u = needLogin(req, res); if (u && !isTeac
 // bo chung khoi HAND_TYPES.
 const HAND_TYPES = ['essay', 'make-sentence', 'write-para'];
 const normFill = s => String(s || '').trim().toLowerCase().replace(/[\s　]+/g, ' ').replace(/[。.．?？!！]+$/g, '');
+// Khoa chuan hoa TEN HIEN THI de so trung giua cac hoc vien: cat khoang trang hai dau,
+// gop khoang trang lien tiep (ke ca khoang trang toan bo rong), ha thuong, bo dau tieng
+// Viet (NFD + bo moi dau phu/dau thanh bang lop ky tu Mark; rieng chu d/D gach chuyen
+// thanh d vi NFD khong tach).
+// "Nguyễn Văn A", "nguyen van a", "NGUYỄN  VĂN A" deu cho cung mot khoa.
+const normNameKey = s => String(s || '').trim().replace(/[\s　]+/g, ' ').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/\p{M}/gu, '');
+// Kiem tra trung CAP (ten hien thi, cap do) giua cac HOC VIEN: tra ve true neu da co
+// mot hoc vien KHAC (email khac, vai tro student) dang dung cung khoa ten chuan hoa VA
+// dang o cung cap do dich. Trung ten o cap khac thi khong tinh. Ten chua dat (khoa
+// rong) thi khong tinh trung.
+function nameLevelTaken(selfEmail, displayName, levelId) {
+  const key = normNameKey(displayName);
+  if (!key) return false;
+  const lv = levelId || '';
+  return Object.values(db.users).some(x => x.email !== selfEmail && x.role === 'student' && (x.levelId || '') === lv && normNameKey(x.displayName) === key);
+}
+// Thong bao trung ten ngan gon theo yeu cau cua giao vien (khong kem cap do/giai thich).
+function dupNameMsg(levelId) {
+  return 'Tên này đã có người khác sử dụng, hãy chọn tên khác.';
+}
+
 function gradeAttempt(at) {
   const exam = db.exams.find(e => e.id === at.examId);
   if (!exam) return;
@@ -1358,6 +1379,20 @@ async function api(req, res, url) {
     // khong phai giao vien. Da vao hoc roi thi bo qua levelId gui len: hoc vien khong
     // tu doi cap qua endpoint nay — giao vien dieu chinh trong muc Tai khoan.
     const setupDone = !!String(u.displayName || '').trim() && !!u.levelId;
+    // CHAN TRUNG (TEN HIEN THI, CAP DO) giua cac HOC VIEN: danh sach Ket qua quan ly
+    // theo tung hoc vien, nen trong CUNG MOT CAP DO hai tai khoan hoc vien khac nhau
+    // khong duoc trung ten hien thi (so theo khoa normNameKey: khong phan biet
+    // hoa/thuong, bo dau tieng Viet, gop khoang trang). Trung ten o CAP KHAC thi duoc
+    // phep. Cap do dich cua lan luu nay: cap vua chon khi thiet lap chua xong (form
+    // nhap ten / man hinh chon cap), nguoc lai la cap hien tai cua hoc vien. Chi ap
+    // cho HOC VIEN: ten giao vien khong lam chuan chan hoc vien va nguoc lai. Cap
+    // (ten, cap dich) khong doi so voi ban dang luu thi bo qua — khong tu chan minh,
+    // ke ca du lieu cu da trung san tu truoc; chi chan khi lan doi nay TAO trung moi.
+    if (!isTeacher(u)) {
+      const targetLevel = (lid !== '' && !setupDone) ? lid : (u.levelId || '');
+      const unchanged = normNameKey(name) === normNameKey(u.displayName) && targetLevel === (u.levelId || '');
+      if (!unchanged && nameLevelTaken(u.email, name, targetLevel)) return sendJSON(res, 409, { error: dupNameMsg(targetLevel) });
+    }
     if (lid !== '' && !setupDone && !isTeacher(u)) u.levelId = lid;
     u.displayName = name; saveDB();
     return sendJSON(res, 200, { email: u.email, name: u.name, displayName: u.displayName, picture: u.picture, role: u.role, levelId: u.levelId || '' });
@@ -1377,6 +1412,10 @@ async function api(req, res, url) {
       return sendJSON(res, 200, { ok: true, levelId: lid, preview: true });
     }
     if (isTeacher(u)) return sendJSON(res, 403, { error: 'teacher' });
+    // Hoc vien TU DOI CAP cung phai qua kiem tra trung (ten, cap): o cap dich da co
+    // hoc vien khac trung ten hien thi voi minh thi chan doi cap va bao ro ly do,
+    // thay vi de lot trang thai trung ten trong cung mot cap.
+    if (lid !== (u.levelId || '') && nameLevelTaken(u.email, u.displayName, lid)) return sendJSON(res, 409, { error: dupNameMsg(lid) });
     u.levelId = lid; saveDB();
     return sendJSON(res, 200, { ok: true, levelId: lid });
   }
@@ -1832,6 +1871,10 @@ async function api(req, res, url) {
     if (!target) return sendJSON(res, 404, { error: 'not found' });
     const lid = String(b.levelId || '');
     if (lid !== '' && !db.levels.some(l => l.id === lid)) return sendJSON(res, 400, { error: 'bad level' });
+    // Giao vien XEP CAP cho hoc vien cung khong duoc tao trung (ten, cap) voi hoc
+    // vien khac dang o cap dich. Bo xep cap (lid rong) va tai khoan giao vien thi
+    // khong ap kiem tra nay.
+    if (lid !== '' && target.role === 'student' && lid !== (target.levelId || '') && nameLevelTaken(target.email, target.displayName, lid)) return sendJSON(res, 409, { error: dupNameMsg(lid) });
     target.levelId = lid;
     saveDB(); return sendJSON(res, 200, { ok: true });
   }
