@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jun Jun</title>
+<title>Jun Jun - Chinh Phục Tiếng Trung</title>
 <meta name="description" content="Jun Jun — lớp học tiếng Trung trực tuyến: giáo trình, đề kiểm tra và luyện tập theo cấp độ HSK.">
 <meta name="application-name" content="Jun Jun">
 <meta name="apple-mobile-web-app-title" content="Jun Jun">
@@ -394,7 +394,8 @@ a.file-row:active{transform:scale(.995)}
 .ty-fb{min-height:26px;margin:14px auto 0;max-width:560px;font-size:17px;font-weight:700;text-align:center;border-radius:14px;padding:0 14px}
 .ty-fb.ok{color:#1d7a41;background:#e6f6ea;border:1.5px solid #2e9e5b;padding:10px 14px}
 .ty-fb.bad{color:#c0271b;background:#fdeceb;border:1.5px solid #d92d20;padding:10px 14px}
-.ty-fb .cor{font-size:21px;color:var(--red-d)}
+.ty-fb .fb-label{display:block}
+.ty-fb .cor{display:block;text-align:center;font-size:21px;color:var(--red-d);margin-top:2px}
 .ty-done{text-align:center}
 .ty-medal{width:74px;height:74px;margin:2px auto 8px;border-radius:50%;background:linear-gradient(150deg,#f3c96b,var(--gold));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 22px rgba(217,164,65,.4)}
 .ty-medal svg{width:38px;height:38px}
@@ -645,9 +646,11 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .listen-player{top:66px}
-  .back-fab{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));padding:9px 16px;font-size:14.5px}
-  .save-fab{right:12px;bottom:calc(137px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
+  .back-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));padding:9px 16px;font-size:14.5px}
+  .save-fab{right:12px;bottom:calc(125px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .ee-card{margin-bottom:100px}
+  /* Khi nut quay lai noi dang ky: them dem duoi de noi dung cuoi trang cuon khoi vung nut noi (nut cao 42px, mep duoi cach day 72px) */
+  body.backfab-on main{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
 }
 @media(max-width:430px){
   nav.tabs{padding-left:5px;padding-right:5px;gap:1px}
@@ -1671,6 +1674,7 @@ function backFabTopInset() {
 }
 function syncBackFab() {
   const b = document.getElementById('back-fab'); if (!b) return;
+  document.body.classList.toggle('backfab-on', !!S.backFab);
   backFabUnwatch();
   const seq = ++backFabSeq;
   if (!S.backFab) { b.style.display = 'none'; b.classList.remove('show'); return; }
@@ -4476,7 +4480,7 @@ function viewTyping(v) {
     const answered = T.correct + T.wrong.length;
     const prog = T.total > 0 ? Math.round(answered / T.total * 100) : 0;
     // .ty-fb nam NGAY DUOI hang nhap + nut (tren .ty-quick): tren dien thoai taskbar co dinh bi day len boi --vvb, dai nam cuoi trang se bi che nhu anh loi da bao.
-    const fbHtml = T.fb === 'ok' ? '✓ Đúng rồi!' : (T.fb === 'bad' ? `✗ Chưa đúng — pinyin đúng là: <span class="cor">${esc(w.p)}</span>` : '');
+    const fbHtml = T.fb === 'ok' ? '✓ Đúng rồi!' : (T.fb === 'bad' ? `<span class="fb-label">✗ Chưa đúng — pinyin đúng là:</span><span class="cor">${esc(w.p)}</span>` : '');
     v.innerHTML = `<div class="ty-wrap">
       <div class="ty-panel" style="margin-top:0">
         <div class="ty-progmeta"><span>${T.total > 0 ? `Từ <b>${Math.min(T.idx + 1, T.total)}/${T.total}</b>` : `Từ thứ <b>${T.idx + 1}</b> — chế độ không giới hạn`}</span><span class="grow"></span><button type="button" class="btn small ghost" onclick="tyFinish()">Kết thúc lượt</button></div>
@@ -5737,6 +5741,9 @@ async function delAttempt(id) {
 async function gradeEssay(atId, qid) {
   const earned = Number($('#grade-' + qid).value) || 0;
   await apiJSON('/api/attempts/' + atId + '/grade', 'POST', { qid, earned });
+  // Luu diem THANH CONG: tu dong quay lai bang ket qua. Neu API loi, dong
+  // await o tren nem loi truoc khi chay toi day nen van o lai man cham nhu cu.
+  S.resultDetail = null;
   renderView();
 }
 async function viewUsersAdmin(v) {
