@@ -1262,7 +1262,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, matOpen: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, matOpen: null, matCatOpen: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -5405,10 +5405,12 @@ function matRowHTML(m, t) {
   return `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${!t && m.downloadable !== false ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`;
 }
 /* Trang Tai lieu: LUOI O CAP DO dung khuon .lv-grid/.lv-folder cua Giao trinh
-   (icon TAB_ICONS.folder, meta "N tai lieu"), nut tai len o hang tieu de nhu nut
-   "+ Them cap do"; bam mot o vao danh sach cua cap do, nhom theo tung muc tai
-   lieu voi tieu de nhom .level-head giong trang Bai hoc. Ca giao vien lan hoc
-   vien dung chung khuon nay; hoc vien xem duoc tai lieu moi cap nhu truoc. */
+   (icon TAB_ICONS.folder, meta "N tai lieu"); bam mot o cap vao trang cua cap do,
+   trong cap moi MUC tai lieu la mot O thu muc rieng cung khuon; bam o muc vao
+   trang cua muc (cap + muc) — nut "+ Tai tai lieu len" CHI nam o trang muc nay
+   (phia giao vien), bieu mau chon san ca cap lan muc. Ca giao vien lan hoc vien
+   dung chung khuon nay; hoc vien xem duoc tai lieu moi cap nhu truoc, o muc
+   khong co tai lieu thi an phia hoc vien. */
 function viewMaterials(v) {
   const t = S.me.role === 'teacher';
   if (S.openMaterial) return viewMaterialDetail(v, S.openMaterial);
@@ -5416,12 +5418,15 @@ function viewMaterials(v) {
   const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
   if (!S.matCatId || !S.matcats.some(c => c.id === S.matCatId)) S.matCatId = (S.matcats[0] || {}).id || '';
   if (S.matOpen) {
-    if (lvList.some(l => l.id === S.matOpen)) return viewMaterialLevel(v, S.matOpen, t);
-    S.matOpen = null;
+    if (lvList.some(l => l.id === S.matOpen)) {
+      if (S.matCatOpen && S.matcats.some(c => c.id === S.matCatOpen)) return viewMaterialCat(v, S.matOpen, S.matCatOpen, t);
+      S.matCatOpen = null;
+      return viewMaterialLevel(v, S.matOpen, t);
+    }
+    S.matOpen = null; S.matCatOpen = null;
   }
   v.innerHTML = `
-  ${t ? `<div class="row"><button class="btn" onclick="newMaterial()">+ Tải tài liệu lên</button></div>` : ''}
-  <div class="lv-grid">${lvList.map(lv => { const n = S.materials.filter(m => m.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="S.matOpen='${lv.id}';S.matLevelId='${lv.id}';renderView();window.scrollTo(0,0)">
+  <div class="lv-grid">${lvList.map(lv => { const n = S.materials.filter(m => m.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="S.matOpen='${lv.id}';S.matLevelId='${lv.id}';S.matCatOpen=null;renderView();window.scrollTo(0,0)">
     <span class="lv-ic">${TAB_ICONS.folder}</span>
     <span class="lv-name">${esc(lv.title)}</span>
     <span class="lv-meta">${n} tài liệu</span>
@@ -5431,20 +5436,33 @@ function viewMaterials(v) {
 function viewMaterialLevel(v, levelId, t) {
   const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
   const lv = lvList.find(l => l.id === levelId);
-  setBackFab('‹ Tất cả cấp độ', () => { S.matOpen = null; renderView(); });
+  setBackFab('‹ Tất cả cấp độ', () => { S.matOpen = null; S.matCatOpen = null; renderView(); });
   const inLevel = S.materials.filter(m => m.levelId === levelId);
-  const groups = S.matcats.map(cat => {
-    const list = matSorted(inLevel.filter(m => m.categoryId === cat.id), cat);
-    if (!list.length && !t) return '';
-    return `<div class="level-head"><span class="level-badge">📁</span><span><span class="level-title2">${esc(cat.title)}</span><br><span class="mut">${list.length} tài liệu</span></span></div>
-  <div>${list.map(m => matRowHTML(m, t)).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
+  const tiles = S.matcats.map(cat => {
+    const n = inLevel.filter(m => m.categoryId === cat.id).length;
+    if (!n && !t) return '';
+    return `<button type="button" class="lv-folder" onclick="S.matCatOpen='${cat.id}';renderView();window.scrollTo(0,0)">
+    <span class="lv-ic">${TAB_ICONS.folder}</span>
+    <span class="lv-name">${esc(cat.title)}</span>
+    <span class="lv-meta">${n} tài liệu</span>
+  </button>`;
   }).join('');
-  v.innerHTML = `<button class="btn small ghost" onclick="S.matOpen=null;renderView()">‹ Tất cả cấp độ</button>
+  v.innerHTML = `<button class="btn small ghost" onclick="S.matOpen=null;S.matCatOpen=null;renderView()">‹ Tất cả cấp độ</button>
   <div class="level-head"><span class="level-badge">📚</span><span><span class="level-title2">${esc(lv ? lv.title : '')}</span><br><span class="mut">${inLevel.length} tài liệu</span></span></div>
-  ${t ? `<div class="row" style="margin-bottom:4px"><button class="btn" onclick="newMaterialInLevel('${levelId}')">+ Tải tài liệu lên</button></div>` : ''}
-  ${groups || '<div class="notice">Chưa có tài liệu nào ở cấp độ này.</div>'}`;
+  ${tiles ? `<div class="lv-grid">${tiles}</div>` : '<div class="notice">Chưa có tài liệu nào ở cấp độ này.</div>'}`;
 }
-function newMaterialInLevel(levelId) { S.matLevelId = levelId; newMaterial(); }
+function viewMaterialCat(v, levelId, catId, t) {
+  const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
+  const lv = lvList.find(l => l.id === levelId);
+  const cat = S.matcats.find(c => c.id === catId);
+  setBackFab('‹ ' + (lv ? lv.title : 'Cấp độ'), () => { S.matCatOpen = null; renderView(); });
+  const list = matSorted(S.materials.filter(m => m.levelId === levelId && m.categoryId === catId), cat);
+  v.innerHTML = `<button class="btn small ghost" onclick="S.matCatOpen=null;renderView()">‹ ${esc(lv ? lv.title : 'Cấp độ')}</button>
+  <div class="level-head"><span class="level-badge">📁</span><span><span class="level-title2">${esc(cat ? cat.title : '')}</span><br><span class="mut">${esc(lv ? lv.title : '')} • ${list.length} tài liệu</span></span></div>
+  ${t ? `<div class="row" style="margin-bottom:4px"><button class="btn" onclick="newMaterialInCat('${levelId}','${catId}')">+ Tải tài liệu lên</button></div>` : ''}
+  <div>${list.map(m => matRowHTML(m, t)).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
+}
+function newMaterialInCat(levelId, catId) { S.matLevelId = levelId; S.matCatId = catId; newMaterial(); }
 function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
 function viewMaterialDetail(v, m) {
   if (!m) { S.openMaterial = null; return viewMaterials(v); }
@@ -5520,14 +5538,14 @@ async function saveMaterial() {
     else await apiJSON('/api/materials', 'POST', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo, downloadable: !!m.downloadable, stored: m.file.stored, name: m.file.name, kind: m.file.kind, size: m.file.size });
   } catch (e) { return uiAlert('Chưa lưu được: ' + e.message); }
   S.matCatId = m.categoryId; S.matLevelId = m.levelId;
-  S.matOpen = m.levelId;
+  S.matOpen = m.levelId; S.matCatOpen = m.categoryId;
   S.editMaterial = null;
   await loadData(); renderView();
 }
 async function delMaterial(id) { if (!(await uiConfirm('Xóa tài liệu', 'Xóa tài liệu này và file đính kèm?', 'Xóa', true))) return; await api('/api/materials/' + id, { method: 'DELETE' }); S.openMaterial = null; await loadData(); renderView(); }
 async function addMatcat() { const t = $('#new-matcat').value.trim(); if (!t) return uiAlert('Nhập tên mục'); await apiJSON('/api/matcats', 'POST', { title: t }); await loadData(); renderView(); }
 async function renameMatcat(id) { const c = S.matcats.find(x => x.id === id); const t = await uiPrompt('Đổi tên mục tài liệu', c ? c.title : ''); if (t === null) return; if (!t.trim()) return uiAlert('Tên mục đang trống'); await apiJSON('/api/matcats/' + id, 'PUT', { title: t.trim() }); await loadData(); renderView(); }
-async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const n = S.materials.filter(m => m.categoryId === id).length; if (!(await uiConfirm('Xóa mục tài liệu', 'Xóa mục "' + (c ? c.title : '') + '"' + (n ? ' và toàn bộ ' + n + ' tài liệu trong mục' : '') + '?', 'Xóa', true))) return; await api('/api/matcats/' + id, { method: 'DELETE' }); if (S.matCatId === id) S.matCatId = null; await loadData(); renderView(); }
+async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const n = S.materials.filter(m => m.categoryId === id).length; if (!(await uiConfirm('Xóa mục tài liệu', 'Xóa mục "' + (c ? c.title : '') + '"' + (n ? ' và toàn bộ ' + n + ' tài liệu trong mục' : '') + '?', 'Xóa', true))) return; await api('/api/matcats/' + id, { method: 'DELETE' }); if (S.matCatId === id) S.matCatId = null; if (S.matCatOpen === id) S.matCatOpen = null; await loadData(); renderView(); }
 
 /* ---------- giao vien: ket qua & tai khoan ---------- */
 async function viewResultsAdmin(v) {
