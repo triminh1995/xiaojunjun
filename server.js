@@ -1894,6 +1894,85 @@ function cleanListenItem(b, existing) {
   if (!/^https?:\/\//i.test(url)) return { error: 'Dán link bắt đầu bằng http:// hoặc https:// nhé.' };
   return { value: { kind, title, levelId, source, audio: '', url, transcript } };
 }
+// ---------- HOI THOAI MAU CO SAN TRONG CODE (built-in) ----------
+// 3 doan hoi thoai mau cua muc Luyen nghe: file am thanh nam trong
+// public/audio-samples/ (di kem ban giao), loi thoai + phien am pinyin
+// chua ngay trong code nen KHONG phu thuoc db.json (data/ bi reset khi
+// deploy lai). Hoc vien MOI cap deu thay (khong loc theo cap nhu hoi
+// thoai thuong). Giao vien thay kem nhan "Mau" va khong sua/xoa duoc vi
+// muc mau khong nam trong db (PUT/DELETE theo id mau tra 404 nhu thuong).
+const SAMPLE_DIALOGUES = [
+  { id: 'sample-dlg-1', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-1.mp3', url: '', title: 'Hội thoại mẫu 1 — Chào hỏi 你好！', transcript: `小红：你好！我叫小红。你叫什么名字？
+Xiǎohóng: Nǐ hǎo! Wǒ jiào Xiǎohóng. Nǐ jiào shénme míngzi?
+
+小明：你好，小红！我叫小明。很高兴认识你。
+Xiǎomíng: Nǐ hǎo, Xiǎohóng! Wǒ jiào Xiǎomíng. Hěn gāoxìng rènshi nǐ.
+
+小红：我也很高兴认识你。你是哪国人？
+Xiǎohóng: Wǒ yě hěn gāoxìng rènshi nǐ. Nǐ shì nǎ guó rén?
+
+小明：我是越南人，我住在河内。你呢？
+Xiǎomíng: Wǒ shì Yuènán rén, wǒ zhù zài Hénèi. Nǐ ne?
+
+小红：我是中国人，我家在上海。你是学生吗？
+Xiǎohóng: Wǒ shì Zhōngguó rén, wǒ jiā zài Shànghǎi. Nǐ shì xuésheng ma?
+
+小明：是的，我是学生，我学习汉语。你做什么工作？
+Xiǎomíng: Shì de, wǒ shì xuésheng, wǒ xuéxí Hànyǔ. Nǐ zuò shénme gōngzuò?
+
+小红：我是老师，我教英语。
+Xiǎohóng: Wǒ shì lǎoshī, wǒ jiào Yīngyǔ.
+
+小明：太好了！以后我们一起学习吧。
+Xiǎomíng: Tài hǎo le! Yǐhòu wǒmen yìqǐ xuéxí ba.` },
+  { id: 'sample-dlg-2', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-2.mp3', url: '', title: 'Hội thoại mẫu 2 — Ở quán trà sữa 奶茶店', transcript: `小红：欢迎光临！你想喝点儿什么？
+Xiǎohóng: Huānyíng guānglín! Nǐ xiǎng hē diǎnr shénme?
+
+小明：我想喝一杯珍珠奶茶。
+Xiǎomíng: Wǒ xiǎng hē yì bēi zhēnzhū nǎichá.
+
+小红：要大杯还是小杯？
+Xiǎohóng: Yào dà bēi háishi xiǎo bēi?
+
+小明：大杯。还要少糖，少冰。
+Xiǎomíng: Dà bēi. Hái yào shǎo táng, shǎo bīng.
+
+小红：好的。还要吃点儿什么吗？
+Xiǎohóng: Hǎo de. Hái yào chī diǎnr shénme ma?
+
+小明：再来一块巧克力蛋糕。一共多少钱？
+Xiǎomíng: Zài lái yí kuài qiǎokèlì dàngāo. Yígòng duōshao qián?
+
+小红：一共三十五块钱。请这边付钱。
+Xiǎohóng: Yígòng sānshíwǔ kuài qián. Qǐng zhè biān fù qián.
+
+小明：好的，给你。谢谢！
+Xiǎomíng: Hǎo de, gěi nǐ. Xièxie!` },
+  { id: 'sample-dlg-3', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-3.mp3', url: '', title: 'Hội thoại mẫu 3 — Mua quần áo 买衣服', transcript: `小明：你好！这件衣服多少钱？
+Xiǎomíng: Nǐ hǎo! Zhè jiàn yīfu duōshao qián?
+
+小红：这件二百五十块。
+Xiǎohóng: Zhè jiàn èrbǎi wǔshí kuài.
+
+小明：太贵了！便宜一点儿，行吗？
+Xiǎomíng: Tài guì le! Piányi yìdiǎnr, xíng ma?
+
+小红：好吧，二百块，怎么样？
+Xiǎohóng: Hǎo ba, èrbǎi kuài, zěnmeyàng?
+
+小明：这件衣服有红色的吗？
+Xiǎomíng: Zhè jiàn yīfu yǒu hóngsè de ma?
+
+小红：有。你要大号还是小号？
+Xiǎohóng: Yǒu. Nǐ yào dà hào háishi xiǎo hào?
+
+小明：我要大号。我可以试一下吗？
+Xiǎomíng: Wǒ yào dà hào. Wǒ kěyǐ shì yíxià ma?
+
+小红：当然可以。试衣间在那边。
+Xiǎohóng: Dāngrán kěyǐ. Shìyījiān zài nà biān.` }
+];
+function allListenItems() { return [...db.listenItems, ...SAMPLE_DIALOGUES]; }
 async function api(req, res, url) {
   const p = url.pathname;
   const seg = p.split('/').filter(Boolean); // ['api', ...]
@@ -2110,7 +2189,7 @@ async function api(req, res, url) {
   // ----- curriculum -----
   if (p === '/api/curriculum' && method === 'GET') {
     const levels = [...db.levels].sort((a, b) => a.order - b.order);
-    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order), typeWords: db.typeWords, listenItems: db.listenItems });
+    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order), typeWords: db.typeWords, listenItems: allListenItems() });
     // Hoc vien: chi thay bai hoc da xuat ban thuoc DUNG cap do cua minh (chi tiet bai hoc
     // cung lay tu danh sach nay nen cap khac khong lo du lieu); chua xep cap -> rong het.
     // Dang xem thu: loc theo cap xem thu nhu hoc vien that cua cap do.
@@ -2119,7 +2198,7 @@ async function api(req, res, url) {
       levels: lid ? levels.filter(l => l.id === lid) : [],
       lessons: lid ? db.lessons.filter(l => l.published && l.levelId === lid).sort((a, b) => a.order - b.order) : [],
       typeWords: db.typeWords,
-      listenItems: db.listenItems.filter(it => it.kind === 'song' || (lid && it.levelId === lid))
+      listenItems: allListenItems().filter(it => it.kind === 'song' || it.sample || (lid && it.levelId === lid))
     });
   }
   // ----- tu giao vien them cho Luyen go (luu trong db, khong ghi file bank tinh) -----
@@ -2199,7 +2278,7 @@ async function api(req, res, url) {
     if (r.error) return sendJSON(res, 400, { error: r.error });
     const it = { id: uid(), createdAt: now(), ...r.value };
     db.listenItems.push(it); saveDB();
-    return sendJSON(res, 200, { item: it, listenItems: db.listenItems });
+    return sendJSON(res, 200, { item: it, listenItems: allListenItems() });
   }
   if (seg[1] === 'listen-items' && seg[2] && method === 'PUT') {
     if (!needTeacher(req, res)) return;
@@ -2211,15 +2290,15 @@ async function api(req, res, url) {
     Object.assign(it, r.value); saveDB();
     // Doi file: xoa file am thanh cu khoi dia (neu khong con muc nao dung chung).
     if (oldAudio && oldAudio !== it.audio && !db.listenItems.some(x => x.audio === oldAudio)) { try { fs.unlinkSync(path.join(UPL, path.basename(oldAudio))); } catch (e) {} }
-    return sendJSON(res, 200, { item: it, listenItems: db.listenItems });
+    return sendJSON(res, 200, { item: it, listenItems: allListenItems() });
   }
   if (seg[1] === 'listen-items' && seg[2] && method === 'DELETE') {
     if (!needTeacher(req, res)) return;
-    const it = db.listenItems.find(x => x.id === seg[2]);
+    const it = db.listenItems.find(x => x.id === seg[2]); if (!it) return sendJSON(res, 404, { error: 'not found' });
     db.listenItems = db.listenItems.filter(x => x.id !== seg[2]);
     if (it && it.source === 'file' && it.audio && !db.listenItems.some(x => x.audio === it.audio)) { try { fs.unlinkSync(path.join(UPL, path.basename(it.audio))); } catch (e) {} }
     saveDB();
-    return sendJSON(res, 200, { ok: true, listenItems: db.listenItems });
+    return sendJSON(res, 200, { ok: true, listenItems: allListenItems() });
   }
   if (p === '/api/levels' && method === 'POST') {
     if (!needTeacher(req, res)) return;
