@@ -1870,7 +1870,10 @@ function cleanListenItem(b, existing) {
   const title = String(b.title !== undefined ? b.title : (existing ? existing.title : '') || '').trim().slice(0, 160);
   if (!title) return { error: 'Nhập tiêu đề trước đã.' };
   const levelId = String(b.levelId !== undefined ? b.levelId : (existing ? existing.levelId : '') || '');
-  if (!db.levels.some(l => l.id === levelId)) return { error: 'Cấp độ không tồn tại.' };
+  // Hoi thoai chia theo cap nen bat buoc co cap hop le; bai hat NGHE CHUNG
+  // cho moi cap nen khong kiem tra cap (levelId cu cua bai hat trong db giu
+  // nguyen nhung khong con dung de loc / hien thi nua).
+  if (kind !== 'song' && !db.levels.some(l => l.id === levelId)) return { error: 'Cấp độ không tồn tại.' };
   const transcript = String(b.transcript !== undefined ? b.transcript : (existing ? existing.transcript : '') || '').slice(0, 20000);
   const audioExtOk = s => ['mp3', 'm4a', 'wav', 'ogg'].includes((String(s || '').split('.').pop() || '').toLowerCase());
   if (kind === 'dialogue') {
@@ -2116,7 +2119,7 @@ async function api(req, res, url) {
       levels: lid ? levels.filter(l => l.id === lid) : [],
       lessons: lid ? db.lessons.filter(l => l.published && l.levelId === lid).sort((a, b) => a.order - b.order) : [],
       typeWords: db.typeWords,
-      listenItems: lid ? db.listenItems.filter(it => it.levelId === lid) : []
+      listenItems: db.listenItems.filter(it => it.kind === 'song' || (lid && it.levelId === lid))
     });
   }
   // ----- tu giao vien them cho Luyen go (luu trong db, khong ghi file bank tinh) -----

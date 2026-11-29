@@ -143,25 +143,33 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .dev-box input{margin-bottom:8px}
 /* lesson */
 .lesson-body{position:relative}
-.lesson-body .card{padding:16px 15px}
+.lesson-body .card{padding:13px 13px}
 .lesson-body .nosc{-webkit-user-select:none;user-select:none}
 .wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 .wm span{position:absolute;font-size:13px;color:rgba(122,84,78,.07);transform:rotate(-24deg);white-space:nowrap;font-weight:600}
-.vocab{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px dashed var(--line)}
-.vocab .han{font-size:23px;font-weight:700;min-width:64px}
-.vocab .py{color:var(--teal);font-size:15.5px;font-weight:600}
-.vocab .mn{flex:1}
+.lesson-body h2.sec{font-size:17.5px;margin:12px 0 6px;border-left-width:4px;padding-left:9px}
+@media(max-width:480px){.lesson-body .card{padding:11px 10px}.vocab-grid{gap:6px}.vocab{padding:6px 28px 6px 8px}.vocab .han{font-size:18px}}
+.vocab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:2px 0 3px}
+@media(min-width:600px){.vocab-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:880px){.vocab-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1100px){.vocab-grid{grid-template-columns:repeat(5,1fr)}}
+.vocab{position:relative;border:1px solid var(--line);border-radius:11px;background:#fffdf9;padding:7px 30px 7px 9px;line-height:1.3}
+.vocab .han{display:block;font-size:19px;font-weight:700;line-height:1.25}
+.vocab .py{display:block;color:var(--teal);font-size:14px;font-weight:600;line-height:1.3}
+.vocab .mn{display:block;font-size:15px;line-height:1.32}
+.vocab .spk{position:absolute;top:5px;right:5px;width:26px;height:26px;font-size:12px}
 .spk{border:none;background:#fdf0e6;border-radius:50%;width:38px;height:38px;font-size:17px;flex:none;transition:background .15s}
 .spk:hover{background:#fbe0cd}
-.dlg{padding:8px 6px;border-bottom:1px dashed var(--line)}
-.dlg .who{font-weight:700;color:var(--red);margin-right:6px}
-.dlg .han{font-size:18.5px}
-.grm{padding:10px 6px;border-bottom:1px dashed var(--line)}
-.grm .pat{font-size:17.5px;font-weight:800;color:var(--red-d);line-height:1.4}
-.grm .exp{white-space:pre-wrap;margin-top:5px;line-height:1.55}
-.grm .ex{display:flex;align-items:center;gap:9px;padding-top:8px}
-.grm .ex .zh{font-size:18.5px;font-weight:600}
-.grm .ex .py{color:var(--teal);font-size:14.5px;font-weight:600}
+.dlg{padding:5px 3px;border-bottom:1px dashed var(--line);line-height:1.4}
+.dlg .who{font-weight:700;color:var(--red);margin-right:5px}
+.dlg .han{font-size:17.5px}
+.dlg .mut{font-size:14.5px;line-height:1.35}
+.grm{padding:7px 3px;border-bottom:1px dashed var(--line)}
+.grm .pat{font-size:16.5px;font-weight:800;color:var(--red-d);line-height:1.35}
+.grm .exp{white-space:pre-wrap;margin-top:3px;line-height:1.45;font-size:16px}
+.grm .ex{display:flex;align-items:center;gap:8px;padding-top:5px}
+.grm .ex .zh{font-size:17.5px;font-weight:600}
+.grm .ex .py{color:var(--teal);font-size:14px;font-weight:600}
 .grm-block{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .grm-block textarea{width:100%}
 /* Luoi the ghi nho: nhieu the nho cung luc, moi the tu lat 3D doc lap */
@@ -643,7 +651,7 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .pr-desc{font-size:14.5px;color:var(--mut);line-height:1.45}
 /* Trinh phat am thanh trong trang (dung chung Hoi thoai + Nghe theo nhac, ca
    hoc vien lan giao vien): thanh pill manh MOT hang, tong do tram/kem/vang. */
-.ap{display:flex;align-items:center;gap:7px;background:var(--gold-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;max-width:540px}
+.ap{display:flex;align-items:center;gap:5px;background:var(--gold-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;max-width:540px}
 .ap audio{display:none}
 .ap-play{flex:none;width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 8px rgba(158,43,37,.3);padding:0}
 .ap-re,.ap-rate{flex:none;border:none;background:none;color:var(--red-d);font-weight:800;cursor:pointer;padding:4px 2px;line-height:1}
@@ -651,6 +659,16 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .ap-rate{font-size:12.5px;min-width:30px}
 .ap-seek{flex:1;min-width:50px;width:auto;accent-color:var(--red);height:20px;cursor:pointer;padding:0;border:none;background:none}
 .ap-time{flex:none;font-size:11.5px;font-weight:700;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ap{flex-wrap:wrap}
+.ap-seek{min-width:30px}
+.li-pop-body .ap-seek{flex:1 1 0%;min-width:30px;margin-top:0}
+.ap-loop{flex:none;width:24px;height:24px;border-radius:50%;border:none;background:none;color:var(--red-d);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ap-loop svg{width:15px;height:15px}
+.ap-loop.on{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;box-shadow:0 2px 6px rgba(158,43,37,.3)}
+.ap-ab{flex:none;border:none;background:none;color:var(--red-d);font-weight:800;font-size:11.5px;cursor:pointer;padding:4px 1px;line-height:1;border-radius:7px;min-width:15px;text-align:center}
+.ap-ab.on{background:var(--red);color:#fff}
+.ap-abinfo{flex-basis:100%;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--red-d);padding:3px 4px 1px}
+.ap-abx{border:none;background:none;color:var(--red-d);cursor:pointer;font-size:11px;font-weight:800;padding:2px 5px;line-height:1}
 /* Danh sach nghe phia hoc vien: an vao muc la mo trinh phat ngay tai muc do */
 .li-item{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
 .li-head{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;padding:14px 15px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
@@ -659,7 +677,18 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .li-body{padding:2px 15px 15px}
 .li-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--red-d);font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .li-arow .li-no{margin-top:1px}
-.li-pop-card{max-height:88dvh}
+.li-group-h{margin:18px 2px 9px;font-size:15.5px;font-weight:800;color:var(--red-d)}
+.li-group-h:first-child{margin-top:2px}
+.li-pop-card{max-height:92dvh}
+.li-pop-card>.lv-head{flex:none}
+.li-pop-body{flex:1 1 auto}
+.li-pop-list{position:relative;flex:0 1 auto;overflow-y:auto;min-height:0;max-height:30dvh;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.li-pop-list[hidden]{display:none}
+.li-pl-row{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;border-radius:12px;padding:9px 8px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.li-pl-row:hover{background:var(--gold-soft)}
+.li-pl-row.on{background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.li-pl-row .li-tt{flex:1;font-size:15px;font-weight:700;min-width:0}
+.li-on-tag{flex:none;font-size:11px;font-weight:800;color:var(--red-d);background:#fff;border:1px solid var(--gold);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .li-pop-body{padding:0;overflow-y:auto;min-height:0}
 .li-pop-body .li-tx{max-height:34dvh;overflow-y:auto}
 .li-pop-body .li-txbtn{margin-top:10px}
@@ -670,7 +699,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
    app, ngoai #view, nen chuyen tab/man hinh khong pha duoc tieng dang phat.
    Nam goc trai duoi (doi dien cum nut noi ben phai), tren taskbar o mobile. */
 #li-mini{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;width:min(320px,calc(100vw - 40px));display:none}
-#li-mini.show{display:block}
+#li-mini.show{display:block;animation:liMiniIn .28s ease}
+@keyframes liMiniIn{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
 #li-mini-media{display:none}
 #li-mini.yt #li-mini-media{display:block;width:224px;margin-bottom:6px}
 #li-mini-media .ytp-bar{display:none}
@@ -895,6 +925,7 @@ body{overflow-wrap:break-word}
     <div class="lv-head" style="justify-content:space-between"><h3 id="li-pop-title" style="margin-bottom:0"></h3><button type="button" class="btn small ghost" onclick="closeListenPopup()">✕ Đóng</button></div>
     <div class="li-body li-pop-body" id="li-pop-body"></div>
     <div class="li-pop-nav"><button type="button" class="btn ghost" id="li-pop-prev" onclick="stepListenItem(-1)">‹ Bài trước</button><button type="button" class="btn ghost" id="li-pop-next" onclick="stepListenItem(1)">Bài sau ›</button></div>
+    <div class="li-pop-list" id="li-pop-list" hidden></div>
   </div>
 </div>
 <div id="li-mini" aria-label="Trình phát nhỏ">
@@ -1682,11 +1713,11 @@ function viewLessonDetail(v, l) {
   <div class="lesson-body" style="margin-top:12px">
     <div class="wm">${wm.join('')}</div>
     <div class="card nosc" id="lesson-content">
-      <h3 style="font-size:19px">${esc(l.title)}</h3>
+      <h3 style="font-size:18px;margin-bottom:4px">${esc(l.title)}</h3>
       ${l.intro ? `<p style="white-space:pre-wrap;margin-top:6px">${esc(l.intro)}</p>` : ''}
-      ${l.vocab && l.vocab.length ? `<h2 class="sec">Từ vựng</h2>` + l.vocab.map(w => `<div class="vocab"><span class="han">${esc(w.han)}</span><span><span class="py">${esc(w.pinyin)}</span><br><span class="mn">${esc(w.mean)}</span></span><span class="grow"></span><button class="spk" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') : ''}
-      ${l.grammar && l.grammar.length ? `<h2 class="sec">Ngữ pháp</h2>` + l.grammar.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(e => `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:30px;height:30px;font-size:13px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`).join('')}</div>`).join('') : ''}
-      ${l.dialogue && l.dialogue.length ? `<h2 class="sec">Hội thoại</h2>` + l.dialogue.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:30px;height:30px;font-size:13px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
+      ${l.vocab && l.vocab.length ? `<h2 class="sec">Từ vựng</h2><div class="vocab-grid">` + l.vocab.map(w => `<div class="vocab"><span class="han">${esc(w.han)}</span><span class="py">${esc(w.pinyin)}</span><span class="mn">${esc(w.mean)}</span><button class="spk" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') + `</div>` : ''}
+      ${l.grammar && l.grammar.length ? `<h2 class="sec">Ngữ pháp</h2>` + l.grammar.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(e => `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`).join('')}</div>`).join('') : ''}
+      ${l.dialogue && l.dialogue.length ? `<h2 class="sec">Hội thoại</h2>` + l.dialogue.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
       ${l.vocab && l.vocab.length ? `<h2 class="sec">Thẻ ghi nhớ</h2><div id="flash-zone"></div>` : ''}
     </div>
     <div class="nosc">${lessonFilesHTML(l)}</div>
@@ -3152,19 +3183,39 @@ function fmtT(s) { s = Math.max(0, Math.floor(Number(s) || 0)); return Math.floo
 function ytIdOf(url) { const m = /(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(String(url || '')); return m ? m[1] : ''; }
 function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(\?|#|$)/i.test(String(url || '')); }
 function listenSrcOf(it) { return it.source === 'link' ? String(it.url || '') : ('/uploads/' + it.audio); }
+const LOOP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
 function playerHTML(src) {
-  return `<div class="ap" data-ap><audio preload="metadata" src="${esc(src)}"></audio><button type="button" class="ap-play" aria-label="Phát / tạm dừng">▶</button><button type="button" class="ap-re" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">↺</button><input type="range" class="ap-seek" min="0" max="1000" value="0" aria-label="Thanh tua"><span class="ap-time">0:00 / 0:00</span><button type="button" class="ap-rate" aria-label="Đổi tốc độ phát" title="Tốc độ phát">1×</button></div>`;
+  return `<div class="ap" data-ap><audio preload="metadata" src="${esc(src)}"></audio><button type="button" class="ap-play" aria-label="Phát / tạm dừng">▶</button><button type="button" class="ap-re" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">↺</button><input type="range" class="ap-seek" min="0" max="1000" value="0" aria-label="Thanh tua"><span class="ap-time">0:00 / 0:00</span><button type="button" class="ap-rate" aria-label="Đổi tốc độ phát" title="Tốc độ phát">1×</button><button type="button" class="ap-ab" data-ab="a" aria-label="Đặt điểm bắt đầu đoạn lặp" title="Đặt điểm bắt đầu đoạn lặp (A)">A</button><button type="button" class="ap-ab" data-ab="b" aria-label="Đặt điểm kết thúc đoạn lặp" title="Đặt điểm kết thúc đoạn lặp (B)">B</button><button type="button" class="ap-loop" aria-label="Lặp lại toàn bài" title="Lặp lại toàn bài">${LOOP_SVG}</button></div>`;
 }
 function wirePlayers(root) {
   $$('[data-ap]', root || document).forEach(box => {
     if (box._wired) return; box._wired = true;
-    const au = $('audio', box), play = $('.ap-play', box), re = $('.ap-re', box), seek = $('.ap-seek', box), time = $('.ap-time', box), rate = $('.ap-rate', box);
+    const au = $('audio', box), play = $('.ap-play', box), re = $('.ap-re', box), seek = $('.ap-seek', box), time = $('.ap-time', box), rate = $('.ap-rate', box), loopBtn = $('.ap-loop', box), abA = $('[data-ab="a"]', box), abB = $('[data-ab="b"]', box);
     if (!au) return;
     let seeking = false;
-    const upd = () => { time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); if (!seeking && au.duration) seek.value = Math.round(au.currentTime / au.duration * 1000); play.textContent = au.paused ? '▶' : '❚❚'; };
+    const upd = () => { if (box._abA != null && box._abB != null && !seeking && !au.paused && au.currentTime >= box._abB) { try { au.currentTime = box._abA; } catch (e) {} } time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); if (!seeking && au.duration) seek.value = Math.round(au.currentTime / au.duration * 1000); play.textContent = au.paused ? '▶' : '❚❚'; if (loopBtn) loopBtn.classList.toggle('on', !!au.loop); };
     play.addEventListener('click', () => { if (au.paused) { $$('audio').forEach(a => { if (a !== au) a.pause(); }); const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); } else au.pause(); });
     re.addEventListener('click', () => { try { au.currentTime = 0; } catch (e) {} const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); });
     rate.addEventListener('click', () => { const order = [1, 1.25, 0.75]; const nx = order[(order.indexOf(au.playbackRate) + 1) % order.length]; au.playbackRate = nx; rate.textContent = (nx === 1 ? '1' : String(nx).replace('0.', '.')) + '×'; upd(); });
+    /* Lap toan bai (au.loop) + lap doan A-B: bam A ghi moc dau tai cho dang
+       phat, bam B ghi moc cuoi -> upd() dua currentTime ve A moi khi cham B.
+       Dang lap doan thi doan duoc uu tien; tat doan moi toi lap toan bai. */
+    box._abA = null; box._abB = null;
+    const abInfoSync = () => {
+      if (abA) abA.classList.toggle('on', box._abA != null);
+      if (abB) abB.classList.toggle('on', box._abB != null);
+      let info = $('.ap-abinfo', box);
+      if (box._abA == null && box._abB == null) { if (info) info.remove(); return; }
+      if (!info) { info = document.createElement('div'); info.className = 'ap-abinfo'; box.appendChild(info); }
+      info.innerHTML = '<span>' + (box._abB != null ? ('Đoạn ' + fmtT(box._abA || 0) + ' – ' + fmtT(box._abB)) : ('Điểm A: ' + fmtT(box._abA) + ' — bấm B để chốt đoạn')) + '</span>';
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'ap-abx'; x.textContent = '✕'; x.title = 'Hủy lặp đoạn'; x.setAttribute('aria-label', 'Hủy lặp đoạn');
+      x.addEventListener('click', () => { box._abA = null; box._abB = null; abInfoSync(); });
+      info.appendChild(x);
+    };
+    if (loopBtn) loopBtn.addEventListener('click', () => { au.loop = !au.loop; loopBtn.classList.toggle('on', au.loop); });
+    if (abA) abA.addEventListener('click', () => { box._abA = au.currentTime; if (box._abB != null && box._abB <= box._abA + 0.3) box._abB = null; abInfoSync(); });
+    if (abB) abB.addEventListener('click', () => { if (box._abA == null) box._abA = 0; if (au.currentTime > box._abA + 0.3) box._abB = au.currentTime; abInfoSync(); });
     seek.addEventListener('input', () => { seeking = true; if (au.duration) { au.currentTime = seek.value / 1000 * au.duration; time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); } });
     seek.addEventListener('change', () => { seeking = false; });
     ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, upd));
@@ -3182,7 +3233,7 @@ let ytApiLoading = false, ytApiReady = false, ytTickerOn = false;
 function ytPlayerHTML(yid, title) {
   return `<div class="ytp" data-ytp data-yid="${esc(yid)}">
   <div class="yt-wrap"><iframe class="ytp-if" src="https://www.youtube.com/embed/${esc(yid)}?enablejsapi=1&controls=0&rel=0&modestbranding=1&playsinline=1" title="${esc(title || 'YouTube')}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  <div class="ap ytp-bar"><button type="button" class="ap-play" aria-label="Phát / tạm dừng">▶</button><button type="button" class="ap-re" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">↺</button><input type="range" class="ap-seek" min="0" max="1000" value="0" aria-label="Thanh tua"><span class="ap-time">0:00 / 0:00</span><button type="button" class="ap-rate" aria-label="Đổi tốc độ phát" title="Tốc độ phát">1×</button><button type="button" class="ap-fs" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button></div>
+  <div class="ap ytp-bar"><button type="button" class="ap-play" aria-label="Phát / tạm dừng">▶</button><button type="button" class="ap-re" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">↺</button><input type="range" class="ap-seek" min="0" max="1000" value="0" aria-label="Thanh tua"><span class="ap-time">0:00 / 0:00</span><button type="button" class="ap-rate" aria-label="Đổi tốc độ phát" title="Tốc độ phát">1×</button><button type="button" class="ap-loop" aria-label="Lặp lại toàn bài" title="Lặp lại toàn bài">${LOOP_SVG}</button><button type="button" class="ap-fs" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button></div>
   </div>`;
 }
 function ytEnsureApi() {
@@ -3218,6 +3269,7 @@ function ytBind(st) {
           if (st.pendingPlay) { st.pendingPlay = false; ytPlay(st); }
         },
         onStateChange: e => {
+          if (st.loop && window.YT && YT.PlayerState && e.data === YT.PlayerState.ENDED) { try { e.target.seekTo(0, true); e.target.playVideo(); } catch (err) {} }
           st.playing = !!(window.YT && YT.PlayerState && e.data === YT.PlayerState.PLAYING);
           st.playBtn.textContent = st.playing ? '❚❚' : '▶';
           ytUpd(st);
@@ -3258,7 +3310,7 @@ function wireYtPlayers(root) {
     if (el._ytw) return; el._ytw = true;
     const st = {
       el, player: null, ready: false, playing: false, seeking: false, rate: 1, pendingPlay: false,
-      playBtn: $('.ap-play', el), seekEl: $('.ap-seek', el), timeEl: $('.ap-time', el), rateBtn: $('.ap-rate', el)
+      playBtn: $('.ap-play', el), seekEl: $('.ap-seek', el), timeEl: $('.ap-time', el), rateBtn: $('.ap-rate', el), loopBtn: $('.ap-loop', el), loop: false
     };
     ytRegistry.set(el, st);
     st.playBtn.addEventListener('click', () => {
@@ -3291,6 +3343,7 @@ function wireYtPlayers(root) {
       st.rateBtn.textContent = (st.rate === 1 ? '1' : String(st.rate).replace('0.', '.')) + '×';
       if (st.ready && st.player) { try { st.player.setPlaybackRate(st.rate); } catch (e) {} }
     });
+    if (st.loopBtn) st.loopBtn.addEventListener('click', () => { st.loop = !st.loop; st.loopBtn.classList.toggle('on', st.loop); });
     $('.ap-fs', el).addEventListener('click', () => {
       try {
         if (document.fullscreenElement) document.exitFullscreen();
@@ -3334,8 +3387,9 @@ function viewListening(v) {
   if (S.liSection === 'dialogue' || S.liSection === 'song') return viewListenList(v, S.liSection);
   setBackFab('‹ Tập luyện', () => { S.practice = null; renderView(); });
   const lid = myListenLevel();
-  const items = (S.listenItems || []).filter(it => it.levelId === lid);
-  const nd = items.filter(it => it.kind === 'dialogue').length, ns = items.filter(it => it.kind === 'song').length;
+  /* Hoi thoai chi tinh muc cua cap minh; bai hat nghe chung nen tinh tat ca. */
+  const nd = (S.listenItems || []).filter(it => it.kind === 'dialogue' && it.levelId === lid).length;
+  const ns = (S.listenItems || []).filter(it => it.kind === 'song').length;
   v.innerHTML = `<button class="btn small ghost" onclick="S.practice=null;renderView()">‹ Tập luyện</button>
   <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Chọn một phần để vào danh sách</span></span></div>
   <div class="pr-grid">
@@ -3355,14 +3409,14 @@ function openListenSection(k) { S.liSection = k; S.liOpen = null; renderView(); 
 function viewListenList(v, kind) {
   setBackFab('‹ Luyện nghe', () => { S.liSection = null; S.liOpen = null; renderView(); });
   const lid = myListenLevel();
-  const items = (S.listenItems || []).filter(it => it.kind === kind && it.levelId === lid);
+  const items = (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || it.levelId === lid));
   const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
   const icon = kind === 'song' ? '🎵' : '💬';
   v.innerHTML = `<button class="btn small ghost" onclick="S.liSection=null;S.liOpen=null;renderView()">‹ Luyện nghe</button>
   <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
   <div style="margin-top:12px">${items.map((it, idx) => {
     return `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span><span class="li-caret">▸</span></button></div>`;
-  }).join('') || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào cho cấp của bạn — giáo viên sẽ sớm thêm nhé!' : 'Chưa có hội thoại nào cho cấp của bạn — giáo viên sẽ sớm thêm nhé!'}</div>`}</div>`;
+  }).join('') || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — giáo viên sẽ sớm thêm nhé!' : 'Chưa có hội thoại nào cho cấp của bạn — giáo viên sẽ sớm thêm nhé!'}</div>`}</div>`;
 }
 function toggleListenItem(id) {
   if (S.liOpen === id) { S.liOpen = null; liAutoplay = false; }
@@ -3398,7 +3452,7 @@ function openListenItem(id) {
       body.insertAdjacentHTML('beforeend', listenTxHTML(it));
       liYtReattach(root);
       wirePlayers(body);
-      renderListenPopupNav();
+      renderListenPopupNav(); renderListenPopupList();
       const m = $('#li-modal'); if (m) m.classList.add('open');
       liMiniSync();
       return;
@@ -3412,7 +3466,7 @@ function openListenItem(id) {
   body.innerHTML = listenBodyHTML(it) + listenTxHTML(it);
   wirePlayers(body);
   wireYtPlayers(body);
-  renderListenPopupNav();
+  renderListenPopupNav(); renderListenPopupList();
   const m = $('#li-modal'); if (m) m.classList.add('open');
   const au = $('audio', body);
   if (au) { const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); }
@@ -3424,10 +3478,31 @@ function openListenItem(id) {
   if (S.liSolo && ($('.ap', body) || $('[data-ytp]', body))) S.liPlay = { id: it.id, kind: it.kind };
   liMiniSync();
 }
+function liMediaEnded() {
+  const body = $('#li-pop-body'); if (!body) return false;
+  const au = $('audio', body);
+  if (au) return !!au.ended;
+  const yel = $('[data-ytp]', body);
+  const st = yel ? ytRegistry.get(yel) : null;
+  if (st && st.ready && st.player) { try { return st.player.getPlayerState() === ((window.YT && YT.PlayerState) ? YT.PlayerState.ENDED : 0); } catch (e) {} }
+  return false;
+}
 function closeListenPopup() {
   /* O muc Nghe nhac cua giao vien: dong popup la THU NHO xuong thanh mini
      (tieng van phat tiep), khong dung phat nhu phia hoc vien. */
-  if (S.liPlay && S.liPopupId && S.liPlay.id === S.liPopupId && liPlayRootIn($('#li-pop-body'))) { liMiniMinimize(); return; }
+  if (S.liPlay && S.liPopupId && S.liPlay.id === S.liPopupId && liPlayRootIn($('#li-pop-body'))) {
+    /* Bai da phat het han: dong popup la tat han, khong hien thanh mini. */
+    if (liMediaEnded()) {
+      S.liPlay = null;
+      stopListenPopupMedia();
+      const b2 = $('#li-pop-body'); if (b2) b2.innerHTML = '';
+      const m2 = $('#li-modal'); if (m2) m2.classList.remove('open');
+      S.liPopupId = null;
+      liMiniSync();
+      return;
+    }
+    liMiniMinimize(); return;
+  }
   stopListenPopupMedia();
   const body = $('#li-pop-body'); if (body) body.innerHTML = '';
   const m = $('#li-modal'); if (m) m.classList.remove('open');
@@ -3485,8 +3560,10 @@ function liMiniSync() {
   const bar = $('#li-mini'); if (!bar) return;
   if (!S.liPlay) { bar.classList.remove('show'); return; }
   const modalOpen = $('#li-modal') && $('#li-modal').classList.contains('open');
-  const onSolo = !!(S.liAdmin && S.liSolo);
-  if (modalOpen || onSolo) { bar.classList.remove('show'); return; }
+  /* Thanh mini hien ngay khi popup dang dong va con mot bai dang nap trong
+     host ben — ke ca khi giao vien van o nguyen man Nghe nhac (khong con dieu
+     kien phai roi man nhu truoc). Popup dang mo thi an thanh. */
+  if (modalOpen) { bar.classList.remove('show'); return; }
   liMiniTakeMedia();
   bar.classList.add('show');
   liMiniRefresh();
@@ -3547,12 +3624,17 @@ function listenPopupItems() {
   if (S.liSolo) {
     const sk = S.liSoloSection;
     if (sk !== 'dialogue' && sk !== 'song') return [];
-    return listenSoloItems(sk);
+    if (sk === 'song') return listenSoloItems('song');
+    /* Hoi thoai trong "Nghe nhac" chia nhom theo cap: nut Bai truoc / Bai
+       sau chi chuyen bai trong CUNG nhom cap cua muc dang nghe. */
+    const cur = (S.listenItems || []).find(x => x.id === S.liPopupId);
+    const items = listenSoloItems('dialogue');
+    return cur ? items.filter(it => it.levelId === cur.levelId) : items;
   }
   const kind = S.liSection;
   if (kind !== 'dialogue' && kind !== 'song') return [];
   const lid = myListenLevel();
-  return (S.listenItems || []).filter(it => it.kind === kind && it.levelId === lid);
+  return (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || it.levelId === lid));
 }
 function renderListenPopupNav() {
   const prev = $('#li-pop-prev'), next = $('#li-pop-next');
@@ -3561,6 +3643,20 @@ function renderListenPopupNav() {
   const i = items.findIndex(it => it.id === S.liPopupId);
   prev.disabled = !(i > 0);
   next.disabled = !(i >= 0 && i < items.length - 1);
+}
+function liPopPick(id) { if (id !== S.liPopupId) openListenItem(id); }
+/* Danh sach cac bai cua dung phan/pham vi dang nghe, nam trong popup phat
+   ngay duoi hang Bai truoc/Bai sau: danh so nhu danh sach ngoai trang, bai
+   dang phat co nhan "Dang phat", bam vao mot bai la chuyen ngay trong popup.
+   Nguon muc lay tu listenPopupItems() nen cung pham vi voi nut chuyen bai. */
+function renderListenPopupList() {
+  const wrap = $('#li-pop-list'); if (!wrap) return;
+  const items = S.liPopupId ? listenPopupItems() : [];
+  if (!items.length) { wrap.hidden = true; wrap.innerHTML = ''; return; }
+  wrap.hidden = false;
+  wrap.innerHTML = items.map((it, idx) => `<button type="button" class="li-pl-row${it.id === S.liPopupId ? ' on' : ''}" onclick="liPopPick('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${it.id === S.liPopupId ? '<span class="li-on-tag">♪ Đang phát</span>' : ''}</button>`).join('');
+  const cur = $('.li-pl-row.on', wrap);
+  if (cur) wrap.scrollTop = Math.max(0, cur.offsetTop - Math.max(0, (wrap.clientHeight - cur.clientHeight) / 2));
 }
 function stepListenItem(d) {
   const items = listenPopupItems();
@@ -3591,7 +3687,7 @@ function viewListenAdmin(v) {
     <button type="button" class="pr-card" onclick="openListenAdminSection('song')">
       <span class="pr-ic">🎵</span>
       <span class="pr-name">Nghe theo nhạc</span>
-      <span class="pr-desc">Tải file nhạc hoặc dán link (YouTube / file nhạc) + lời bài hát cho từng cấp. (${ns} mục)</span>
+      <span class="pr-desc">Tải file nhạc hoặc dán link (YouTube / file nhạc) + lời bài hát — nghe chung cho mọi cấp. (${ns} mục)</span>
     </button>
     <button type="button" class="pr-card" onclick="openListenSolo()">
       <span class="pr-ic">🎧</span>
@@ -3605,12 +3701,14 @@ function viewListenAdmin(v) {
    cua hoc vien; khac biet duy nhat: thay moi cap, moi hang co chip cap. --- */
 function openListenSolo() { S.liSolo = true; S.liSoloSection = null; renderView(); window.scrollTo(0, 0); }
 function openListenSoloSection(k) { S.liSoloSection = k; renderView(); window.scrollTo(0, 0); }
-/* Danh sach cua "Nghe nhac": loc theo phan, sap theo cap (thu tu trong
-   S.levels) roi theo thu tu them (sort on dinh giu nguyen thu tu goc). */
+/* Danh sach cua "Nghe nhac": hoi thoai loc theo phan, sap theo cap (thu tu
+   trong S.levels) roi theo thu tu them (sort on dinh giu nguyen thu tu goc);
+   bai hat nghe chung — mot danh sach duy nhat theo thu tu them, khong cap. */
 function listenSoloItems(kind) {
+  if (kind === 'song') return (S.listenItems || []).filter(it => it.kind === 'song');
   const lvs = (S.levels && S.levels.length) ? S.levels : (S.allLevels || []);
   const ord = id => { const i = lvs.findIndex(l => l.id === id); return i < 0 ? 999 : i; };
-  return (S.listenItems || []).filter(it => it.kind === kind).slice().sort((a, b) => ord(a.levelId) - ord(b.levelId));
+  return (S.listenItems || []).filter(it => it.kind === 'dialogue').slice().sort((a, b) => ord(a.levelId) - ord(b.levelId));
 }
 function viewListenSolo(v) {
   if (S.liSoloSection === 'dialogue' || S.liSoloSection === 'song') return viewListenSoloList(v, S.liSoloSection);
@@ -3623,12 +3721,12 @@ function viewListenSolo(v) {
     <button type="button" class="pr-card" onclick="openListenSoloSection('dialogue')">
       <span class="pr-ic">💬</span>
       <span class="pr-name">Hội thoại</span>
-      <span class="pr-desc">Nghe các đoạn hội thoại của mọi cấp — ấn vào một đoạn là nghe ngay, hiện lời thoại khi cần. (${nd} mục)</span>
+      <span class="pr-desc">Nghe các đoạn hội thoại, chia theo từng cấp — ấn vào một đoạn là nghe ngay, hiện lời thoại khi cần. (${nd} mục)</span>
     </button>
     <button type="button" class="pr-card" onclick="openListenSoloSection('song')">
       <span class="pr-ic">🎵</span>
       <span class="pr-name">Nghe theo nhạc</span>
-      <span class="pr-desc">Nghe các bài hát của mọi cấp — ấn vào một bài là nghe ngay, hiện lời bài hát khi cần. (${ns} mục)</span>
+      <span class="pr-desc">Nghe các bài hát — nghe chung, không chia cấp — ấn vào một bài là nghe ngay, hiện lời bài hát khi cần. (${ns} mục)</span>
     </button>
   </div>`;
 }
@@ -3637,11 +3735,26 @@ function viewListenSoloList(v, kind) {
   const items = listenSoloItems(kind);
   const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
   const icon = kind === 'song' ? '🎵' : '💬';
+  const row = (it, n) => `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${n}</span><span class="li-tt">${esc(it.title)}</span><span class="li-caret">▸</span></button></div>`;
+  let listHTML;
+  if (kind === 'song') {
+    /* Bai hat: mot danh sach chung, danh so lien tuc, khong chip cap. */
+    listHTML = items.map((it, idx) => row(it, idx + 1)).join('');
+  } else {
+    /* Hoi thoai: chia NHOM THEO CAP — tieu de nhom la ten cap (vd "HSK 1"),
+       chi hien cap nao co noi dung, danh so lai tu 1 trong tung nhom. */
+    const lvs = (S.levels && S.levels.length) ? S.levels : (S.allLevels || []);
+    listHTML = lvs.map(lv => {
+      const g = items.filter(it => it.levelId === lv.id);
+      return g.length ? `<div class="li-group-h">${esc(lv.title)}</div>` + g.map((it, idx) => row(it, idx + 1)).join('') : '';
+    }).join('');
+    const known = new Set(lvs.map(l => l.id));
+    const rest = items.filter(it => !known.has(it.levelId));
+    if (rest.length) listHTML += `<div class="li-group-h">Cấp khác</div>` + rest.map((it, idx) => row(it, idx + 1)).join('');
+  }
   v.innerHTML = `<button class="btn small ghost" onclick="S.liSoloSection=null;renderView()">‹ Nghe nhạc</button>
   <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
-  <div style="margin-top:12px">${items.map((it, idx) => {
-    return `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span><span class="pill">${esc(lvTitleOf(it.levelId))}</span><span class="li-caret">▸</span></button></div>`;
-  }).join('') || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — thêm ở phần Nghe theo nhạc nhé!' : 'Chưa có hội thoại nào — thêm ở phần Hội thoại nhé!'}</div>`}</div>`;
+  <div style="margin-top:12px">${listHTML || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — thêm ở phần Nghe theo nhạc nhé!' : 'Chưa có hội thoại nào — thêm ở phần Hội thoại nhé!'}</div>`}</div>`;
 }
 function listenAdminPreviewHTML(it) {
   if (it.kind === 'song' && it.source === 'link') {
@@ -3672,8 +3785,8 @@ function viewListenAdminSection(v, kind) {
     <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}</h3>
     <label class="lb">Tiêu đề</label>
     <input type="text" id="lf-title" value="${edit ? esc(edit.title) : ''}" placeholder="${kind === 'song' ? 'Tên bài hát' : 'Tên hội thoại'}">
-    <label class="lb">Cấp độ</label>
-    <select id="lf-level">${lvOpts}</select>
+    ${kind === 'song' ? '' : `<label class="lb">Cấp độ</label>
+    <select id="lf-level">${lvOpts}</select>`}
     ${kind === 'song' ? `<label class="lb">Nguồn phát</label>
     <div class="row" style="gap:18px;align-items:center">
       <label style="font-weight:600;white-space:nowrap"><input type="radio" name="lf-source" value="file" style="width:auto" ${srcFile ? 'checked' : ''} onchange="liSourceUI()"> Tải file lên</label>
@@ -3694,7 +3807,7 @@ function viewListenAdminSection(v, kind) {
   </div>
   <div style="margin-top:14px">${items.map((it, idx) => `<div class="li-arow">
       <span class="li-no">${idx + 1}</span>
-      <div class="li-arow-main"><b>${esc(it.title)}</b> <span class="pill">${esc(lvTitleOf(it.levelId))}</span>${kind === 'song' ? ` <span class="pill">${it.source === 'link' ? 'Link' : 'File'}</span>` : ''}
+      <div class="li-arow-main"><b>${esc(it.title)}</b>${kind === 'song' ? ` <span class="pill">${it.source === 'link' ? 'Link' : 'File'}</span>` : ` <span class="pill">${esc(lvTitleOf(it.levelId))}</span>`}
       ${listenAdminPreviewHTML(it)}</div>
       <div class="li-arow-btns"><button type="button" class="btn small ghost" onclick="editListenItem('${it.id}')">Sửa</button><button type="button" class="btn small ghost" onclick="delListenItem('${it.id}')">Xóa</button></div>
     </div>`).join('') || '<div class="notice">Chưa có mục nào — thêm mục đầu tiên bằng biểu mẫu ở trên nhé.</div>'}</div>`;
