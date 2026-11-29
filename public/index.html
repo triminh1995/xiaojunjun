@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hán Ngữ Jun Jun</title>
+<title>Jun Jun</title>
+<meta name="description" content="Jun Jun — lớp học tiếng Trung trực tuyến: giáo trình, đề kiểm tra và luyện tập theo cấp độ HSK.">
+<meta name="application-name" content="Jun Jun">
+<meta name="apple-mobile-web-app-title" content="Jun Jun">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#9e2b25">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jun Jun">
+<meta property="og:description" content="Jun Jun — lớp học tiếng Trung trực tuyến: học bài, làm đề và luyện tập theo cấp độ HSK.">
+<meta property="og:image" content="/icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Lobster&display=swap" rel="stylesheet">
@@ -29,6 +42,8 @@ button:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid rg
 /* ----- thanh dau trang kieu web khoa hoc ----- */
 header.app{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(124,31,26,.05)}
 header.app .logo{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;box-shadow:0 4px 12px rgba(158,43,37,.3);font-family:var(--cjk)}
+.brand-logo{height:42px;width:auto;max-width:46vw;object-fit:contain;object-position:left center;flex:none;display:block}
+.login-logo-img{display:block;width:260px;max-width:84%;height:auto;margin:4px auto 2px}
 header.app h1{font-size:19px;flex:0 1 auto;min-width:0;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-name{font-family:'Lobster','Be Vietnam Pro',cursive;font-weight:400;letter-spacing:.3px}
 header.app h1.brand-name{font-size:24px;line-height:1.3;padding:2px 0}
@@ -737,6 +752,16 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 #li-mini-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13.5px}
 .li-mini-btn{flex:none;width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .li-mini-btn.close{background:var(--gold-soft);color:var(--red-d)}
+.li-mini-btn svg{width:16px;height:16px}
+.li-mini-btn.step,.li-mini-btn.loop{background:#fffdf7;color:var(--red-d);border:1.5px solid rgba(158,43,37,.45)}
+.li-mini-btn.loop.on{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;border-color:transparent;box-shadow:0 2px 6px rgba(158,43,37,.3)}
+.li-mini-btn[disabled]{opacity:.38;cursor:default}
+.btn-note svg{width:17px;height:17px;fill:currentColor;flex:none}
+@media(max-width:480px){
+  .li-mini-bar{gap:4px;padding:4px 5px 4px 10px}
+  .li-mini-btn{width:30px;height:30px}
+  .li-mini-ic{display:none}
+}
 @media(max-width:1024px){
   #li-mini{left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));width:min(300px,calc(100vw - 150px))}
 }
@@ -974,7 +999,10 @@ body{overflow-wrap:break-word}
   <div id="li-mini-media"></div>
   <div class="li-mini-bar">
     <button type="button" class="li-mini-main" onclick="liMiniBack()"><span class="li-mini-ic">🎧</span><span id="li-mini-title"></span></button>
+    <button type="button" class="li-mini-btn step" id="li-mini-prev" onclick="liMiniStep(-1)" aria-label="Bài trước" title="Bài trước"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.2v14H6zM20 5v14L9.8 12z"/></svg></button>
     <button type="button" class="li-mini-btn" id="li-mini-play" onclick="liMiniToggle()">❚❚</button>
+    <button type="button" class="li-mini-btn step" id="li-mini-next" onclick="liMiniStep(1)" aria-label="Bài sau" title="Bài sau"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4 5v14l10.2-7z"/></svg></button>
+    <button type="button" class="li-mini-btn loop" id="li-mini-loop" onclick="liMiniLoopToggle()" aria-label="Lặp lại toàn bài" title="Lặp lại toàn bài"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
     <button type="button" class="li-mini-btn close" onclick="liMiniClose()">✕</button>
   </div>
 </div>
@@ -1203,7 +1231,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liPlay: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -1553,8 +1581,7 @@ $('#notif-panel').addEventListener('click', e => { if (e.target.id === 'notif-pa
 function renderLogin() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <div class="login-logo">漢</div>
-    <h1 class="brand-name">Hán Ngữ Jun Jun</h1>
+    <img class="login-logo-img" src="/icons/logo-junjun.png" alt="Jun Jun">
     <div class="hanzi-row"><span>你好</span><span>谢谢</span><span>中文</span><span>学习</span></div>
     ${S.googleConfigured ? '<a class="login-btn" href="/auth/google">Đăng nhập</a>' : '<p class="mut" style="margin-top:16px">Trang chưa được cấu hình khóa Google trên máy chủ.</p>'}
     ${S.devLogin ? `<div class="dev-box">
@@ -1670,7 +1697,7 @@ function renderApp() {
     ? [['giaotrinh', TAB_ICONS.book, 'Giáo trình'], ['de', TAB_ICONS.exam, 'Đề kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['ketqua', TAB_ICONS.chart, 'Kết quả'], ['taikhoan', TAB_ICONS.user, 'Tài khoản']]
     : [['hoc', TAB_ICONS.book, 'Bài học'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['luyen', TAB_ICONS.kbd, 'Tập luyện'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
   $('#root').innerHTML = pvBar + `
-  <header class="app"><span class="logo">漢</span><h1 class="brand-name">Hán Ngữ Jun Jun</h1>
+  <header class="app"><img class="brand-logo" src="/icons/logo-junjun.png" alt="Jun Jun">
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
     <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
   </header>
@@ -1683,7 +1710,7 @@ function renderApp() {
 }
 function goTab(k) {
   if (S.examRun) return exitExamConfirm(() => { S.tab = k; renderApp(); });
-  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null;
+  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null;
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   ensureActiveTabVisible();
   renderView();
@@ -2992,7 +3019,7 @@ function viewCurriculumAdmin(v) {
   if (S.editLesson !== undefined && S.editLesson !== null) return viewLessonEditor(v);
   if (S.liAdmin) return viewListenAdmin(v);
   v.innerHTML = `
-  <div class="row"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button></div>
+  <div class="row"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button><button type="button" class="btn ghost btn-note" onclick="openQuickListen()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Nghe nhạc</button></div>
   <div class="lv-grid">${S.levels.map(lv => { const nl = S.lessons.filter(l => l.levelId === lv.id).length; const ne = (S.exams || []).filter(e => e.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openLevelPopup('${lv.id}')">
     <span class="lv-ic">${TAB_ICONS.book}</span>
     <span class="lv-name">${esc(lv.title)}</span>
@@ -3698,7 +3725,7 @@ function ytCoverPlay(el) {
     const pb = $('#li-pop-body');
     if (pb && pb.contains(playerEl)) {
       const it = (S.listenItems || []).find(x => x.id === S.liPopupId);
-      if (it) { S.liPlay = { id: it.id, kind: it.kind }; liMiniSync(); }
+      if (it) { S.liPlay = liPlayMake(it); liMiniSync(); }
     }
   }
 }
@@ -3779,6 +3806,34 @@ function stopListenPopupMedia() {
   const yst = yel ? ytRegistry.get(yel) : null;
   if (yst && yst.ready && yst.player) { try { yst.player.pauseVideo(); } catch (e) {} }
 }
+/* ---------- Nut NGHE NHAC o man Giao trinh (giao vien): mo popup phat
+   nhac chua san DANH SACH BAI HAT de nghe nhanh ngay tai Giao trinh. Tai
+   dung nguyen popup nghe + phien phat S.liPlay: chon mot bai trong danh
+   sach la phat ngay (liPopPick -> openListenItem), co Bai truoc/Bai sau,
+   lap lai, tu chuyen bai; dong popup giua chung khi dang phat thi thu
+   xuong thanh mini nhu o muc Nghe nhac. ---------- */
+function openQuickListen() {
+  S.liSolo = true; S.liSoloSection = 'song'; S.liSoloLevel = null;
+  const items = listenSoloItems('song');
+  S.liPopupId = null;
+  const title = $('#li-pop-title'); if (title) title.textContent = 'Nghe nhạc';
+  const body = $('#li-pop-body'); if (!body) return;
+  body.innerHTML = items.length
+    ? '<p class="mut" style="margin:2px 0 4px">Chọn một bài hát trong danh sách dưới đây để nghe ngay.</p>'
+    : '<div class="notice">Chưa có bài hát nào — vào mục Luyện nghe để thêm bài hát.</div>';
+  renderListenPopupNav();
+  const wrap = $('#li-pop-list');
+  if (wrap) {
+    if (!items.length) { wrap.hidden = true; wrap.innerHTML = ''; }
+    else {
+      wrap.hidden = false;
+      wrap.innerHTML = items.map((it, idx) => `<button type="button" class="li-pl-row" onclick="liPopPick('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${liDurSpanHTML(it)}</button>`).join('');
+      liDurInit();
+    }
+  }
+  const m = $('#li-modal'); if (m) m.classList.add('open');
+  liMiniSync();
+}
 function openListenItem(id) {
   const it = (S.listenItems || []).find(x => x.id === id);
   if (!it) return;
@@ -3821,7 +3876,7 @@ function openListenItem(id) {
     const yst = yel ? ytRegistry.get(yel) : null;
     if (yst) { if (yst.ready) ytPlay(yst); else yst.pendingPlay = true; }
   }
-  if (S.liSolo && ($('.ap', body) || $('[data-ytp]', body))) S.liPlay = { id: it.id, kind: it.kind };
+  if (S.liSolo && ($('.ap', body) || $('[data-ytp]', body))) S.liPlay = liPlayMake(it);
   liMiniSync();
 }
 function liMediaEnded() {
@@ -3853,6 +3908,7 @@ function closeListenPopup() {
   const body = $('#li-pop-body'); if (body) body.innerHTML = '';
   const m = $('#li-modal'); if (m) m.classList.remove('open');
   S.liPopupId = null;
+  liMiniSync();
 }
 /* ---------- Trinh phat MINI BEN — chi muc "Nghe nhac" cua giao vien ----------
    Phan tu phat cua muc dang nghe song trong host ben #li-mini-media o cap
@@ -3914,14 +3970,66 @@ function liMiniSync() {
   bar.classList.add('show');
   liMiniRefresh();
 }
+function liMiniLoopState() {
+  const host = $('#li-mini-media'); if (!host) return false;
+  const au = $('audio', host); if (au) return !!au.loop;
+  const yel = $('[data-ytp]', host);
+  const st = yel ? ytRegistry.get(yel) : null;
+  return !!(st && st.loop);
+}
 function liMiniRefresh() {
   const btn = $('#li-mini-play'); if (!btn) return;
   const host = $('#li-mini-media');
   const au = host ? $('audio', host) : null;
-  if (au) { btn.textContent = au.paused ? '▶' : '❚❚'; return; }
-  const yel = host ? $('[data-ytp]', host) : null;
+  if (au) btn.textContent = au.paused ? '▶' : '❚❚';
+  else {
+    const yel = host ? $('[data-ytp]', host) : null;
+    const st = yel ? ytRegistry.get(yel) : null;
+    btn.textContent = (st && st.playing) ? '❚❚' : '▶';
+  }
+  /* Nut lap tren mini phan anh dung trang thai lap cua phan tu phat. */
+  const loopBtn = $('#li-mini-loop');
+  if (loopBtn) loopBtn.classList.toggle('on', liMiniLoopState());
+  /* Nut truoc/sau khoa o hai dau danh sach cua phien phat. */
+  const items = liPlayScopeItems();
+  const ci = items.findIndex(it => S.liPlay && it.id === S.liPlay.id);
+  const pv = $('#li-mini-prev'), nx = $('#li-mini-next');
+  if (pv) pv.disabled = !(ci > 0);
+  if (nx) nx.disabled = !(ci >= 0 && ci < items.length - 1);
+}
+/* Nut chuyen bai tren thanh mini: dung co che nap bai moi ngay trong host
+   ben nhu tu chuyen bai (liMiniAdvance), pham vi theo phien phat. */
+function liMiniStep(d) {
+  if (!S.liPlay || S.liPopupId) return;
+  const items = liPlayScopeItems();
+  const i = items.findIndex(it => it.id === S.liPlay.id);
+  if (i < 0) return;
+  const nx = items[i + d];
+  if (!nx) return;
+  liMiniAdvance(nx);
+}
+/* Nut lap lai tren thanh mini: trang thai lap la MOT voi thanh pill trong
+   popup vi ca hai cung dieu khien mot phan tu phat (au.loop voi audio,
+   st.loop voi YouTube) — bat/tat o mini thi mo popup ra thay pill cung
+   da bat/tat tuong ung va nguoc lai. Lap doan A-B van chi dat trong
+   popup; dang lap doan thi su kien het bai bi chan o tang trinh phat nen
+   mini cung khong tu chuyen bai. */
+function liMiniLoopToggle() {
+  const host = $('#li-mini-media'); if (!host) return;
+  const au = $('audio', host);
+  if (au) {
+    au.loop = !au.loop;
+    const lb = $('.ap-loop', host); if (lb) lb.classList.toggle('on', au.loop);
+    liMiniRefresh();
+    return;
+  }
+  const yel = $('[data-ytp]', host);
   const st = yel ? ytRegistry.get(yel) : null;
-  btn.textContent = (st && st.playing) ? '❚❚' : '▶';
+  if (st) {
+    st.loop = !st.loop;
+    if (st.loopBtn) st.loopBtn.classList.toggle('on', st.loop);
+    liMiniRefresh();
+  }
 }
 function liMiniToggle() {
   const host = $('#li-mini-media'); if (!host) return;
@@ -3959,8 +4067,14 @@ function liMiniBack() {
   S.tab = 'giaotrinh';
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'giaotrinh'));
   ensureActiveTabVisible();
-  S.liAdmin = true; S.liAdminSection = null; S.liEditId = null;
   S.liSolo = true; S.liSoloSection = it.kind;
+  if (it.kind === 'song') {
+    /* Bai hat: popup phat mo ngay tren man Giao trinh (nut Nghe nhac). */
+    S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSoloLevel = null;
+  } else {
+    /* Hoi thoai: ve dung o cap cua muc trong muc Nghe hoi thoai. */
+    S.liAdmin = true; S.liAdminSection = null; S.liEditId = null; S.liSoloLevel = it.levelId || null;
+  }
   renderView();
   openListenItem(it.id);
 }
@@ -3970,19 +4084,36 @@ function liMiniBack() {
    khi bam Bai sau); het bai cuoi thi dung han, khong quay vong. Lap toan
    bai va lap doan A-B duoc uu tien — co che lap xu ly o tang trinh phat
    nen khong bao gio chay toi day khi dang lap. */
+/* Phien phat ghi kem PHAM VI danh sach (loai + cap cua muc) ngay tu luc
+   bat dau phat: pham vi song cung phien phat S.liPlay, KHONG phu thuoc
+   trang thai dieu huong cua man hinh — S.liSolo / S.liSoloSection /
+   S.liSection deu bi reset khi giao vien chuyen tab, bam quay lai hay mo
+   man khac sau khi da thu nho xuong thanh mini, lam co che tu chuyen bai
+   cu (doc pham vi tu man hinh) lac pham vi va dung im. */
+function liPlayMake(it) { return { id: it.id, kind: it.kind, scope: { kind: it.kind, levelId: it.levelId || '' } }; }
+function liPlayScopeItems() {
+  const p = S.liPlay; if (!p) return [];
+  const sc = p.scope;
+  if (sc && sc.kind === 'song') return listenSoloItems('song');
+  if (sc && sc.kind === 'dialogue') return listenSoloItems('dialogue').filter(it => it.levelId === (sc.levelId || ''));
+  return liItemsForId(p.id);
+}
 let liAdvancing = false;
 function liAutoNext() {
   if (liAdvancing) return;
   const curId = S.liPopupId || (S.liPlay && S.liPlay.id);
   if (!curId) return;
-  const items = liItemsForId(curId);
+  const inMini = !S.liPopupId && S.liPlay && S.liPlay.id === curId;
+  /* O trang thai mini, pham vi lay tu chinh phien phat (S.liPlay.scope);
+     doc tu man hinh nhu cu se lac pham vi ngay khi giao vien roi man
+     Nghe nhac / Nghe hoi thoai sau khi thu nho. */
+  const items = inMini ? liPlayScopeItems() : liItemsForId(curId);
   const i = items.findIndex(it => it.id === curId);
   if (i < 0) return;
   if (i >= items.length - 1) { liMiniRefresh(); return; }
   const nx = items[i + 1];
   liAdvancing = true;
   setTimeout(() => { liAdvancing = false; }, 400);
-  const inMini = !S.liPopupId && S.liPlay && S.liPlay.id === curId;
   if (inMini) { liMiniAdvance(nx); return; }
   openListenItem(nx.id);
   /* Bai dich la YouTube: tu bam khung bia de nap trinh phat va THU tu phat
@@ -4003,7 +4134,7 @@ function liMiniAdvance(nx) {
   if (stOld && stOld.player) { try { stOld.player.pauseVideo(); } catch (e) {} }
   if (yelOld) ytRegistry.delete(yelOld);
   host.innerHTML = '';
-  S.liPlay = { id: nx.id, kind: nx.kind };
+  S.liPlay = { id: nx.id, kind: nx.kind, scope: (S.liPlay && S.liPlay.scope) || { kind: nx.kind, levelId: nx.levelId || '' } };
   host.innerHTML = listenBodyHTML(nx);
   const cov = $('[data-yt-cover]', host);
   if (cov) ytCoverPlay(cov);
@@ -4069,8 +4200,8 @@ function stepListenItem(d) {
   openListenItem(nx.id);
 }
 /* ---------- giao vien: quan ly LUYEN NGHE (nam tron trong muc Luyen nghe) ---------- */
-function openListenAdmin() { S.liAdmin = true; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; renderView(); window.scrollTo(0, 0); }
-function openListenAdminSection(k) { S.liAdminSection = k; S.liEditId = null; renderView(); window.scrollTo(0, 0); }
+function openListenAdmin() { S.liAdmin = true; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; renderView(); window.scrollTo(0, 0); }
+function openListenAdminSection(k) { S.liAdminSection = k; S.liEditId = null; S.liAdminLevel = null; renderView(); window.scrollTo(0, 0); }
 function lvTitleOf(id) { const lv = (S.levels || []).find(l => l.id === id) || (S.allLevels || []).find(l => l.id === id); return lv ? lv.title : '—'; }
 function viewListenAdmin(v) {
   if (S.liSolo) return viewListenSolo(v);
@@ -4092,17 +4223,18 @@ function viewListenAdmin(v) {
       <span class="pr-desc">Tải file nhạc hoặc dán link (YouTube / file nhạc) + lời bài hát — nghe chung cho mọi cấp. (${ns} mục)</span>
     </button>
     <button type="button" class="pr-card" onclick="openListenSolo()">
-      <span class="pr-ic">🎧</span>
-      <span class="pr-name">Nghe nhạc</span>
-      <span class="pr-desc">Nghe như học viên — nội dung của mọi cấp, chỉ để nghe. (${nd + ns} mục)</span>
+      <span class="pr-ic">💬</span>
+      <span class="pr-name">Nghe hội thoại</span>
+      <span class="pr-desc">Nghe hội thoại theo cấp độ — chỉ để nghe. (${nd} mục)</span>
     </button>
   </div>`;
 }
 /* ---------- giao vien: NGHE NHAC — khong gian nghe nhu hoc vien (moi cap,
    chi de nghe, khong them/sua/xoa). Tai dung nguyen popup phat + trinh phat
    cua hoc vien; khac biet duy nhat: thay moi cap, moi hang co chip cap. --- */
-function openListenSolo() { S.liSolo = true; S.liSoloSection = null; renderView(); window.scrollTo(0, 0); }
+function openListenSolo() { S.liSolo = true; S.liSoloSection = 'dialogue'; S.liSoloLevel = null; renderView(); window.scrollTo(0, 0); }
 function openListenSoloSection(k) { S.liSoloSection = k; renderView(); window.scrollTo(0, 0); }
+function openListenSoloLevel(levelId) { S.liSoloLevel = levelId; renderView(); window.scrollTo(0, 0); }
 /* Danh sach cua "Nghe nhac": hoi thoai loc theo phan, sap theo cap (thu tu
    trong S.levels) roi theo thu tu them (sort on dinh giu nguyen thu tu goc);
    bai hat nghe chung — mot danh sach duy nhat theo thu tu them, khong cap. */
@@ -4113,50 +4245,30 @@ function listenSoloItems(kind) {
   return (S.listenItems || []).filter(it => it.kind === 'dialogue').slice().sort((a, b) => ord(a.levelId) - ord(b.levelId));
 }
 function viewListenSolo(v) {
-  if (S.liSoloSection === 'dialogue' || S.liSoloSection === 'song') return viewListenSoloList(v, S.liSoloSection);
-  setBackFab('‹ Luyện nghe', () => { S.liSolo = false; S.liSoloSection = null; renderView(); });
+  /* Muc NGHE HOI THOAI (giao vien nghe nhu hoc vien, chi de nghe): vao muc
+     la LUOI O CAP DO — moi o mot cap kem so hoi thoai cua cap do; bam mot
+     o moi thay danh sach hoi thoai cua dung cap do. Bai hat khong con o
+     day: nghe nhac nhanh qua nut "Nghe nhac" o man Giao trinh. */
+  if (S.liSoloLevel) return viewListenSoloList(v, 'dialogue');
+  setBackFab('‹ Luyện nghe', () => { S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; renderView(); });
   const items = S.listenItems || [];
-  const nd = items.filter(it => it.kind === 'dialogue').length, ns = items.filter(it => it.kind === 'song').length;
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liSolo=false;S.liSoloSection=null;renderView()">‹ Luyện nghe</button>
-  <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Nghe nhạc</span><br><span class="mut">Nghe như học viên — nội dung của mọi cấp, chỉ để nghe</span></span></div>
-  <div class="pr-grid">
-    <button type="button" class="pr-card" onclick="openListenSoloSection('dialogue')">
-      <span class="pr-ic">💬</span>
-      <span class="pr-name">Hội thoại</span>
-      <span class="pr-desc">Nghe các đoạn hội thoại, chia theo từng cấp — ấn vào một đoạn là nghe ngay, hiện lời thoại khi cần. (${nd} mục)</span>
-    </button>
-    <button type="button" class="pr-card" onclick="openListenSoloSection('song')">
-      <span class="pr-ic">🎵</span>
-      <span class="pr-name">Nghe theo nhạc</span>
-      <span class="pr-desc">Nghe các bài hát — nghe chung, không chia cấp — ấn vào một bài là nghe ngay, hiện lời bài hát khi cần. (${ns} mục)</span>
-    </button>
-  </div>`;
+  v.innerHTML = `<button class="btn small ghost" onclick="S.liSolo=false;S.liSoloSection=null;S.liSoloLevel=null;renderView()">‹ Luyện nghe</button>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">💬</span><span><span class="level-title2">Nghe hội thoại</span><br><span class="mut">Nghe hội thoại theo cấp độ — chỉ để nghe</span></span></div>
+  <div class="lv-grid">${(S.levels || []).map(lv => { const n = items.filter(it => it.kind === 'dialogue' && it.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openListenSoloLevel('${lv.id}')">
+    <span class="lv-ic">${TAB_ICONS.book}</span>
+    <span class="lv-name">${esc(lv.title)}</span>
+    <span class="lv-meta">(${n} mục)</span>
+  </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>`;
 }
 function viewListenSoloList(v, kind) {
-  setBackFab('‹ Nghe nhạc', () => { S.liSoloSection = null; renderView(); });
-  const items = listenSoloItems(kind);
-  const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
-  const icon = kind === 'song' ? '🎵' : '💬';
-  const row = (it, n) => `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${n}</span><span class="li-tt">${esc(it.title)}</span>${liDurSpanHTML(it)}<span class="li-caret">▸</span></button></div>`;
-  let listHTML;
-  if (kind === 'song') {
-    /* Bai hat: mot danh sach chung, danh so lien tuc, khong chip cap. */
-    listHTML = items.map((it, idx) => row(it, idx + 1)).join('');
-  } else {
-    /* Hoi thoai: chia NHOM THEO CAP — tieu de nhom la ten cap (vd "HSK 1"),
-       chi hien cap nao co noi dung, danh so lai tu 1 trong tung nhom. */
-    const lvs = (S.levels && S.levels.length) ? S.levels : (S.allLevels || []);
-    listHTML = lvs.map(lv => {
-      const g = items.filter(it => it.levelId === lv.id);
-      return g.length ? `<div class="li-group-h">${esc(lv.title)}</div>` + g.map((it, idx) => row(it, idx + 1)).join('') : '';
-    }).join('');
-    const known = new Set(lvs.map(l => l.id));
-    const rest = items.filter(it => !known.has(it.levelId));
-    if (rest.length) listHTML += `<div class="li-group-h">Cấp khác</div>` + rest.map((it, idx) => row(it, idx + 1)).join('');
-  }
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liSoloSection=null;renderView()">‹ Nghe nhạc</button>
-  <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
-  <div class="li-list">${listHTML || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — thêm ở phần Nghe theo nhạc nhé!' : 'Chưa có hội thoại nào — thêm ở phần Hội thoại nhé!'}</div>`}</div>`;
+  /* Danh sach hoi thoai cua DUNG MOT CAP dang mo trong muc Nghe hoi thoai:
+     danh so tu 1, co thoi luong; pham vi phat / chuyen bai nam trong cap. */
+  const lv = (S.levels || []).find(l => l.id === S.liSoloLevel) || (S.allLevels || []).find(l => l.id === S.liSoloLevel);
+  const items = listenSoloItems('dialogue').filter(it => it.levelId === S.liSoloLevel);
+  setBackFab('‹ Nghe hội thoại', () => { S.liSoloLevel = null; renderView(); });
+  v.innerHTML = `<button class="btn small ghost" onclick="S.liSoloLevel=null;renderView()">‹ Nghe hội thoại</button>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">💬</span><span><span class="level-title2">${esc(lv ? lv.title : 'Hội thoại')}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
+  <div class="li-list">${items.map((it, idx) => `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${liDurSpanHTML(it)}<span class="li-caret">▸</span></button></div>`).join('') || '<div class="notice">Cấp này chưa có hội thoại nào — thêm ở phần quản lý Hội thoại nhé!</div>'}</div>`;
   liDurInit();
 }
 function listenAdminPreviewHTML(it) {
@@ -4175,20 +4287,23 @@ function liAdminYt(btn, yid) {
   btn.textContent = 'Ẩn trình phát';
 }
 function viewListenAdminSection(v, kind) {
-  setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
+  /* Rieng HOI THOAI: chua chon cap thi hien LUOI O CAP DO truoc (moi o mot
+     cap kem so hoi thoai); vao mot cap moi thay bieu mau + danh sach cua
+     dung cap do, bieu mau khong con o chon cap. Bai hat giu nguyen nhu cu
+     (khong chia cap). */
+  if (kind === 'dialogue' && !S.liAdminLevel) return viewListenAdminLevels(v);
+  if (kind === 'dialogue') setBackFab('‹ Cấp độ', () => { S.liAdminLevel = null; S.liEditId = null; renderView(); });
+  else setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
   const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId && it.kind === kind) : null;
-  const items = (S.listenItems || []).filter(it => it.kind === kind);
-  const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
+  const items = (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || it.levelId === S.liAdminLevel));
   const txLabel = kind === 'song' ? 'Lời bài hát' : 'Lời thoại';
-  const lvOpts = (S.levels || []).map(lv => `<option value="${lv.id}" ${edit && edit.levelId === lv.id ? 'selected' : ''}>${esc(lv.title)}</option>`).join('');
+  const lvCur = kind === 'dialogue' ? ((S.levels || []).find(l => l.id === S.liAdminLevel) || (S.allLevels || []).find(l => l.id === S.liAdminLevel)) : null;
   const srcFile = !edit || edit.source !== 'link';
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>
+  v.innerHTML = `${kind === 'dialogue' ? `<button class="btn small ghost" onclick="S.liAdminLevel=null;S.liEditId=null;renderView()">‹ Cấp độ</button>` : `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>`}
   <div class="card" style="margin-top:12px">
-    <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}</h3>
+    <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}${lvCur ? ' — ' + esc(lvCur.title) : ''}</h3>
     <label class="lb">Tiêu đề</label>
     <input type="text" id="lf-title" value="${edit ? esc(edit.title) : ''}" placeholder="${kind === 'song' ? 'Tên bài hát' : 'Tên hội thoại'}">
-    ${kind === 'song' ? '' : `<label class="lb">Cấp độ</label>
-    <select id="lf-level">${lvOpts}</select>`}
     ${kind === 'song' ? `<label class="lb">Nguồn phát</label>
     <div class="row" style="gap:18px;align-items:center">
       <label style="font-weight:600;white-space:nowrap"><input type="radio" name="lf-source" value="file" style="width:auto" ${srcFile ? 'checked' : ''} onchange="liSourceUI()"> Tải file lên</label>
@@ -4215,6 +4330,20 @@ function viewListenAdminSection(v, kind) {
     </div>`).join('') || '<div class="notice">Chưa có mục nào — thêm mục đầu tiên bằng biểu mẫu ở trên nhé.</div>'}</div>`;
   wirePlayers(v);
 }
+/* Luoi o cap do cua muc QUAN LY Hoi thoai: moi o mot cap kem so hoi thoai
+   cua cap do; bam mot o vao man quan ly cua dung cap do. */
+function viewListenAdminLevels(v) {
+  setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
+  const items = S.listenItems || [];
+  v.innerHTML = `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">💬</span><span><span class="level-title2">Hội thoại</span><br><span class="mut">Chọn một cấp để thêm / sửa hội thoại của cấp đó</span></span></div>
+  <div class="lv-grid">${(S.levels || []).map(lv => { const n = items.filter(it => it.kind === 'dialogue' && it.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openListenAdminLevel('${lv.id}')">
+    <span class="lv-ic">${TAB_ICONS.book}</span>
+    <span class="lv-name">${esc(lv.title)}</span>
+    <span class="lv-meta">(${n} mục)</span>
+  </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>`;
+}
+function openListenAdminLevel(levelId) { S.liAdminLevel = levelId; S.liEditId = null; renderView(); window.scrollTo(0, 0); }
 function liSourceUI() {
   const sel = $('input[name="lf-source"]:checked');
   const src = sel ? sel.value : 'file';
@@ -4223,11 +4352,11 @@ function liSourceUI() {
   if (uw) uw.style.display = src === 'link' ? '' : 'none';
 }
 function cancelListenEdit() { S.liEditId = null; renderView(); }
-function editListenItem(id) { S.liEditId = id; renderView(); window.scrollTo(0, 0); }
+function editListenItem(id) { const it = (S.listenItems || []).find(x => x.id === id); S.liEditId = id; if (it && it.kind === 'dialogue') S.liAdminLevel = it.levelId; renderView(); window.scrollTo(0, 0); }
 async function saveListenItem(kind) {
   const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId) : null;
   const title = (($('#lf-title') || {}).value || '').trim();
-  const levelId = ($('#lf-level') || {}).value || '';
+  const levelId = kind === 'dialogue' ? (S.liAdminLevel || (edit ? edit.levelId : '') || '') : (($('#lf-level') || {}).value || '');
   const tx = ($('#lf-tx') || {}).value || '';
   if (!title) return uiAlert('Nhập tiêu đề trước đã');
   let source = 'file', url = '', audio = edit ? (edit.audio || '') : '';
