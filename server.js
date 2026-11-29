@@ -1870,17 +1870,19 @@ function cleanListenItem(b, existing) {
   const title = String(b.title !== undefined ? b.title : (existing ? existing.title : '') || '').trim().slice(0, 160);
   if (!title) return { error: 'Nhập tiêu đề trước đã.' };
   const levelId = String(b.levelId !== undefined ? b.levelId : (existing ? existing.levelId : '') || '');
-  // Hoi thoai chia theo cap nen bat buoc co cap hop le; bai hat NGHE CHUNG
+  // Hoi thoai MAU (sample) hien thi MOI cap nen khong doi cap hop le; hoi
+  // thoai thuong chia theo cap nen bat buoc co cap hop le; bai hat NGHE CHUNG
   // cho moi cap nen khong kiem tra cap (levelId cu cua bai hat trong db giu
   // nguyen nhung khong con dung de loc / hien thi nua).
-  if (kind !== 'song' && !db.levels.some(l => l.id === levelId)) return { error: 'Cấp độ không tồn tại.' };
+  const isSampleDlg = kind === 'dialogue' && (!!b.sample || !!(existing && existing.sample));
+  if (kind !== 'song' && !isSampleDlg && !db.levels.some(l => l.id === levelId)) return { error: 'Cấp độ không tồn tại.' };
   const transcript = String(b.transcript !== undefined ? b.transcript : (existing ? existing.transcript : '') || '').slice(0, 20000);
   const audioExtOk = s => ['mp3', 'm4a', 'wav', 'ogg'].includes((String(s || '').split('.').pop() || '').toLowerCase());
   if (kind === 'dialogue') {
     const audio = String(b.audio !== undefined ? b.audio : (existing ? existing.audio : '') || '');
     if (!audio) return { error: 'Chọn file âm thanh cho hội thoại trước đã.' };
     if (!audioExtOk(audio)) return { error: 'File âm thanh phải là mp3, m4a, wav hoặc ogg.' };
-    return { value: { kind, title, levelId, source: 'file', audio, url: '', transcript } };
+    return { value: { kind, title, levelId, source: 'file', audio, url: '', transcript, ...(isSampleDlg ? { sample: true } : {}) } };
   }
   const source = b.source !== undefined ? String(b.source) : (existing ? existing.source : 'file');
   if (!['file', 'link'].includes(source)) return { error: 'Nguồn phát không hợp lệ.' };
@@ -1894,13 +1896,14 @@ function cleanListenItem(b, existing) {
   if (!/^https?:\/\//i.test(url)) return { error: 'Dán link bắt đầu bằng http:// hoặc https:// nhé.' };
   return { value: { kind, title, levelId, source, audio: '', url, transcript } };
 }
-// ---------- HOI THOAI MAU CO SAN TRONG CODE (built-in) ----------
+// ---------- HOI THOAI MAU (ban goc trong code, gieo vao db lan dau) ----------
 // 3 doan hoi thoai mau cua muc Luyen nghe: file am thanh nam trong
 // public/audio-samples/ (di kem ban giao), loi thoai + phien am pinyin
-// chua ngay trong code nen KHONG phu thuoc db.json (data/ bi reset khi
-// deploy lai). Hoc vien MOI cap deu thay (khong loc theo cap nhu hoi
-// thoai thuong). Giao vien thay kem nhan "Mau" va khong sua/xoa duoc vi
-// muc mau khong nam trong db (PUT/DELETE theo id mau tra 404 nhu thuong).
+// o ngay duoi day. Khi server chay, cac doan mau duoc GIEO VAO db.listenItems
+// nhu muc hoi thoai that (xem seedSampleDialogues ben duoi) — tu do giao vien
+// SUA / XOA duoc nhu muc thuong: ban da sua nam trong db nen khong bi ban goc
+// nay de len, doan da xoa duoc ghi vao db.deletedSampleIds nen khong tu moc
+// lai sau khi khoi dong lai. Hoc vien MOI cap deu thay muc mau (co sample).
 const SAMPLE_DIALOGUES = [
   { id: 'sample-dlg-1', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-1.mp3', url: '', title: 'Hội thoại mẫu 1 — Chào hỏi 你好！', transcript: `小红：你好！我叫小红。你叫什么名字？
 Xiǎohóng: Nǐ hǎo! Wǒ jiào Xiǎohóng. Nǐ jiào shénme míngzi?
@@ -1972,7 +1975,22 @@ Xiǎomíng: Wǒ yào dà hào. Wǒ kěyǐ shì yíxià ma?
 小红：当然可以。试衣间在那边。
 Xiǎohóng: Dāngrán kěyǐ. Shìyījiān zài nà biān.` }
 ];
-function allListenItems() { return [...db.listenItems, ...SAMPLE_DIALOGUES]; }
+function allListenItems() { return db.listenItems; }
+// Gieo cac doan hoi thoai mau vao db.listenItems trong lan chay dau tien
+// (hoac khi db chua co chung): sau khi gieo, db la nguon su that duy nhat —
+// giao vien sua/xoa ap dung ngay nhu muc thuong; doan da xoa nam trong
+// db.deletedSampleIds nen khoi dong lai khong gieo lai; doan da sua giu
+// nguyen ban sua trong db, khong bi ban goc trong code de len.
+function seedSampleDialogues() {
+  if (!Array.isArray(db.deletedSampleIds)) db.deletedSampleIds = [];
+  let changed = false;
+  for (const s of SAMPLE_DIALOGUES) {
+    if (db.deletedSampleIds.includes(s.id)) continue;
+    if (!db.listenItems.some(x => x.id === s.id)) { db.listenItems.push({ createdAt: now(), ...s }); changed = true; }
+  }
+  if (changed) saveDB();
+}
+seedSampleDialogues();
 async function api(req, res, url) {
   const p = url.pathname;
   const seg = p.split('/').filter(Boolean); // ['api', ...]
@@ -2289,14 +2307,20 @@ async function api(req, res, url) {
     const oldAudio = it.audio;
     Object.assign(it, r.value); saveDB();
     // Doi file: xoa file am thanh cu khoi dia (neu khong con muc nao dung chung).
-    if (oldAudio && oldAudio !== it.audio && !db.listenItems.some(x => x.audio === oldAudio)) { try { fs.unlinkSync(path.join(UPL, path.basename(oldAudio))); } catch (e) {} }
+    if (oldAudio && oldAudio !== it.audio && !String(oldAudio).startsWith('/') && !db.listenItems.some(x => x.audio === oldAudio)) { try { fs.unlinkSync(path.join(UPL, path.basename(oldAudio))); } catch (e) {} }
     return sendJSON(res, 200, { item: it, listenItems: allListenItems() });
   }
   if (seg[1] === 'listen-items' && seg[2] && method === 'DELETE') {
     if (!needTeacher(req, res)) return;
     const it = db.listenItems.find(x => x.id === seg[2]); if (!it) return sendJSON(res, 404, { error: 'not found' });
+    // Xoa muc MAU: ghi nho id vao db.deletedSampleIds de khoi dong lai
+    // khong gieo lai doan da xoa (xoa la xoa that).
+    if (it.sample || SAMPLE_DIALOGUES.some(s => s.id === it.id)) {
+      if (!Array.isArray(db.deletedSampleIds)) db.deletedSampleIds = [];
+      if (!db.deletedSampleIds.includes(it.id)) db.deletedSampleIds.push(it.id);
+    }
     db.listenItems = db.listenItems.filter(x => x.id !== seg[2]);
-    if (it && it.source === 'file' && it.audio && !db.listenItems.some(x => x.audio === it.audio)) { try { fs.unlinkSync(path.join(UPL, path.basename(it.audio))); } catch (e) {} }
+    if (it && it.source === 'file' && it.audio && !String(it.audio).startsWith('/') && !db.listenItems.some(x => x.audio === it.audio)) { try { fs.unlinkSync(path.join(UPL, path.basename(it.audio))); } catch (e) {} }
     saveDB();
     return sendJSON(res, 200, { ok: true, listenItems: allListenItems() });
   }

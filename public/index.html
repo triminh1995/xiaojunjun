@@ -3416,7 +3416,7 @@ let liAutoplay = false;
 function fmtT(s) { s = Math.max(0, Math.floor(Number(s) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function ytIdOf(url) { const m = /(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(String(url || '')); return m ? m[1] : ''; }
 function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(\?|#|$)/i.test(String(url || '')); }
-function listenSrcOf(it) { if (it.sample) return String(it.audio || ''); return it.source === 'link' ? String(it.url || '') : ('/uploads/' + it.audio); }
+function listenSrcOf(it) { if (it.source === 'link') return String(it.url || ''); const a = String(it.audio || ''); return a.charAt(0) === '/' ? a : ('/uploads/' + a); }
 const LOOP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
 function playerHTML(src) {
   return `<div class="ap" data-ap><audio preload="metadata" src="${esc(src)}"></audio><button type="button" class="ap-play" aria-label="Phát / tạm dừng">▶</button><button type="button" class="ap-re" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">↺</button><input type="range" class="ap-seek" min="0" max="1000" value="0" aria-label="Thanh tua"><span class="ap-time">0:00 / 0:00</span><button type="button" class="ap-rate" aria-label="Đổi tốc độ phát" title="Tốc độ phát">1×</button><button type="button" class="ap-ab" data-ab="a" aria-label="Đặt điểm bắt đầu đoạn lặp" title="Đặt điểm bắt đầu đoạn lặp (A)">A</button><button type="button" class="ap-ab" data-ab="b" aria-label="Đặt điểm kết thúc đoạn lặp" title="Đặt điểm kết thúc đoạn lặp (B)">B</button><button type="button" class="ap-loop" aria-label="Lặp lại toàn bài" title="Lặp lại toàn bài">${LOOP_SVG}</button></div>`;
@@ -4312,13 +4312,13 @@ function viewListenAdminSection(v, kind) {
   if (kind === 'dialogue') setBackFab('‹ Cấp độ', () => { S.liAdminLevel = null; S.liEditId = null; renderView(); });
   else setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
   const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId && it.kind === kind) : null;
-  const items = (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || it.levelId === S.liAdminLevel));
+  const items = (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || (S.liAdminLevel === '__sample__' ? !!it.sample : it.levelId === S.liAdminLevel)));
   const txLabel = kind === 'song' ? 'Lời bài hát' : 'Lời thoại';
   const lvCur = kind === 'dialogue' ? ((S.levels || []).find(l => l.id === S.liAdminLevel) || (S.allLevels || []).find(l => l.id === S.liAdminLevel)) : null;
   const srcFile = !edit || edit.source !== 'link';
   v.innerHTML = `${kind === 'dialogue' ? `<button class="btn small ghost" onclick="S.liAdminLevel=null;S.liEditId=null;renderView()">‹ Cấp độ</button>` : `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>`}
   <div class="card" style="margin-top:12px">
-    <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}${lvCur ? ' — ' + esc(lvCur.title) : ''}</h3>
+    <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}${edit && edit.sample ? ' mẫu — mọi cấp độ' : (lvCur ? ' — ' + esc(lvCur.title) : '')}</h3>
     <label class="lb">Tiêu đề</label>
     <input type="text" id="lf-title" value="${edit ? esc(edit.title) : ''}" placeholder="${kind === 'song' ? 'Tên bài hát' : 'Tên hội thoại'}">
     ${kind === 'song' ? `<label class="lb">Nguồn phát</label>
@@ -4341,7 +4341,7 @@ function viewListenAdminSection(v, kind) {
   </div>
   <div style="margin-top:14px">${items.map((it, idx) => `<div class="li-arow">
       <span class="li-no">${idx + 1}</span>
-      <div class="li-arow-main"><b>${esc(it.title)}</b>${kind === 'song' ? ` <span class="pill">${it.source === 'link' ? 'Link' : 'File'}</span>` : ` <span class="pill">${esc(lvTitleOf(it.levelId))}</span>`}
+      <div class="li-arow-main"><b>${esc(it.title)}</b>${kind === 'song' ? ` <span class="pill">${it.source === 'link' ? 'Link' : 'File'}</span>` : (it.sample ? ' <span class="pill">Mẫu</span>' : ` <span class="pill">${esc(lvTitleOf(it.levelId))}</span>`)}
       ${listenAdminPreviewHTML(it)}</div>
       <div class="li-arow-btns"><button type="button" class="btn small ghost" onclick="editListenItem('${it.id}')">Sửa</button><button type="button" class="btn small ghost" onclick="delListenItem('${it.id}')">Xóa</button></div>
     </div>`).join('') || '<div class="notice">Chưa có mục nào — thêm mục đầu tiên bằng biểu mẫu ở trên nhé.</div>'}</div>`;
@@ -4359,7 +4359,7 @@ function viewListenAdminLevels(v) {
     <span class="lv-name">${esc(lv.title)}</span>
     <span class="lv-meta">(${n} mục)</span>
   </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>
-  <div class="card" style="margin-top:14px"><h3 class="li-sec-h">Hội thoại mẫu có sẵn</h3><p class="mut" style="margin:4px 0 6px">Các đoạn mẫu này có sẵn trong hệ thống — học viên mọi cấp đều nghe được. Mẫu nằm trong chương trình nên không sửa / xóa ở đây được.</p>${(S.listenItems || []).filter(it => it.sample).map((it, idx2) => `<div class="li-arow"><span class="li-no">${idx2 + 1}</span><div class="li-arow-main"><b>${esc(it.title)}</b> <span class="pill">Mẫu</span>${listenAdminPreviewHTML(it)}</div></div>`).join('')}</div>`;
+  ${(S.listenItems || []).some(it => it.sample) ? `<div class="card" style="margin-top:14px"><h3 class="li-sec-h">Hội thoại mẫu có sẵn</h3><p class="mut" style="margin:4px 0 6px">Các đoạn mẫu này có sẵn trong hệ thống — học viên mọi cấp đều nghe được. Bạn sửa / xóa được như hội thoại thường; đoạn đã xóa sẽ không tự hiện lại.</p>${(S.listenItems || []).filter(it => it.sample).map((it, idx2) => `<div class="li-arow"><span class="li-no">${idx2 + 1}</span><div class="li-arow-main"><b>${esc(it.title)}</b> <span class="pill">Mẫu</span>${listenAdminPreviewHTML(it)}</div><div class="li-arow-btns"><button type="button" class="btn small ghost" onclick="editListenItem('${it.id}')">Sửa</button><button type="button" class="btn small ghost" onclick="delListenItem('${it.id}')">Xóa</button></div></div>`).join('')}</div>` : ''}`;
   wirePlayers(v);
 }
 function openListenAdminLevel(levelId) { S.liAdminLevel = levelId; S.liEditId = null; renderView(); window.scrollTo(0, 0); }
@@ -4370,12 +4370,12 @@ function liSourceUI() {
   if (fw) fw.style.display = src === 'file' ? '' : 'none';
   if (uw) uw.style.display = src === 'link' ? '' : 'none';
 }
-function cancelListenEdit() { S.liEditId = null; renderView(); }
-function editListenItem(id) { const it = (S.listenItems || []).find(x => x.id === id); if (it && it.sample) return; S.liEditId = id; if (it && it.kind === 'dialogue') S.liAdminLevel = it.levelId; renderView(); window.scrollTo(0, 0); }
+function cancelListenEdit() { S.liEditId = null; if (S.liAdminLevel === '__sample__') S.liAdminLevel = null; renderView(); }
+function editListenItem(id) { const it = (S.listenItems || []).find(x => x.id === id); S.liEditId = id; if (it && it.kind === 'dialogue') S.liAdminLevel = it.sample ? '__sample__' : it.levelId; renderView(); window.scrollTo(0, 0); }
 async function saveListenItem(kind) {
   const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId) : null;
   const title = (($('#lf-title') || {}).value || '').trim();
-  const levelId = kind === 'dialogue' ? (S.liAdminLevel || (edit ? edit.levelId : '') || '') : (($('#lf-level') || {}).value || '');
+  const levelId = kind === 'dialogue' ? ((edit && edit.sample) ? (edit.levelId || '') : (S.liAdminLevel === '__sample__' ? '' : (S.liAdminLevel || (edit ? edit.levelId : '') || ''))) : (($('#lf-level') || {}).value || '');
   const tx = ($('#lf-tx') || {}).value || '';
   if (!title) return uiAlert('Nhập tiêu đề trước đã');
   let source = 'file', url = '', audio = edit ? (edit.audio || '') : '';
@@ -4392,15 +4392,17 @@ async function saveListenItem(kind) {
     }
     if (source === 'file' && !audio) return uiAlert('Chọn file âm thanh trước đã');
     const body = { kind, title, levelId, source, audio, url, transcript: tx };
+    if (edit && edit.sample) body.sample = true;
     const r = edit ? await apiJSON('/api/listen-items/' + edit.id, 'PUT', body) : await apiJSON('/api/listen-items', 'POST', body);
     S.listenItems = r.listenItems || S.listenItems;
     S.liEditId = null;
+    if (edit && edit.sample) S.liAdminLevel = null;
     renderView();
   } catch (e) { uiAlert('Chưa lưu được: ' + e.message); }
 }
 async function delListenItem(id) {
   const it = (S.listenItems || []).find(x => x.id === id);
-  if (!it || it.sample) return;
+  if (!it) return;
   if (!(await uiConfirm('Xóa mục nghe', 'Xóa "' + it.title + '"? Học viên sẽ không còn thấy mục này.', 'Xóa', true))) return;
   try {
     const r = await apiJSON('/api/listen-items/' + id, 'DELETE');
