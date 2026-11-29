@@ -1,28 +1,28 @@
 [
  {
-  "h": "阿姨",
-  "p": "ā yí",
-  "v": "dì; cô (gọi người nữ lớn tuổi)"
+  "h": "爱心",
+  "p": "ài xīn",
+  "v": "lòng nhân ái; tình thương"
  },
  {
-  "h": "啊",
-  "p": "a",
-  "v": "a; à (trợ từ cảm thán)"
+  "h": "安排",
+  "p": "ān pái",
+  "v": "sắp xếp; bố trí"
  },
  {
-  "h": "矮",
-  "p": "ǎi",
-  "v": "thấp; lùn"
+  "h": "安装",
+  "p": "ān zhuāng",
+  "v": "lắp đặt; cài đặt"
  },
  {
-  "h": "爱好",
-  "p": "ài hào",
-  "v": "sở thích"
+  "h": "按",
+  "p": "àn",
+  "v": ""
  },
  {
-  "h": "安静",
-  "p": "ān jìng",
-  "v": "yên tĩnh; im lặng"
+  "h": "按照",
+  "p": "àn zhào",
+  "v": "theo; căn cứ theo"
  },
  {
   "h": "把",
@@ -30,9 +30,29 @@
   "v": "trợ từ 把 (đưa tân ngữ lên trước động từ)"
  },
  {
-  "h": "班",
-  "p": "bān",
-  "v": "lớp; ca (làm việc)"
+  "h": "把",
+  "p": "bǎ",
+  "v": "trợ từ 把 (đưa tân ngữ lên trước động từ)"
+ },
+ {
+  "h": "把握",
+  "p": "bǎ wò",
+  "v": "nắm chắc; sự chắc chắn"
+ },
+ {
+  "h": "白",
+  "p": "bái",
+  "v": "trắng"
+ },
+ {
+  "h": "白菜",
+  "p": "bái cài",
+  "v": ""
+ },
+ {
+  "h": "班级",
+  "p": "bān jí",
+  "v": ""
  },
  {
   "h": "搬",
@@ -40,39 +60,99 @@
   "v": "chuyển; dọn; bê"
  },
  {
-  "h": "办法",
-  "p": "bàn fǎ",
-  "v": "cách; biện pháp"
+  "h": "搬家",
+  "p": "bān jiā",
+  "v": ""
  },
  {
-  "h": "办公室",
-  "p": "bàn gōng shì",
-  "v": "văn phòng"
+  "h": "板",
+  "p": "bǎn",
+  "v": ""
  },
  {
-  "h": "半",
-  "p": "bàn",
-  "v": "một nửa; nửa"
+  "h": "办理",
+  "p": "bàn lǐ",
+  "v": "làm (thủ tục); giải quyết"
  },
  {
-  "h": "帮忙",
-  "p": "bāng máng",
-  "v": "giúp đỡ; giúp một tay"
- },
- {
-  "h": "包",
-  "p": "bāo",
-  "v": "túi; bao; gói"
- },
- {
-  "h": "饱",
+  "h": "保",
   "p": "bǎo",
-  "v": "no (ăn no)"
+  "v": ""
  },
  {
-  "h": "北方",
-  "p": "běi fāng",
-  "v": "phương bắc; miền bắc"
+  "h": "保安",
+  "p": "bǎo ān",
+  "v": ""
+ },
+ {
+  "h": "保持",
+  "p": "bǎo chí",
+  "v": "giữ; duy trì"
+ },
+ {
+  "h": "保存",
+  "p": "bǎo cún",
+  "v": "bảo quản; lưu (file)"
+ },
+ {
+  "h": "保护",
+  "p": "bǎo hù",
+  "v": "bảo vệ"
+ },
+ {
+  "h": "保留",
+  "p": "bǎo liú",
+  "v": "giữ lại; bảo lưu"
+ },
+ {
+  "h": "保险",
+  "p": "bǎo xiǎn",
+  "v": "bảo hiểm"
+ },
+ {
+  "h": "保证",
+  "p": "bǎo zhèng",
+  "v": "bảo đảm; cam đoan"
+ },
+ {
+  "h": "报",
+  "p": "bào",
+  "v": ""
+ },
+ {
+  "h": "报到",
+  "p": "bào dào",
+  "v": "trình diện; đến báo danh; đăng ký có mặt"
+ },
+ {
+  "h": "报道",
+  "p": "bào dào",
+  "v": "đưa tin; bài báo"
+ },
+ {
+  "h": "报告",
+  "p": "bào gào",
+  "v": "báo cáo"
+ },
+ {
+  "h": "背",
+  "p": "bēi",
+  "v": "cõng; vác; mang trên lưng"
+ },
+ {
+  "h": "北部",
+  "p": "běi bù",
+  "v": ""
+ },
+ {
+  "h": "背",
+  "p": "bèi",
+  "v": "cõng; vác; mang trên lưng"
+ },
+ {
+  "h": "背后",
+  "p": "bèi hòu",
+  "v": ""
  },
  {
   "h": "被",
@@ -80,9 +160,24 @@
   "v": "bị; được (câu bị động)"
  },
  {
-  "h": "鼻子",
-  "p": "bí zi",
-  "v": "mũi"
+  "h": "被子",
+  "p": "bèi zi",
+  "v": "chăn; mền"
+ },
+ {
+  "h": "本来",
+  "p": "běn lái",
+  "v": "vốn dĩ; ban đầu"
+ },
+ {
+  "h": "本领",
+  "p": "běn lǐng",
+  "v": "bản lĩnh; năng lực"
+ },
+ {
+  "h": "本事",
+  "p": "běn shi",
+  "v": "bản lĩnh; tài năng; khả năng"
  },
  {
   "h": "比较",
@@ -90,14 +185,24 @@
   "v": "so sánh; khá; tương đối"
  },
  {
+  "h": "比例",
+  "p": "bǐ lì",
+  "v": "tỷ lệ"
+ },
+ {
   "h": "比赛",
   "p": "bǐ sài",
   "v": "thi đấu; trận đấu"
  },
  {
-  "h": "必须",
-  "p": "bì xū",
-  "v": "phải; nhất thiết"
+  "h": "必然",
+  "p": "bì rán",
+  "v": "tất yếu; chắc chắn"
+ },
+ {
+  "h": "必要",
+  "p": "bì yào",
+  "v": "cần thiết"
  },
  {
   "h": "变化",
@@ -105,9 +210,44 @@
   "v": "thay đổi; biến hóa"
  },
  {
-  "h": "表示",
-  "p": "biǎo shì",
-  "v": "bày tỏ; biểu thị"
+  "h": "变为",
+  "p": "biàn wéi",
+  "v": ""
+ },
+ {
+  "h": "标题",
+  "p": "biāo tí",
+  "v": "tiêu đề; đầu đề; nhan đề"
+ },
+ {
+  "h": "标准",
+  "p": "biāo zhǔn",
+  "v": "tiêu chuẩn; chuẩn"
+ },
+ {
+  "h": "表达",
+  "p": "biǎo dá",
+  "v": "bày tỏ; diễn đạt"
+ },
+ {
+  "h": "表格",
+  "p": "biǎo gé",
+  "v": "bảng biểu; mẫu đơn"
+ },
+ {
+  "h": "表面",
+  "p": "biǎo miàn",
+  "v": "bề mặt; bề ngoài"
+ },
+ {
+  "h": "表明",
+  "p": "biǎo míng",
+  "v": "bày tỏ; chứng tỏ"
+ },
+ {
+  "h": "表现",
+  "p": "biǎo xiàn",
+  "v": "biểu hiện; thể hiện"
  },
  {
   "h": "表演",
@@ -115,54 +255,174 @@
   "v": "biểu diễn"
  },
  {
-  "h": "别人",
-  "p": "bié ren",
-  "v": "người khác"
+  "h": "并",
+  "p": "bìng",
+  "v": ""
  },
  {
-  "h": "宾馆",
-  "p": "bīn guǎn",
-  "v": "khách sạn; nhà khách"
+  "h": "并且",
+  "p": "bìng qiě",
+  "v": "vả lại; hơn nữa; đồng thời"
  },
  {
-  "h": "冰箱",
-  "p": "bīng xiāng",
-  "v": "tủ lạnh"
+  "h": "播出",
+  "p": "bō chū",
+  "v": ""
  },
  {
-  "h": "才",
-  "p": "cái",
-  "v": "mới (chỉ vừa mới)"
+  "h": "播放",
+  "p": "bō fàng",
+  "v": "phát sóng; phát (nhạc, phim)"
  },
  {
-  "h": "菜单",
-  "p": "cài dān",
-  "v": "thực đơn"
+  "h": "不必",
+  "p": "bù bì",
+  "v": "không cần; chẳng cần"
  },
  {
-  "h": "参加",
-  "p": "cān jiā",
-  "v": "tham gia"
+  "h": "不断",
+  "p": "bù duàn",
+  "v": "không ngừng; liên tục"
  },
  {
-  "h": "草",
-  "p": "cǎo",
-  "v": "cỏ"
+  "h": "不论",
+  "p": "bù lùn",
+  "v": ""
  },
  {
-  "h": "层",
-  "p": "céng",
-  "v": "tầng; lớp"
+  "h": "补",
+  "p": "bǔ",
+  "v": ""
  },
  {
-  "h": "差",
-  "p": "chà",
-  "v": "thiếu; kém; chênh lệch"
+  "h": "补充",
+  "p": "bǔ chōng",
+  "v": "bổ sung"
  },
  {
-  "h": "超市",
-  "p": "chāo shì",
-  "v": "siêu thị"
+  "h": "不安",
+  "p": "bù ān",
+  "v": "bất an; lo lắng"
+ },
+ {
+  "h": "不得不",
+  "p": "bù dé bù",
+  "v": "không thể không; đành phải"
+ },
+ {
+  "h": "不光",
+  "p": "bù guāng",
+  "v": ""
+ },
+ {
+  "h": "不仅",
+  "p": "bù jǐn",
+  "v": "không chỉ; không những"
+ },
+ {
+  "h": "布",
+  "p": "bù",
+  "v": "vải"
+ },
+ {
+  "h": "步",
+  "p": "bù",
+  "v": ""
+ },
+ {
+  "h": "部",
+  "p": "bù",
+  "v": ""
+ },
+ {
+  "h": "部门",
+  "p": "bù mén",
+  "v": "bộ phận; ban ngành"
+ },
+ {
+  "h": "部长",
+  "p": "bù zhǎng",
+  "v": ""
+ },
+ {
+  "h": "才能",
+  "p": "cái néng",
+  "v": ""
+ },
+ {
+  "h": "采取",
+  "p": "cǎi qǔ",
+  "v": "áp dụng; tiến hành (biện pháp)"
+ },
+ {
+  "h": "采用",
+  "p": "cǎi yòng",
+  "v": ""
+ },
+ {
+  "h": "彩色",
+  "p": "cǎi sè",
+  "v": ""
+ },
+ {
+  "h": "曾经",
+  "p": "céng jīng",
+  "v": "đã từng"
+ },
+ {
+  "h": "产生",
+  "p": "chǎn shēng",
+  "v": "sinh ra; nảy sinh"
+ },
+ {
+  "h": "长城",
+  "p": "cháng chéng",
+  "v": "Vạn Lý Trường Thành"
+ },
+ {
+  "h": "长处",
+  "p": "cháng chù",
+  "v": ""
+ },
+ {
+  "h": "长期",
+  "p": "cháng qī",
+  "v": ""
+ },
+ {
+  "h": "厂",
+  "p": "chǎng",
+  "v": ""
+ },
+ {
+  "h": "场合",
+  "p": "chǎng hé",
+  "v": "dịp; trường hợp; hoàn cảnh giao tiếp"
+ },
+ {
+  "h": "场所",
+  "p": "chǎng suǒ",
+  "v": "địa điểm; nơi chốn"
+ },
+ {
+  "h": "超级",
+  "p": "chāo jí",
+  "v": "siêu; siêu cấp; cực kỳ"
+ },
+ {
+  "h": "朝",
+  "p": "cháo",
+  "v": "hướng về; triều đại"
+ },
+ {
+  "h": "吵",
+  "p": "chǎo",
+  "v": "cãi nhau; ồn ào"
+ },
+ {
+  "h": "吵架",
+  "p": "chǎo jià",
+  "v": "cãi nhau"
  },
  {
   "h": "衬衫",
@@ -170,9 +430,54 @@
   "v": "áo sơ mi"
  },
  {
-  "h": "成绩",
-  "p": "chéng jì",
-  "v": "thành tích; điểm số"
+  "h": "衬衣",
+  "p": "chèn yī",
+  "v": ""
+ },
+ {
+  "h": "称为",
+  "p": "chēng wéi",
+  "v": ""
+ },
+ {
+  "h": "成功",
+  "p": "chéng gōng",
+  "v": "thành công"
+ },
+ {
+  "h": "成果",
+  "p": "chéng guǒ",
+  "v": "thành quả; kết quả"
+ },
+ {
+  "h": "成就",
+  "p": "chéng jiù",
+  "v": "thành tựu; thành công"
+ },
+ {
+  "h": "成立",
+  "p": "chéng lì",
+  "v": "thành lập; đứng vững (lý lẽ)"
+ },
+ {
+  "h": "成熟",
+  "p": "chéng shú",
+  "v": "chín chắn; trưởng thành; chín (trái cây)"
+ },
+ {
+  "h": "成员",
+  "p": "chéng yuán",
+  "v": "thành viên"
+ },
+ {
+  "h": "成长",
+  "p": "chéng zhǎng",
+  "v": "trưởng thành; lớn lên"
+ },
+ {
+  "h": "城",
+  "p": "chéng",
+  "v": ""
  },
  {
   "h": "城市",
@@ -180,14 +485,49 @@
   "v": "thành phố"
  },
  {
-  "h": "迟到",
-  "p": "chí dào",
-  "v": "đến muộn; trễ"
+  "h": "程度",
+  "p": "chéng dù",
+  "v": "mức độ; trình độ"
  },
  {
-  "h": "出现",
-  "p": "chū xiàn",
-  "v": "xuất hiện"
+  "h": "持续",
+  "p": "chí xù",
+  "v": "tiếp tục; kéo dài"
+ },
+ {
+  "h": "充满",
+  "p": "chōng mǎn",
+  "v": "tràn đầy; đầy ắp"
+ },
+ {
+  "h": "重",
+  "p": "chóng",
+  "v": "lặp lại; trùng"
+ },
+ {
+  "h": "初",
+  "p": "chū",
+  "v": ""
+ },
+ {
+  "h": "初",
+  "p": "chū",
+  "v": ""
+ },
+ {
+  "h": "初步",
+  "p": "chū bù",
+  "v": "bước đầu; sơ bộ; ban đầu"
+ },
+ {
+  "h": "初级",
+  "p": "chū jí",
+  "v": "sơ cấp"
+ },
+ {
+  "h": "初中",
+  "p": "chū zhōng",
+  "v": ""
  },
  {
   "h": "除了",
@@ -195,49 +535,159 @@
   "v": "ngoài… ra; trừ"
  },
  {
-  "h": "厨房",
-  "p": "chú fáng",
-  "v": "nhà bếp"
+  "h": "处理",
+  "p": "chǔ lǐ",
+  "v": "xử lý; giải quyết"
  },
  {
-  "h": "春",
-  "p": "chūn",
-  "v": "mùa xuân"
+  "h": "传",
+  "p": "chuán",
+  "v": ""
  },
  {
-  "h": "词语",
-  "p": "cí yǔ",
-  "v": "từ ngữ"
+  "h": "传播",
+  "p": "chuán bō",
+  "v": "truyền bá; lan truyền"
  },
  {
-  "h": "聪明",
-  "p": "cōng ming",
-  "v": "thông minh"
+  "h": "传来",
+  "p": "chuán lái",
+  "v": ""
  },
  {
-  "h": "打扫",
-  "p": "dǎ sǎo",
-  "v": "dọn dẹp; quét dọn"
+  "h": "传说",
+  "p": "chuán shuō",
+  "v": "truyền thuyết; tương truyền"
  },
  {
-  "h": "打算",
-  "p": "dǎ suàn",
-  "v": "dự định; định"
+  "h": "创新",
+  "p": "chuàng xīn",
+  "v": "đổi mới; sáng tạo mới; cách tân"
  },
  {
-  "h": "带",
+  "h": "创业",
+  "p": "chuàng yè",
+  "v": "lập nghiệp; khởi nghiệp; gây dựng sự nghiệp"
+ },
+ {
+  "h": "创造",
+  "p": "chuàng zào",
+  "v": "sáng tạo"
+ },
+ {
+  "h": "创作",
+  "p": "chuàng zuò",
+  "v": "sáng tác; sáng tạo tác phẩm"
+ },
+ {
+  "h": "从来",
+  "p": "cóng lái",
+  "v": "từ trước đến nay; xưa nay"
+ },
+ {
+  "h": "从前",
+  "p": "cóng qián",
+  "v": "ngày xưa; trước đây"
+ },
+ {
+  "h": "从事",
+  "p": "cóng shì",
+  "v": "làm (nghề); tham gia vào"
+ },
+ {
+  "h": "村",
+  "p": "cūn",
+  "v": ""
+ },
+ {
+  "h": "存",
+  "p": "cún",
+  "v": "gửi (tiền); lưu trữ; tồn tại"
+ },
+ {
+  "h": "存在",
+  "p": "cún zài",
+  "v": "tồn tại"
+ },
+ {
+  "h": "错误",
+  "p": "cuò wù",
+  "v": "sai lầm; lỗi"
+ },
+ {
+  "h": "达到",
+  "p": "dá dào",
+  "v": "đạt tới; đạt được"
+ },
+ {
+  "h": "打破",
+  "p": "dǎ pò",
+  "v": ""
+ },
+ {
+  "h": "打听",
+  "p": "dǎ ting",
+  "v": "hỏi thăm; dò hỏi"
+ },
+ {
+  "h": "大概",
+  "p": "dà gài",
+  "v": "đại khái; khoảng chừng; có lẽ"
+ },
+ {
+  "h": "大使馆",
+  "p": "dà shǐ guǎn",
+  "v": "đại sứ quán"
+ },
+ {
+  "h": "大约",
+  "p": "dà yuē",
+  "v": "khoảng; chừng"
+ },
+ {
+  "h": "大夫",
+  "p": "dài fu",
+  "v": "bác sĩ; thầy thuốc"
+ },
+ {
+  "h": "代",
   "p": "dài",
-  "v": "mang theo; đeo"
+  "v": ""
  },
  {
-  "h": "担心",
-  "p": "dān xīn",
-  "v": "lo lắng"
+  "h": "代表",
+  "p": "dài biǎo",
+  "v": "đại biểu; đại diện"
  },
  {
-  "h": "蛋糕",
-  "p": "dàn gāo",
-  "v": "bánh ngọt; bánh kem"
+  "h": "代表团",
+  "p": "dài biǎo tuán",
+  "v": ""
+ },
+ {
+  "h": "带动",
+  "p": "dài dòng",
+  "v": ""
+ },
+ {
+  "h": "带领",
+  "p": "dài lǐng",
+  "v": "dẫn dắt; dẫn đầu; hướng dẫn"
+ },
+ {
+  "h": "单元",
+  "p": "dān yuán",
+  "v": "đơn nguyên; căn hộ (theo cầu thang)"
+ },
+ {
+  "h": "当初",
+  "p": "dāng chū",
+  "v": "lúc đầu; ban đầu; hồi đó"
+ },
+ {
+  "h": "当地",
+  "p": "dāng dì",
+  "v": "địa phương; tại chỗ"
  },
  {
   "h": "当然",
@@ -245,134 +695,399 @@
   "v": "đương nhiên; tất nhiên"
  },
  {
-  "h": "地",
-  "p": "de",
-  "v": "trợ từ 地 (bổ ngữ cách thức)"
+  "h": "当中",
+  "p": "dāng zhōng",
+  "v": ""
  },
  {
-  "h": "地方",
-  "p": "dì fāng",
-  "v": "nơi; địa phương"
+  "h": "刀",
+  "p": "dāo",
+  "v": "dao"
  },
  {
-  "h": "地铁",
-  "p": "dì tiě",
-  "v": "tàu điện ngầm"
+  "h": "导演",
+  "p": "dǎo yǎn",
+  "v": "đạo diễn"
  },
  {
-  "h": "地图",
-  "p": "dì tú",
-  "v": "bản đồ"
+  "h": "到达",
+  "p": "dào dá",
+  "v": "đến nơi; tới"
  },
  {
-  "h": "灯",
-  "p": "dēng",
-  "v": "đèn"
+  "h": "到底",
+  "p": "dào dǐ",
+  "v": "rốt cuộc; cuối cùng"
  },
  {
-  "h": "低",
-  "p": "dī",
-  "v": "thấp"
+  "h": "得分",
+  "p": "dé fēn",
+  "v": ""
  },
  {
-  "h": "电梯",
-  "p": "diàn tī",
-  "v": "thang máy"
+  "h": "等待",
+  "p": "děng dài",
+  "v": "chờ đợi"
  },
  {
-  "h": "电子",
-  "p": "diàn zǐ",
-  "v": "điện tử"
+  "h": "底下",
+  "p": "dǐ xia",
+  "v": ""
  },
  {
-  "h": "东",
-  "p": "dōng",
-  "v": "phía đông"
+  "h": "地区",
+  "p": "dì qū",
+  "v": "khu vực; vùng"
  },
  {
-  "h": "冬",
-  "p": "dōng",
-  "v": "mùa đông"
+  "h": "电视剧",
+  "p": "diàn shì jù",
+  "v": ""
  },
  {
-  "h": "动物",
-  "p": "dòng wù",
-  "v": "động vật"
+  "h": "电视台",
+  "p": "diàn shì tái",
+  "v": ""
  },
  {
-  "h": "短",
-  "p": "duǎn",
-  "v": "ngắn"
+  "h": "电台",
+  "p": "diàn tái",
+  "v": "đài phát thanh; trạm vô tuyến"
  },
  {
-  "h": "段",
+  "h": "电子邮件",
+  "p": "diàn zǐ yóu jiàn",
+  "v": ""
+ },
+ {
+  "h": "调",
+  "p": "diào",
+  "v": ""
+ },
+ {
+  "h": "调查",
+  "p": "diào chá",
+  "v": "điều tra; khảo sát"
+ },
+ {
+  "h": "订",
+  "p": "dìng",
+  "v": ""
+ },
+ {
+  "h": "定期",
+  "p": "dìng qī",
+  "v": "định kỳ; theo kỳ hạn; thường kỳ"
+ },
+ {
+  "h": "东部",
+  "p": "dōng bù",
+  "v": ""
+ },
+ {
+  "h": "动力",
+  "p": "dòng lì",
+  "v": "động lực; sức đẩy"
+ },
+ {
+  "h": "动人",
+  "p": "dòng rén",
+  "v": ""
+ },
+ {
+  "h": "读者",
+  "p": "dú zhě",
+  "v": ""
+ },
+ {
+  "h": "短处",
+  "p": "duǎn chù",
+  "v": ""
+ },
+ {
+  "h": "短裤",
+  "p": "duǎn kù",
+  "v": ""
+ },
+ {
+  "h": "短期",
+  "p": "duǎn qī",
+  "v": ""
+ },
+ {
+  "h": "断",
   "p": "duàn",
-  "v": "đoạn (lượng từ)"
+  "v": "đứt; gãy; ngắt"
  },
  {
-  "h": "锻炼",
-  "p": "duàn liàn",
-  "v": "rèn luyện; tập luyện"
+  "h": "队员",
+  "p": "duì yuán",
+  "v": ""
  },
  {
-  "h": "多么",
-  "p": "duō me",
-  "v": "biết bao; thật là"
+  "h": "对待",
+  "p": "duì dài",
+  "v": "đối xử; đối đãi"
  },
  {
-  "h": "饿",
-  "p": "è",
-  "v": "đói"
+  "h": "对方",
+  "p": "duì fāng",
+  "v": "đối phương; phía bên kia"
  },
  {
-  "h": "而且",
-  "p": "ér qiě",
-  "v": "hơn nữa; mà còn"
+  "h": "对手",
+  "p": "duì shǒu",
+  "v": "đối thủ"
  },
  {
-  "h": "耳朵",
-  "p": "ěr duo",
-  "v": "tai"
+  "h": "对象",
+  "p": "duì xiàng",
+  "v": "đối tượng; người yêu"
  },
  {
-  "h": "发烧",
-  "p": "fā shāo",
-  "v": "sốt; bị sốt"
+  "h": "顿",
+  "p": "dùn",
+  "v": "bữa (lượng từ cho bữa ăn); hồi"
  },
  {
-  "h": "发现",
-  "p": "fā xiàn",
-  "v": "phát hiện; nhận ra"
+  "h": "发表",
+  "p": "fā biǎo",
+  "v": "phát biểu; công bố"
  },
  {
-  "h": "方便",
-  "p": "fāng biàn",
-  "v": "tiện lợi; thuận tiện"
+  "h": "发出",
+  "p": "fā chū",
+  "v": ""
  },
  {
-  "h": "放",
-  "p": "fàng",
-  "v": "đặt; để; thả"
+  "h": "发达",
+  "p": "fā dá",
+  "v": "phát triển; phát đạt"
  },
  {
-  "h": "放心",
-  "p": "fàng xīn",
-  "v": "yên tâm"
+  "h": "发动",
+  "p": "fā dòng",
+  "v": "phát động; khởi động; huy động"
  },
  {
-  "h": "分",
-  "p": "fēn",
-  "v": "điểm; phút; phần"
+  "h": "发明",
+  "p": "fā míng",
+  "v": "phát minh; sáng chế"
  },
  {
-  "h": "附近",
-  "p": "fù jìn",
-  "v": "gần đây; lân cận"
+  "h": "发生",
+  "p": "fā shēng",
+  "v": "xảy ra; phát sinh"
  },
  {
-  "h": "复习",
-  "p": "fù xí",
-  "v": "ôn tập; ôn lại"
+  "h": "发送",
+  "p": "fā sòng",
+  "v": ""
+ },
+ {
+  "h": "发言",
+  "p": "fā yán",
+  "v": "phát biểu; phát ngôn"
+ },
+ {
+  "h": "发展",
+  "p": "fā zhǎn",
+  "v": "phát triển"
+ },
+ {
+  "h": "反对",
+  "p": "fǎn duì",
+  "v": "phản đối"
+ },
+ {
+  "h": "反复",
+  "p": "fǎn fù",
+  "v": "lặp đi lặp lại; nhiều lần"
+ },
+ {
+  "h": "反应",
+  "p": "fǎn yìng",
+  "v": "phản ứng"
+ },
+ {
+  "h": "反正",
+  "p": "fǎn zhèng",
+  "v": "dù sao; đằng nào cũng"
+ },
+ {
+  "h": "范围",
+  "p": "fàn wéi",
+  "v": "phạm vi"
+ },
+ {
+  "h": "方式",
+  "p": "fāng shì",
+  "v": "phương thức; cách thức"
+ },
+ {
+  "h": "防",
+  "p": "fáng",
+  "v": ""
+ },
+ {
+  "h": "防止",
+  "p": "fáng zhǐ",
+  "v": "ngăn ngừa; phòng tránh; đề phòng"
+ },
+ {
+  "h": "房东",
+  "p": "fáng dōng",
+  "v": "chủ nhà (cho thuê)"
+ },
+ {
+  "h": "房屋",
+  "p": "fáng wū",
+  "v": ""
+ },
+ {
+  "h": "房租",
+  "p": "fáng zū",
+  "v": ""
+ },
+ {
+  "h": "访问",
+  "p": "fǎng wèn",
+  "v": "thăm; phỏng vấn; truy cập"
+ },
+ {
+  "h": "放到",
+  "p": "fàng dào",
+  "v": ""
+ },
+ {
+  "h": "飞行",
+  "p": "fēi xíng",
+  "v": ""
+ },
+ {
+  "h": "费",
+  "p": "fèi",
+  "v": ""
+ },
+ {
+  "h": "费用",
+  "p": "fèi yong",
+  "v": "chi phí; phí tổn"
+ },
+ {
+  "h": "分别",
+  "p": "fēn bié",
+  "v": "phân biệt; lần lượt; chia tay"
+ },
+ {
+  "h": "分配",
+  "p": "fēn pèi",
+  "v": "phân phối; phân công"
+ },
+ {
+  "h": "分组",
+  "p": "fēn zǔ",
+  "v": ""
+ },
+ {
+  "h": "丰富",
+  "p": "fēng fù",
+  "v": "phong phú; dồi dào"
+ },
+ {
+  "h": "风险",
+  "p": "fēng xiǎn",
+  "v": "rủi ro; nguy cơ"
+ },
+ {
+  "h": "否定",
+  "p": "fǒu dìng",
+  "v": "phủ định"
+ },
+ {
+  "h": "否认",
+  "p": "fǒu rèn",
+  "v": "phủ nhận"
+ },
+ {
+  "h": "服装",
+  "p": "fú zhuāng",
+  "v": "trang phục; quần áo"
+ },
+ {
+  "h": "福",
+  "p": "fú",
+  "v": ""
+ },
+ {
+  "h": "父母",
+  "p": "fù mǔ",
+  "v": ""
+ },
+ {
+  "h": "父亲",
+  "p": "fù qīn",
+  "v": "cha; bố"
+ },
+ {
+  "h": "付",
+  "p": "fù",
+  "v": ""
+ },
+ {
+  "h": "负责",
+  "p": "fù zé",
+  "v": "phụ trách; chịu trách nhiệm"
+ },
+ {
+  "h": "复印",
+  "p": "fù yìn",
+  "v": "phô tô; sao chụp"
+ },
+ {
+  "h": "复杂",
+  "p": "fù zá",
+  "v": "phức tạp"
+ },
+ {
+  "h": "富",
+  "p": "fù",
+  "v": "giàu; giàu có"
+ },
+ {
+  "h": "改进",
+  "p": "gǎi jìn",
+  "v": "cải tiến; cải thiện"
+ },
+ {
+  "h": "改造",
+  "p": "gǎi zào",
+  "v": ""
+ },
+ {
+  "h": "概念",
+  "p": "gài niàn",
+  "v": "khái niệm"
+ },
+ {
+  "h": "赶",
+  "p": "gǎn",
+  "v": ""
+ },
+ {
+  "h": "赶到",
+  "p": "gǎn dào",
+  "v": ""
+ },
+ {
+  "h": "赶紧",
+  "p": "gǎn jǐn",
+  "v": "nhanh chóng; vội vàng"
+ },
+ {
+  "h": "赶快",
+  "p": "gǎn kuài",
+  "v": "mau chóng; ngay lập tức"
  },
  {
   "h": "敢",
@@ -385,69 +1100,284 @@
   "v": "cảm cúm; cảm lạnh"
  },
  {
-  "h": "干净",
-  "p": "gān jìng",
-  "v": "sạch sẽ; sạch"
+  "h": "感情",
+  "p": "gǎn qíng",
+  "v": "tình cảm; tình cảm cảm xúc"
  },
  {
-  "h": "刚才",
-  "p": "gāng cái",
-  "v": "vừa nãy; lúc nãy"
+  "h": "感受",
+  "p": "gǎn shòu",
+  "v": "cảm nhận; cảm xúc"
  },
  {
-  "h": "根据",
-  "p": "gēn jù",
-  "v": "căn cứ; theo"
+  "h": "干吗",
+  "p": "gàn má",
+  "v": ""
  },
  {
-  "h": "跟",
-  "p": "gēn",
-  "v": "với; cùng; đi theo"
+  "h": "高速",
+  "p": "gāo sù",
+  "v": "tốc độ cao; cao tốc"
  },
  {
-  "h": "更",
-  "p": "gèng",
-  "v": "càng; hơn nữa"
+  "h": "高速公路",
+  "p": "gāo sù gōng lù",
+  "v": ""
  },
  {
-  "h": "公园",
-  "p": "gōng yuán",
-  "v": "công viên"
+  "h": "告别",
+  "p": "gào bié",
+  "v": "từ biệt; chia tay"
  },
  {
-  "h": "故事",
-  "p": "gù shi",
-  "v": "câu chuyện"
+  "h": "歌迷",
+  "p": "gē mí",
+  "v": ""
  },
  {
-  "h": "刮",
-  "p": "guā",
-  "v": "cạo; (gió) thổi"
+  "h": "歌声",
+  "p": "gē shēng",
+  "v": ""
  },
  {
-  "h": "关",
-  "p": "guān",
-  "v": "đóng; tắt"
+  "h": "歌手",
+  "p": "gē shǒu",
+  "v": ""
+ },
+ {
+  "h": "个人",
+  "p": "gè rén",
+  "v": "cá nhân; bản thân"
+ },
+ {
+  "h": "个性",
+  "p": "gè xìng",
+  "v": "cá tính; tính cách riêng"
+ },
+ {
+  "h": "各",
+  "p": "gè",
+  "v": "mỗi; các; từng"
+ },
+ {
+  "h": "各地",
+  "p": "gè dì",
+  "v": ""
+ },
+ {
+  "h": "各位",
+  "p": "gè wèi",
+  "v": ""
+ },
+ {
+  "h": "各种",
+  "p": "gè zhǒng",
+  "v": ""
+ },
+ {
+  "h": "各自",
+  "p": "gè zì",
+  "v": "mỗi người tự; riêng từng người"
+ },
+ {
+  "h": "根本",
+  "p": "gēn běn",
+  "v": "căn bản; hoàn toàn (trong câu phủ định)"
+ },
+ {
+  "h": "更加",
+  "p": "gèng jiā",
+  "v": "càng; càng thêm"
+ },
+ {
+  "h": "工厂",
+  "p": "gōng chǎng",
+  "v": "nhà máy; xưởng"
+ },
+ {
+  "h": "工程师",
+  "p": "gōng chéng shī",
+  "v": "kỹ sư"
+ },
+ {
+  "h": "工夫",
+  "p": "gōng fu",
+  "v": "công phu; thời gian và công sức"
+ },
+ {
+  "h": "工具",
+  "p": "gōng jù",
+  "v": "dụng cụ; công cụ"
+ },
+ {
+  "h": "工业",
+  "p": "gōng yè",
+  "v": "công nghiệp"
+ },
+ {
+  "h": "工资",
+  "p": "gōng zī",
+  "v": "tiền lương; lương"
+ },
+ {
+  "h": "公布",
+  "p": "gōng bù",
+  "v": "công bố"
+ },
+ {
+  "h": "公共",
+  "p": "gōng gòng",
+  "v": ""
+ },
+ {
+  "h": "公开",
+  "p": "gōng kāi",
+  "v": "công khai"
+ },
+ {
+  "h": "公民",
+  "p": "gōng mín",
+  "v": "công dân"
+ },
+ {
+  "h": "公务员",
+  "p": "gōng wù yuán",
+  "v": ""
+ },
+ {
+  "h": "功夫",
+  "p": "gōng fu",
+  "v": "công phu; võ công; thời gian rảnh"
+ },
+ {
+  "h": "功课",
+  "p": "gōng kè",
+  "v": "bài vở; việc học tập"
+ },
+ {
+  "h": "功能",
+  "p": "gōng néng",
+  "v": "chức năng; tính năng"
+ },
+ {
+  "h": "共同",
+  "p": "gòng tóng",
+  "v": "chung; cùng nhau"
+ },
+ {
+  "h": "共有",
+  "p": "gòng yǒu",
+  "v": ""
+ },
+ {
+  "h": "姑娘",
+  "p": "gū niang",
+  "v": "cô gái; thiếu nữ"
+ },
+ {
+  "h": "古",
+  "p": "gǔ",
+  "v": ""
+ },
+ {
+  "h": "古代",
+  "p": "gǔ dài",
+  "v": "cổ đại; thời xưa"
+ },
+ {
+  "h": "故乡",
+  "p": "gù xiāng",
+  "v": "quê hương; cố hương"
+ },
+ {
+  "h": "挂",
+  "p": "guà",
+  "v": "treo; móc; gác (điện thoại)"
  },
  {
   "h": "关系",
-  "p": "guān xi",
+  "p": "guān xì",
   "v": "quan hệ; liên quan"
  },
  {
-  "h": "关心",
-  "p": "guān xīn",
-  "v": "quan tâm"
+  "h": "关注",
+  "p": "guān zhù",
+  "v": ""
  },
  {
-  "h": "关于",
-  "p": "guān yú",
-  "v": "về; liên quan đến"
+  "h": "观察",
+  "p": "guān chá",
+  "v": "quan sát"
  },
  {
-  "h": "国家",
-  "p": "guó jiā",
-  "v": "quốc gia; đất nước"
+  "h": "观看",
+  "p": "guān kàn",
+  "v": ""
+ },
+ {
+  "h": "观念",
+  "p": "guān niàn",
+  "v": "quan niệm"
+ },
+ {
+  "h": "观众",
+  "p": "guān zhòng",
+  "v": "khán giả"
+ },
+ {
+  "h": "管",
+  "p": "guǎn",
+  "v": ""
+ },
+ {
+  "h": "管理",
+  "p": "guǎn lǐ",
+  "v": "quản lý"
+ },
+ {
+  "h": "光",
+  "p": "guāng",
+  "v": "ánh sáng; chỉ; trơn; hết sạch"
+ },
+ {
+  "h": "光明",
+  "p": "guāng míng",
+  "v": "sáng sủa; tươi sáng"
+ },
+ {
+  "h": "广播",
+  "p": "guǎng bō",
+  "v": "phát thanh; loa phát thanh"
+ },
+ {
+  "h": "广大",
+  "p": "guǎng dà",
+  "v": "rộng lớn; đông đảo"
+ },
+ {
+  "h": "规定",
+  "p": "guī dìng",
+  "v": "quy định"
+ },
+ {
+  "h": "规范",
+  "p": "guī fàn",
+  "v": "quy phạm; chuẩn mực; quy định chuẩn"
+ },
+ {
+  "h": "国内",
+  "p": "guó nèi",
+  "v": ""
+ },
+ {
+  "h": "国庆",
+  "p": "guó qìng",
+  "v": ""
+ },
+ {
+  "h": "果然",
+  "p": "guǒ rán",
+  "v": "quả nhiên; đúng như dự đoán"
  },
  {
   "h": "果汁",
@@ -455,14 +1385,24 @@
   "v": "nước ép trái cây"
  },
  {
+  "h": "过程",
+  "p": "guò chéng",
+  "v": "quá trình"
+ },
+ {
   "h": "过去",
   "p": "guò qù",
   "v": "quá khứ; đi qua"
  },
  {
-  "h": "还是",
-  "p": "hái shi",
-  "v": "hay là; vẫn"
+  "h": "哈哈",
+  "p": "hā hā",
+  "v": ""
+ },
+ {
+  "h": "海关",
+  "p": "hǎi guān",
+  "v": "hải quan"
  },
  {
   "h": "害怕",
@@ -470,39 +1410,124 @@
   "v": "sợ; sợ hãi"
  },
  {
-  "h": "河",
+  "h": "行",
+  "p": "háng",
+  "v": "được; ổn; được thôi"
+ },
+ {
+  "h": "好好",
+  "p": "hǎo hǎo",
+  "v": ""
+ },
+ {
+  "h": "好奇",
+  "p": "hào qí",
+  "v": "tò mò; hiếu kỳ"
+ },
+ {
+  "h": "合",
   "p": "hé",
-  "v": "sông"
+  "v": ""
  },
  {
-  "h": "黑板",
-  "p": "hēi bǎn",
-  "v": "bảng đen"
+  "h": "合法",
+  "p": "hé fǎ",
+  "v": "hợp pháp"
  },
  {
-  "h": "护照",
-  "p": "hù zhào",
-  "v": "hộ chiếu"
+  "h": "合格",
+  "p": "hé gé",
+  "v": "đạt yêu cầu; hợp cách"
  },
  {
-  "h": "花",
-  "p": "huā",
-  "v": "hoa; tiêu (tiền, thời gian)"
+  "h": "合理",
+  "p": "hé lǐ",
+  "v": "hợp lý"
  },
  {
-  "h": "花园",
-  "p": "huā yuán",
-  "v": "vườn hoa; vườn"
+  "h": "合作",
+  "p": "hé zuò",
+  "v": "hợp tác"
  },
  {
-  "h": "画",
+  "h": "和平",
+  "p": "hé píng",
+  "v": "hòa bình"
+ },
+ {
+  "h": "红茶",
+  "p": "hóng chá",
+  "v": ""
+ },
+ {
+  "h": "红酒",
+  "p": "hóng jiǔ",
+  "v": ""
+ },
+ {
+  "h": "后果",
+  "p": "hòu guǒ",
+  "v": "hậu quả"
+ },
+ {
+  "h": "后面",
+  "p": "hòu miàn",
+  "v": "phía sau; đằng sau"
+ },
+ {
+  "h": "后年",
+  "p": "hòu nián",
+  "v": ""
+ },
+ {
+  "h": "互联网",
+  "p": "hù lián wǎng",
+  "v": "mạng Internet; mạng liên kết toàn cầu"
+ },
+ {
+  "h": "互相",
+  "p": "hù xiāng",
+  "v": "lẫn nhau; qua lại"
+ },
+ {
+  "h": "划船",
+  "p": "huá chuán",
+  "v": "chèo thuyền"
+ },
+ {
+  "h": "华人",
+  "p": "huá rén",
+  "v": ""
+ },
+ {
+  "h": "化",
   "p": "huà",
-  "v": "vẽ; bức tranh"
+  "v": ""
  },
  {
-  "h": "坏",
-  "p": "huài",
-  "v": "hỏng; xấu"
+  "h": "话剧",
+  "p": "huà jù",
+  "v": ""
+ },
+ {
+  "h": "话题",
+  "p": "huà tí",
+  "v": "chủ đề (nói chuyện)"
+ },
+ {
+  "h": "欢乐",
+  "p": "huān lè",
+  "v": "vui vẻ; hoan lạc; niềm vui"
+ },
+ {
+  "h": "环",
+  "p": "huán",
+  "v": ""
+ },
+ {
+  "h": "环保",
+  "p": "huán bǎo",
+  "v": ""
  },
  {
   "h": "环境",
@@ -510,54 +1535,169 @@
   "v": "môi trường; hoàn cảnh"
  },
  {
-  "h": "换",
-  "p": "huàn",
-  "v": "đổi; thay"
- },
- {
-  "h": "黄",
-  "p": "huáng",
-  "v": "vàng (màu)"
- },
- {
   "h": "会议",
   "p": "huì yì",
   "v": "cuộc họp; hội nghị"
  },
  {
-  "h": "或者",
-  "p": "huò zhě",
-  "v": "hoặc; hay là"
+  "h": "会员",
+  "p": "huì yuán",
+  "v": ""
  },
  {
-  "h": "机会",
-  "p": "jī huì",
-  "v": "cơ hội"
+  "h": "活",
+  "p": "huó",
+  "v": ""
  },
  {
-  "h": "极",
-  "p": "jí",
-  "v": "cực kỳ; vô cùng"
+  "h": "火",
+  "p": "huǒ",
+  "v": "lửa; hỏa; nóng giận"
  },
  {
-  "h": "几乎",
-  "p": "jī hū",
-  "v": "gần như; hầu như"
+  "h": "机器",
+  "p": "jī qì",
+  "v": "máy móc; máy"
  },
  {
-  "h": "记得",
-  "p": "jì de",
-  "v": "nhớ; nhớ được"
+  "h": "积极",
+  "p": "jī jí",
+  "v": "tích cực; chủ động"
  },
  {
-  "h": "季节",
-  "p": "jì jié",
-  "v": "mùa (trong năm)"
+  "h": "基本",
+  "p": "jī běn",
+  "v": "cơ bản"
  },
  {
-  "h": "检查",
-  "p": "jiǎn chá",
-  "v": "kiểm tra"
+  "h": "基本上",
+  "p": "jī běn shàng",
+  "v": ""
+ },
+ {
+  "h": "基础",
+  "p": "jī chǔ",
+  "v": "cơ sở; nền tảng; cơ bản"
+ },
+ {
+  "h": "及时",
+  "p": "jí shí",
+  "v": "kịp thời; đúng lúc"
+ },
+ {
+  "h": "极了",
+  "p": "jí le",
+  "v": ""
+ },
+ {
+  "h": "集体",
+  "p": "jí tǐ",
+  "v": "tập thể"
+ },
+ {
+  "h": "集中",
+  "p": "jí zhōng",
+  "v": "tập trung"
+ },
+ {
+  "h": "计算",
+  "p": "jì suàn",
+  "v": "tính toán"
+ },
+ {
+  "h": "记录",
+  "p": "jì lù",
+  "v": "ghi chép; kỷ lục"
+ },
+ {
+  "h": "记者",
+  "p": "jì zhě",
+  "v": "phóng viên; nhà báo"
+ },
+ {
+  "h": "纪录",
+  "p": "jì lù",
+  "v": "kỷ lục"
+ },
+ {
+  "h": "纪念",
+  "p": "jì niàn",
+  "v": "kỷ niệm; tưởng niệm"
+ },
+ {
+  "h": "技术",
+  "p": "jì shù",
+  "v": "kỹ thuật; công nghệ"
+ },
+ {
+  "h": "继续",
+  "p": "jì xù",
+  "v": "tiếp tục"
+ },
+ {
+  "h": "加工",
+  "p": "jiā gōng",
+  "v": "gia công; chế biến"
+ },
+ {
+  "h": "加快",
+  "p": "jiā kuài",
+  "v": ""
+ },
+ {
+  "h": "加强",
+  "p": "jiā qiáng",
+  "v": ""
+ },
+ {
+  "h": "家具",
+  "p": "jiā jù",
+  "v": "đồ nội thất; đồ đạc trong nhà"
+ },
+ {
+  "h": "家属",
+  "p": "jiā shǔ",
+  "v": "người nhà; thân nhân; gia thuộc"
+ },
+ {
+  "h": "家乡",
+  "p": "jiā xiāng",
+  "v": "quê hương; quê nhà"
+ },
+ {
+  "h": "价格",
+  "p": "jià gé",
+  "v": "giá cả; giá"
+ },
+ {
+  "h": "价钱",
+  "p": "jià qián",
+  "v": ""
+ },
+ {
+  "h": "价值",
+  "p": "jià zhí",
+  "v": "giá trị"
+ },
+ {
+  "h": "架",
+  "p": "jià",
+  "v": ""
+ },
+ {
+  "h": "坚持",
+  "p": "jiān chí",
+  "v": "kiên trì; giữ vững"
+ },
+ {
+  "h": "坚决",
+  "p": "jiān jué",
+  "v": "kiên quyết"
+ },
+ {
+  "h": "坚强",
+  "p": "jiān qiáng",
+  "v": "kiên cường; mạnh mẽ"
  },
  {
   "h": "简单",
@@ -565,54 +1705,114 @@
   "v": "đơn giản"
  },
  {
-  "h": "见面",
-  "p": "jiàn miàn",
-  "v": "gặp mặt; gặp nhau"
+  "h": "简直",
+  "p": "jiǎn zhí",
+  "v": "quả là; thật là"
  },
  {
-  "h": "健康",
-  "p": "jiàn kāng",
-  "v": "sức khỏe; khỏe mạnh"
+  "h": "建",
+  "p": "jiàn",
+  "v": ""
  },
  {
-  "h": "讲",
-  "p": "jiǎng",
-  "v": "nói; kể; giảng"
+  "h": "建成",
+  "p": "jiàn chéng",
+  "v": ""
  },
  {
-  "h": "角",
-  "p": "jiǎo",
-  "v": "góc; hào (đơn vị tiền)"
+  "h": "建立",
+  "p": "jiàn lì",
+  "v": "xây dựng; thành lập"
  },
  {
-  "h": "脚",
-  "p": "jiǎo",
-  "v": "chân; bàn chân"
+  "h": "建设",
+  "p": "jiàn shè",
+  "v": "xây dựng"
  },
  {
-  "h": "教",
-  "p": "jiāo",
-  "v": "dạy; dạy học"
+  "h": "建议",
+  "p": "jiàn yì",
+  "v": "đề nghị; kiến nghị; gợi ý"
  },
  {
-  "h": "接",
-  "p": "jiē",
-  "v": "đón; nhận; nối"
+  "h": "将近",
+  "p": "jiāng jìn",
+  "v": "gần; sắp; gần tới"
  },
  {
-  "h": "街道",
-  "p": "jiē dào",
-  "v": "đường phố"
+  "h": "将来",
+  "p": "jiāng lái",
+  "v": "tương lai; sau này"
  },
  {
-  "h": "节目",
-  "p": "jié mù",
-  "v": "chương trình; tiết mục"
+  "h": "交费",
+  "p": "jiāo fèi",
+  "v": ""
  },
  {
-  "h": "节日",
-  "p": "jié rì",
-  "v": "ngày lễ; lễ hội"
+  "h": "交警",
+  "p": "jiāo jǐng",
+  "v": ""
+ },
+ {
+  "h": "交流",
+  "p": "jiāo liú",
+  "v": "giao lưu; trao đổi"
+ },
+ {
+  "h": "交往",
+  "p": "jiāo wǎng",
+  "v": "giao lưu qua lại; quan hệ giao tiếp"
+ },
+ {
+  "h": "交易",
+  "p": "jiāo yì",
+  "v": "giao dịch; mua bán"
+ },
+ {
+  "h": "叫",
+  "p": "jiào",
+  "v": "gọi; tên là"
+ },
+ {
+  "h": "较",
+  "p": "jiào",
+  "v": ""
+ },
+ {
+  "h": "教材",
+  "p": "jiào cái",
+  "v": "giáo trình; tài liệu giảng dạy"
+ },
+ {
+  "h": "教练",
+  "p": "jiào liàn",
+  "v": "huấn luyện viên"
+ },
+ {
+  "h": "结实",
+  "p": "jiē shi",
+  "v": "chắc chắn; rắn chắc"
+ },
+ {
+  "h": "接待",
+  "p": "jiē dài",
+  "v": "tiếp đãi; đón tiếp"
+ },
+ {
+  "h": "接近",
+  "p": "jiē jìn",
+  "v": "tiếp cận; đến gần"
+ },
+ {
+  "h": "节约",
+  "p": "jié yuē",
+  "v": "tiết kiệm"
+ },
+ {
+  "h": "结合",
+  "p": "jié hé",
+  "v": "kết hợp"
  },
  {
   "h": "结婚",
@@ -630,24 +1830,124 @@
   "v": "giải quyết"
  },
  {
-  "h": "借",
-  "p": "jiè",
-  "v": "mượn; vay; cho mượn"
+  "h": "解开",
+  "p": "jiě kāi",
+  "v": ""
  },
  {
-  "h": "经常",
-  "p": "jīng cháng",
-  "v": "thường xuyên; thường"
+  "h": "金",
+  "p": "jīn",
+  "v": ""
  },
  {
-  "h": "经过",
-  "p": "jīng guò",
-  "v": "trải qua; đi qua"
+  "h": "金牌",
+  "p": "jīn pái",
+  "v": ""
  },
  {
-  "h": "经理",
-  "p": "jīng lǐ",
-  "v": "giám đốc; quản lý"
+  "h": "仅",
+  "p": "jǐn",
+  "v": ""
+ },
+ {
+  "h": "仅仅",
+  "p": "jǐn jǐn",
+  "v": ""
+ },
+ {
+  "h": "尽量",
+  "p": "jǐn liàng",
+  "v": "hết mức có thể; cố gắng hết sức"
+ },
+ {
+  "h": "紧",
+  "p": "jǐn",
+  "v": "chặt; sát; căng thẳng"
+ },
+ {
+  "h": "紧急",
+  "p": "jǐn jí",
+  "v": "khẩn cấp; gấp gáp"
+ },
+ {
+  "h": "紧张",
+  "p": "jǐn zhāng",
+  "v": "căng thẳng; hồi hộp"
+ },
+ {
+  "h": "进步",
+  "p": "jìn bù",
+  "v": "tiến bộ"
+ },
+ {
+  "h": "进一步",
+  "p": "jìn yī bù",
+  "v": ""
+ },
+ {
+  "h": "进展",
+  "p": "jìn zhǎn",
+  "v": "tiến triển; phát triển tiến bộ"
+ },
+ {
+  "h": "近期",
+  "p": "jìn qī",
+  "v": ""
+ },
+ {
+  "h": "京剧",
+  "p": "jīng jù",
+  "v": "kinh kịch (hát tuồng Bắc Kinh)"
+ },
+ {
+  "h": "经济",
+  "p": "jīng jì",
+  "v": "kinh tế"
+ },
+ {
+  "h": "经历",
+  "p": "jīng lì",
+  "v": "trải qua; kinh nghiệm từng trải"
+ },
+ {
+  "h": "经验",
+  "p": "jīng yàn",
+  "v": "kinh nghiệm"
+ },
+ {
+  "h": "经营",
+  "p": "jīng yíng",
+  "v": "kinh doanh; vận hành"
+ },
+ {
+  "h": "精彩",
+  "p": "jīng cǎi",
+  "v": "xuất sắc; đặc sắc; hay"
+ },
+ {
+  "h": "精神",
+  "p": "jīng shén",
+  "v": "tinh thần; tinh lực"
+ },
+ {
+  "h": "精神",
+  "p": "jīng shen",
+  "v": "tinh thần; tinh lực"
+ },
+ {
+  "h": "景色",
+  "p": "jǐng sè",
+  "v": "cảnh sắc; phong cảnh"
+ },
+ {
+  "h": "警察",
+  "p": "jǐng chá",
+  "v": "cảnh sát; công an"
+ },
+ {
+  "h": "静",
+  "p": "jìng",
+  "v": ""
  },
  {
   "h": "久",
@@ -660,14 +1960,44 @@
   "v": "cũ; xưa"
  },
  {
-  "h": "举行",
-  "p": "jǔ xíng",
+  "h": "救",
+  "p": "jiù",
+  "v": "cứu; cứu giúp; cứu nguy"
+ },
+ {
+  "h": "就是",
+  "p": "jiù shì",
+  "v": ""
+ },
+ {
+  "h": "就业",
+  "p": "jiù yè",
+  "v": "có việc làm; tìm được việc"
+ },
+ {
+  "h": "举办",
+  "p": "jǔ bàn",
   "v": "tổ chức; cử hành"
  },
  {
-  "h": "句子",
-  "p": "jù zi",
-  "v": "câu (văn)"
+  "h": "具体",
+  "p": "jù tǐ",
+  "v": "cụ thể"
+ },
+ {
+  "h": "具有",
+  "p": "jù yǒu",
+  "v": ""
+ },
+ {
+  "h": "剧场",
+  "p": "jù chǎng",
+  "v": ""
+ },
+ {
+  "h": "据说",
+  "p": "jù shuō",
+  "v": "nghe nói; tương truyền rằng"
  },
  {
   "h": "决定",
@@ -675,24 +2005,99 @@
   "v": "quyết định"
  },
  {
-  "h": "可爱",
-  "p": "kě ài",
-  "v": "đáng yêu; dễ thương"
+  "h": "决赛",
+  "p": "jué sài",
+  "v": "trận chung kết; vòng chung kết"
  },
  {
-  "h": "渴",
-  "p": "kě",
-  "v": "khát; khát nước"
+  "h": "决心",
+  "p": "jué xīn",
+  "v": "quyết tâm; quyết chí"
  },
  {
-  "h": "刻",
-  "p": "kè",
-  "v": "khắc (15 phút); chạm khắc"
+  "h": "绝对",
+  "p": "jué duì",
+  "v": "tuyệt đối; chắc chắn"
  },
  {
-  "h": "客人",
-  "p": "kè rén",
-  "v": "khách; khách khứa"
+  "h": "咖啡",
+  "p": "kā fēi",
+  "v": "cà phê"
+ },
+ {
+  "h": "开发",
+  "p": "kāi fā",
+  "v": "khai phá; phát triển (sản phẩm, vùng đất)"
+ },
+ {
+  "h": "开放",
+  "p": "kāi fàng",
+  "v": "mở cửa; cởi mở; nở (hoa)"
+ },
+ {
+  "h": "开始",
+  "p": "kāi shǐ",
+  "v": "bắt đầu"
+ },
+ {
+  "h": "开业",
+  "p": "kāi yè",
+  "v": ""
+ },
+ {
+  "h": "开展",
+  "p": "kāi zhǎn",
+  "v": "triển khai; mở rộng phát triển"
+ },
+ {
+  "h": "看起来",
+  "p": "kàn qǐ lái",
+  "v": ""
+ },
+ {
+  "h": "看上去",
+  "p": "kàn shàng qù",
+  "v": ""
+ },
+ {
+  "h": "考验",
+  "p": "kǎo yàn",
+  "v": "thử thách; khảo nghiệm"
+ },
+ {
+  "h": "科技",
+  "p": "kē jì",
+  "v": ""
+ },
+ {
+  "h": "可靠",
+  "p": "kě kào",
+  "v": "đáng tin cậy; chắc chắn"
+ },
+ {
+  "h": "可乐",
+  "p": "kě lè",
+  "v": ""
+ },
+ {
+  "h": "克服",
+  "p": "kè fú",
+  "v": "khắc phục; vượt qua"
+ },
+ {
+  "h": "客观",
+  "p": "kè guān",
+  "v": "khách quan"
+ },
+ {
+  "h": "课程",
+  "p": "kè chéng",
+  "v": "khóa học; chương trình học"
+ },
+ {
+  "h": "空",
+  "p": "kōng",
+  "v": ""
  },
  {
   "h": "空调",
@@ -700,14 +2105,14 @@
   "v": "điều hòa (nhiệt độ)"
  },
  {
-  "h": "口",
-  "p": "kǒu",
-  "v": "miệng; khẩu"
+  "h": "恐怕",
+  "p": "kǒng pà",
+  "v": "sợ rằng; e rằng; có lẽ"
  },
  {
-  "h": "哭",
-  "p": "kū",
-  "v": "khóc"
+  "h": "空儿",
+  "p": "kòngr",
+  "v": ""
  },
  {
   "h": "裤子",
@@ -715,69 +2120,239 @@
   "v": "quần (dài)"
  },
  {
-  "h": "筷子",
-  "p": "kuài zi",
-  "v": "đũa"
+  "h": "快速",
+  "p": "kuài sù",
+  "v": ""
  },
  {
-  "h": "蓝",
-  "p": "lán",
-  "v": "xanh lam; xanh dương"
+  "h": "困",
+  "p": "kùn",
+  "v": "buồn ngủ; khó khăn"
  },
  {
-  "h": "老",
-  "p": "lǎo",
-  "v": "già; cũ"
+  "h": "困难",
+  "p": "kùn nan",
+  "v": "khó khăn; gian khổ"
  },
  {
-  "h": "了解",
-  "p": "liǎo jiě",
-  "v": "hiểu rõ; tìm hiểu"
+  "h": "浪费",
+  "p": "làng fèi",
+  "v": "lãng phí"
  },
  {
-  "h": "离开",
-  "p": "lí kāi",
-  "v": "rời khỏi; rời đi"
+  "h": "老百姓",
+  "p": "lǎo bǎi xìng",
+  "v": "dân thường; người dân lao động"
  },
  {
-  "h": "礼物",
-  "p": "lǐ wù",
-  "v": "quà; quà tặng"
+  "h": "老板",
+  "p": "lǎo bǎn",
+  "v": "ông chủ; chủ tiệm"
  },
  {
-  "h": "历史",
-  "p": "lì shǐ",
-  "v": "lịch sử"
+  "h": "老太太",
+  "p": "lǎo tài tai",
+  "v": ""
  },
  {
-  "h": "脸",
-  "p": "liǎn",
-  "v": "mặt; khuôn mặt"
+  "h": "老头儿",
+  "p": "lǎo tóur",
+  "v": ""
  },
  {
-  "h": "练习",
-  "p": "liàn xí",
-  "v": "luyện tập; bài tập"
+  "h": "乐",
+  "p": "lè",
+  "v": ""
  },
  {
-  "h": "辆",
-  "p": "liàng",
-  "v": "chiếc (lượng từ cho xe)"
+  "h": "乐观",
+  "p": "lè guān",
+  "v": "lạc quan"
  },
  {
-  "h": "邻居",
-  "p": "lín jū",
-  "v": "hàng xóm"
+  "h": "类",
+  "p": "lèi",
+  "v": "loại; hạng; giống như"
  },
  {
-  "h": "楼",
-  "p": "lóu",
-  "v": "tòa nhà; tầng lầu"
+  "h": "类似",
+  "p": "lèi sì",
+  "v": "tương tự; giống như"
  },
  {
-  "h": "绿",
-  "p": "lǜ",
-  "v": "xanh lá cây"
+  "h": "离婚",
+  "p": "lí hūn",
+  "v": "ly hôn"
+ },
+ {
+  "h": "里面",
+  "p": "lǐ miàn",
+  "v": ""
+ },
+ {
+  "h": "理发",
+  "p": "lǐ fà",
+  "v": "cắt tóc; hớt tóc"
+ },
+ {
+  "h": "理解",
+  "p": "lǐ jiě",
+  "v": "hiểu; lý giải; thông cảm"
+ },
+ {
+  "h": "理论",
+  "p": "lǐ lùn",
+  "v": "lý luận; lý thuyết"
+ },
+ {
+  "h": "理由",
+  "p": "lǐ yóu",
+  "v": "lý do"
+ },
+ {
+  "h": "力",
+  "p": "lì",
+  "v": ""
+ },
+ {
+  "h": "力量",
+  "p": "lì liàng",
+  "v": "sức mạnh; lực lượng"
+ },
+ {
+  "h": "立刻",
+  "p": "lì kè",
+  "v": "ngay lập tức; tức khắc"
+ },
+ {
+  "h": "利用",
+  "p": "lì yòng",
+  "v": "lợi dụng; tận dụng"
+ },
+ {
+  "h": "连",
+  "p": "lián",
+  "v": "liền; ngay cả; nối liền"
+ },
+ {
+  "h": "连忙",
+  "p": "lián máng",
+  "v": "vội vàng; ngay lập tức"
+ },
+ {
+  "h": "连续",
+  "p": "lián xù",
+  "v": ""
+ },
+ {
+  "h": "连续剧",
+  "p": "lián xù jù",
+  "v": "phim truyền hình dài tập"
+ },
+ {
+  "h": "联合",
+  "p": "lián hé",
+  "v": "liên hợp; liên minh; hợp nhất"
+ },
+ {
+  "h": "联合国",
+  "p": "lián hé guó",
+  "v": ""
+ },
+ {
+  "h": "联系",
+  "p": "lián xì",
+  "v": "liên hệ; liên lạc"
+ },
+ {
+  "h": "凉水",
+  "p": "liáng shuǐ",
+  "v": ""
+ },
+ {
+  "h": "了",
+  "p": "liǎo",
+  "v": "rồi (trợ từ hoàn thành)"
+ },
+ {
+  "h": "领",
+  "p": "lǐng",
+  "v": ""
+ },
+ {
+  "h": "领导",
+  "p": "lǐng dǎo",
+  "v": "lãnh đạo; người lãnh đạo"
+ },
+ {
+  "h": "领先",
+  "p": "lǐng xiān",
+  "v": "dẫn đầu; đứng đầu vượt trước"
+ },
+ {
+  "h": "另外",
+  "p": "lìng wài",
+  "v": "ngoài ra; khác; thêm nữa"
+ },
+ {
+  "h": "另一方面",
+  "p": "lìng yī fāng miàn",
+  "v": ""
+ },
+ {
+  "h": "留学",
+  "p": "liú xué",
+  "v": "du học"
+ },
+ {
+  "h": "龙",
+  "p": "lóng",
+  "v": "rồng"
+ },
+ {
+  "h": "录",
+  "p": "lù",
+  "v": ""
+ },
+ {
+  "h": "录音",
+  "p": "lù yīn",
+  "v": "ghi âm; thu âm"
+ },
+ {
+  "h": "路线",
+  "p": "lù xiàn",
+  "v": ""
+ },
+ {
+  "h": "旅馆",
+  "p": "lǚ guǎn",
+  "v": ""
+ },
+ {
+  "h": "旅行社",
+  "p": "lǚ xíng shè",
+  "v": ""
+ },
+ {
+  "h": "绿茶",
+  "p": "lǜ chá",
+  "v": ""
+ },
+ {
+  "h": "乱",
+  "p": "luàn",
+  "v": "loạn; bừa bãi; lung tung"
+ },
+ {
+  "h": "落后",
+  "p": "luò hòu",
+  "v": "lạc hậu; tụt hậu"
+ },
+ {
+  "h": "麻烦",
+  "p": "má fan",
+  "v": "phiền phức; làm phiền"
  },
  {
   "h": "马",
@@ -785,19 +2360,74 @@
   "v": "ngựa"
  },
  {
-  "h": "马上",
-  "p": "mǎ shàng",
-  "v": "ngay lập tức; lập tức"
+  "h": "满足",
+  "p": "mǎn zú",
+  "v": "thỏa mãn; đáp ứng"
  },
  {
-  "h": "满意",
-  "p": "mǎn yì",
-  "v": "hài lòng"
+  "h": "慢慢",
+  "p": "màn màn",
+  "v": ""
  },
  {
-  "h": "帽子",
-  "p": "mào zi",
-  "v": "mũ; nón"
+  "h": "毛",
+  "p": "máo",
+  "v": "lông; tóc; sợi lông"
+ },
+ {
+  "h": "毛病",
+  "p": "máo bìng",
+  "v": "tật xấu; khuyết điểm; hỏng hóc"
+ },
+ {
+  "h": "没用",
+  "p": "méi yòng",
+  "v": ""
+ },
+ {
+  "h": "媒体",
+  "p": "méi tǐ",
+  "v": "truyền thông; phương tiện thông tin đại chúng"
+ },
+ {
+  "h": "每",
+  "p": "měi",
+  "v": "mỗi; từng"
+ },
+ {
+  "h": "美",
+  "p": "měi",
+  "v": ""
+ },
+ {
+  "h": "美好",
+  "p": "měi hǎo",
+  "v": ""
+ },
+ {
+  "h": "美丽",
+  "p": "měi lì",
+  "v": "xinh đẹp; mỹ lệ"
+ },
+ {
+  "h": "美食",
+  "p": "měi shí",
+  "v": ""
+ },
+ {
+  "h": "美术",
+  "p": "měi shù",
+  "v": "mỹ thuật"
+ },
+ {
+  "h": "美元",
+  "p": "měi yuán",
+  "v": ""
+ },
+ {
+  "h": "迷",
+  "p": "mí",
+  "v": ""
  },
  {
   "h": "米",
@@ -805,74 +2435,204 @@
   "v": "mét; gạo"
  },
  {
-  "h": "面包",
-  "p": "miàn bāo",
-  "v": "bánh mì"
+  "h": "面对",
+  "p": "miàn duì",
+  "v": "đối mặt; đối diện"
  },
  {
-  "h": "面条",
-  "p": "miàn tiáo",
-  "v": "mì sợi"
+  "h": "面积",
+  "p": "miàn jī",
+  "v": "diện tích"
  },
  {
-  "h": "明白",
-  "p": "míng bai",
-  "v": "hiểu rõ; rõ ràng"
+  "h": "民间",
+  "p": "mín jiān",
+  "v": "dân gian; trong nhân dân"
  },
  {
-  "h": "拿",
-  "p": "ná",
-  "v": "cầm; lấy"
+  "h": "民族",
+  "p": "mín zú",
+  "v": "dân tộc"
  },
  {
-  "h": "奶奶",
-  "p": "nǎi nai",
-  "v": "bà (nội, ngoại)"
+  "h": "明确",
+  "p": "míng què",
+  "v": "rõ ràng; xác định rõ"
  },
  {
-  "h": "南",
-  "p": "nán",
-  "v": "phía nam"
+  "h": "明显",
+  "p": "míng xiǎn",
+  "v": "rõ ràng; hiển nhiên"
  },
  {
-  "h": "难",
-  "p": "nán",
-  "v": "khó"
+  "h": "命运",
+  "p": "mìng yùn",
+  "v": "số phận; vận mệnh"
  },
  {
-  "h": "难过",
-  "p": "nán guò",
-  "v": "buồn; khó chịu"
+  "h": "某",
+  "p": "mǒu",
+  "v": "nào đó; một người nào đó"
  },
  {
-  "h": "年级",
-  "p": "nián jí",
-  "v": "khối lớp; niên khóa"
+  "h": "母亲",
+  "p": "mǔ qīn",
+  "v": "mẹ"
  },
  {
-  "h": "年轻",
-  "p": "nián qīng",
-  "v": "trẻ; trẻ tuổi"
+  "h": "木头",
+  "p": "mù tou",
+  "v": "gỗ; khúc gỗ"
  },
  {
-  "h": "鸟",
-  "p": "niǎo",
-  "v": "chim"
+  "h": "目标",
+  "p": "mù biāo",
+  "v": "mục tiêu"
  },
  {
-  "h": "努力",
-  "p": "nǔ lì",
-  "v": "nỗ lực; cố gắng"
+  "h": "目前",
+  "p": "mù qián",
+  "v": "hiện tại; trước mắt"
  },
  {
-  "h": "爬山",
-  "p": "pá shān",
-  "v": "leo núi"
+  "h": "奶茶",
+  "p": "nǎi chá",
+  "v": ""
  },
  {
-  "h": "盘子",
-  "p": "pán zi",
-  "v": "đĩa"
+  "h": "男子",
+  "p": "nán zǐ",
+  "v": ""
+ },
+ {
+  "h": "南部",
+  "p": "nán bù",
+  "v": ""
+ },
+ {
+  "h": "难道",
+  "p": "nán dào",
+  "v": "chẳng lẽ; lẽ nào"
+ },
+ {
+  "h": "难度",
+  "p": "nán dù",
+  "v": ""
+ },
+ {
+  "h": "内",
+  "p": "nèi",
+  "v": "trong; bên trong; nội"
+ },
+ {
+  "h": "内容",
+  "p": "nèi róng",
+  "v": "nội dung"
+ },
+ {
+  "h": "内心",
+  "p": "nèi xīn",
+  "v": ""
+ },
+ {
+  "h": "能不能",
+  "p": "néng bu néng",
+  "v": ""
+ },
+ {
+  "h": "能力",
+  "p": "néng lì",
+  "v": "năng lực; khả năng"
+ },
+ {
+  "h": "年初",
+  "p": "nián chū",
+  "v": ""
+ },
+ {
+  "h": "年代",
+  "p": "nián dài",
+  "v": "thời đại; thập kỷ"
+ },
+ {
+  "h": "年底",
+  "p": "nián dǐ",
+  "v": ""
+ },
+ {
+  "h": "年纪",
+  "p": "nián jì",
+  "v": "tuổi tác"
+ },
+ {
+  "h": "念",
+  "p": "niàn",
+  "v": "đọc to; học; nhớ (người)"
+ },
+ {
+  "h": "牛",
+  "p": "niú",
+  "v": ""
+ },
+ {
+  "h": "农村",
+  "p": "nóng cūn",
+  "v": "nông thôn; vùng quê"
+ },
+ {
+  "h": "农民",
+  "p": "nóng mín",
+  "v": "nông dân"
+ },
+ {
+  "h": "农业",
+  "p": "nóng yè",
+  "v": "nông nghiệp"
+ },
+ {
+  "h": "女子",
+  "p": "nǚ zǐ",
+  "v": ""
+ },
+ {
+  "h": "暖和",
+  "p": "nuǎn huo",
+  "v": "ấm áp"
+ },
+ {
+  "h": "怕",
+  "p": "pà",
+  "v": ""
+ },
+ {
+  "h": "拍",
+  "p": "pāi",
+  "v": "vỗ; đập nhẹ; chụp (ảnh); quay (phim)"
+ },
+ {
+  "h": "排",
+  "p": "pái",
+  "v": ""
+ },
+ {
+  "h": "排名",
+  "p": "pái míng",
+  "v": ""
+ },
+ {
+  "h": "牌子",
+  "p": "pái zi",
+  "v": ""
+ },
+ {
+  "h": "派",
+  "p": "pài",
+  "v": "phái; cử đi; phe phái"
+ },
+ {
+  "h": "判断",
+  "p": "pàn duàn",
+  "v": "phán đoán; phán xét"
  },
  {
   "h": "胖",
@@ -880,19 +2640,94 @@
   "v": "béo; mập"
  },
  {
+  "h": "跑步",
+  "p": "pǎo bù",
+  "v": "chạy bộ"
+ },
+ {
+  "h": "配",
+  "p": "pèi",
+  "v": ""
+ },
+ {
+  "h": "配合",
+  "p": "pèi hé",
+  "v": "phối hợp; ăn ý"
+ },
+ {
+  "h": "批评",
+  "p": "pī píng",
+  "v": "phê bình; phê phán"
+ },
+ {
+  "h": "批准",
+  "p": "pī zhǔn",
+  "v": "phê chuẩn; phê duyệt"
+ },
+ {
+  "h": "皮",
+  "p": "pí",
+  "v": ""
+ },
+ {
+  "h": "皮包",
+  "p": "pí bāo",
+  "v": ""
+ },
+ {
   "h": "啤酒",
   "p": "pí jiǔ",
   "v": "bia"
  },
  {
-  "h": "葡萄",
-  "p": "pú tao",
-  "v": "nho"
+  "h": "票价",
+  "p": "piào jià",
+  "v": ""
  },
  {
-  "h": "普通话",
-  "p": "pǔ tōng huà",
-  "v": "tiếng phổ thông (Quan thoại)"
+  "h": "评价",
+  "p": "píng jià",
+  "v": "đánh giá; nhận xét"
+ },
+ {
+  "h": "苹果",
+  "p": "píng guǒ",
+  "v": "táo"
+ },
+ {
+  "h": "破",
+  "p": "pò",
+  "v": "rách; vỡ; hỏng"
+ },
+ {
+  "h": "破坏",
+  "p": "pò huài",
+  "v": "phá hoại; phá hủy"
+ },
+ {
+  "h": "普遍",
+  "p": "pǔ biàn",
+  "v": "phổ biến; phổ thông"
+ },
+ {
+  "h": "普及",
+  "p": "pǔ jí",
+  "v": "phổ cập; phổ biến rộng khắp"
+ },
+ {
+  "h": "期",
+  "p": "qī",
+  "v": ""
+ },
+ {
+  "h": "齐",
+  "p": "qí",
+  "v": ""
+ },
+ {
+  "h": "其次",
+  "p": "qí cì",
+  "v": "thứ hai; tiếp theo là"
  },
  {
   "h": "其实",
@@ -900,34 +2735,179 @@
   "v": "thực ra; kỳ thực"
  },
  {
-  "h": "其他",
-  "p": "qí tā",
-  "v": "khác; còn lại"
- },
- {
   "h": "奇怪",
   "p": "qí guài",
   "v": "kỳ lạ; lạ"
  },
  {
-  "h": "骑",
-  "p": "qí",
-  "v": "cưỡi; đạp (xe)"
+  "h": "气候",
+  "p": "qì hòu",
+  "v": "khí hậu"
  },
  {
-  "h": "铅笔",
-  "p": "qiān bǐ",
-  "v": "bút chì"
+  "h": "千万",
+  "p": "qiān wàn",
+  "v": "nghìn vạn; nhất thiết phải (nhớ)"
  },
  {
-  "h": "清楚",
-  "p": "qīng chu",
-  "v": "rõ ràng; rõ"
+  "h": "前后",
+  "p": "qián hòu",
+  "v": ""
  },
  {
-  "h": "秋",
-  "p": "qiū",
-  "v": "mùa thu"
+  "h": "前进",
+  "p": "qián jìn",
+  "v": ""
+ },
+ {
+  "h": "前面",
+  "p": "qián miàn",
+  "v": "phía trước; đằng trước"
+ },
+ {
+  "h": "前往",
+  "p": "qián wǎng",
+  "v": ""
+ },
+ {
+  "h": "强",
+  "p": "qiáng",
+  "v": ""
+ },
+ {
+  "h": "强大",
+  "p": "qiáng dà",
+  "v": ""
+ },
+ {
+  "h": "强调",
+  "p": "qiáng diào",
+  "v": "nhấn mạnh; đề cao"
+ },
+ {
+  "h": "强烈",
+  "p": "qiáng liè",
+  "v": "mạnh mẽ; mãnh liệt"
+ },
+ {
+  "h": "桥",
+  "p": "qiáo",
+  "v": "cầu (cây cầu)"
+ },
+ {
+  "h": "巧",
+  "p": "qiǎo",
+  "v": ""
+ },
+ {
+  "h": "亲",
+  "p": "qīn",
+  "v": ""
+ },
+ {
+  "h": "亲切",
+  "p": "qīn qiè",
+  "v": "thân thiết; ân cần"
+ },
+ {
+  "h": "亲人",
+  "p": "qīn rén",
+  "v": ""
+ },
+ {
+  "h": "亲自",
+  "p": "qīn zì",
+  "v": "đích thân; tự mình"
+ },
+ {
+  "h": "情感",
+  "p": "qíng gǎn",
+  "v": ""
+ },
+ {
+  "h": "情况",
+  "p": "qíng kuàng",
+  "v": "tình hình; tình huống"
+ },
+ {
+  "h": "请教",
+  "p": "qǐng jiào",
+  "v": "thỉnh giáo; xin chỉ bảo hỏi ý kiến"
+ },
+ {
+  "h": "庆祝",
+  "p": "qìng zhù",
+  "v": "chúc mừng; tổ chức mừng"
+ },
+ {
+  "h": "球迷",
+  "p": "qiú mí",
+  "v": "người hâm mộ bóng đá, bóng rổ"
+ },
+ {
+  "h": "区",
+  "p": "qū",
+  "v": ""
+ },
+ {
+  "h": "区别",
+  "p": "qū bié",
+  "v": "sự khác biệt; phân biệt"
+ },
+ {
+  "h": "取消",
+  "p": "qǔ xiāo",
+  "v": "hủy bỏ; bãi bỏ"
+ },
+ {
+  "h": "去世",
+  "p": "qù shì",
+  "v": "qua đời; mất"
+ },
+ {
+  "h": "全场",
+  "p": "quán chǎng",
+  "v": ""
+ },
+ {
+  "h": "全面",
+  "p": "quán miàn",
+  "v": "toàn diện; đầy đủ"
+ },
+ {
+  "h": "全球",
+  "p": "quán qiú",
+  "v": ""
+ },
+ {
+  "h": "缺",
+  "p": "quē",
+  "v": ""
+ },
+ {
+  "h": "缺点",
+  "p": "quē diǎn",
+  "v": "khuyết điểm; nhược điểm"
+ },
+ {
+  "h": "缺少",
+  "p": "quē shǎo",
+  "v": "thiếu; thiếu hụt"
+ },
+ {
+  "h": "确保",
+  "p": "què bǎo",
+  "v": "bảo đảm chắc chắn; đảm bảo thực hiện"
+ },
+ {
+  "h": "确定",
+  "p": "què dìng",
+  "v": "xác định; chắc chắn"
+ },
+ {
+  "h": "确实",
+  "p": "què shí",
+  "v": "thật sự; quả thực; xác thực"
  },
  {
   "h": "裙子",
@@ -935,24 +2915,109 @@
   "v": "váy; chân váy"
  },
  {
-  "h": "然后",
-  "p": "rán hòu",
-  "v": "sau đó; rồi"
+  "h": "群",
+  "p": "qún",
+  "v": "đàn; bầy; nhóm (lượng từ)"
  },
  {
-  "h": "热情",
-  "p": "rè qíng",
-  "v": "nhiệt tình; niềm nở"
+  "h": "热爱",
+  "p": "rè ài",
+  "v": "say mê; yêu thích nồng nhiệt"
  },
  {
-  "h": "认为",
-  "p": "rèn wéi",
-  "v": "cho rằng; nhận thấy"
+  "h": "热烈",
+  "p": "rè liè",
+  "v": "nhiệt liệt; sôi nổi"
  },
  {
-  "h": "认真",
-  "p": "rèn zhēn",
-  "v": "nghiêm túc; chăm chỉ"
+  "h": "人才",
+  "p": "rén cái",
+  "v": "nhân tài; người có tài"
+ },
+ {
+  "h": "人工",
+  "p": "rén gōng",
+  "v": "nhân tạo; sức người làm; thủ công"
+ },
+ {
+  "h": "人类",
+  "p": "rén lèi",
+  "v": "nhân loại; loài người"
+ },
+ {
+  "h": "人民",
+  "p": "rén mín",
+  "v": ""
+ },
+ {
+  "h": "人民币",
+  "p": "rén mín bì",
+  "v": "nhân dân tệ"
+ },
+ {
+  "h": "人群",
+  "p": "rén qún",
+  "v": ""
+ },
+ {
+  "h": "人生",
+  "p": "rén shēng",
+  "v": "cuộc đời; đời người"
+ },
+ {
+  "h": "人员",
+  "p": "rén yuán",
+  "v": "nhân viên; nhân sự"
+ },
+ {
+  "h": "认出",
+  "p": "rèn chū",
+  "v": ""
+ },
+ {
+  "h": "认得",
+  "p": "rèn de",
+  "v": ""
+ },
+ {
+  "h": "认可",
+  "p": "rèn kě",
+  "v": "công nhận; thừa nhận chấp thuận"
+ },
+ {
+  "h": "任",
+  "p": "rèn",
+  "v": ""
+ },
+ {
+  "h": "任",
+  "p": "rèn",
+  "v": ""
+ },
+ {
+  "h": "任何",
+  "p": "rèn hé",
+  "v": "bất kỳ; bất cứ"
+ },
+ {
+  "h": "任务",
+  "p": "rèn wu",
+  "v": "nhiệm vụ"
+ },
+ {
+  "h": "仍",
+  "p": "réng",
+  "v": ""
+ },
+ {
+  "h": "仍然",
+  "p": "réng rán",
+  "v": "vẫn; vẫn còn"
+ },
+ {
+  "h": "日常",
+  "p": "rì cháng",
+  "v": "hằng ngày; thường ngày"
  },
  {
   "h": "容易",
@@ -960,29 +3025,224 @@
   "v": "dễ; dễ dàng"
  },
  {
-  "h": "如果",
-  "p": "rú guǒ",
-  "v": "nếu; nếu như"
+  "h": "如何",
+  "p": "rú hé",
+  "v": "như thế nào; ra sao"
  },
  {
-  "h": "伞",
-  "p": "sǎn",
-  "v": "ô; dù"
+  "h": "散步",
+  "p": "sàn bù",
+  "v": "đi dạo; tản bộ"
  },
  {
-  "h": "上网",
-  "p": "shàng wǎng",
-  "v": "lên mạng; truy cập internet"
+  "h": "沙发",
+  "p": "shā fā",
+  "v": "ghế sô pha"
  },
  {
-  "h": "生气",
-  "p": "shēng qì",
-  "v": "tức giận; giận"
+  "h": "沙子",
+  "p": "shā zi",
+  "v": ""
  },
  {
-  "h": "声音",
-  "p": "shēng yīn",
-  "v": "âm thanh; tiếng; giọng"
+  "h": "伤",
+  "p": "shāng",
+  "v": ""
+ },
+ {
+  "h": "伤心",
+  "p": "shāng xīn",
+  "v": "đau lòng; buồn"
+ },
+ {
+  "h": "商品",
+  "p": "shāng pǐn",
+  "v": "hàng hóa; thương phẩm"
+ },
+ {
+  "h": "商业",
+  "p": "shāng yè",
+  "v": "thương mại; kinh doanh"
+ },
+ {
+  "h": "上来",
+  "p": "shàng lái",
+  "v": ""
+ },
+ {
+  "h": "上面",
+  "p": "shàng miàn",
+  "v": ""
+ },
+ {
+  "h": "上去",
+  "p": "shàng qù",
+  "v": ""
+ },
+ {
+  "h": "上升",
+  "p": "shàng shēng",
+  "v": ""
+ },
+ {
+  "h": "上衣",
+  "p": "shàng yī",
+  "v": ""
+ },
+ {
+  "h": "设备",
+  "p": "shè bèi",
+  "v": "thiết bị; trang thiết bị"
+ },
+ {
+  "h": "设计",
+  "p": "shè jì",
+  "v": "thiết kế"
+ },
+ {
+  "h": "设立",
+  "p": "shè lì",
+  "v": "thành lập; thiết lập lập ra"
+ },
+ {
+  "h": "社会",
+  "p": "shè huì",
+  "v": "xã hội"
+ },
+ {
+  "h": "身份证",
+  "p": "shēn fèn zhèng",
+  "v": ""
+ },
+ {
+  "h": "深",
+  "p": "shēn",
+  "v": "sâu; đậm (màu); sâu sắc"
+ },
+ {
+  "h": "深刻",
+  "p": "shēn kè",
+  "v": "sâu sắc"
+ },
+ {
+  "h": "深入",
+  "p": "shēn rù",
+  "v": ""
+ },
+ {
+  "h": "升",
+  "p": "shēng",
+  "v": "lên; thăng; lít (đơn vị đo)"
+ },
+ {
+  "h": "生",
+  "p": "shēng",
+  "v": ""
+ },
+ {
+  "h": "生产",
+  "p": "shēng chǎn",
+  "v": "sản xuất; sinh đẻ"
+ },
+ {
+  "h": "生存",
+  "p": "shēng cún",
+  "v": "sinh tồn; tồn tại sống còn"
+ },
+ {
+  "h": "生动",
+  "p": "shēng dòng",
+  "v": "sinh động; sống động"
+ },
+ {
+  "h": "生命",
+  "p": "shēng mìng",
+  "v": "sinh mệnh; sự sống"
+ },
+ {
+  "h": "生意",
+  "p": "shēng yi",
+  "v": ""
+ },
+ {
+  "h": "生长",
+  "p": "shēng zhǎng",
+  "v": ""
+ },
+ {
+  "h": "声明",
+  "p": "shēng míng",
+  "v": "tuyên bố; thanh minh công khai"
+ },
+ {
+  "h": "胜",
+  "p": "shèng",
+  "v": ""
+ },
+ {
+  "h": "胜利",
+  "p": "shèng lì",
+  "v": "thắng lợi; chiến thắng"
+ },
+ {
+  "h": "失去",
+  "p": "shī qù",
+  "v": "mất đi; đánh mất"
+ },
+ {
+  "h": "石头",
+  "p": "shí tou",
+  "v": "đá; hòn đá"
+ },
+ {
+  "h": "石油",
+  "p": "shí yóu",
+  "v": "dầu mỏ"
+ },
+ {
+  "h": "时",
+  "p": "shí",
+  "v": ""
+ },
+ {
+  "h": "时代",
+  "p": "shí dài",
+  "v": "thời đại; thời kỳ"
+ },
+ {
+  "h": "时刻",
+  "p": "shí kè",
+  "v": "thời khắc; luôn luôn; từng giờ từng phút"
+ },
+ {
+  "h": "实际上",
+  "p": "shí jì shàng",
+  "v": ""
+ },
+ {
+  "h": "实力",
+  "p": "shí lì",
+  "v": "thực lực; sức mạnh thực tế"
+ },
+ {
+  "h": "实行",
+  "p": "shí xíng",
+  "v": "thực thi; thi hành"
+ },
+ {
+  "h": "实验",
+  "p": "shí yàn",
+  "v": "thí nghiệm; thực nghiệm"
+ },
+ {
+  "h": "实验室",
+  "p": "shí yàn shì",
+  "v": ""
+ },
+ {
+  "h": "食品",
+  "p": "shí pǐn",
+  "v": "thực phẩm; đồ ăn"
  },
  {
   "h": "使",
@@ -990,39 +3250,174 @@
   "v": "khiến cho; làm cho"
  },
  {
+  "h": "始终",
+  "p": "shǐ zhōng",
+  "v": "từ đầu đến cuối; luôn luôn"
+ },
+ {
+  "h": "世纪",
+  "p": "shì jì",
+  "v": "thế kỷ"
+ },
+ {
   "h": "世界",
   "p": "shì jiè",
   "v": "thế giới"
  },
  {
-  "h": "瘦",
+  "h": "世界杯",
+  "p": "shì jiè bēi",
+  "v": ""
+ },
+ {
+  "h": "市场",
+  "p": "shì chǎng",
+  "v": "chợ; thị trường"
+ },
+ {
+  "h": "事故",
+  "p": "shì gù",
+  "v": "sự cố; tai nạn"
+ },
+ {
+  "h": "事件",
+  "p": "shì jiàn",
+  "v": "sự kiện"
+ },
+ {
+  "h": "事实",
+  "p": "shì shí",
+  "v": "sự thật; thực tế"
+ },
+ {
+  "h": "事实上",
+  "p": "shì shí shang",
+  "v": ""
+ },
+ {
+  "h": "事业",
+  "p": "shì yè",
+  "v": "sự nghiệp"
+ },
+ {
+  "h": "试题",
+  "p": "shì tí",
+  "v": ""
+ },
+ {
+  "h": "试验",
+  "p": "shì yàn",
+  "v": "thí nghiệm; thử nghiệm kiểm tra"
+ },
+ {
+  "h": "适合",
+  "p": "shì hé",
+  "v": "phù hợp; thích hợp với"
+ },
+ {
+  "h": "适应",
+  "p": "shì yìng",
+  "v": "thích ứng; thích nghi"
+ },
+ {
+  "h": "适用",
+  "p": "shì yòng",
+  "v": ""
+ },
+ {
+  "h": "室",
+  "p": "shì",
+  "v": ""
+ },
+ {
+  "h": "收费",
+  "p": "shōu fèi",
+  "v": ""
+ },
+ {
+  "h": "收看",
+  "p": "shōu kàn",
+  "v": ""
+ },
+ {
+  "h": "收听",
+  "p": "shōu tīng",
+  "v": ""
+ },
+ {
+  "h": "收音机",
+  "p": "shōu yīn jī",
+  "v": "máy thu thanh; radio"
+ },
+ {
+  "h": "手续",
+  "p": "shǒu xù",
+  "v": "thủ tục"
+ },
+ {
+  "h": "手指",
+  "p": "shǒu zhǐ",
+  "v": "ngón tay"
+ },
+ {
+  "h": "首都",
+  "p": "shǒu dū",
+  "v": "thủ đô"
+ },
+ {
+  "h": "首先",
+  "p": "shǒu xiān",
+  "v": "trước tiên; đầu tiên"
+ },
+ {
+  "h": "受",
   "p": "shòu",
-  "v": "gầy; ốm (người)"
+  "v": ""
  },
  {
-  "h": "叔叔",
-  "p": "shū shu",
-  "v": "chú; bác (trai)"
+  "h": "受伤",
+  "p": "shòu shāng",
+  "v": "bị thương"
  },
  {
-  "h": "舒服",
-  "p": "shū fu",
-  "v": "thoải mái; dễ chịu"
+  "h": "书架",
+  "p": "shū jià",
+  "v": "giá sách; kệ sách"
  },
  {
-  "h": "树",
+  "h": "输",
+  "p": "shū",
+  "v": "thua; thua cuộc; vận chuyển"
+ },
+ {
+  "h": "输入",
+  "p": "shū rù",
+  "v": "nhập vào; đưa vào"
+ },
+ {
+  "h": "熟人",
+  "p": "shú rén",
+  "v": ""
+ },
+ {
+  "h": "属",
+  "p": "shǔ",
+  "v": ""
+ },
+ {
+  "h": "属于",
+  "p": "shǔ yú",
+  "v": "thuộc về; thuộc loại"
+ },
+ {
+  "h": "束",
   "p": "shù",
-  "v": "cây; cây cối"
+  "v": "bó; buộc; bó (lượng từ cho bó, chùm)"
  },
  {
-  "h": "数学",
-  "p": "shù xué",
-  "v": "toán học"
- },
- {
-  "h": "刷",
-  "p": "shuā",
-  "v": "chải; đánh; quẹt (thẻ)"
+  "h": "数量",
+  "p": "shù liàng",
+  "v": "số lượng"
  },
  {
   "h": "双",
@@ -1030,24 +3425,64 @@
   "v": "đôi; cặp"
  },
  {
-  "h": "水平",
-  "p": "shuǐ píng",
-  "v": "trình độ; mức"
+  "h": "双方",
+  "p": "shuāng fāng",
+  "v": "hai bên; song phương"
  },
  {
-  "h": "司机",
-  "p": "sī jī",
-  "v": "tài xế; lái xe"
+  "h": "思想",
+  "p": "sī xiǎng",
+  "v": "tư tưởng; suy nghĩ"
  },
  {
-  "h": "虽然",
-  "p": "suī rán",
-  "v": "mặc dù; tuy"
+  "h": "死",
+  "p": "sǐ",
+  "v": "chết; tử"
  },
  {
-  "h": "太阳",
-  "p": "tài yang",
-  "v": "mặt trời"
+  "h": "速度",
+  "p": "sù dù",
+  "v": "tốc độ"
+ },
+ {
+  "h": "随",
+  "p": "suí",
+  "v": ""
+ },
+ {
+  "h": "所",
+  "p": "suǒ",
+  "v": "nơi; chỗ (lượng từ cho nhà, cơ quan)"
+ },
+ {
+  "h": "所长",
+  "p": "suǒ zhǎng",
+  "v": ""
+ },
+ {
+  "h": "台",
+  "p": "tái",
+  "v": "đài; sân khấu; bục; chiếc (lượng từ cho máy móc)"
+ },
+ {
+  "h": "谈",
+  "p": "tán",
+  "v": "nói chuyện; bàn; đàm"
+ },
+ {
+  "h": "谈话",
+  "p": "tán huà",
+  "v": ""
+ },
+ {
+  "h": "谈判",
+  "p": "tán pàn",
+  "v": "đàm phán; thương lượng"
+ },
+ {
+  "h": "汤",
+  "p": "tāng",
+  "v": "canh; súp; nước dùng"
  },
  {
   "h": "糖",
@@ -1055,24 +3490,44 @@
   "v": "đường (ăn); kẹo"
  },
  {
-  "h": "特别",
-  "p": "tè bié",
-  "v": "đặc biệt; nhất là"
+  "h": "特色",
+  "p": "tè sè",
+  "v": "đặc sắc; nét đặc trưng riêng"
  },
  {
-  "h": "疼",
-  "p": "téng",
-  "v": "đau; nhức"
+  "h": "提前",
+  "p": "tí qián",
+  "v": "sớm hơn; trước thời hạn"
  },
  {
-  "h": "提高",
-  "p": "tí gāo",
-  "v": "nâng cao; cải thiện"
+  "h": "提问",
+  "p": "tí wèn",
+  "v": "đặt câu hỏi; nêu câu hỏi"
  },
  {
-  "h": "体育",
-  "p": "tǐ yù",
-  "v": "thể dục; thể thao"
+  "h": "题目",
+  "p": "tí mù",
+  "v": "đề bài; đầu đề; tiêu đề"
+ },
+ {
+  "h": "体会",
+  "p": "tǐ huì",
+  "v": "cảm nhận sâu sắc; thấu hiểu qua trải nghiệm"
+ },
+ {
+  "h": "体现",
+  "p": "tǐ xiàn",
+  "v": "thể hiện; biểu hiện"
+ },
+ {
+  "h": "体验",
+  "p": "tǐ yàn",
+  "v": "trải nghiệm; tự mình trải qua"
+ },
+ {
+  "h": "天空",
+  "p": "tiān kōng",
+  "v": "bầu trời"
  },
  {
   "h": "甜",
@@ -1080,14 +3535,69 @@
   "v": "ngọt"
  },
  {
-  "h": "条",
+  "h": "调",
   "p": "tiáo",
-  "v": "lượng từ cho vật dài, sông, đường"
+  "v": ""
  },
  {
-  "h": "同事",
-  "p": "tóng shì",
-  "v": "đồng nghiệp"
+  "h": "调整",
+  "p": "tiáo zhěng",
+  "v": "điều chỉnh"
+ },
+ {
+  "h": "跳",
+  "p": "tiào",
+  "v": ""
+ },
+ {
+  "h": "跳高",
+  "p": "tiào gāo",
+  "v": ""
+ },
+ {
+  "h": "跳舞",
+  "p": "tiào wǔ",
+  "v": "nhảy múa; khiêu vũ"
+ },
+ {
+  "h": "跳远",
+  "p": "tiào yuǎn",
+  "v": ""
+ },
+ {
+  "h": "铁",
+  "p": "tiě",
+  "v": ""
+ },
+ {
+  "h": "铁路",
+  "p": "tiě lù",
+  "v": ""
+ },
+ {
+  "h": "听力",
+  "p": "tīng lì",
+  "v": ""
+ },
+ {
+  "h": "听众",
+  "p": "tīng zhòng",
+  "v": ""
+ },
+ {
+  "h": "停止",
+  "p": "tíng zhǐ",
+  "v": "dừng lại; ngừng; đình chỉ"
+ },
+ {
+  "h": "通常",
+  "p": "tōng cháng",
+  "v": "thông thường; thường thì"
+ },
+ {
+  "h": "通信",
+  "p": "tōng xìn",
+  "v": ""
  },
  {
   "h": "同意",
@@ -1095,9 +3605,29 @@
   "v": "đồng ý"
  },
  {
-  "h": "头发",
-  "p": "tóu fa",
-  "v": "tóc"
+  "h": "痛",
+  "p": "tòng",
+  "v": ""
+ },
+ {
+  "h": "痛苦",
+  "p": "tòng kǔ",
+  "v": "đau khổ; thống khổ"
+ },
+ {
+  "h": "头",
+  "p": "tóu",
+  "v": ""
+ },
+ {
+  "h": "头脑",
+  "p": "tóu nǎo",
+  "v": ""
+ },
+ {
+  "h": "突出",
+  "p": "tū chū",
+  "v": "nổi bật; làm nổi bật"
  },
  {
   "h": "突然",
@@ -1105,34 +3635,149 @@
   "v": "đột nhiên; bỗng nhiên"
  },
  {
-  "h": "图书馆",
-  "p": "tú shū guǎn",
-  "v": "thư viện"
+  "h": "图",
+  "p": "tú",
+  "v": ""
  },
  {
-  "h": "腿",
-  "p": "tuǐ",
-  "v": "chân; đùi"
+  "h": "图画",
+  "p": "tú huà",
+  "v": ""
  },
  {
-  "h": "完成",
-  "p": "wán chéng",
-  "v": "hoàn thành"
+  "h": "土",
+  "p": "tǔ",
+  "v": ""
  },
  {
-  "h": "碗",
-  "p": "wǎn",
-  "v": "bát; chén"
+  "h": "团",
+  "p": "tuán",
+  "v": "đoàn; tập thể; nắm, cục (lượng từ)"
  },
  {
-  "h": "万",
-  "p": "wàn",
-  "v": "vạn; mười nghìn"
+  "h": "团结",
+  "p": "tuán jié",
+  "v": "đoàn kết"
  },
  {
-  "h": "忘记",
-  "p": "wàng jì",
-  "v": "quên; quên mất"
+  "h": "团体",
+  "p": "tuán tǐ",
+  "v": "đoàn thể; tập thể nhóm"
+ },
+ {
+  "h": "推动",
+  "p": "tuī dòng",
+  "v": ""
+ },
+ {
+  "h": "推广",
+  "p": "tuī guǎng",
+  "v": "phổ biến; quảng bá rộng rãi"
+ },
+ {
+  "h": "推进",
+  "p": "tuī jìn",
+  "v": ""
+ },
+ {
+  "h": "推开",
+  "p": "tuī kāi",
+  "v": ""
+ },
+ {
+  "h": "退",
+  "p": "tuì",
+  "v": "lùi; rút lui; trả lại"
+ },
+ {
+  "h": "退出",
+  "p": "tuì chū",
+  "v": ""
+ },
+ {
+  "h": "退休",
+  "p": "tuì xiū",
+  "v": "nghỉ hưu; về hưu"
+ },
+ {
+  "h": "外交",
+  "p": "wài jiāo",
+  "v": "ngoại giao"
+ },
+ {
+  "h": "外面",
+  "p": "wài miàn",
+  "v": ""
+ },
+ {
+  "h": "外文",
+  "p": "wài wén",
+  "v": ""
+ },
+ {
+  "h": "完美",
+  "p": "wán měi",
+  "v": "hoàn hảo; hoàn mỹ"
+ },
+ {
+  "h": "完善",
+  "p": "wán shàn",
+  "v": "hoàn thiện; cải thiện cho tốt hơn"
+ },
+ {
+  "h": "完整",
+  "p": "wán zhěng",
+  "v": "hoàn chỉnh; nguyên vẹn; đầy đủ"
+ },
+ {
+  "h": "玩具",
+  "p": "wán jù",
+  "v": "đồ chơi"
+ },
+ {
+  "h": "往往",
+  "p": "wǎng wǎng",
+  "v": "thường thường; thường"
+ },
+ {
+  "h": "危害",
+  "p": "wēi hài",
+  "v": "gây hại; nguy hại; làm hại"
+ },
+ {
+  "h": "危险",
+  "p": "wēi xiǎn",
+  "v": "nguy hiểm"
+ },
+ {
+  "h": "为",
+  "p": "wéi",
+  "v": "vì; cho"
+ },
+ {
+  "h": "为",
+  "p": "wéi",
+  "v": "vì; cho"
+ },
+ {
+  "h": "围",
+  "p": "wéi",
+  "v": ""
+ },
+ {
+  "h": "伟大",
+  "p": "wěi dà",
+  "v": "vĩ đại; lớn lao"
+ },
+ {
+  "h": "卫生",
+  "p": "wèi shēng",
+  "v": ""
+ },
+ {
+  "h": "卫生间",
+  "p": "wèi shēng jiān",
+  "v": "nhà vệ sinh; phòng vệ sinh"
  },
  {
   "h": "为了",
@@ -1140,14 +3785,9 @@
   "v": "để; vì (mục đích)"
  },
  {
-  "h": "为什么",
-  "p": "wèi shén me",
-  "v": "tại sao; vì sao"
- },
- {
-  "h": "位",
-  "p": "wèi",
-  "v": "vị (lượng từ kính trọng cho người)"
+  "h": "温暖",
+  "p": "wēn nuǎn",
+  "v": "ấm áp"
  },
  {
   "h": "文化",
@@ -1155,44 +3795,164 @@
   "v": "văn hóa"
  },
  {
-  "h": "习惯",
-  "p": "xí guàn",
-  "v": "thói quen; quen với"
+  "h": "文件",
+  "p": "wén jiàn",
+  "v": "văn kiện; tài liệu; tệp (máy tính)"
  },
  {
-  "h": "洗手间",
-  "p": "xǐ shǒu jiān",
-  "v": "nhà vệ sinh"
+  "h": "文明",
+  "p": "wén míng",
+  "v": "văn minh"
  },
  {
-  "h": "洗澡",
-  "p": "xǐ zǎo",
-  "v": "tắm"
+  "h": "文学",
+  "p": "wén xué",
+  "v": "văn học"
  },
  {
-  "h": "西",
-  "p": "xī",
-  "v": "phía tây"
+  "h": "文章",
+  "p": "wén zhāng",
+  "v": "bài văn; bài viết"
  },
  {
-  "h": "夏",
-  "p": "xià",
-  "v": "mùa hè; mùa hạ"
+  "h": "文字",
+  "p": "wén zì",
+  "v": ""
  },
  {
-  "h": "先",
-  "p": "xiān",
-  "v": "trước; trước tiên"
+  "h": "握手",
+  "p": "wò shǒu",
+  "v": "bắt tay"
  },
  {
-  "h": "相同",
-  "p": "xiāng tóng",
-  "v": "giống nhau; như nhau"
+  "h": "屋子",
+  "p": "wū zi",
+  "v": "căn phòng; ngôi nhà"
  },
  {
-  "h": "相信",
-  "p": "xiāng xìn",
-  "v": "tin; tin tưởng"
+  "h": "武器",
+  "p": "wǔ qì",
+  "v": "vũ khí"
+ },
+ {
+  "h": "武术",
+  "p": "wǔ shù",
+  "v": "võ thuật"
+ },
+ {
+  "h": "舞台",
+  "p": "wǔ tái",
+  "v": ""
+ },
+ {
+  "h": "西部",
+  "p": "xī bù",
+  "v": ""
+ },
+ {
+  "h": "希望",
+  "p": "xī wàng",
+  "v": "hy vọng; mong muốn"
+ },
+ {
+  "h": "系",
+  "p": "xì",
+  "v": "hệ thống; khoa (trường học); thuộc về; buộc"
+ },
+ {
+  "h": "下来",
+  "p": "xià lái",
+  "v": ""
+ },
+ {
+  "h": "下面",
+  "p": "xià miàn",
+  "v": ""
+ },
+ {
+  "h": "下去",
+  "p": "xià qù",
+  "v": ""
+ },
+ {
+  "h": "先进",
+  "p": "xiān jìn",
+  "v": "tiên tiến; tiến bộ hiện đại"
+ },
+ {
+  "h": "显得",
+  "p": "xiǎn de",
+  "v": "trông có vẻ; tỏ ra"
+ },
+ {
+  "h": "显然",
+  "p": "xiǎn rán",
+  "v": "hiển nhiên; rõ ràng"
+ },
+ {
+  "h": "显示",
+  "p": "xiǎn shì",
+  "v": "hiển thị; biểu hiện"
+ },
+ {
+  "h": "现场",
+  "p": "xiàn chǎng",
+  "v": "hiện trường; tại chỗ nơi xảy ra"
+ },
+ {
+  "h": "现代",
+  "p": "xiàn dài",
+  "v": "hiện đại; thời hiện đại"
+ },
+ {
+  "h": "现金",
+  "p": "xiàn jīn",
+  "v": "tiền mặt"
+ },
+ {
+  "h": "现实",
+  "p": "xiàn shí",
+  "v": "hiện thực; thực tế"
+ },
+ {
+  "h": "现象",
+  "p": "xiàn xiàng",
+  "v": "hiện tượng"
+ },
+ {
+  "h": "线",
+  "p": "xiàn",
+  "v": ""
+ },
+ {
+  "h": "相比",
+  "p": "xiāng bǐ",
+  "v": ""
+ },
+ {
+  "h": "相当",
+  "p": "xiāng dāng",
+  "v": "tương đương; khá; tương đối"
+ },
+ {
+  "h": "相关",
+  "p": "xiāng guān",
+  "v": "liên quan; có liên quan"
+ },
+ {
+  "h": "相互",
+  "p": "xiāng hù",
+  "v": ""
+ },
+ {
+  "h": "相似",
+  "p": "xiāng sì",
+  "v": "tương tự; giống nhau"
+ },
+ {
+  "h": "香",
+  "p": "xiāng",
+  "v": "thơm; ngon; hương"
  },
  {
   "h": "香蕉",
@@ -1200,34 +3960,39 @@
   "v": "chuối"
  },
  {
-  "h": "像",
-  "p": "xiàng",
-  "v": "giống; như"
+  "h": "消费",
+  "p": "xiāo fèi",
+  "v": "tiêu dùng; tiêu thụ; chi tiêu"
  },
  {
-  "h": "小心",
-  "p": "xiǎo xīn",
-  "v": "cẩn thận; chú ý"
+  "h": "消失",
+  "p": "xiāo shī",
+  "v": "biến mất; tan biến"
  },
  {
-  "h": "校长",
-  "p": "xiào zhǎng",
-  "v": "hiệu trưởng"
+  "h": "消息",
+  "p": "xiāo xi",
+  "v": "tin tức; tin; thông tin"
  },
  {
-  "h": "鞋",
-  "p": "xié",
-  "v": "giày; dép"
+  "h": "效果",
+  "p": "xiào guǒ",
+  "v": "hiệu quả; hiệu ứng"
  },
  {
-  "h": "新闻",
-  "p": "xīn wén",
-  "v": "tin tức; thời sự"
+  "h": "写作",
+  "p": "xiě zuò",
+  "v": "viết; sáng tác viết lách"
  },
  {
-  "h": "新鲜",
-  "p": "xīn xiān",
-  "v": "tươi; tươi mới"
+  "h": "血",
+  "p": "xiě",
+  "v": "máu; huyết"
+ },
+ {
+  "h": "心",
+  "p": "xīn",
+  "v": ""
  },
  {
   "h": "信",
@@ -1235,19 +4000,79 @@
   "v": "thư; lá thư"
  },
  {
-  "h": "行李箱",
-  "p": "xíng li xiāng",
-  "v": "va li"
+  "h": "信封",
+  "p": "xìn fēng",
+  "v": "phong bì; bao thư"
  },
  {
-  "h": "兴趣",
-  "p": "xìng qù",
-  "v": "hứng thú; sở thích"
+  "h": "信任",
+  "p": "xìn rèn",
+  "v": "tin tưởng; tín nhiệm"
  },
  {
-  "h": "熊猫",
-  "p": "xióng māo",
-  "v": "gấu trúc"
+  "h": "行李",
+  "p": "xíng li",
+  "v": ""
+ },
+ {
+  "h": "形成",
+  "p": "xíng chéng",
+  "v": "hình thành"
+ },
+ {
+  "h": "形式",
+  "p": "xíng shì",
+  "v": "hình thức"
+ },
+ {
+  "h": "形象",
+  "p": "xíng xiàng",
+  "v": "hình tượng; hình ảnh"
+ },
+ {
+  "h": "形状",
+  "p": "xíng zhuàng",
+  "v": "hình dạng; hình thù"
+ },
+ {
+  "h": "幸福",
+  "p": "xìng fú",
+  "v": "hạnh phúc"
+ },
+ {
+  "h": "幸运",
+  "p": "xìng yùn",
+  "v": "may mắn; vận may"
+ },
+ {
+  "h": "性",
+  "p": "xìng",
+  "v": ""
+ },
+ {
+  "h": "性别",
+  "p": "xìng bié",
+  "v": "giới tính"
+ },
+ {
+  "h": "性格",
+  "p": "xìng gé",
+  "v": "tính cách; tính tình"
+ },
+ {
+  "h": "修",
+  "p": "xiū",
+  "v": "sửa chữa; sửa; tu sửa"
+ },
+ {
+  "h": "修改",
+  "p": "xiū gǎi",
+  "v": "sửa đổi; sửa chữa"
+ },
+ {
+  "h": "需求",
+  "p": "xū qiú",
+  "v": "nhu cầu; yêu cầu cần thiết"
  },
  {
   "h": "需要",
@@ -1255,99 +4080,219 @@
   "v": "cần; cần phải"
  },
  {
-  "h": "选择",
-  "p": "xuǎn zé",
-  "v": "lựa chọn; chọn"
+  "h": "宣布",
+  "p": "xuān bù",
+  "v": "tuyên bố; công bố"
  },
  {
-  "h": "眼镜",
-  "p": "yǎn jìng",
-  "v": "kính mắt; kính"
+  "h": "宣传",
+  "p": "xuān chuán",
+  "v": "tuyên truyền; quảng bá"
  },
  {
-  "h": "要求",
-  "p": "yāo qiú",
-  "v": "yêu cầu; đòi hỏi"
+  "h": "选手",
+  "p": "xuǎn shǒu",
+  "v": "tuyển thủ; vận động viên thí sinh"
  },
  {
-  "h": "爷爷",
-  "p": "yé ye",
-  "v": "ông (nội, ngoại)"
+  "h": "学费",
+  "p": "xué fèi",
+  "v": ""
  },
  {
-  "h": "一般",
-  "p": "yī bān",
-  "v": "thông thường; bình thường"
+  "h": "训练",
+  "p": "xùn liàn",
+  "v": "huấn luyện; rèn luyện"
  },
  {
-  "h": "一边",
-  "p": "yī biān",
-  "v": "một bên; vừa… vừa…"
+  "h": "压",
+  "p": "yā",
+  "v": ""
  },
  {
-  "h": "一定",
-  "p": "yī dìng",
-  "v": "nhất định; chắc chắn"
+  "h": "压力",
+  "p": "yā lì",
+  "v": "áp lực"
  },
  {
-  "h": "一共",
-  "p": "yī gòng",
-  "v": "tổng cộng; tất cả"
+  "h": "烟",
+  "p": "yān",
+  "v": ""
  },
  {
-  "h": "一会儿",
-  "p": "yī huì r",
-  "v": "một lát; một lúc"
+  "h": "眼前",
+  "p": "yǎn qián",
+  "v": ""
  },
  {
-  "h": "一样",
-  "p": "yī yàng",
-  "v": "giống nhau; như nhau"
+  "h": "演",
+  "p": "yǎn",
+  "v": ""
  },
  {
-  "h": "一直",
-  "p": "yī zhí",
-  "v": "luôn luôn; thẳng"
+  "h": "演唱",
+  "p": "yǎn chàng",
+  "v": ""
  },
  {
-  "h": "以后",
-  "p": "yǐ hòu",
-  "v": "sau này; về sau"
+  "h": "演唱会",
+  "p": "yǎn chàng huì",
+  "v": ""
  },
  {
-  "h": "以前",
-  "p": "yǐ qián",
-  "v": "trước đây; trước kia"
+  "h": "演出",
+  "p": "yǎn chū",
+  "v": "biểu diễn; trình diễn"
  },
  {
-  "h": "以为",
-  "p": "yǐ wéi",
-  "v": "tưởng là; cho rằng (nhầm)"
+  "h": "演员",
+  "p": "yǎn yuán",
+  "v": "diễn viên"
  },
  {
-  "h": "音乐",
-  "p": "yīn yuè",
-  "v": "âm nhạc"
+  "h": "羊",
+  "p": "yáng",
+  "v": ""
  },
  {
-  "h": "银行",
-  "p": "yín háng",
-  "v": "ngân hàng"
+  "h": "阳光",
+  "p": "yáng guāng",
+  "v": "ánh nắng; ánh mặt trời"
  },
  {
-  "h": "应该",
-  "p": "yīng gāi",
-  "v": "nên; phải"
+  "h": "要是",
+  "p": "yào shi",
+  "v": "nếu; nếu như (khẩu ngữ)"
  },
  {
-  "h": "影响",
-  "p": "yǐng xiǎng",
-  "v": "ảnh hưởng"
+  "h": "衣架",
+  "p": "yī jià",
+  "v": ""
  },
  {
-  "h": "用",
-  "p": "yòng",
-  "v": "dùng; sử dụng"
+  "h": "一切",
+  "p": "yī qiè",
+  "v": "tất cả; mọi thứ"
+ },
+ {
+  "h": "已",
+  "p": "yǐ",
+  "v": ""
+ },
+ {
+  "h": "以来",
+  "p": "yǐ lái",
+  "v": "từ (mốc thời gian) đến nay"
+ },
+ {
+  "h": "一方面",
+  "p": "yī fāng miàn",
+  "v": ""
+ },
+ {
+  "h": "艺术",
+  "p": "yì shù",
+  "v": "nghệ thuật"
+ },
+ {
+  "h": "意外",
+  "p": "yì wài",
+  "v": "bất ngờ; ngoài ý muốn; tai nạn"
+ },
+ {
+  "h": "意义",
+  "p": "yì yì",
+  "v": "ý nghĩa"
+ },
+ {
+  "h": "因此",
+  "p": "yīn cǐ",
+  "v": "vì vậy; do đó"
+ },
+ {
+  "h": "银",
+  "p": "yín",
+  "v": "bạc (kim loại); màu bạc"
+ },
+ {
+  "h": "银牌",
+  "p": "yín pái",
+  "v": ""
+ },
+ {
+  "h": "印象",
+  "p": "yìn xiàng",
+  "v": "ấn tượng"
+ },
+ {
+  "h": "应当",
+  "p": "yīng dāng",
+  "v": ""
+ },
+ {
+  "h": "迎接",
+  "p": "yíng jiē",
+  "v": "đón tiếp; chào đón"
+ },
+ {
+  "h": "营养",
+  "p": "yíng yǎng",
+  "v": "dinh dưỡng; chất dinh dưỡng"
+ },
+ {
+  "h": "赢",
+  "p": "yíng",
+  "v": "thắng; chiến thắng"
+ },
+ {
+  "h": "影视",
+  "p": "yǐng shì",
+  "v": ""
+ },
+ {
+  "h": "应用",
+  "p": "yìng yòng",
+  "v": "ứng dụng; vận dụng"
+ },
+ {
+  "h": "优点",
+  "p": "yōu diǎn",
+  "v": "ưu điểm; điểm mạnh"
+ },
+ {
+  "h": "优势",
+  "p": "yōu shì",
+  "v": "ưu thế; lợi thế"
+ },
+ {
+  "h": "由",
+  "p": "yóu",
+  "v": "do; bởi; từ"
+ },
+ {
+  "h": "由于",
+  "p": "yóu yú",
+  "v": "do; bởi vì; nhờ"
+ },
+ {
+  "h": "邮件",
+  "p": "yóu jiàn",
+  "v": ""
+ },
+ {
+  "h": "邮票",
+  "p": "yóu piào",
+  "v": ""
+ },
+ {
+  "h": "邮箱",
+  "p": "yóu xiāng",
+  "v": ""
+ },
+ {
+  "h": "游",
+  "p": "yóu",
+  "v": ""
  },
  {
   "h": "游戏",
@@ -1355,74 +4300,344 @@
   "v": "trò chơi"
  },
  {
-  "h": "有名",
-  "p": "yǒu míng",
-  "v": "nổi tiếng; có tiếng"
+  "h": "游泳",
+  "p": "yóu yǒng",
+  "v": "bơi; bơi lội"
  },
  {
-  "h": "又",
-  "p": "yòu",
-  "v": "lại; cũng"
+  "h": "有的是",
+  "p": "yǒu de shì",
+  "v": ""
  },
  {
-  "h": "遇到",
-  "p": "yù dào",
-  "v": "gặp phải; gặp"
+  "h": "有利",
+  "p": "yǒu lì",
+  "v": "có lợi; thuận lợi"
  },
  {
-  "h": "愿意",
-  "p": "yuàn yì",
-  "v": "sẵn lòng; bằng lòng"
+  "h": "有效",
+  "p": "yǒu xiào",
+  "v": ""
  },
  {
-  "h": "月亮",
-  "p": "yuè liang",
-  "v": "mặt trăng"
+  "h": "预报",
+  "p": "yù bào",
+  "v": "dự báo"
  },
  {
-  "h": "越",
-  "p": "yuè",
-  "v": "càng; vượt qua"
+  "h": "预防",
+  "p": "yù fáng",
+  "v": "phòng ngừa; dự phòng"
  },
  {
-  "h": "云",
-  "p": "yún",
-  "v": "mây; đám mây"
+  "h": "预计",
+  "p": "yù jì",
+  "v": ""
  },
  {
-  "h": "站",
-  "p": "zhàn",
-  "v": "đứng; trạm; ga"
+  "h": "预习",
+  "p": "yù xí",
+  "v": "chuẩn bị bài trước; xem trước bài"
  },
  {
-  "h": "照顾",
-  "p": "zhào gu",
-  "v": "chăm sóc; trông nom"
+  "h": "员",
+  "p": "yuán",
+  "v": ""
  },
  {
-  "h": "照片",
-  "p": "zhào piàn",
-  "v": "ảnh; tấm ảnh"
+  "h": "员工",
+  "p": "yuán gōng",
+  "v": ""
  },
  {
-  "h": "照相机",
-  "p": "zhào xiàng jī",
-  "v": "máy ảnh"
+  "h": "愿望",
+  "p": "yuàn wàng",
+  "v": "nguyện vọng; mong ước"
  },
  {
-  "h": "着急",
-  "p": "zháo jí",
-  "v": "lo lắng; sốt ruột"
+  "h": "约",
+  "p": "yuē",
+  "v": ""
+ },
+ {
+  "h": "乐队",
+  "p": "yuè duì",
+  "v": ""
+ },
+ {
+  "h": "运输",
+  "p": "yùn shū",
+  "v": "vận chuyển; vận tải"
+ },
+ {
+  "h": "杂志",
+  "p": "zá zhì",
+  "v": "tạp chí"
+ },
+ {
+  "h": "早已",
+  "p": "zǎo yǐ",
+  "v": ""
+ },
+ {
+  "h": "造",
+  "p": "zào",
+  "v": ""
+ },
+ {
+  "h": "造成",
+  "p": "zào chéng",
+  "v": "gây ra; tạo thành"
+ },
+ {
+  "h": "责任",
+  "p": "zé rèn",
+  "v": "trách nhiệm"
+ },
+ {
+  "h": "增加",
+  "p": "zēng jiā",
+  "v": "tăng thêm; tăng lên"
+ },
+ {
+  "h": "增长",
+  "p": "zēng zhǎng",
+  "v": "tăng trưởng; tăng lên"
+ },
+ {
+  "h": "展开",
+  "p": "zhǎn kāi",
+  "v": "triển khai; mở ra; trải ra"
+ },
+ {
+  "h": "张",
+  "p": "zhāng",
+  "v": "tờ; tấm (lượng từ)"
+ },
+ {
+  "h": "照",
+  "p": "zhào",
+  "v": ""
+ },
+ {
+  "h": "者",
+  "p": "zhě",
+  "v": ""
+ },
+ {
+  "h": "真实",
+  "p": "zhēn shí",
+  "v": "chân thật; có thật"
+ },
+ {
+  "h": "争",
+  "p": "zhēng",
+  "v": ""
+ },
+ {
+  "h": "争取",
+  "p": "zhēng qǔ",
+  "v": "tranh thủ; giành lấy; phấn đấu đạt"
+ },
+ {
+  "h": "整",
+  "p": "zhěng",
+  "v": ""
+ },
+ {
+  "h": "整个",
+  "p": "zhěng gè",
+  "v": "toàn bộ; cả"
+ },
+ {
+  "h": "整理",
+  "p": "zhěng lǐ",
+  "v": "sắp xếp; chỉnh lý; thu dọn"
+ },
+ {
+  "h": "整齐",
+  "p": "zhěng qí",
+  "v": "ngăn nắp; chỉnh tề; đều"
+ },
+ {
+  "h": "整体",
+  "p": "zhěng tǐ",
+  "v": "chỉnh thể; toàn thể"
+ },
+ {
+  "h": "整天",
+  "p": "zhěng tiān",
+  "v": ""
+ },
+ {
+  "h": "整整",
+  "p": "zhěng zhěng",
+  "v": ""
+ },
+ {
+  "h": "正",
+  "p": "zhèng",
+  "v": "chính; đúng; thẳng; vừa đúng; đang"
+ },
+ {
+  "h": "正式",
+  "p": "zhèng shì",
+  "v": "chính thức; trang trọng"
+ },
+ {
+  "h": "证",
+  "p": "zhèng",
+  "v": ""
+ },
+ {
+  "h": "证件",
+  "p": "zhèng jiàn",
+  "v": "giấy tờ; chứng nhận; thẻ"
+ },
+ {
+  "h": "证据",
+  "p": "zhèng jù",
+  "v": "chứng cứ; bằng chứng"
+ },
+ {
+  "h": "证明",
+  "p": "zhèng míng",
+  "v": "chứng minh; giấy chứng nhận"
+ },
+ {
+  "h": "支",
+  "p": "zhī",
+  "v": "cành; nhánh; chống đỡ; chi (lượng từ cho vật dài); chi trả"
+ },
+ {
+  "h": "支持",
+  "p": "zhī chí",
+  "v": "ủng hộ; hỗ trợ"
+ },
+ {
+  "h": "支付",
+  "p": "zhī fù",
+  "v": ""
  },
  {
   "h": "只",
-  "p": "zhǐ",
+  "p": "zhī",
   "v": "chỉ; chỉ có"
  },
  {
-  "h": "中间",
-  "p": "zhōng jiān",
-  "v": "ở giữa; giữa"
+  "h": "直",
+  "p": "zhí",
+  "v": "thẳng; trực tiếp; thẳng thắn"
+ },
+ {
+  "h": "直播",
+  "p": "zhí bō",
+  "v": "phát trực tiếp; truyền trực tiếp"
+ },
+ {
+  "h": "直到",
+  "p": "zhí dào",
+  "v": ""
+ },
+ {
+  "h": "值",
+  "p": "zhí",
+  "v": ""
+ },
+ {
+  "h": "值得",
+  "p": "zhí dé",
+  "v": "đáng; xứng đáng"
+ },
+ {
+  "h": "职工",
+  "p": "zhí gōng",
+  "v": ""
+ },
+ {
+  "h": "职业",
+  "p": "zhí yè",
+  "v": "nghề nghiệp"
+ },
+ {
+  "h": "只好",
+  "p": "zhǐ hǎo",
+  "v": "đành phải; chỉ còn cách"
+ },
+ {
+  "h": "只是",
+  "p": "zhǐ shì",
+  "v": ""
+ },
+ {
+  "h": "只有",
+  "p": "zhǐ yǒu",
+  "v": ""
+ },
+ {
+  "h": "指",
+  "p": "zhǐ",
+  "v": "ngón tay; chỉ; trỏ"
+ },
+ {
+  "h": "指出",
+  "p": "zhǐ chū",
+  "v": ""
+ },
+ {
+  "h": "指导",
+  "p": "zhǐ dǎo",
+  "v": "chỉ đạo; hướng dẫn"
+ },
+ {
+  "h": "至今",
+  "p": "zhì jīn",
+  "v": "đến nay; cho đến nay"
+ },
+ {
+  "h": "至少",
+  "p": "zhì shǎo",
+  "v": "ít nhất; tối thiểu"
+ },
+ {
+  "h": "志愿",
+  "p": "zhì yuàn",
+  "v": ""
+ },
+ {
+  "h": "志愿者",
+  "p": "zhì yuàn zhě",
+  "v": "tình nguyện viên"
+ },
+ {
+  "h": "制定",
+  "p": "zhì dìng",
+  "v": "chế định; lập ra (kế hoạch, chính sách)"
+ },
+ {
+  "h": "制度",
+  "p": "zhì dù",
+  "v": "chế độ; thể chế"
+ },
+ {
+  "h": "制造",
+  "p": "zhì zào",
+  "v": "chế tạo; sản xuất"
+ },
+ {
+  "h": "制作",
+  "p": "zhì zuò",
+  "v": "chế tác; sản xuất; làm ra"
+ },
+ {
+  "h": "中部",
+  "p": "zhōng bù",
+  "v": ""
+ },
+ {
+  "h": "中华民族",
+  "p": "zhōng huá mín zú",
+  "v": ""
  },
  {
   "h": "终于",
@@ -1430,24 +4645,59 @@
   "v": "cuối cùng; rốt cuộc"
  },
  {
+  "h": "钟",
+  "p": "zhōng",
+  "v": "đồng hồ; chuông; giờ"
+ },
+ {
   "h": "种",
   "p": "zhǒng",
   "v": "loại; giống; trồng"
  },
  {
-  "h": "重要",
-  "p": "zhòng yào",
-  "v": "quan trọng"
+  "h": "种子",
+  "p": "zhǒng zi",
+  "v": "hạt giống"
  },
  {
-  "h": "周末",
-  "p": "zhōu mò",
-  "v": "cuối tuần"
+  "h": "重大",
+  "p": "zhòng dà",
+  "v": ""
  },
  {
-  "h": "主要",
-  "p": "zhǔ yào",
-  "v": "chủ yếu; chính"
+  "h": "周围",
+  "p": "zhōu wéi",
+  "v": "xung quanh; chung quanh"
+ },
+ {
+  "h": "猪",
+  "p": "zhū",
+  "v": "lợn; heo"
+ },
+ {
+  "h": "主持",
+  "p": "zhǔ chí",
+  "v": "chủ trì; điều hành"
+ },
+ {
+  "h": "主动",
+  "p": "zhǔ dòng",
+  "v": "chủ động"
+ },
+ {
+  "h": "主任",
+  "p": "zhǔ rèn",
+  "v": ""
+ },
+ {
+  "h": "主意",
+  "p": "zhǔ yi",
+  "v": "chủ ý; ý kiến; cách"
+ },
+ {
+  "h": "主张",
+  "p": "zhǔ zhāng",
+  "v": "chủ trương; quan điểm"
  },
  {
   "h": "注意",
@@ -1460,14 +4710,119 @@
   "v": "chúc; cầu chúc"
  },
  {
-  "h": "字典",
-  "p": "zì diǎn",
-  "v": "từ điển chữ Hán"
+  "h": "抓",
+  "p": "zhuā",
+  "v": ""
  },
  {
-  "h": "自己",
-  "p": "zì jǐ",
-  "v": "bản thân; tự mình"
+  "h": "抓住",
+  "p": "zhuā zhù",
+  "v": ""
+ },
+ {
+  "h": "专家",
+  "p": "zhuān jiā",
+  "v": "chuyên gia"
+ },
+ {
+  "h": "专门",
+  "p": "zhuān mén",
+  "v": "chuyên; riêng; chuyên môn"
+ },
+ {
+  "h": "专题",
+  "p": "zhuān tí",
+  "v": "chuyên đề; đề tài chuyên biệt"
+ },
+ {
+  "h": "专业",
+  "p": "zhuān yè",
+  "v": "chuyên ngành; chuyên môn"
+ },
+ {
+  "h": "转",
+  "p": "zhuǎn",
+  "v": ""
+ },
+ {
+  "h": "转变",
+  "p": "zhuǎn biàn",
+  "v": "chuyển biến; biến đổi"
+ },
+ {
+  "h": "状况",
+  "p": "zhuàng kuàng",
+  "v": "tình trạng; trạng huống"
+ },
+ {
+  "h": "状态",
+  "p": "zhuàng tài",
+  "v": "trạng thái; tình trạng"
+ },
+ {
+  "h": "追",
+  "p": "zhuī",
+  "v": ""
+ },
+ {
+  "h": "准",
+  "p": "zhǔn",
+  "v": ""
+ },
+ {
+  "h": "资格",
+  "p": "zī gé",
+  "v": "tư cách; điều kiện; thâm niên"
+ },
+ {
+  "h": "资金",
+  "p": "zī jīn",
+  "v": "vốn; quỹ tiền"
+ },
+ {
+  "h": "子女",
+  "p": "zǐ nǚ",
+  "v": ""
+ },
+ {
+  "h": "自从",
+  "p": "zì cóng",
+  "v": "từ khi; kể từ khi"
+ },
+ {
+  "h": "自动",
+  "p": "zì dòng",
+  "v": "tự động"
+ },
+ {
+  "h": "自觉",
+  "p": "zì jué",
+  "v": "tự giác; ý thức tự giác"
+ },
+ {
+  "h": "自然",
+  "p": "zì rán",
+  "v": "tự nhiên; thiên nhiên"
+ },
+ {
+  "h": "自身",
+  "p": "zì shēn",
+  "v": ""
+ },
+ {
+  "h": "自主",
+  "p": "zì zhǔ",
+  "v": "tự chủ; độc lập tự quyết"
+ },
+ {
+  "h": "总",
+  "p": "zǒng",
+  "v": ""
+ },
+ {
+  "h": "总结",
+  "p": "zǒng jié",
+  "v": "tổng kết; tóm tắt"
  },
  {
   "h": "总是",
@@ -1475,28 +4830,38 @@
   "v": "luôn luôn; lúc nào cũng"
  },
  {
-  "h": "最近",
-  "p": "zuì jìn",
-  "v": "gần đây; mới đây"
+  "h": "足够",
+  "p": "zú gòu",
+  "v": ""
  },
  {
-  "h": "作业",
-  "p": "zuò yè",
-  "v": "bài tập về nhà"
+  "h": "足球",
+  "p": "zú qiú",
+  "v": ""
  },
  {
-  "h": "作用",
-  "p": "zuò yòng",
-  "v": "tác dụng; tác động"
+  "h": "组合",
+  "p": "zǔ hé",
+  "v": "tổ hợp; kết hợp lại"
  },
  {
-  "h": "刮风",
-  "p": "guā fēng",
-  "v": "có gió; gió thổi"
+  "h": "左右",
+  "p": "zuǒ yòu",
+  "v": "khoảng chừng; trái phải hai bên; chi phối ảnh hưởng"
  },
  {
-  "h": "刷牙",
-  "p": "shuā yá",
-  "v": "đánh răng"
+  "h": "作品",
+  "p": "zuò pǐn",
+  "v": "tác phẩm"
+ },
+ {
+  "h": "作者",
+  "p": "zuò zhě",
+  "v": "tác giả"
+ },
+ {
+  "h": "做客",
+  "p": "zuò kè",
+  "v": ""
  }
 ]

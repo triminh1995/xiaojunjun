@@ -290,6 +290,10 @@ a.file-row:active{transform:scale(.995)}
 .ftimer.low .ft-clockic{stroke:#fff}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(217,45,32,.22)}}
 .exam-pad{height:104px}
+.exam-zone{position:relative;-webkit-user-select:none;user-select:none}
+.exam-wm{position:fixed;inset:0;z-index:30}
+.viol-box{background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:10px 12px;margin:10px 0}
+.pill.viol-pill{background:#d92d20;color:#fff;font-size:12.5px;padding:3px 10px;font-weight:800;letter-spacing:.2px}
 /* ----- Luyen go pinyin: the tu lon lam diem nhan, dung tong do tram + vang cua app ----- */
 .ty-wrap{max-width:660px;margin:0 auto}
 .ty-hero{background:linear-gradient(135deg,#b8433a,var(--red) 55%,var(--red-d));border-radius:22px;padding:22px;color:#fff;box-shadow:0 14px 30px rgba(124,31,26,.28);position:relative;overflow:hidden}
@@ -303,6 +307,13 @@ a.file-row:active{transform:scale(.995)}
 .ty-chip:hover{border-color:var(--gold)}
 .ty-chip.on{background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(158,43,37,.3)}
 .ty-pool{background:var(--gold-soft);border:1.5px dashed var(--gold);border-radius:14px;padding:11px 14px;margin-top:14px;font-size:15.5px}
+.ty-tw-form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ty-tw-form input{flex:1 1 140px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.ty-tw-bulk{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;resize:vertical}
+.ty-tw-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ty-tw-row{display:flex;align-items:center;gap:10px;background:var(--gold-soft);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.ty-tw-row b{font-size:18px}
+.ty-tw-row .grow{flex:1}
 .ty-prog{height:12px;background:#efe3d3;border-radius:99px;overflow:hidden;margin-top:10px}
 .ty-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .35s ease}
 .ty-progmeta{display:flex;align-items:center;gap:8px;font-size:15.5px}
@@ -980,7 +991,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -1131,7 +1142,7 @@ async function changeMyLevel(levelId) {
 }
 async function loadData() {
   const c = await api('/api/curriculum');
-  S.levels = c.levels; S.lessons = c.lessons;
+  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || [];
   S.exams = await api('/api/exams');
   const mt = await api('/api/materials');
   S.matcats = mt.categories; S.materials = mt.materials; S.matLevels = mt.levels || [];
@@ -1158,7 +1169,7 @@ async function syncFetchJSON(path) {
 // Ban sao cua loadData nhung dung fetch rieng (khong reload khi 401) cho luong tu cap nhat.
 async function syncLoadData() {
   const c = await syncFetchJSON('/api/curriculum'); if (!c) return false;
-  S.levels = c.levels; S.lessons = c.lessons;
+  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || [];
   const ex = await syncFetchJSON('/api/exams'); if (!ex) return false;
   S.exams = ex;
   const mt = await syncFetchJSON('/api/materials'); if (!mt) return false;
@@ -1571,14 +1582,26 @@ function viewExams(v) {
 }
 async function startExam(examId) {
   const e = S.exams.find(x => x.id === examId);
-  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
+  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
   try {
     const r = await apiJSON('/api/exams/' + examId + '/start', 'POST', {});
     S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null };
+    if (r.optmaps) toDisplayAnswers(S.examRun, r.optmaps);
     renderView();
     S.examRun.timerInt = setInterval(tickTimer, 250);
     window.addEventListener('pagehide', examPageHide);
     document.addEventListener('visibilitychange', examVisCheck);
+    if (!S.preview) {
+      document.addEventListener('visibilitychange', examVisTrack);
+      document.addEventListener('fullscreenchange', examFsChange);
+      document.addEventListener('contextmenu', examZoneEvt, true);
+      document.addEventListener('copy', examZoneEvt, true);
+      document.addEventListener('cut', examZoneEvt, true);
+      document.addEventListener('paste', examZoneEvt, true);
+      document.addEventListener('keydown', examKeyGuard, true);
+      examHiddenAt = 0; examFsOn = !!document.fullscreenElement;
+      tryExamFullscreen();
+    }
   } catch (err) { uiAlert('Không bắt đầu được: ' + err.message); }
 }
 function examPageHide() {
@@ -1604,11 +1627,14 @@ function tickTimer() {
 }
 function viewExamRun(v) {
   const { exam, attempt } = S.examRun;
-  v.innerHTML = `<h3 class="exam-run-title">${esc(exam.title)}</h3>
+  const wm = [];
+  const wmLabel = esc(myLabel() + ' • ' + (S.me ? S.me.email : ''));
+  for (let i = 0; i < 14; i++) wm.push(`<span style="left:${(i % 3) * 34}%;top:${Math.floor(i / 3) * 22 + 4}%">${wmLabel}</span>`);
+  v.innerHTML = `<div class="exam-zone"><div class="wm exam-wm">${wm.join('')}</div><h3 class="exam-run-title">${esc(exam.title)}</h3>
   ${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
   <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>
   <div class="exam-pad"></div>
-  <div class="ftimer" id="ftimer"><div class="ft-pill"><span class="ft-ringwrap"><svg class="ft-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bgc" cx="15" cy="15" r="12.5" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="15" cy="15" r="12.5" pathLength="100"></circle></svg><svg class="ft-clockic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 8.6V12l2.5 1.7"></path></svg></span><span class="ft-clock" id="ft-clock">--:--</span></div></div>`;
+  <div class="ftimer" id="ftimer"><div class="ft-pill"><span class="ft-ringwrap"><svg class="ft-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bgc" cx="15" cy="15" r="12.5" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="15" cy="15" r="12.5" pathLength="100"></circle></svg><svg class="ft-clockic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 8.6V12l2.5 1.7"></path></svg></span><span class="ft-clock" id="ft-clock">--:--</span></div></div></div>`;
   tickTimer();
 }
 function qHTML(q, i, given) {
@@ -2110,10 +2136,114 @@ async function examVisCheck() {
     if (r.status && r.status !== 'running') finishLocal(r.status);
   } catch (e) {}
 }
+/* ===== Chong gian lan khi lam bai (tat trong che do xem thu cua giao vien) =====
+   Chinh sach: MOI vi pham deu DUNG BAI NGAY o lan dau tien — roi/an man hinh
+   lien tuc >= ~1 giay (nguong thoi gian chi de tranh tinh oan do chop man
+   hinh), thoat toan man hinh, tinh hieu chup man hinh tren may tinh
+   (PrintScreen / Cmd+Shift+3/4/5). Tren dien thoai, web khong nhan duoc tin
+   hieu chup man hinh — lop bao ve la watermark ten + email phu man lam bai. */
+let examHiddenAt = 0, examFsOn = false, violLock = false;
+function examVisTrack() {
+  if (!S.examRun) return;
+  if (document.visibilityState === 'hidden') { examHiddenAt = Date.now(); return; }
+  if (examHiddenAt) { const d = Date.now() - examHiddenAt; examHiddenAt = 0; if (d >= 1000) reportViolation('hidden'); }
+}
+function examFsChange() {
+  const on = !!document.fullscreenElement;
+  if (S.examRun && examFsOn && !on) reportViolation('fs-exit');
+  examFsOn = on;
+}
+function tryExamFullscreen() {
+  try {
+    const el = document.documentElement;
+    if (el && typeof el.requestFullscreen === 'function' && !document.fullscreenElement) {
+      const p = el.requestFullscreen();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  } catch (e) {}
+}
+function examZoneEvt(e) {
+  if (!S.examRun) return;
+  const v = document.getElementById('view');
+  if (v && v.contains(e.target)) e.preventDefault();
+}
+function examKeyGuard(e) {
+  if (!S.examRun) return;
+  const k = e.key || '';
+  if (k === 'PrintScreen' || e.code === 'PrintScreen' || (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(k))) {
+    e.preventDefault();
+    reportViolation('screenshot');
+    return;
+  }
+  const mod = e.ctrlKey || e.metaKey;
+  const lk = k.toLowerCase();
+  if ((mod && !e.shiftKey && ['c', 'v', 'x', 'p'].includes(lk)) || k === 'F12' || (mod && e.shiftKey && ['i', 'j', 'c'].includes(lk))) e.preventDefault();
+}
+async function reportViolation(type) {
+  if (!S.examRun || violLock) return;
+  violLock = true;
+  try {
+    const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/violate', 'POST', { type });
+    if (!S.examRun) return;
+    if (r.finished || (r.status && r.status !== 'running')) {
+      if (type === 'screenshot') await uiAlert('📸 Phát hiện chụp màn hình! Bài làm của bạn đã bị DỪNG và nộp ngay lập tức. Hệ thống đã ghi nhận vi phạm này cho giáo viên.');
+      else if (type === 'fs-exit') await uiAlert('⛔ Bạn đã thoát chế độ toàn màn hình khi đang làm bài. Theo quy định, bài làm đã bị DỪNG và tự nộp ngay, chấm theo những đáp án đã lưu.');
+      else await uiAlert('⛔ Bài làm của bạn đã bị DỪNG do vi phạm: rời khỏi màn hình làm bài. Bài đã được tự nộp và khóa ngay, chấm theo những đáp án đã lưu.');
+      endRunToReview();
+    }
+  } catch (e) {}
+  violLock = false;
+}
+async function endRunToReview() {
+  if (!S.examRun) return;
+  const id = S.examRun.attempt.id;
+  cleanupExamRun();
+  try { S.mine = await api('/api/attempts/mine'); S.reviewAttempt = S.mine.find(a => a.id === id) || null; } catch (e) {}
+  renderView();
+}
+/* Khi TIEP TUC (resume) mot bai dang chay: dap an server luu theo thu tu GOC,
+   con man hinh hien thi theo thu tu da xao -> doi lai ve toa do hien thi de
+   cac lua chon da chon sang dung vi tri. */
+function toDisplayAnswers(run, optmaps) {
+  const inv = {};
+  for (const qid in optmaps) {
+    const om = optmaps[qid];
+    if (Array.isArray(om)) { const a = []; om.forEach((orig, disp) => { a[orig] = disp; }); inv[qid] = a; }
+    else if (om) { const o = {}; for (const j in om) { const a = []; (om[j] || []).forEach((orig, disp) => { a[orig] = disp; }); o[j] = a; } inv[qid] = o; }
+  }
+  const ans = (run.attempt && run.attempt.answers) || {};
+  for (const q of run.exam.questions) {
+    const g = ans[q.id];
+    if (g === undefined || g === '' || g === null) continue;
+    const iv = inv[q.id]; if (!iv) continue;
+    if (q.type === 'mc' && Array.isArray(iv)) {
+      const n = Number(g);
+      if (Number.isInteger(n) && iv[n] !== undefined) ans[q.id] = String(iv[n]);
+    } else if ((q.type === 'reading' || q.type === 'listening') && !Array.isArray(iv)) {
+      const arr = parseArr(g);
+      const out = arr.map((el, j) => {
+        const a = iv[j];
+        if (!a || el === '' || el === null || el === undefined) return el;
+        const n = Number(el);
+        return (Number.isInteger(n) && a[n] !== undefined) ? String(a[n]) : el;
+      });
+      ans[q.id] = JSON.stringify(out);
+    }
+  }
+}
 function cleanupExamRun() {
   if (S.examRun && S.examRun.timerInt) clearInterval(S.examRun.timerInt);
   window.removeEventListener('pagehide', examPageHide);
   document.removeEventListener('visibilitychange', examVisCheck);
+  document.removeEventListener('visibilitychange', examVisTrack);
+  document.removeEventListener('fullscreenchange', examFsChange);
+  document.removeEventListener('contextmenu', examZoneEvt, true);
+  document.removeEventListener('copy', examZoneEvt, true);
+  document.removeEventListener('cut', examZoneEvt, true);
+  document.removeEventListener('paste', examZoneEvt, true);
+  document.removeEventListener('keydown', examKeyGuard, true);
+  examHiddenAt = 0;
+  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
   S.examRun = null;
 }
 function finishLocal(status) { cleanupExamRun(); S.mine = []; api('/api/attempts/mine').then(m => { S.mine = m; S.reviewAttempt = m.find(a => a.status === status) || m[0]; renderView(); }); }
@@ -2281,6 +2411,16 @@ function rvFracHTML(q, r, at) {
   const fmt = n => String(Math.round((Number(n) || 0) * 100) / 100);
   return `<span class="rv-frac">${fmt(r.earned)}/${fmt(max)}</span>`;
 }
+/* Hop canh bao o man ket qua cua HOC VIEN khi bai bi dung do vi pham:
+   ghi ro "da bi DUNG DO VI PHAM" + loai vi pham + moc thoi gian, thay cho
+   cach trinh bay ket qua binh thuong thuan tuy. */
+function violStudentHTML(at) {
+  const vs = Array.isArray(at.violations) ? at.violations : [];
+  if (at.finishReason !== 'screenshot' && at.finishReason !== 'violations' && !vs.length) return '';
+  const last = vs[vs.length - 1];
+  const typeTxt = at.finishReason === 'screenshot' ? 'Chụp màn hình' : (last ? (VIOL_LABEL[last.type] || last.type) : 'Vi phạm quy định làm bài');
+  return `<div class="viol-box" style="text-align:center"><b style="color:#b42318;font-size:16.5px">⚠ Bài làm đã bị DỪNG DO VI PHẠM</b><div style="margin-top:5px">Loại vi phạm: <b>${esc(typeTxt)}</b>${last ? ' • Thời điểm: ' + fmtDateTime(last.at) : ''}</div><div class="mut" style="margin-top:3px">Bài được tự nộp và chấm theo những đáp án đã lưu trước thời điểm vi phạm.</div></div>`;
+}
 function viewReview(v, at) {
   setBackFab('‹ Quay lại', () => { S.reviewAttempt = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
@@ -2290,6 +2430,7 @@ function viewReview(v, at) {
   <div class="card"><p class="mut">Trạng thái: <b>${esc(STATUS_VI[at.status] || at.status)}</b> • Thời gian làm: ${at.finishedAt ? Math.max(0, Math.round((at.finishedAt - at.startedAt) / 1000)) + ' giây' : '—'}</p>
     <div class="score-big score-total">Tổng điểm: ${at.score}/${at.maxScore}</div>
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
+    ${violStudentHTML(at)}
     ${scoreCommentHTML(at)}
     ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
       if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
@@ -2506,37 +2647,142 @@ function tyNorm(s, toned) {
 function tyHasTones(p) { return /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(String(p || '')); }
 const tyBankCache = {};
 async function tyLoadBank(levelId) {
+  // Nap LUY KE bank cua cac cap 1..N: pool luyen cua cap N gom tu cua moi cap <= N.
   const lv = (S.allLevels || []).find(l => l.id === levelId) || (S.levels || []).find(l => l.id === levelId);
   const m = lv && /(\d+)/.exec(lv.title || '');
   if (!m) return [];
-  const n = m[1];
-  if (tyBankCache[n]) return tyBankCache[n];
-  try {
-    const r = await fetch('/bank/hsk' + n + '.json', { cache: 'no-store' });
-    if (!r.ok) throw new Error('no bank');
-    const j = await r.json();
-    tyBankCache[n] = (Array.isArray(j) ? j : []).filter(w => w && w.h && String(w.p || '').trim()).map(w => ({ h: String(w.h), p: String(w.p || ''), v: String(w.v || ''), bank: true }));
-  } catch (e) { tyBankCache[n] = []; }
-  return tyBankCache[n];
+  const n = Number(m[1]);
+  const jobs = [];
+  for (let k = 1; k <= n; k++) {
+    if (tyBankCache[k]) continue;
+    jobs.push((async () => {
+      try {
+        const r = await fetch('/bank/hsk' + k + '.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('no bank');
+        const j = await r.json();
+        tyBankCache[k] = (Array.isArray(j) ? j : []).filter(w => w && w.h && String(w.p || '').trim()).map(w => ({ h: String(w.h), p: String(w.p || ''), v: String(w.v || ''), bank: true }));
+      } catch (e) { tyBankCache[k] = []; }
+    })());
+  }
+  await Promise.all(jobs);
+  return tyBankCache[n] || [];
 }
-function tyPool(levelId) {
+function tyLevelNum(levelId) {
   const lv = (S.allLevels || []).find(l => l.id === levelId) || (S.levels || []).find(l => l.id === levelId);
   const m = lv && /(\d+)/.exec(lv.title || '');
-  const bank = m ? (tyBankCache[m[1]] || []) : [];
-  const seen = new Set(); const pool = [];
-  for (const w of bank) { if (!seen.has(w.h)) { seen.add(w.h); pool.push(w); } }
+  return m ? Number(m[1]) : 0;
+}
+function tyPool(levelId) {
+  const n = tyLevelNum(levelId);
+  const pool = [];
+  const seenHP = new Set();
+  const seenFull = new Set();
+  const note = w => { seenHP.add(w.h + '|' + w.p); seenFull.add(w.h + '|' + w.p + '|' + (w.v || '')); };
+  // Bank chuan HSK 3.0 gop LUY KE: pool cua cap N gom moi muc cua cac cap 1..N
+  // (hoc cap N phai thuoc tu cac cap duoi). Moi muc trong danh sach chuan la mot
+  // muc rieng: chuan liet ke cac muc dong tu khac cach doc/nghia (vd Dia de/di o
+  // cap 1, Truong chang/zhang o cap 2) va ca mot so muc lap lai nguyen van o cap
+  // khac (khac tu loai/nghia mo rong ma bang {h,p,v} khong con truong phan biet),
+  // nen pool giu 1:1 tung muc cua tung cap, khong gop theo noi dung -> so tu khop
+  // dung moc luy ke chuan 500 / 1272 / 2245 / 3245 / 4316 / 5456.
+  for (let k = 1; k <= n; k++) for (const w of (tyBankCache[k] || [])) { pool.push(w); note(w); }
+  // Tu giao vien them o cap K thuoc ve pool cua cap K va moi cap cao hon K (cung
+  // logic luy ke); chi bo qua khi trung KHOP HOAN TOAN (Han + pinyin + nghia)
+  // voi mot muc da co trong pool.
+  for (const w of (S.typeWords || [])) {
+    const wn = tyLevelNum(w.levelId);
+    if (wn && n) { if (wn > n) continue; } else if (w.levelId !== levelId) continue;
+    const fk = w.h + '|' + w.p + '|' + (w.v || '');
+    if (seenFull.has(fk)) continue;
+    note({ h: w.h, p: w.p, v: w.v || '' });
+    pool.push({ h: w.h, p: w.p, v: w.v || '', bank: false, tw: true });
+  }
+  // Tu vung bai hoc cua cap dang chon: khoa phan biet la chu Han + pinyin. Trung
+  // dung mot muc da co trong pool (cung Han + cung pinyin) thi khong cong trung;
+  // tu moi (ke ca cung chu Han nhung khac cach doc) thi cong them.
   for (const l of (S.lessons || [])) {
     if (l.levelId !== levelId) continue;
     for (const w of (l.vocab || [])) {
-      if (!w.han || !String(w.pinyin || '').trim() || seen.has(w.han)) continue;
-      seen.add(w.han); pool.push({ h: w.han, p: w.pinyin || '', v: w.mean || '', bank: false });
+      if (!w.han || !String(w.pinyin || '').trim()) continue;
+      const k = w.han + '|' + String(w.pinyin || '');
+      if (seenHP.has(k)) continue;
+      seenHP.add(k); seenFull.add(k + '|' + (w.mean || ''));
+      pool.push({ h: w.han, p: w.pinyin || '', v: w.mean || '', bank: false });
     }
   }
   return pool;
 }
+function tyTwSetLevel(id) { const T = tyState(); T.twLevel = id; renderView(); }
+async function tyTwSubmit(levelId, items, malformed) {
+  let r;
+  try { r = await apiJSON('/api/type-words', 'POST', { levelId, items }); }
+  catch (e) { return uiAlert('Không thêm được từ: ' + e.message); }
+  S.typeWords = r.typeWords || S.typeWords;
+  const lv = (S.allLevels || []).find(l => l.id === levelId);
+  const lines = [`Đã thêm ${r.added.length} từ vào ${lv ? lv.title : 'cấp đã chọn'}.`];
+  const sk = [...(malformed || []), ...(r.skipped || [])];
+  if (sk.length) {
+    lines.push(`Bỏ qua ${sk.length} dòng:`);
+    for (const s of sk) lines.push(`• ${s.h || '(dòng trống)'}${s.p ? ' | ' + s.p : ''} — ${s.reason}`);
+  }
+  renderView();
+  uiAlert(lines.join('\n'));
+}
+function tyTwAddSingle() {
+  const T = tyState(); const levelId = T.twLevel || T.levelId;
+  const h = (($('#ty-tw-h') || {}).value || '').trim();
+  const p = (($('#ty-tw-p') || {}).value || '').trim();
+  const v = (($('#ty-tw-v') || {}).value || '').trim();
+  if (!h || !p) return uiAlert('Cần nhập đủ chữ Hán và pinyin để thêm từ.');
+  tyTwSubmit(levelId, [{ h, p, v }], []);
+}
+function tyTwAddBulk() {
+  const T = tyState(); const levelId = T.twLevel || T.levelId;
+  const raw = String((($('#ty-tw-bulk') || {}).value || '')).split(/\n+/);
+  const items = [], malformed = [];
+  for (const line of raw) {
+    const t = line.trim(); if (!t) continue;
+    const parts = t.split('|').map(s => s.trim());
+    if (parts.length < 2 || !parts[0] || !parts[1]) { malformed.push({ h: t, p: '', reason: 'Dòng không đúng dạng chữ Hán|pinyin|nghĩa' }); continue; }
+    items.push({ h: parts[0], p: parts[1], v: parts.slice(2).join('|') });
+  }
+  if (!items.length && !malformed.length) return uiAlert('Chưa có dòng nào để thêm.');
+  tyTwSubmit(levelId, items, malformed);
+}
+async function tyTwDel(id) {
+  const w = (S.typeWords || []).find(x => x.id === id);
+  if (!w) return;
+  if (!(await uiConfirm('Xóa từ giáo viên thêm', `Xóa từ "${w.h} (${w.p})" khỏi kho Luyện gõ?`, 'Xóa', true))) return;
+  try { const r = await apiJSON('/api/type-words/' + id, 'DELETE'); S.typeWords = r.typeWords || []; }
+  catch (e) { return uiAlert('Không xóa được từ: ' + e.message); }
+  renderView();
+}
+function tyTwPanel(T, lvOpts) {
+  const twLevel = T.twLevel || T.levelId;
+  const lv = lvOpts.find(l => l.id === twLevel);
+  const list = (S.typeWords || []).filter(w => w.levelId === twLevel);
+  const rows = list.length ? list.map(w => `<div class="ty-tw-row"><b>${esc(w.h)}</b><span>${esc(w.p)}</span><span class="mut">${esc(w.v || '')}</span><span class="grow"></span><button type="button" class="btn small danger" onclick="tyTwDel('${w.id}')">Xóa</button></div>`).join('') : '<p class="mut" style="margin:6px 0 0">Chưa có từ nào được giáo viên thêm cho cấp này.</p>';
+  return `<div class="ty-panel">
+    <h4 style="margin:0 0 4px;font-size:17px">Từ giáo viên thêm — Luyện gõ</h4>
+    <p class="mut" style="margin:0 0 6px">Từ thêm ở một cấp sẽ vào kho luyện của cấp đó và mọi cấp cao hơn. Từ trùng chữ Hán + pinyin với ngân hàng chuẩn hoặc với từ đã thêm của cùng cấp sẽ bị bỏ qua.</p>
+    <label class="lb">Thêm vào cấp độ</label>
+    <div class="ty-optrow">${lvOpts.map(l => `<button type="button" class="ty-chip ${l.id === twLevel ? 'on' : ''}" onclick="tyTwSetLevel('${l.id}')">${esc(l.title)}</button>`).join('')}</div>
+    <div class="ty-tw-form">
+      <input id="ty-tw-h" type="text" placeholder="Chữ Hán (bắt buộc)" autocomplete="off">
+      <input id="ty-tw-p" type="text" placeholder="Pinyin (bắt buộc)" autocomplete="off">
+      <input id="ty-tw-v" type="text" placeholder="Nghĩa tiếng Việt (tùy chọn)" autocomplete="off">
+      <button type="button" class="btn" onclick="tyTwAddSingle()">Thêm từ</button>
+    </div>
+    <label class="lb">Thêm nhiều từ — mỗi dòng: chữ Hán|pinyin|nghĩa (nghĩa có thể bỏ trống)</label>
+    <textarea id="ty-tw-bulk" class="ty-tw-bulk" rows="4" placeholder="熊猫馆|xióngmāo guǎn|quán gấu trúc"></textarea>
+    <div style="margin-top:8px"><button type="button" class="btn" onclick="tyTwAddBulk()">Thêm các dòng trên</button></div>
+    <label class="lb" style="margin-top:14px">Đã thêm cho ${esc(lv ? lv.title : '')} (${list.length} từ)</label>
+    <div class="ty-tw-list">${rows}</div>
+  </div>`;
+}
 function tyShuffle(a) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
 function tyState() {
-  if (!S.typing) S.typing = { phase: 'setup', levelId: (S.preview ? S.preview.levelId : (S.me && S.me.levelId)) || ((S.allLevels[0] || {}).id || ''), size: 10, queue: [], total: 0, idx: 0, score: 0, streak: 0, best: 0, correct: 0, wrong: [], fb: null, gain: 0, given: '', _bankFor: '' };
+  if (!S.typing) S.typing = { phase: 'setup', levelId: (S.preview ? S.preview.levelId : (S.me && S.me.levelId)) || ((S.allLevels[0] || {}).id || ''), size: 10, queue: [], total: 0, idx: 0, score: 0, streak: 0, best: 0, correct: 0, wrong: [], fb: null, gain: 0, given: '', _bankFor: '', twLevel: '' };
   return S.typing;
 }
 function tySetLevel(id) { const T = tyState(); T.levelId = id; renderView(); }
@@ -2622,7 +2868,8 @@ function viewTyping(v) {
   const lvOpts = (S.allLevels && S.allLevels.length ? S.allLevels : S.levels) || [];
   if (T.phase === 'setup') {
     const bankN = ((/(\d+)/.exec(((lvOpts.find(l => l.id === T.levelId) || {}).title || '')) || [])[1]);
-    const bankLoaded = bankN ? tyBankCache[bankN] !== undefined : true;
+    let bankLoaded = true;
+    if (bankN) { for (let k = 1; k <= Number(bankN); k++) if (tyBankCache[k] === undefined) { bankLoaded = false; break; } }
     const pool = bankLoaded ? tyPool(T.levelId) : null;
     v.innerHTML = `<div class="ty-wrap">
       <div class="ty-hero"><h3>${TY_KB} Luyện gõ pinyin</h3>
@@ -2632,9 +2879,9 @@ function viewTyping(v) {
       <div class="ty-optrow">${lvOpts.map(lv => `<button type="button" class="ty-chip ${lv.id === T.levelId ? 'on' : ''}" onclick="tySetLevel('${lv.id}')">${esc(lv.title)}</button>`).join('')}</div>
       <label class="lb">Số từ mỗi lượt</label>
       <div class="ty-optrow">${[10, 20, 30].map(n => `<button type="button" class="ty-chip ${T.size === n ? 'on' : ''}" onclick="tySetSize(${n})">${n} từ</button>`).join('')}<button type="button" class="ty-chip ${T.size === 0 ? 'on' : ''}" onclick="tySetSize(0)">Không giới hạn</button></div>
-      <div class="ty-pool">${pool === null ? 'Đang tải kho từ…' : (pool.length ? `📚 Kho từ của cấp này: <b>${pool.length} từ</b> — ngân hàng từ HSK + từ vựng trong các bài học.` : 'Cấp này chưa có từ nào trong ngân hàng từ và bài học.')}</div>
+      <div class="ty-pool">${pool === null ? 'Đang tải kho từ…' : (pool.length ? `📚 Kho từ của cấp này: <b>${pool.length} từ</b> — kho từ HSK 3.0 lũy kế (gồm cả các cấp dưới) + từ giáo viên thêm + từ vựng bài học của cấp.` : 'Cấp này chưa có từ nào trong ngân hàng từ và bài học.')}</div>
       <button class="btn big-btn" style="width:100%;margin-top:14px" onclick="tyStart(false)" ${pool && pool.length ? '' : 'disabled'}>Bắt đầu luyện</button>
-      </div></div>`;
+      </div>${(S.me && S.me.role === 'teacher' && !S.preview) ? tyTwPanel(T, lvOpts) : ''}</div>`;
     return;
   }
   if (T.phase === 'run') {
@@ -3740,7 +3987,7 @@ function resRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-name">${a._isNew ? `<span class="res-flip" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}"><span class="ff ff-name res-stu is-new">${esc(a.name)}<i class="rm-dot"></i></span><span class="ff ff-new"><span class="new-badge"><i></i>Bài nộp mới</span></span></span>` : `<span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}">${esc(a.name)}</span>`}<span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Thành tích</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-name">${a._isNew ? `<span class="res-flip" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}"><span class="ff ff-name res-stu is-new">${esc(a.name)}<i class="rm-dot"></i></span><span class="ff ff-new"><span class="new-badge"><i></i>Bài nộp mới</span></span></span>` : `<span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}">${esc(a.name)}</span>`}<span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}${violBadge(a)}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Thành tích</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 function refreshResList() {
   const tb = document.getElementById('res-rows'); if (!tb) return;
@@ -3759,7 +4006,7 @@ function resHistRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}${violBadge(a)}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 /* Man LICH SU LAM BAI cua mot hoc vien: toan bo bai lam cua hoc vien do trong
    S.results (API /api/results tra het, khong loc theo bo loc dang chon o trang
@@ -3816,6 +4063,20 @@ function ackAttemptNew(attemptId) {
   (S.resNotifs || []).forEach(n => { if (n.attemptId === attemptId && !n.ack) { n.ack = true; changed = true; } });
   if (changed) apiJSON('/api/notifications/ack', 'POST', { attemptId }).catch(() => {});
 }
+const VIOL_LABEL = { hidden: 'Rời khỏi màn hình làm bài', 'fs-exit': 'Thoát chế độ toàn màn hình', screenshot: 'Chụp màn hình' };
+function violHTML(at) {
+  const vs = Array.isArray(at.violations) ? at.violations : [];
+  const fr = at.finishReason === 'screenshot' ? '<p style="color:#b42318;margin:4px 0"><b>⛔ Bài bị dừng ngay do chụp màn hình.</b></p>' : (at.finishReason === 'violations' ? '<p style="color:#b42318;margin:4px 0"><b>⛔ Bài bị dừng và tự nộp ngay do vi phạm (lần đầu).</b></p>' : '');
+  if (!vs.length && !fr) return '';
+  return `<div class="viol-box">${fr}<p style="margin:4px 0"><b>⚠ Vi phạm khi làm bài: ${vs.length} lần</b></p>${vs.map((x, i) => `<div class="mut">${i + 1}. ${esc(VIOL_LABEL[x.type] || x.type)} — ${fmtDateTime(x.at)}</div>`).join('')}</div>`;
+}
+function violBadge(a) {
+  const vs = Array.isArray(a.violations) ? a.violations : [];
+  if (a.finishReason !== 'screenshot' && a.finishReason !== 'violations' && !vs.length) return '';
+  const last = vs[vs.length - 1];
+  const typeTxt = a.finishReason === 'screenshot' ? 'Chụp màn hình' : (last ? (VIOL_LABEL[last.type] || 'Vi phạm') : 'Vi phạm');
+  return `<br><span class="pill viol-pill">⚠ Vi phạm — ${esc(typeTxt)}</span>`;
+}
 function viewResultDetail(v, at) {
   if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
   // Giao vien mo chi tiet Cham/Xem bai nay: dat co ack phia server de tat
@@ -3830,6 +4091,7 @@ function viewResultDetail(v, at) {
   <h3 class="exam-run-title" style="margin-top:12px">${esc(exam ? exam.title : '(đề đã xóa)')}</h3>
   <div class="card"><h3>${esc(at.name)}</h3>
   <p class="mut">${esc(at.email)} • Trạng thái: ${esc(STATUS_VI[at.status] || at.status)} • Điểm hiện tại: <b>${at.score}/${at.maxScore}</b>${at.pendingEssay ? ' (chưa gồm các câu chấm tay)' : ''}</p>
+  ${violHTML(at)}
   ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}</div>`; if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${wordFillReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Chọn từ điền vào đoạn văn</div>${passageWordReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Điền câu thích hợp vào chỗ trống trong đoạn văn</div>${passageFillReviewHTML(q, r, true)}</div>`; if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true) : readingReviewHTML(q, r, true)}</div>`; if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
   ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
