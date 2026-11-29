@@ -144,6 +144,24 @@ function loadDB() {
   }
 }
 loadDB();
+// Chuan hoa diem bai VI PHAM da co trong du lieu (chinh sach 29/11: vi pham
+// = 0 diem): chay mot lan luc khoi dong, ep score/perQ/pendingEssay cua moi
+// attempt da ket thuc voi finishReason vi pham ve 0 va dong bo ca ban ghi
+// thong bao da tao truoc do (thong bao luu chup diem luc bai ket thuc).
+(function normalizeViolationScores() {
+  let changed = false;
+  for (const at of db.attempts || []) {
+    if (at.status === 'running') continue;
+    if (at.finishReason !== 'violations' && at.finishReason !== 'screenshot') continue;
+    if ((at.score || 0) !== 0 || at.pendingEssay) {
+      at.score = 0; at.pendingEssay = false;
+      if (at.perQ) for (const k of Object.keys(at.perQ)) { at.perQ[k].earned = 0; if (Array.isArray(at.perQ[k].subs)) for (const s of at.perQ[k].subs) s.earned = 0; }
+      changed = true;
+    }
+    for (const n of (db.notifications || [])) if (n.attemptId === at.id && ((n.score || 0) !== 0 || n.pendingEssay)) { n.score = 0; n.pendingEssay = false; changed = true; }
+  }
+  if (changed) saveDB();
+})();
 
 // Quyen tai file cua TUNG hoc vien: user.canDownload (boolean), MAC DINH KHOA (false) cho moi
 // hoc vien — ke ca tai khoan cu chua co truong nay (chi true khi giao vien chu dong mo cho
@@ -276,6 +294,30 @@ function bankKeysForLevel(level) {
     bankKeyCache[n] = set;
   }
   return bankKeyCache[n];
+}
+// Danh sach muc bank chuan theo SO cap (cache): [{h, p}] — dung cho bo quet
+// trung toan kho khi giao vien them tu Luyen go.
+const bankEntriesCache = {};
+function bankEntriesForLevel(n) {
+  if (!bankEntriesCache[n]) {
+    const arr = [];
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(PUB, 'bank', 'hsk' + n + '.json'), 'utf8'));
+      for (const w of raw) if (w && w.h && w.p) arr.push({ h: String(w.h), p: String(w.p) });
+    } catch (e) {}
+    bankEntriesCache[n] = arr;
+  }
+  return bankEntriesCache[n];
+}
+// So cap rut tu tieu de cap do (vd "HSK 3" -> 3); khong co so -> 0.
+function levelNumOf(level) {
+  const m = level && /(\d+)/.exec(level.title || '');
+  return m ? Number(m[1]) : 0;
+}
+// Tieu de cap do theo so cap (vd 3 -> "HSK 3"); chua co cap tuong ung -> "HSK n".
+function levelTitleForNum(n) {
+  const lv = db.levels.find(l => levelNumOf(l) === n);
+  return lv ? lv.title : ('HSK ' + n);
 }
 function makeSession(res, email) {
   const tok = crypto.randomBytes(24).toString('hex');
@@ -414,6 +456,22 @@ function gradeAttempt(at) {
       at.score += ok ? q.points : 0;
     }
   }
+  // CHINH SACH (Tri chot 29/11): bai bi dung do VI PHAM -> 0 diem TOAN BAI,
+  // bat ke dap an da luu dung bao nhieu cau. Ep ngay trong gradeAttempt —
+  // diem nghen duy nhat ma finalize / sweepTimeouts / cham tay (POST grade)
+  // deu phai qua — nen moi noi hien thi (hoc vien, giao vien, thong bao)
+  // deu nhat quan 0 diem. Cau cham tay cua bai vi pham khong vao hang cho
+  // (pendingEssay=false); neu giao vien da lo cham tay cho bai vi pham,
+  // essayScores van duoc ghi nhung diem cong van bi ep ve 0 o day.
+  if (at.finishReason === 'violations' || at.finishReason === 'screenshot') {
+    for (const k of Object.keys(at.perQ)) {
+      const pq = at.perQ[k];
+      pq.earned = 0;
+      if (Array.isArray(pq.subs)) for (const s of pq.subs) s.earned = 0;
+    }
+    at.score = 0;
+    at.pendingEssay = false;
+  }
 }
 // Thong bao cho giao vien moi khi mot bai lam KET THUC (nop bai / het gio / dung giua chung).
 // Chi tao dung mot lan o thoi diem bai chuyen khoi trang thai running (finalize/sweep deu
@@ -442,6 +500,26 @@ function sweepTimeouts() {
   let changed = false;
   for (const at of db.attempts) if (at.status === 'running' && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); notifyAttemptDone(at); changed = true; }
   if (changed) saveDB();
+}
+// LOP 3 CHAN CHUYEN APP (server): attempt dang chay nhung MAT TIN HIEU
+// (khong ping, khong luu dap an) qua 30 giay -> khi client quay lai xin
+// resume / lay trang thai / luu dap an / ping tiep, server CHOT bai la
+// VI PHAM loai 'hidden' (ghi via='heartbeat') thay vi cho lam tiep. Day la
+// lop du phong cho truong hop trang bi he dieu hanh HUY khi chuyen app
+// (beacon lop 1 va bao bo sung lop 2 khong toi duoc server).
+// DANH DOI (ghi ro): mat mang > 30 giay giua chung cung bi chot nhu vay —
+// o lop nay server khong phan biet duoc mat mang voi chuyen ung dung.
+// Bai xem thu cua giao vien (preview) duoc mien nhu moi lop chong gian lan.
+const STALE_MS = 30000;
+function staleViolation(at) {
+  if (!at || at.status !== 'running' || at.preview) return false;
+  const seen = at.lastSeenAt || at.startedAt || 0;
+  if (now() - seen <= STALE_MS) return false;
+  if (!Array.isArray(at.violations)) at.violations = [];
+  at.violations.push({ type: 'hidden', at: now(), via: 'heartbeat' });
+  at.finishReason = 'violations';
+  finalize(at, 'submitted');
+  return true;
 }
 const shuffleArr = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
 // Bo dap an khoi de truoc khi gui cho hoc vien; rieng 2 kieu sap xep phai XAO TRON
@@ -2015,23 +2093,58 @@ async function api(req, res, url) {
     const lv = db.levels.find(x => x.id === b.levelId);
     if (!lv) return sendJSON(res, 404, { error: 'Cấp độ không tồn tại.' });
     const items = Array.isArray(b.items) ? b.items.slice(0, 500) : [];
-    const bankKeys = bankKeysForLevel(lv);
-    const twKeys = new Set(db.typeWords.filter(w => w.levelId === lv.id).map(w => w.h + '|' + w.p));
-    const added = [], skipped = [];
+    // BO QUET TRUNG TOAN KHO (chay phia server nen moi may deu cung ket qua):
+    // quet ca 6 cap bank chuan + moi tu giao vien da them o moi cap, doi chieu
+    // theo Han + pinyin. Pool Luyen go cua cap K la LUY KE cac cap 1..K nen:
+    // (a) trung Han+pinyin o cap <= K (hoac chinh cap dich) -> CHAN, bao vi tri;
+    // (b) chi trung o cap > K -> van them, kem canh bao trung khi len cap do;
+    // (c) trung chu Han nhung khac pinyin o bat ky cap nao -> them, kem ghi chu.
+    const K = levelNumOf(lv);
+    const exactIdx = new Map();
+    const hanIdx = new Map();
+    const noteHit = (h, p, n, loc, lid) => {
+      const k = h + '|' + p;
+      if (!exactIdx.has(k)) exactIdx.set(k, []);
+      exactIdx.get(k).push({ n, loc, lid });
+      if (!hanIdx.has(h)) hanIdx.set(h, []);
+      hanIdx.get(h).push({ p, loc });
+    };
+    for (let n = 1; n <= 6; n++) for (const w of bankEntriesForLevel(n)) noteHit(w.h, w.p, n, levelTitleForNum(n) + ' (kho chuẩn)', '');
+    for (const w of db.typeWords) {
+      const wl = db.levels.find(x => x.id === w.levelId);
+      noteHit(w.h, w.p, wl ? levelNumOf(wl) : 0, (wl ? wl.title : 'cấp khác') + ' (từ giáo viên thêm)', w.levelId);
+    }
+    const added = [], skipped = [], warned = [];
     for (const it of items) {
       const h = String((it && it.h) || '').trim().slice(0, 40);
       const py = String((it && it.p) || '').trim().slice(0, 120);
       const v = String((it && it.v) || '').trim().slice(0, 300);
       if (!h || !py) { skipped.push({ h, p: py, reason: 'Thiếu chữ Hán hoặc pinyin' }); continue; }
       const k = h + '|' + py;
-      if (bankKeys && bankKeys.has(k)) { skipped.push({ h, p: py, reason: 'Đã có trong ngân hàng từ chuẩn của cấp này' }); continue; }
-      if (twKeys.has(k)) { skipped.push({ h, p: py, reason: 'Đã có trong danh sách từ giáo viên thêm của cấp này' }); continue; }
-      twKeys.add(k);
+      const hits = exactIdx.get(k) || [];
+      const hitLow = hits.filter(x => (x.lid && x.lid === lv.id) || (x.n > 0 && K > 0 && x.n <= K));
+      if (hitLow.length) {
+        const locs = [...new Set(hitLow.map(x => x.loc))].join(', ');
+        skipped.push({ h, p: py, reason: 'Đã có ở ' + locs + ' — kho luyện lũy kế tới cấp này đã chứa từ này' });
+        continue;
+      }
+      const notes = [];
+      if (hits.length) {
+        const locs = [...new Set(hits.map(x => x.loc))].join(', ');
+        notes.push('Từ này đã có ở ' + locs + ' — khi lên cấp đó, kho luyện lũy kế sẽ có từ trùng');
+      }
+      const sameHan = (hanIdx.get(h) || []).filter(x => x.p !== py);
+      if (sameHan.length) {
+        const locs = [...new Set(sameHan.map(x => h + ' (' + x.p + ') ở ' + x.loc))].join(', ');
+        notes.push('Chữ Hán này đã có với cách đọc khác: ' + locs);
+      }
       const w = { id: uid(), levelId: lv.id, h, p: py, v, createdAt: now() };
       db.typeWords.push(w); added.push(w);
+      noteHit(h, py, K, lv.title + ' (từ giáo viên thêm)', lv.id);
+      if (notes.length) warned.push({ h, p: py, reason: notes.join('; ') });
     }
     if (added.length) saveDB();
-    return sendJSON(res, 200, { added, skipped, typeWords: db.typeWords });
+    return sendJSON(res, 200, { added, skipped, warned, typeWords: db.typeWords });
   }
   if (seg[1] === 'type-words' && seg[2] && method === 'DELETE') {
     if (!needTeacher(req, res)) return;
@@ -2162,10 +2275,13 @@ async function api(req, res, url) {
     // (cung che do that/xem thu) thi TIEP TUC bai do (resume, giu nguyen thu tu
     // da xao va dap an da luu) thay vi dung bai cu roi tao bai moi song song.
     // Bai chay o che do khac thi van bi dung nhu cu.
-    const running = db.attempts.filter(a => a.examId === exam.id && a.email === u.email && a.status === 'running');
+    let running = db.attempts.filter(a => a.examId === exam.id && a.email === u.email && a.status === 'running');
+    for (const at of running) staleViolation(at);
+    running = running.filter(a => a.status === 'running');
     const resume = running.find(a => !!a.preview === !!reqPreview);
     if (resume) {
       for (const at of running) if (at !== resume) finalize(at, 'stopped');
+      resume.lastSeenAt = now();
       if (!resume.pools) resume.pools = {};
       if (!Array.isArray(resume.violations)) resume.violations = [];
       return sendJSON(res, 200, { attempt: publicAttempt(resume), exam: stripAnswers(exam, resume.pools, resume), optmaps: resume.optmaps || {}, serverNow: now(), resumed: true });
@@ -2193,12 +2309,13 @@ async function api(req, res, url) {
         if (Object.keys(m).length) optmaps[q.id] = m;
       }
     }
-    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview };
+    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), lastSeenAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview };
     db.attempts.push(at); saveDB();
     return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam, pools, at), optmaps, serverNow: now() });
   }
   if (seg[1] === 'attempts' && seg[2] === 'mine' && method === 'GET') {
     sweepTimeouts();
+    for (const a of db.attempts) if (a.email === u.email) staleViolation(a);
     return sendJSON(res, 200, db.attempts.filter(a => a.email === u.email && (reqPreview || !a.preview)).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
   // Giao vien xoa han mot bai lam/ket qua (bien mat ca phia giao vien lan hoc vien).
@@ -2212,16 +2329,18 @@ async function api(req, res, url) {
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'answer' && method === 'POST') {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
-    if (at.status !== 'running') return sendJSON(res, 200, { status: at.status });
+    if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, rejected: true });
+    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, rejected: true });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout' }); }
     const b = await readJSON(req);
+    at.lastSeenAt = now();
     if (b.qid) {
       let val = b.value === undefined ? '' : String(b.value).slice(0, 8000);
       const exam = db.exams.find(e => e.id === at.examId);
       const q = exam && exam.questions.find(x => x.id === b.qid);
       if (q) val = unmapGivenAnswer(at, q, val);
       at.answers[b.qid] = val; saveDB();
-    }
+    } else { saveDB(); }
     return sendJSON(res, 200, { status: 'running', saved: true });
   }
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'finish' && method === 'POST') {
@@ -2243,14 +2362,39 @@ async function api(req, res, url) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     const b = await readJSON(req).catch(() => ({}));
-    const type = ['hidden', 'fs-exit', 'screenshot'].includes(b && b.type) ? b.type : 'hidden';
+    const type = ['hidden', 'fs-exit', 'screenshot', 'other-screen'].includes(b && b.type) ? b.type : 'hidden';
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
     if (!Array.isArray(at.violations)) at.violations = [];
+    if (b && b.multiScreen === true) at.multiScreen = true;
     at.violations.push({ type, at: now() });
     at.finishReason = type === 'screenshot' ? 'screenshot' : 'violations';
     finalize(at, 'submitted');
     return sendJSON(res, 200, { status: at.status, violations: at.violations.length, finished: true });
+  }
+  // Ghi co NHIEU MAN HINH cho attempt (phat hien bang window.screen.isExtended
+  // phia client — chi Chrome/Edge co). Co nay chi de giao vien thay, khong phai
+  // vi pham; chi khi hoc vien TUONG TAC sang man hinh khac (mat focus / chuot
+  // roi cua so) client moi bao vi pham loai 'other-screen' qua endpoint tren.
+  if (seg[1] === 'attempts' && seg[2] && seg[3] === 'screen-info' && method === 'POST') {
+    const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    const b = await readJSON(req).catch(() => ({}));
+    if (b && b.multiScreen === true && !at.multiScreen) { at.multiScreen = true; saveDB(); }
+    return sendJSON(res, 200, { ok: true, multiScreen: !!at.multiScreen });
+  }
+  // NHIP TIM cua bai dang lam: client goi ~5 giay/lan. Cap nhat lastSeenAt;
+  // neu khoang im lang truoc lan ping nay da > 30 giay thi chot VI PHAM
+  // (lop 3) thay vi tiep tuc dem nhu binh thuong.
+  if (seg[1] === 'attempts' && seg[2] && seg[3] === 'ping' && method === 'POST') {
+    const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
+    if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
+    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    at.lastSeenAt = now();
+    if (!at._lsDb || now() - at._lsDb >= 15000) { at._lsDb = now(); saveDB(); }
+    return sendJSON(res, 200, { status: 'running' });
   }
   if (p === '/api/results' && method === 'GET') {
     if (!needTeacher(req, res)) return;

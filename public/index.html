@@ -146,7 +146,7 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .lesson-body .card{padding:16px 15px}
 .lesson-body .nosc{-webkit-user-select:none;user-select:none}
 .wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
-.wm span{position:absolute;font-size:15px;color:rgba(158,43,37,.12);transform:rotate(-24deg);white-space:nowrap;font-weight:700}
+.wm span{position:absolute;font-size:13px;color:rgba(122,84,78,.07);transform:rotate(-24deg);white-space:nowrap;font-weight:600}
 .vocab{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px dashed var(--line)}
 .vocab .han{font-size:23px;font-weight:700;min-width:64px}
 .vocab .py{color:var(--teal);font-size:15.5px;font-weight:600}
@@ -330,6 +330,9 @@ a.file-row:active{transform:scale(.995)}
 @keyframes tyShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
 .ty-cardtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ty-idxpill{background:rgba(158,43,37,.09);color:var(--red-d);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:800}
+.ty-cardtop-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;text-align:left}
+.ty-twpill{background:var(--gold-soft);border:1.5px solid var(--red);color:var(--red-d);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;line-height:1.3}
+.ty-twpill.sm{font-size:11.5px;padding:2px 9px}
 .ty-spk{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--red-d);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 3px 8px rgba(124,31,26,.12);transition:all .15s ease;padding:0}
 .ty-spk:hover{background:var(--gold);color:#fff}
 .ty-spk svg{width:23px;height:23px}
@@ -654,6 +657,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .lv-folder .lv-ic svg{width:26px;height:26px}
 .lv-folder .lv-name{font-size:18.5px;font-weight:800;line-height:1.3}
 .lv-folder .lv-meta{font-size:14px;color:var(--mut);font-weight:600}
+.lv-folder.lv-ty{flex-direction:row;align-items:center;gap:14px;margin-top:14px}
+.lv-ty-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
 #lv-modal{z-index:900}
 #ex-modal{z-index:900}
 .lv-card.ex-card{max-width:760px}
@@ -1459,7 +1464,7 @@ function renderApp() {
     : [['hoc', TAB_ICONS.book, 'Bài học'], ['luyen', TAB_ICONS.kbd, 'Luyện gõ'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
   $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1 class="brand-name">Hán Ngữ Jun Jun</h1>
-  <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
+  <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
     <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
   </header>
   <main id="view"></main>`;
@@ -1530,7 +1535,7 @@ function viewLessonDetail(v, l) {
   setBackFab('‹ Tất cả bài học', () => { S.openLesson = null; renderView(); });
   const wm = [];
   const label = esc(myLabel() + ' • ' + S.me.email);
-  for (let i = 0; i < 14; i++) wm.push(`<span style="left:${(i % 3) * 34}%;top:${Math.floor(i / 3) * 22 + 4}%">${label}</span>`);
+  for (let i = 0; i < 8; i++) wm.push(`<span style="left:${(i % 2) * 52}%;top:${Math.floor(i / 2) * 30 + 6}%">${label}</span>`);
   v.innerHTML = `
   <button class="btn small ghost" onclick="S.openLesson=null;renderView()">‹ Tất cả bài học</button>
   <div class="lesson-body" style="margin-top:12px">
@@ -1582,13 +1587,14 @@ function viewExams(v) {
 }
 async function startExam(examId) {
   const e = S.exams.find(x => x.id === examId);
-  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
+  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC, và KHÔNG được tính điểm (tổng điểm 0) dù đã trả lời đúng bao nhiêu câu.\n• Trên MÁY TÍNH dùng NHIỀU MÀN HÌNH: bấm/chuyển sang màn hình khác (cửa sổ làm bài mất tiêu điểm) hoặc đưa chuột ra khỏi cửa sổ làm bài quá ~1 giây sẽ bị tính vi phạm và dừng bài ngay như trên; nếu máy đang dùng nhiều màn hình, hệ thống sẽ ghi nhận thông tin này cho giáo viên.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Nếu mất kết nối / mất tín hiệu quá 30 giây rồi quay lại, bài cũng bị chốt là vi phạm (hệ thống không phân biệt được mất mạng với chuyển ứng dụng).\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
   try {
     const r = await apiJSON('/api/exams/' + examId + '/start', 'POST', {});
-    S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null };
+    S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null, pingInt: null };
     if (r.optmaps) toDisplayAnswers(S.examRun, r.optmaps);
     renderView();
     S.examRun.timerInt = setInterval(tickTimer, 250);
+    S.examRun.pingInt = setInterval(examPing, 5000); examPing();
     window.addEventListener('pagehide', examPageHide);
     document.addEventListener('visibilitychange', examVisCheck);
     if (!S.preview) {
@@ -1599,13 +1605,22 @@ async function startExam(examId) {
       document.addEventListener('cut', examZoneEvt, true);
       document.addEventListener('paste', examZoneEvt, true);
       document.addEventListener('keydown', examKeyGuard, true);
+      window.addEventListener('blur', examWinBlur);
+      document.addEventListener('mouseleave', examMouseLeave);
+      document.addEventListener('mouseenter', examMouseEnter);
+      document.addEventListener('click', examFileGuard, true);
       examHiddenAt = 0; examFsOn = !!document.fullscreenElement;
+      reportScreenInfo();
       tryExamFullscreen();
     }
   } catch (err) { uiAlert('Không bắt đầu được: ' + err.message); }
 }
 function examPageHide() {
   if (!S.examRun) return;
+  // Trang sap bi huy / vao bfcache: o che do lam bai that, day cung la mot
+  // lan roi khoi man hinh -> bao vi pham ngay bang beacon (lop 1). Nut
+  // "Thoat" trong trang van la duong thoat hop le duy nhat (finish thuong).
+  if (!S.preview) { beaconViolation('hidden'); return; }
   try {
     const blob = new Blob([JSON.stringify({ reason: 'exit' })], { type: 'application/json' });
     navigator.sendBeacon('/api/attempts/' + S.examRun.attempt.id + '/finish', blob);
@@ -1629,7 +1644,7 @@ function viewExamRun(v) {
   const { exam, attempt } = S.examRun;
   const wm = [];
   const wmLabel = esc(myLabel() + ' • ' + (S.me ? S.me.email : ''));
-  for (let i = 0; i < 14; i++) wm.push(`<span style="left:${(i % 3) * 34}%;top:${Math.floor(i / 3) * 22 + 4}%">${wmLabel}</span>`);
+  for (let i = 0; i < 8; i++) wm.push(`<span style="left:${(i % 2) * 52}%;top:${Math.floor(i / 2) * 30 + 6}%">${wmLabel}</span>`);
   v.innerHTML = `<div class="exam-zone"><div class="wm exam-wm">${wm.join('')}</div><h3 class="exam-run-title">${esc(exam.title)}</h3>
   ${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
   <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>
@@ -2137,23 +2152,103 @@ async function examVisCheck() {
   } catch (e) {}
 }
 /* ===== Chong gian lan khi lam bai (tat trong che do xem thu cua giao vien) =====
-   Chinh sach: MOI vi pham deu DUNG BAI NGAY o lan dau tien — roi/an man hinh
-   lien tuc >= ~1 giay (nguong thoi gian chi de tranh tinh oan do chop man
-   hinh), thoat toan man hinh, tinh hieu chup man hinh tren may tinh
-   (PrintScreen / Cmd+Shift+3/4/5). Tren dien thoai, web khong nhan duoc tin
-   hieu chup man hinh — lop bao ve la watermark ten + email phu man lam bai. */
+   Chinh sach: MOI vi pham deu DUNG BAI NGAY o lan dau tien — roi/an man
+   hinh, thoat toan man hinh, tinh hieu chup man hinh tren may tinh
+   (PrintScreen / Cmd+Shift+3/4/5). Roi/an man hinh duoc chan bang 3 lop:
+   (1) bao NGAY khi trang bi an bang sendBeacon (khong cho do thoi gian —
+   tren dien thoai trang bi dong bang gan nhu ngay khi chuyen app);
+   (2) quay lai ma JS con song thi bao bo sung (server chong trung);
+   (3) nhip tim 5 giay/lan — mat tin hieu > 30 giay, server tu chot vi pham
+   khi client quay lai (ke ca truong hop trang bi huy va tai lai, resume
+   cung bi chan). Tren dien thoai, web khong nhan duoc tin hieu chup man
+   hinh — lop bao ve la watermark ten + email phu man lam bai. */
 let examHiddenAt = 0, examFsOn = false, violLock = false;
+let examBlurGuardUntil = 0, examMouseOutAt = 0, examMouseTimer = null;
+function beaconViolation(type) {
+  // LOP 1: gui bao vi pham bang sendBeacon — kenh duoc trinh duyet dam bao
+  // van gui di ngay ca khi trang bi dua xuong nen / dong bang / sap bi huy
+  // (fetch thuong se bi huy cung trang). Du phong fetch keepalive khi
+  // sendBeacon khong co hoac tra ve false.
+  if (!S.examRun || S.preview) return;
+  try {
+    const url = '/api/attempts/' + S.examRun.attempt.id + '/violate';
+    const payload = JSON.stringify({ type, multiScreen: detectExtendedScreen() === true });
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }))) return;
+    fetch(url, { method: 'POST', body: payload, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
 function examVisTrack() {
   if (!S.examRun) return;
-  if (document.visibilityState === 'hidden') { examHiddenAt = Date.now(); return; }
-  if (examHiddenAt) { const d = Date.now() - examHiddenAt; examHiddenAt = 0; if (d >= 1000) reportViolation('hidden'); }
+  if (document.visibilityState === 'hidden') {
+    // LOP 1: bao NGAY khi trang vua bi an — KHONG cho do thoi gian an nua.
+    // Tren dien thoai, chuyen app la he dieu hanh dong bang trang gan nhu
+    // ngay lap tuc, cho ~1 giay nhu truoc la bao cao khong kip di.
+    examHiddenAt = Date.now();
+    beaconViolation('hidden');
+    return;
+  }
+  if (examHiddenAt) {
+    // LOP 2: quay lai ma JS con song (trang chi bi dong bang roi ra dong)
+    // -> bao bo sung ngay kem moc da an; server da xu ly bao lop 1 thi tu
+    // bo qua bao trung nay (bai chi bi dung dung mot lan).
+    examHiddenAt = 0;
+    reportViolation('hidden');
+  }
+}
+async function examPing() {
+  // LOP 3 (client): nhip tim 5 giay/lan de server biet bai van dang duoc
+  // lam that. Server tra trang thai khac 'running' (vd bi chot vi pham do
+  // mat tin hieu > 30 giay) thi chuyen ngay sang man xem lai ket qua.
+  if (!S.examRun) return;
+  try {
+    const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/ping', 'POST', {});
+    if (!S.examRun) return;
+    if (r.status && r.status !== 'running') endRunToReview();
+  } catch (e) {}
 }
 function examFsChange() {
+  examBlurGuardUntil = Date.now() + 800;
   const on = !!document.fullscreenElement;
   if (S.examRun && examFsOn && !on) reportViolation('fs-exit');
   examFsOn = on;
 }
+function detectExtendedScreen() {
+  try { return typeof window.screen.isExtended === 'boolean' ? window.screen.isExtended : null; } catch (e) { return null; }
+}
+async function reportScreenInfo() {
+  if (!S.examRun) return;
+  if (detectExtendedScreen() === true) {
+    try { await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/screen-info', 'POST', { multiScreen: true }); } catch (e) {}
+  }
+}
+function examFileGuard(e) {
+  const t = e.target;
+  if (t && t.tagName === 'INPUT' && t.type === 'file') examBlurGuardUntil = Date.now() + 3000;
+}
+function examWinBlur() {
+  if (!S.examRun) return;
+  if (document.visibilityState !== 'visible') return;
+  if (Date.now() < examBlurGuardUntil) return;
+  reportViolation('other-screen');
+}
+function examMouseLeave() {
+  if (!S.examRun) return;
+  if (document.visibilityState !== 'visible') return;
+  examMouseOutAt = Date.now();
+  if (examMouseTimer) clearTimeout(examMouseTimer);
+  examMouseTimer = setTimeout(() => {
+    examMouseTimer = null;
+    if (!S.examRun || !examMouseOutAt) return;
+    if (document.visibilityState !== 'visible') return;
+    reportViolation('other-screen');
+  }, 1000);
+}
+function examMouseEnter() {
+  examMouseOutAt = 0;
+  if (examMouseTimer) { clearTimeout(examMouseTimer); examMouseTimer = null; }
+}
 function tryExamFullscreen() {
+  examBlurGuardUntil = Date.now() + 1500;
   try {
     const el = document.documentElement;
     if (el && typeof el.requestFullscreen === 'function' && !document.fullscreenElement) {
@@ -2183,12 +2278,13 @@ async function reportViolation(type) {
   if (!S.examRun || violLock) return;
   violLock = true;
   try {
-    const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/violate', 'POST', { type });
-    if (!S.examRun) return;
+    const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/violate', 'POST', { type, multiScreen: detectExtendedScreen() === true });
+    if (!S.examRun) { violLock = false; return; }
     if (r.finished || (r.status && r.status !== 'running')) {
-      if (type === 'screenshot') await uiAlert('📸 Phát hiện chụp màn hình! Bài làm của bạn đã bị DỪNG và nộp ngay lập tức. Hệ thống đã ghi nhận vi phạm này cho giáo viên.');
-      else if (type === 'fs-exit') await uiAlert('⛔ Bạn đã thoát chế độ toàn màn hình khi đang làm bài. Theo quy định, bài làm đã bị DỪNG và tự nộp ngay, chấm theo những đáp án đã lưu.');
-      else await uiAlert('⛔ Bài làm của bạn đã bị DỪNG do vi phạm: rời khỏi màn hình làm bài. Bài đã được tự nộp và khóa ngay, chấm theo những đáp án đã lưu.');
+      if (type === 'screenshot') await uiAlert('📸 Phát hiện chụp màn hình! Bài làm của bạn đã bị DỪNG và nộp ngay lập tức. Hệ thống đã ghi nhận vi phạm này cho giáo viên. Bài vi phạm không được tính điểm (tổng điểm 0).');
+      else if (type === 'fs-exit') await uiAlert('⛔ Bạn đã thoát chế độ toàn màn hình khi đang làm bài. Theo quy định, bài làm đã bị DỪNG và tự nộp ngay. Bài vi phạm không được tính điểm (tổng điểm 0).');
+      else if (type === 'other-screen') await uiAlert('⛔ Phát hiện tương tác sang MÀN HÌNH KHÁC trong lúc làm bài (cửa sổ làm bài mất tiêu điểm hoặc chuột rời khỏi cửa sổ quá lâu). Theo quy định, bài làm đã bị DỪNG và tự nộp ngay. Bài vi phạm không được tính điểm (tổng điểm 0).');
+      else await uiAlert('⛔ Bài làm của bạn đã bị DỪNG do vi phạm: rời khỏi màn hình làm bài. Bài đã được tự nộp và khóa ngay. Bài vi phạm không được tính điểm (tổng điểm 0).');
       endRunToReview();
     }
   } catch (e) {}
@@ -2233,6 +2329,7 @@ function toDisplayAnswers(run, optmaps) {
 }
 function cleanupExamRun() {
   if (S.examRun && S.examRun.timerInt) clearInterval(S.examRun.timerInt);
+  if (S.examRun && S.examRun.pingInt) clearInterval(S.examRun.pingInt);
   window.removeEventListener('pagehide', examPageHide);
   document.removeEventListener('visibilitychange', examVisCheck);
   document.removeEventListener('visibilitychange', examVisTrack);
@@ -2242,7 +2339,14 @@ function cleanupExamRun() {
   document.removeEventListener('cut', examZoneEvt, true);
   document.removeEventListener('paste', examZoneEvt, true);
   document.removeEventListener('keydown', examKeyGuard, true);
+  window.removeEventListener('blur', examWinBlur);
+  document.removeEventListener('mouseleave', examMouseLeave);
+  document.removeEventListener('mouseenter', examMouseEnter);
+  document.removeEventListener('click', examFileGuard, true);
+  if (examMouseTimer) { clearTimeout(examMouseTimer); examMouseTimer = null; }
+  examMouseOutAt = 0;
   examHiddenAt = 0;
+  violLock = false;
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
   S.examRun = null;
 }
@@ -2340,8 +2444,14 @@ function rvReadingHTML(q, r, isListen) {
    cho giao vien cham, khong con dang lam, diem toi da > 0). fx = so dot mua
    giay mau (0 = khong an mung), per = so manh giay moi dot. Bai dang cho
    cham / dang lam / thieu du lieu -> null (khong binh luan, khong hieu ung). */
+/* Bai bi dung do VI PHAM: KHONG binh luan theo diem va KHONG an mung o bat
+   ky dau. scoreTierOf la diem nghen duy nhat (dai binh luan o man xem lai,
+   cau binh luan nho o the 'Ket qua cua toi', confetti) nen chi can tra null
+   tai day; hop thong bao vi pham rieng la thong diep trang thai duy nhat. */
+function isViolAttempt(at) { return !!at && (at.finishReason === 'violations' || at.finishReason === 'screenshot' || (Array.isArray(at.violations) && at.violations.length > 0)); }
 function scoreTierOf(at) {
   if (!at || at.pendingEssay || at.status === 'running') return null;
+  if (isViolAttempt(at)) return null;
   const max = Number(at.maxScore) || 0; if (!(max > 0)) return null;
   const r = (Number(at.score) || 0) / max;
   if (r >= 1) return { r, msg: 'Hoàn hảo! Bạn đạt điểm tuyệt đối!', fx: 3, per: 90, cls: 'sc-gold' };
@@ -2419,7 +2529,7 @@ function violStudentHTML(at) {
   if (at.finishReason !== 'screenshot' && at.finishReason !== 'violations' && !vs.length) return '';
   const last = vs[vs.length - 1];
   const typeTxt = at.finishReason === 'screenshot' ? 'Chụp màn hình' : (last ? (VIOL_LABEL[last.type] || last.type) : 'Vi phạm quy định làm bài');
-  return `<div class="viol-box" style="text-align:center"><b style="color:#b42318;font-size:16.5px">⚠ Bài làm đã bị DỪNG DO VI PHẠM</b><div style="margin-top:5px">Loại vi phạm: <b>${esc(typeTxt)}</b>${last ? ' • Thời điểm: ' + fmtDateTime(last.at) : ''}</div><div class="mut" style="margin-top:3px">Bài được tự nộp và chấm theo những đáp án đã lưu trước thời điểm vi phạm.</div></div>`;
+  return `<div class="viol-box" style="text-align:center"><b style="color:#b42318;font-size:16.5px">⚠ Bài làm đã bị DỪNG DO VI PHẠM</b><div style="margin-top:5px">Loại vi phạm: <b>${esc(typeTxt)}</b>${last ? ' • Thời điểm: ' + fmtDateTime(last.at) : ''}</div><div class="mut" style="margin-top:3px">Bài được tự nộp và khóa ngay. Theo quy định, bài vi phạm KHÔNG được tính điểm — tổng điểm 0, kể cả những câu đã trả lời đúng trước đó.</div></div>`;
 }
 function viewReview(v, at) {
   setBackFab('‹ Quay lại', () => { S.reviewAttempt = null; renderView(); });
@@ -2509,7 +2619,12 @@ function viewCurriculumAdmin(v) {
     <span class="lv-ic">${TAB_ICONS.book}</span>
     <span class="lv-name">${esc(lv.title)}</span>
     <span class="lv-meta">${nl} bài học${ne ? ` • ${ne} đề kiểm tra` : ''}</span>
-  </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>`;
+  </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>
+  <button type="button" class="lv-folder lv-ty" onclick="goTab('luyen')">
+    <span class="lv-ic">${TAB_ICONS.kbd}</span>
+    <span class="lv-ty-tx"><span class="lv-name">Luyện gõ pinyin — kho từ &amp; thêm từ</span>
+    <span class="lv-meta">Kho từ HSK 3.0 lũy kế theo cấp · giáo viên xem kho, luyện thử và thêm từ riêng cho từng cấp tại đây</span></span>
+  </button>`;
 }
 /* Popup bai hoc cua MOT cap do: sua/xoa/them bai ngay trong popup; vao trinh soan thi
    dong popup, luu xong quay lai luoi o (so dem da cap nhat). Xoa cap thi dong popup. */
@@ -2660,7 +2775,7 @@ async function tyLoadBank(levelId) {
         const r = await fetch('/bank/hsk' + k + '.json', { cache: 'no-store' });
         if (!r.ok) throw new Error('no bank');
         const j = await r.json();
-        tyBankCache[k] = (Array.isArray(j) ? j : []).filter(w => w && w.h && String(w.p || '').trim()).map(w => ({ h: String(w.h), p: String(w.p || ''), v: String(w.v || ''), bank: true }));
+        tyBankCache[k] = (Array.isArray(j) ? j : []).filter(w => w && w.h && String(w.p || '').trim()).map(w => ({ h: String(w.h), p: String(w.p || ''), v: String(w.v || ''), bank: true, src: 'bank' }));
       } catch (e) { tyBankCache[k] = []; }
     })());
   }
@@ -2695,7 +2810,7 @@ function tyPool(levelId) {
     const fk = w.h + '|' + w.p + '|' + (w.v || '');
     if (seenFull.has(fk)) continue;
     note({ h: w.h, p: w.p, v: w.v || '' });
-    pool.push({ h: w.h, p: w.p, v: w.v || '', bank: false, tw: true });
+    pool.push({ h: w.h, p: w.p, v: w.v || '', bank: false, tw: true, src: 'teacher' });
   }
   // Tu vung bai hoc cua cap dang chon: khoa phan biet la chu Han + pinyin. Trung
   // dung mot muc da co trong pool (cung Han + cung pinyin) thi khong cong trung;
@@ -2707,7 +2822,7 @@ function tyPool(levelId) {
       const k = w.han + '|' + String(w.pinyin || '');
       if (seenHP.has(k)) continue;
       seenHP.add(k); seenFull.add(k + '|' + (w.mean || ''));
-      pool.push({ h: w.han, p: w.pinyin || '', v: w.mean || '', bank: false });
+      pool.push({ h: w.han, p: w.pinyin || '', v: w.mean || '', bank: false, src: 'lesson' });
     }
   }
   return pool;
@@ -2720,6 +2835,11 @@ async function tyTwSubmit(levelId, items, malformed) {
   S.typeWords = r.typeWords || S.typeWords;
   const lv = (S.allLevels || []).find(l => l.id === levelId);
   const lines = [`Đã thêm ${r.added.length} từ vào ${lv ? lv.title : 'cấp đã chọn'}.`];
+  const wn = r.warned || [];
+  if (wn.length) {
+    lines.push(`Trong đó ${wn.length} từ có lưu ý:`);
+    for (const s of wn) lines.push(`• ${s.h} | ${s.p} — ${s.reason}`);
+  }
   const sk = [...(malformed || []), ...(r.skipped || [])];
   if (sk.length) {
     lines.push(`Bỏ qua ${sk.length} dòng:`);
@@ -2764,7 +2884,7 @@ function tyTwPanel(T, lvOpts) {
   const rows = list.length ? list.map(w => `<div class="ty-tw-row"><b>${esc(w.h)}</b><span>${esc(w.p)}</span><span class="mut">${esc(w.v || '')}</span><span class="grow"></span><button type="button" class="btn small danger" onclick="tyTwDel('${w.id}')">Xóa</button></div>`).join('') : '<p class="mut" style="margin:6px 0 0">Chưa có từ nào được giáo viên thêm cho cấp này.</p>';
   return `<div class="ty-panel">
     <h4 style="margin:0 0 4px;font-size:17px">Từ giáo viên thêm — Luyện gõ</h4>
-    <p class="mut" style="margin:0 0 6px">Từ thêm ở một cấp sẽ vào kho luyện của cấp đó và mọi cấp cao hơn. Từ trùng chữ Hán + pinyin với ngân hàng chuẩn hoặc với từ đã thêm của cùng cấp sẽ bị bỏ qua.</p>
+    <p class="mut" style="margin:0 0 6px">Từ thêm ở một cấp sẽ vào kho luyện của cấp đó và mọi cấp cao hơn. Trước khi lưu, hệ thống quét toàn bộ kho (cả 6 cấp chuẩn và từ giáo viên đã thêm ở mọi cấp): từ đã có ở cấp này hoặc cấp thấp hơn sẽ bị chặn và báo rõ vị trí; từ chỉ có ở cấp cao hơn, hoặc trùng chữ Hán nhưng khác cách đọc, vẫn được thêm kèm cảnh báo.</p>
     <label class="lb">Thêm vào cấp độ</label>
     <div class="ty-optrow">${lvOpts.map(l => `<button type="button" class="ty-chip ${l.id === twLevel ? 'on' : ''}" onclick="tyTwSetLevel('${l.id}')">${esc(l.title)}</button>`).join('')}</div>
     <div class="ty-tw-form">
@@ -2903,9 +3023,9 @@ function viewTyping(v) {
       </div>
       <div class="ty-card ${T.fb || ''}">
         ${T.fb === 'ok' ? `<span class="ty-gain">+${T.gain}</span>` : ''}
-        <div class="ty-cardtop"><span class="ty-idxpill">${T.total > 0 ? `Từ ${Math.min(T.idx + 1, T.total)}/${T.total}` : `Từ ${T.idx + 1}`}</span>${tySpeakBtn(w.h)}</div>
+        <div class="ty-cardtop"><span class="ty-cardtop-l"><span class="ty-idxpill">${T.total > 0 ? `Từ ${Math.min(T.idx + 1, T.total)}/${T.total}` : `Từ ${T.idx + 1}`}</span>${w.src === 'teacher' ? '<span class="ty-twpill">Giáo viên thêm</span>' : ''}</span>${tySpeakBtn(w.h)}</div>
         <div class="ty-han">${esc(w.h)}</div>
-        <div><span class="ty-mean">${esc(w.v || '')}</span></div>
+        ${w.v ? `<div><span class="ty-mean">${esc(w.v)}</span></div>` : ''}
       </div>
       <div class="ty-form">
         <input id="ty-in" class="ty-in" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Gõ pinyin…" value="${T.fb === 'bad' ? esc(T.given) : ''}" ${T.fb ? 'disabled' : ''} oninput="tyOnInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();tyCheck();}">
@@ -2929,7 +3049,7 @@ function viewTyping(v) {
       <div class="ty-block"><span class="ty-bl">Chính xác</span><b>${acc}%</b></div>
       <div class="ty-block"><span class="ty-bl">${TY_FLAME}Chuỗi dài nhất</span><b>${T.best}</b></div>
     </div>
-    ${T.wrong.length ? `<h2 class="sec" style="text-align:left">Từ đã sai (${T.wrong.length})</h2><div class="ty-wgrid">${T.wrong.map(x => `<div class="ty-wcard"><span class="h">${esc(x.word.h)}</span><span style="min-width:0"><span class="p">${esc(x.word.p)}</span><br><span class="mut">${esc(x.word.v || '')}</span><br><span class="ty-given">Bạn gõ: ${esc(x.given || '—')}</span></span><span class="grow"></span>${tySpeakBtn(x.word.h, 'small')}</div>`).join('')}</div>` : '<p class="ty-perfect">Hoàn hảo — không sai từ nào!</p>'}
+    ${T.wrong.length ? `<h2 class="sec" style="text-align:left">Từ đã sai (${T.wrong.length})</h2><div class="ty-wgrid">${T.wrong.map(x => `<div class="ty-wcard"><span class="h">${esc(x.word.h)}</span>${x.word.src === 'teacher' ? '<span class="ty-twpill sm">Giáo viên thêm</span>' : ''}<span style="min-width:0"><span class="p">${esc(x.word.p)}</span><br><span class="mut">${esc(x.word.v || '')}</span><br><span class="ty-given">Bạn gõ: ${esc(x.given || '—')}</span></span><span class="grow"></span>${tySpeakBtn(x.word.h, 'small')}</div>`).join('')}</div>` : '<p class="ty-perfect">Hoàn hảo — không sai từ nào!</p>'}
     <div class="row" style="justify-content:center;margin-top:18px">
       ${T.wrong.length ? `<button type="button" class="btn" onclick="tyStart(true)">Luyện lại các từ sai</button>` : ''}
       <button type="button" class="btn ${T.wrong.length ? 'ghost' : ''}" onclick="tyStart(false)">Lượt mới</button>
@@ -4063,12 +4183,13 @@ function ackAttemptNew(attemptId) {
   (S.resNotifs || []).forEach(n => { if (n.attemptId === attemptId && !n.ack) { n.ack = true; changed = true; } });
   if (changed) apiJSON('/api/notifications/ack', 'POST', { attemptId }).catch(() => {});
 }
-const VIOL_LABEL = { hidden: 'Rời khỏi màn hình làm bài', 'fs-exit': 'Thoát chế độ toàn màn hình', screenshot: 'Chụp màn hình' };
+const VIOL_LABEL = { hidden: 'Rời khỏi màn hình làm bài', 'fs-exit': 'Thoát chế độ toàn màn hình', screenshot: 'Chụp màn hình', 'other-screen': 'Chuyển sang màn hình khác' };
 function violHTML(at) {
   const vs = Array.isArray(at.violations) ? at.violations : [];
   const fr = at.finishReason === 'screenshot' ? '<p style="color:#b42318;margin:4px 0"><b>⛔ Bài bị dừng ngay do chụp màn hình.</b></p>' : (at.finishReason === 'violations' ? '<p style="color:#b42318;margin:4px 0"><b>⛔ Bài bị dừng và tự nộp ngay do vi phạm (lần đầu).</b></p>' : '');
-  if (!vs.length && !fr) return '';
-  return `<div class="viol-box">${fr}<p style="margin:4px 0"><b>⚠ Vi phạm khi làm bài: ${vs.length} lần</b></p>${vs.map((x, i) => `<div class="mut">${i + 1}. ${esc(VIOL_LABEL[x.type] || x.type)} — ${fmtDateTime(x.at)}</div>`).join('')}</div>`;
+  const ms = at.multiScreen ? '<p style="margin:4px 0">🖥 <b>Ghi nhận: thiết bị làm bài dùng NHIỀU MÀN HÌNH</b> (màn hình mở rộng, phát hiện qua trình duyệt).</p>' : '';
+  if (!vs.length && !fr && !ms) return '';
+  return `<div class="viol-box">${fr}${ms}${vs.length ? `<p style="margin:4px 0"><b>⚠ Vi phạm khi làm bài: ${vs.length} lần</b></p>${vs.map((x, i) => `<div class="mut">${i + 1}. ${esc(VIOL_LABEL[x.type] || x.type)} — ${fmtDateTime(x.at)}</div>`).join('')}` : ''}</div>`;
 }
 function violBadge(a) {
   const vs = Array.isArray(a.violations) ? a.violations : [];
