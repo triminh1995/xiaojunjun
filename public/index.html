@@ -149,6 +149,7 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .gate-err{margin-top:10px;color:var(--red-d);background:var(--red-soft);border:1px solid #f0c6c1;border-radius:10px;padding:9px 12px;font-size:14.5px;line-height:1.5;text-align:left;font-weight:600}
 .login-card .big{font-size:44px}
 .login-logo{width:84px;height:84px;margin:0 auto;border-radius:24px;background:linear-gradient(140deg,var(--red),var(--red-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;box-shadow:0 14px 30px rgba(158,43,37,.4);border:3px solid #f3d9a4;font-family:var(--cjk)}
+.gate-logo-img{display:block;width:84px;height:84px;margin:0 auto;border-radius:24px;object-fit:cover;box-shadow:0 14px 30px rgba(158,43,37,.4);border:3px solid #f3d9a4;background:#fff}
 .login-card h1{font-size:26px;margin:16px 0 4px;letter-spacing:.2px}
 .hanzi-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
 .hanzi-row span{background:#fdf3e3;color:var(--red-d);border:1px solid #f0dcbb;padding:5px 13px;border-radius:999px;font-weight:700;font-size:15px}
@@ -537,6 +538,7 @@ table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-
 .qdd-btn:hover{border-color:var(--gold)}
 .qdd-btn:focus-visible{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(158,43,37,.12)}
 .qdd-lab{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qdd-lab.ph{color:var(--mut)}
 .qdd-chev{flex:none;display:inline-flex;color:var(--red-d);transition:transform .18s ease}
 .qdd.open .qdd-chev{transform:rotate(180deg)}
 .qdd-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fffdf7;border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;max-height:320px;overflow-y:auto;display:none}
@@ -1251,12 +1253,10 @@ async function boot() {
   if (!S.me) return renderLogin();
   // Dang xem thu (giao vien): vao thang giao dien hoc vien, khong qua cac man hinh thiet lap.
   if (!S.preview) {
-    // Hoc vien chua co ten hien thi -> bat buoc nhap ten + TU CHON CAP truoc khi vao hoc.
+    // Hoc vien chua du ten hien thi + cap do -> MOT man cong duy nhat gom ca hai
+    // phan (ten dien san / cap chon san neu da co), luu mot lan roi vao thang lop.
     // Giao vien khong bi chan boi buoc nay.
-    if (S.me.role !== 'teacher' && !String(S.me.displayName || '').trim()) return renderNameGate();
-    // Hoc vien da co ten nhung CHUA co cap (tai khoan cu dang cho xep cap) -> tu chon
-    // cap luon o man hinh chon cap, khoi phai cho giao vien xep.
-    if (S.me.role !== 'teacher' && !S.me.levelId) return renderLevelGate();
+    if (S.me.role !== 'teacher' && (!String(S.me.displayName || '').trim() || !S.me.levelId)) return renderProfileGate();
   }
   S.tab = S.me.role === 'teacher' ? 'giaotrinh' : 'hoc';
   await loadData();
@@ -1266,25 +1266,47 @@ const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.na
 const myLevelTitle = () => { const lv = (S.levels || []).find(l => l.id === (S.me && S.me.levelId)); return lv ? lv.title : ''; };
 const gateLevelOptions = sel => (S.allLevels || []).map(lv => `<option value="${lv.id}" ${lv.id === sel ? 'selected' : ''}>${esc(lv.title)}</option>`).join('');
 function gateNameErr(msg) { const el = $('#gate-name-err'); if (!el) return; if (msg) { el.textContent = msg; el.hidden = false; } else { el.hidden = true; el.textContent = ''; } }
-function gateLevelErr(msg) { const el = $('#gate-level-err'); if (!el) return; if (msg) { el.textContent = msg; el.hidden = false; } else { el.hidden = true; el.textContent = ''; } }
-function renderNameGate() {
+/* Dropdown chon cap do o man cong: DUNG LAI mau dropdown tuy chinh .qdd cua web
+   (cung class .qdd/.qdd-btn/.qdd-panel/.qdd-opt + qddToggle/qddCloseAll dung chung
+   voi dropdown loai cau hoi trong trinh soan de) — thanh hien gia tri da chon +
+   mui ten, bam mo danh sach HSK 1-6 chon mot. Gia tri nam o data-value cua the
+   .qdd; mac dinh chua chon -> nhan goi y "Chon cap do" mau mo (.ph). */
+function gateLevelDD() {
+  const sel = (S.allLevels || []).find(lv => lv.id === S.me.levelId);
+  const opts = (S.allLevels || []).map((lv, i) => `<button type="button" class="qdd-opt ${sel && lv.id === sel.id ? 'sel' : ''}" role="option" aria-selected="${sel && lv.id === sel.id ? 'true' : 'false'}" onclick="gateLevelPick(this,${i})"><span class="qdd-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span>${esc(lv.title)}</span></button>`).join('');
+  return `<div class="qdd" id="gate-level-dd" data-value="${sel ? esc(sel.id) : ''}">
+    <button type="button" class="qdd-btn" onclick="qddToggle(this,event)" aria-haspopup="listbox" aria-expanded="false"><span class="qdd-lab${sel ? '' : ' ph'}">${sel ? esc(sel.title) : 'Chọn cấp độ'}</span><span class="qdd-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <div class="qdd-panel" role="listbox">${opts}</div>
+  </div>`;
+}
+function gateLevelPick(opt, i) {
+  const lv = (S.allLevels || [])[i]; if (!lv) return;
+  const dd = $('#gate-level-dd'); if (!dd) return;
+  dd.dataset.value = lv.id;
+  const lab = $('.qdd-lab', dd); if (lab) { lab.textContent = lv.title; lab.classList.remove('ph'); }
+  $$('.qdd-opt', dd).forEach(o => { const on = o === opt; o.classList.toggle('sel', on); o.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  qddCloseAll();
+  gateNameErr('');
+}
+function renderProfileGate() {
+  const hasName = !!String(S.me.displayName || '').trim();
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <div class="login-logo">漢</div>
-    <h1>Bạn tên là gì?</h1>
-    <input id="gate-name" type="text" maxlength="80" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveMyName()" oninput="gateNameErr('')">
+    <img class="gate-logo-img" src="/icons/icon-192.png" alt="Jun Jun">
+    <h1>${hasName ? 'Hoàn tất thông tin của bạn' : 'Bạn tên là gì?'}</h1>
+    <input id="gate-name" type="text" maxlength="80" value="${esc(S.me.displayName || '')}" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveProfileGate()" oninput="gateNameErr('')">
     <div id="gate-name-err" class="gate-err" hidden></div>
-    <div style="text-align:left"><label class="lb">Cấp độ</label><select id="gate-level"><option value="">— Chọn cấp độ —</option>${gateLevelOptions(S.me.levelId || '')}</select></div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="saveMyName()">Vào lớp học</button>
+    <div style="text-align:left"><label class="lb">Cấp độ</label>${gateLevelDD()}</div>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="saveProfileGate()">Vào lớp học</button>
     <p class="mut" style="margin-top:12px"><a href="/auth/logout" class="mut">Đăng xuất</a></p>
   </div></div>`;
   const inp = $('#gate-name'); if (inp) inp.focus();
 }
-async function saveMyName() {
+async function saveProfileGate() {
   gateNameErr('');
   const name = $('#gate-name').value.trim();
   if (!name) return gateNameErr('Bạn nhập tên trước đã nhé');
-  const levelId = ($('#gate-level') || {}).value || '';
+  const levelId = ($('#gate-level-dd') || { dataset: {} }).dataset.value || '';
   if (!levelId) return gateNameErr('Bạn chọn cấp độ nữa nhé');
   try {
     const u = await apiJSON('/api/me/name', 'POST', { name, levelId });
@@ -1296,33 +1318,6 @@ async function saveMyName() {
     // Khong hien toast chao nua: nhap ten xong vao thang lop hoc lang le.
   } catch (e) { gateNameErr(e.message); }
 }
-/* Hoc vien cu da co ten nhung chua co cap: chi chon cap, khong phai nhap lai ten. */
-function renderLevelGate() {
-  $('#root').innerHTML = `
-  <div class="login-wrap"><div class="login-card">
-    <div class="login-logo">漢</div>
-    <h1>Chọn cấp độ của bạn</h1>
-    <div style="text-align:left"><label class="lb">Cấp độ</label><select id="gate-level" onchange="gateLevelErr('')"><option value="">— Chọn cấp độ —</option>${gateLevelOptions('')}</select></div>
-    <div id="gate-level-err" class="gate-err" hidden></div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="saveMyLevel()">Vào lớp học</button>
-    <p class="mut" style="margin-top:12px"><a href="/auth/logout" class="mut">Đăng xuất</a></p>
-  </div></div>`;
-  const sel = $('#gate-level'); if (sel) sel.focus();
-}
-async function saveMyLevel() {
-  gateLevelErr('');
-  const levelId = ($('#gate-level') || {}).value || '';
-  if (!levelId) return gateLevelErr('Bạn chọn cấp độ trước đã nhé');
-  try {
-    const u = await apiJSON('/api/me/name', 'POST', { name: S.me.displayName, levelId });
-    S.me.levelId = u.levelId || '';
-    S.tab = 'hoc';
-    await loadData();
-    renderApp();
-    // Khong hien toast chao nua: chon cap xong vao thang lop hoc lang le.
-  } catch (e) { gateLevelErr('Chưa lưu được: ' + e.message); }
-}
-
 /* Hoc vien DOI TEN HIEN THI ngay tren header: an vao ten cua minh (chi hoc
    vien, giao vien giu nguyen) -> mo uiPrompt dien san ten hien tai. Luu qua
    POST /api/me/name KHONG gui levelId: tai khoan da thiet lap xong nen server
