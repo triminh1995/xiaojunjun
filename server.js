@@ -91,7 +91,7 @@ function seed() {
       { id: uid(), type: 'essay', text: 'Viết 2–3 câu tiếng Trung tự giới thiệu bản thân (tên, tuổi).', answer: '', points: 1 }
     ]
   };
-  return { users: {}, levels, lessons, exams: [exam], attempts: [], sessions: {}, typeWords: [], settings: { downloadsLocked: true } };
+  return { users: {}, levels, lessons, exams: [exam], attempts: [], sessions: {}, typeWords: [], listenItems: [], settings: { downloadsLocked: true } };
 }
 function cleanGrammar(g) {
   if (!Array.isArray(g)) return [];
@@ -125,6 +125,7 @@ function loadDB() {
   }
   if (!Array.isArray(db.materials)) db.materials = [];
   if (!Array.isArray(db.typeWords)) db.typeWords = [];
+  if (!Array.isArray(db.listenItems)) db.listenItems = [];
   if (!Array.isArray(db.notifications)) db.notifications = [];
   // Migration nhan "Bai nop moi": thong bao giao vien cu chua co co ack (giao vien
   // da bam Cham/Xem cua bai do) -> suy tu read hien tai de giu nguyen trang thai
@@ -1859,6 +1860,37 @@ function parseAnswerKey(rawText) {
   return { entries, unknown };
 }
 // ---------- API ----------
+// Lam sach + kiem tra mot muc LUYEN NGHE (Hoi thoai / Nghe theo nhac) tu body
+// giao vien gui. existing: ban ghi dang sua (PUT) de giu file am thanh cu khi
+// khong tai file moi. Tra { error } hoac { value } dung de luu vao db.listenItems.
+function cleanListenItem(b, existing) {
+  b = b || {};
+  const kind = b.kind !== undefined ? String(b.kind) : (existing ? existing.kind : 'dialogue');
+  if (!['dialogue', 'song'].includes(kind)) return { error: 'Loại nội dung nghe không hợp lệ.' };
+  const title = String(b.title !== undefined ? b.title : (existing ? existing.title : '') || '').trim().slice(0, 160);
+  if (!title) return { error: 'Nhập tiêu đề trước đã.' };
+  const levelId = String(b.levelId !== undefined ? b.levelId : (existing ? existing.levelId : '') || '');
+  if (!db.levels.some(l => l.id === levelId)) return { error: 'Cấp độ không tồn tại.' };
+  const transcript = String(b.transcript !== undefined ? b.transcript : (existing ? existing.transcript : '') || '').slice(0, 20000);
+  const audioExtOk = s => ['mp3', 'm4a', 'wav', 'ogg'].includes((String(s || '').split('.').pop() || '').toLowerCase());
+  if (kind === 'dialogue') {
+    const audio = String(b.audio !== undefined ? b.audio : (existing ? existing.audio : '') || '');
+    if (!audio) return { error: 'Chọn file âm thanh cho hội thoại trước đã.' };
+    if (!audioExtOk(audio)) return { error: 'File âm thanh phải là mp3, m4a, wav hoặc ogg.' };
+    return { value: { kind, title, levelId, source: 'file', audio, url: '', transcript } };
+  }
+  const source = b.source !== undefined ? String(b.source) : (existing ? existing.source : 'file');
+  if (!['file', 'link'].includes(source)) return { error: 'Nguồn phát không hợp lệ.' };
+  if (source === 'file') {
+    const audio = String(b.audio !== undefined ? b.audio : (existing ? existing.audio : '') || '');
+    if (!audio) return { error: 'Chọn file âm thanh cho bài hát trước đã.' };
+    if (!audioExtOk(audio)) return { error: 'File âm thanh phải là mp3, m4a, wav hoặc ogg.' };
+    return { value: { kind, title, levelId, source, audio, url: '', transcript } };
+  }
+  const url = String(b.url !== undefined ? b.url : (existing ? existing.url : '') || '').trim().slice(0, 1000);
+  if (!/^https?:\/\//i.test(url)) return { error: 'Dán link bắt đầu bằng http:// hoặc https:// nhé.' };
+  return { value: { kind, title, levelId, source, audio: '', url, transcript } };
+}
 async function api(req, res, url) {
   const p = url.pathname;
   const seg = p.split('/').filter(Boolean); // ['api', ...]
@@ -2075,7 +2107,7 @@ async function api(req, res, url) {
   // ----- curriculum -----
   if (p === '/api/curriculum' && method === 'GET') {
     const levels = [...db.levels].sort((a, b) => a.order - b.order);
-    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order), typeWords: db.typeWords });
+    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order), typeWords: db.typeWords, listenItems: db.listenItems });
     // Hoc vien: chi thay bai hoc da xuat ban thuoc DUNG cap do cua minh (chi tiet bai hoc
     // cung lay tu danh sach nay nen cap khac khong lo du lieu); chua xep cap -> rong het.
     // Dang xem thu: loc theo cap xem thu nhu hoc vien that cua cap do.
@@ -2083,7 +2115,8 @@ async function api(req, res, url) {
     return sendJSON(res, 200, {
       levels: lid ? levels.filter(l => l.id === lid) : [],
       lessons: lid ? db.lessons.filter(l => l.published && l.levelId === lid).sort((a, b) => a.order - b.order) : [],
-      typeWords: db.typeWords
+      typeWords: db.typeWords,
+      listenItems: lid ? db.listenItems.filter(it => it.levelId === lid) : []
     });
   }
   // ----- tu giao vien them cho Luyen go (luu trong db, khong ghi file bank tinh) -----
@@ -2152,6 +2185,38 @@ async function api(req, res, url) {
     db.typeWords = db.typeWords.filter(w => w.id !== seg[2]);
     if (db.typeWords.length !== before) saveDB();
     return sendJSON(res, 200, { ok: true, typeWords: db.typeWords });
+  }
+  // ----- Luyen nghe: Hoi thoai + Nghe theo nhac (giao vien quan ly; hoc vien
+  // chi doc qua /api/curriculum da loc theo cap). File am thanh tai qua
+  // /api/uploads (pipeline san co, phat qua /uploads/ co Range de tua muot).
+  if (p === '/api/listen-items' && method === 'POST') {
+    if (!needTeacher(req, res)) return;
+    const b = await readJSON(req);
+    const r = cleanListenItem(b, null);
+    if (r.error) return sendJSON(res, 400, { error: r.error });
+    const it = { id: uid(), createdAt: now(), ...r.value };
+    db.listenItems.push(it); saveDB();
+    return sendJSON(res, 200, { item: it, listenItems: db.listenItems });
+  }
+  if (seg[1] === 'listen-items' && seg[2] && method === 'PUT') {
+    if (!needTeacher(req, res)) return;
+    const it = db.listenItems.find(x => x.id === seg[2]); if (!it) return sendJSON(res, 404, { error: 'not found' });
+    const b = await readJSON(req);
+    const r = cleanListenItem(b, it);
+    if (r.error) return sendJSON(res, 400, { error: r.error });
+    const oldAudio = it.audio;
+    Object.assign(it, r.value); saveDB();
+    // Doi file: xoa file am thanh cu khoi dia (neu khong con muc nao dung chung).
+    if (oldAudio && oldAudio !== it.audio && !db.listenItems.some(x => x.audio === oldAudio)) { try { fs.unlinkSync(path.join(UPL, path.basename(oldAudio))); } catch (e) {} }
+    return sendJSON(res, 200, { item: it, listenItems: db.listenItems });
+  }
+  if (seg[1] === 'listen-items' && seg[2] && method === 'DELETE') {
+    if (!needTeacher(req, res)) return;
+    const it = db.listenItems.find(x => x.id === seg[2]);
+    db.listenItems = db.listenItems.filter(x => x.id !== seg[2]);
+    if (it && it.source === 'file' && it.audio && !db.listenItems.some(x => x.audio === it.audio)) { try { fs.unlinkSync(path.join(UPL, path.basename(it.audio))); } catch (e) {} }
+    saveDB();
+    return sendJSON(res, 200, { ok: true, listenItems: db.listenItems });
   }
   if (p === '/api/levels' && method === 'POST') {
     if (!needTeacher(req, res)) return;

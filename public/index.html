@@ -618,16 +618,58 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 /* Luoi bai hoc: 3 cot khi du rong */
 @media(min-width:1100px){.lesson-grid{grid-template-columns:repeat(3,1fr)}}
 /* Popup dung chung trong trang (thay prompt/confirm cua trinh duyet) */
-.ui-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(43,20,12,.55);padding:18px}
+.ui-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(43,20,12,.55);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .ui-modal.open{display:flex}
-.ui-card{background:#fffdf7;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:22px;animation:uiPop .16s ease-out}
+.ui-card{background:#fffdf7;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:22px;display:flex;flex-direction:column;max-height:calc(100dvh - 40px - env(safe-area-inset-bottom,0px));animation:uiPop .16s ease-out}
+.ui-card.exam-start{max-height:min(76dvh,calc(100dvh - 40px - env(safe-area-inset-bottom,0px)))}
 @keyframes uiPop{from{transform:scale(.96) translateY(6px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
-.ui-card h3{font-size:20px;color:var(--red-d);font-weight:800;margin-bottom:10px}
-.ui-msg{white-space:pre-line;font-size:16.5px;line-height:1.55}
+.ui-card h3{font-size:20px;color:var(--red-d);font-weight:800;margin-bottom:10px;flex:none}
+.ui-msg{white-space:pre-line;font-size:16.5px;line-height:1.55;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.ui-hint{flex:none;font-size:13px;font-weight:600;color:var(--mut);text-align:center;margin-top:12px}
+.btn:disabled{cursor:not-allowed}
+@media(max-width:640px){.ui-msg{font-size:14.5px;line-height:1.52}.ui-card{padding:20px 18px}}
 .ui-msg.err{color:var(--red-d);background:var(--red-soft);border:1px solid #f0c6c1;border-radius:10px;padding:9px 12px;font-weight:600;font-size:15px;line-height:1.5;margin-bottom:10px}
-.ui-card input{margin-top:10px}
-.ui-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.ui-card input{margin-top:10px;flex:none}
+.ui-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;flex:none}
 .ui-actions .btn{min-width:100px}
+/* Man TAP LUYEN (hoc vien): hai the loi vao Luyen go / Luyen nghe */
+.pr-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.pr-grid{grid-template-columns:1fr 1fr}}
+.pr-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;color:var(--ink);font:inherit;transition:transform .12s,box-shadow .12s}
+.pr-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.pr-ic{width:48px;height:48px;border-radius:13px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--red-d);font-size:24px;line-height:1}
+.pr-ic svg{width:26px;height:26px}
+.pr-name{font-size:19px;font-weight:800}
+.pr-desc{font-size:14.5px;color:var(--mut);line-height:1.45}
+/* Trinh phat am thanh trong trang (dung chung Hoi thoai + Nghe theo nhac, ca
+   hoc vien lan giao vien): thanh pill manh MOT hang, tong do tram/kem/vang. */
+.ap{display:flex;align-items:center;gap:7px;background:var(--gold-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;max-width:540px}
+.ap audio{display:none}
+.ap-play{flex:none;width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 8px rgba(158,43,37,.3);padding:0}
+.ap-re,.ap-rate{flex:none;border:none;background:none;color:var(--red-d);font-weight:800;cursor:pointer;padding:4px 2px;line-height:1}
+.ap-re{font-size:16px}
+.ap-rate{font-size:12.5px;min-width:30px}
+.ap-seek{flex:1;min-width:50px;width:auto;accent-color:var(--red);height:20px;cursor:pointer;padding:0;border:none;background:none}
+.ap-time{flex:none;font-size:11.5px;font-weight:700;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Danh sach nghe phia hoc vien: an vao muc la mo trinh phat ngay tai muc do */
+.li-item{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.li-head{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;padding:14px 15px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.li-head .li-tt{flex:1;font-size:16.5px;font-weight:800;min-width:0}
+.li-head .li-caret{flex:none;color:var(--mut);font-size:13px}
+.li-body{padding:2px 15px 15px}
+.li-tx{white-space:pre-line;background:#fffdf7;border:1px dashed var(--line);border-radius:12px;padding:11px 13px;font-size:15px;line-height:1.6;margin-top:10px;-webkit-user-select:none;user-select:none}
+.li-txbtn{margin-top:10px}
+.yt-wrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
+.yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Giao trinh giao vien: hai muc Luyen go / Luyen nghe canh nhau duoi luoi cap */
+.lv-practice{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.lv-practice{grid-template-columns:1fr 1fr}}
+.lv-practice .lv-ty{margin-top:0}
+.li-arow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:9px;flex-wrap:wrap}
+.li-arow-main{flex:1 1 260px;min-width:0}
+.li-arow-main .ap{margin-top:8px}
+.li-arow-btns{flex:none;display:flex;gap:7px}
+.li-sec-h{font-size:17px;font-weight:800;color:var(--red-d);margin:0 0 6px}
 /* Popup ket qua nhap de tu file: chip tom tat + gop nhom, chi tiet thu gon */
 .imp-card{display:flex;flex-direction:column;max-height:82dvh;padding:20px 20px 16px}
 .imp-intro{font-size:15.5px;line-height:1.5;color:var(--ink)}
@@ -765,6 +807,7 @@ body{overflow-wrap:break-word}
     <h3 id="ui-modal-title"></h3>
     <p class="ui-msg" id="ui-modal-msg"></p>
     <input type="text" id="ui-modal-input" style="display:none" autocomplete="off">
+    <p class="ui-hint" id="ui-modal-hint" style="display:none"></p>
     <div class="ui-actions">
       <button class="btn ghost" id="ui-modal-cancel" type="button">Huỷ</button>
       <button class="btn" id="ui-modal-ok" type="button">Lưu</button>
@@ -829,7 +872,14 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 /* Popup dung chung trong trang: thay hop thoai mac dinh cua trinh duyet */
 let uiModalResolve = null;
 function uiIsPrompt() { return $('#ui-modal-input').style.display !== 'none'; }
-function uiModalDone(val) { $('#ui-modal').classList.remove('open'); document.removeEventListener('keydown', uiModalKey, true); if (uiModalResolve) { const r = uiModalResolve; uiModalResolve = null; r(val); } }
+let uiModalCleanup = null;
+function uiModalReset() {
+  if (uiModalCleanup) { const c = uiModalCleanup; uiModalCleanup = null; try { c(); } catch (e) {} }
+  const card = $('#ui-modal .ui-card'); if (card) card.classList.remove('exam-start');
+  const ok = $('#ui-modal-ok'); if (ok) ok.disabled = false;
+  const hint = $('#ui-modal-hint'); if (hint) { hint.style.display = 'none'; hint.textContent = ''; }
+}
+function uiModalDone(val) { uiModalReset(); $('#ui-modal').classList.remove('open'); document.removeEventListener('keydown', uiModalKey, true); if (uiModalResolve) { const r = uiModalResolve; uiModalResolve = null; r(val); } }
 function uiModalCancel() { uiModalDone(uiIsPrompt() ? null : false); }
 function uiModalOk() { uiModalDone(uiIsPrompt() ? $('#ui-modal-input').value : true); }
 function uiModalKey(e) {
@@ -840,6 +890,7 @@ function uiModalKey(e) {
 function uiPrompt(title, value) {
   return new Promise(res => {
     uiModalResolve = res;
+    uiModalReset();
     $('#ui-modal-title').textContent = title;
     const msg = $('#ui-modal-msg'); msg.textContent = ''; msg.style.display = 'none';
     const inp = $('#ui-modal-input'); inp.style.display = ''; inp.value = value || '';
@@ -851,9 +902,10 @@ function uiPrompt(title, value) {
     setTimeout(() => { inp.focus(); inp.select(); }, 40);
   });
 }
-function uiConfirm(title, message, okLabel, danger) {
+function uiConfirm(title, message, okLabel, danger, opts) {
   return new Promise(res => {
     uiModalResolve = res;
+    uiModalReset();
     $('#ui-modal-title').textContent = title;
     const msg = $('#ui-modal-msg'); msg.style.display = ''; msg.textContent = message || '';
     $('#ui-modal-input').style.display = 'none';
@@ -862,7 +914,40 @@ function uiConfirm(title, message, okLabel, danger) {
     $('#ui-modal-cancel').style.display = '';
     $('#ui-modal').classList.add('open');
     document.addEventListener('keydown', uiModalKey, true);
+    if (opts && opts.scrollUnlock) setupScrollUnlock();
     setTimeout(() => { ok.focus(); }, 40);
+  });
+}
+/* Popup BAT DAU LAM BAI: the gon (class exam-start, toi da ~76dvh, can giua) +
+   nut xac nhan chi MO sau khi hoc vien cuon doc HET phan noi dung (dung sai 6px
+   o day). Noi dung vua khung, khong can cuon thi nut mo san ngay. Dong popup
+   thi uiModalReset go sach listener/trang thai qua uiModalCleanup. */
+function setupScrollUnlock() {
+  const msg = $('#ui-modal-msg'), ok = $('#ui-modal-ok'), hint = $('#ui-modal-hint');
+  const card = $('#ui-modal .ui-card'); if (card) card.classList.add('exam-start');
+  let unlocked = false;
+  const finish = () => {
+    if (unlocked) return; unlocked = true;
+    ok.disabled = false;
+    if (hint) hint.style.display = 'none';
+    msg.removeEventListener('scroll', check);
+    window.removeEventListener('resize', check);
+  };
+  const check = () => { if (msg.scrollHeight - msg.scrollTop - msg.clientHeight <= 6) finish(); };
+  uiModalCleanup = () => {
+    msg.removeEventListener('scroll', check);
+    window.removeEventListener('resize', check);
+    ok.disabled = false;
+    if (hint) { hint.style.display = 'none'; hint.textContent = ''; }
+    if (card) card.classList.remove('exam-start');
+  };
+  requestAnimationFrame(() => {
+    if (!$('#ui-modal').classList.contains('open')) return;
+    if (msg.scrollHeight - msg.clientHeight <= 6) { finish(); return; }
+    ok.disabled = true;
+    if (hint) { hint.textContent = 'Cuộn xuống đọc hết quy định để bắt đầu'; hint.style.display = ''; }
+    msg.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
   });
 }
 /* Popup thong bao MOT nut (thay vai tro bao loi cua toast truoc day): dung cho
@@ -870,6 +955,7 @@ function uiConfirm(title, message, okLabel, danger) {
 function uiAlert(message) {
   return new Promise(res => {
     uiModalResolve = res;
+    uiModalReset();
     $('#ui-modal-title').textContent = 'Thông báo';
     const msg = $('#ui-modal-msg'); msg.style.display = ''; msg.textContent = message || '';
     $('#ui-modal-input').style.display = 'none';
@@ -996,7 +1082,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -1147,7 +1233,7 @@ async function changeMyLevel(levelId) {
 }
 async function loadData() {
   const c = await api('/api/curriculum');
-  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || [];
+  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || [];
   S.exams = await api('/api/exams');
   const mt = await api('/api/materials');
   S.matcats = mt.categories; S.materials = mt.materials; S.matLevels = mt.levels || [];
@@ -1174,7 +1260,7 @@ async function syncFetchJSON(path) {
 // Ban sao cua loadData nhung dung fetch rieng (khong reload khi 401) cho luong tu cap nhat.
 async function syncLoadData() {
   const c = await syncFetchJSON('/api/curriculum'); if (!c) return false;
-  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || [];
+  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || [];
   const ex = await syncFetchJSON('/api/exams'); if (!ex) return false;
   S.exams = ex;
   const mt = await syncFetchJSON('/api/materials'); if (!mt) return false;
@@ -1186,7 +1272,7 @@ async function syncLoadData() {
 // dang soan / mat o nhap diem). Rieng trang doc CHI TIET bai hoc/tai lieu thi khong chan:
 // syncApply cap nhat ngay tai cho trong trang chi tiet do.
 function syncHardBlocked() {
-  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail || (S.typing && S.typing.phase === 'run'));
+  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail || (S.typing && S.typing.phase === 'run') || S.liAdmin || S.liOpen != null);
 }
 function syncBlocked() { return syncHardBlocked() || !!(S.openLesson || S.openMaterial); }
 function mineAttSig(a) { return a ? [a.status, a.score, a.maxScore, a.pendingEssay ? 1 : 0, JSON.stringify(a.essayScores || {})].join(':') : ''; }
@@ -1461,7 +1547,7 @@ function renderApp() {
   const pvBar = S.preview ? `<div class="preview-bar"><span>👀 Đang xem như học viên${pvLv ? ' — ' + esc(pvLv.title) : ''} · thao tác như học viên thật</span><button type="button" onclick="exitPreview()">Thoát xem thử</button></div>` : '';
   const tabs = t
     ? [['giaotrinh', TAB_ICONS.book, 'Giáo trình'], ['de', TAB_ICONS.exam, 'Đề kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['ketqua', TAB_ICONS.chart, 'Kết quả'], ['taikhoan', TAB_ICONS.user, 'Tài khoản']]
-    : [['hoc', TAB_ICONS.book, 'Bài học'], ['luyen', TAB_ICONS.kbd, 'Luyện gõ'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
+    : [['hoc', TAB_ICONS.book, 'Bài học'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['luyen', TAB_ICONS.kbd, 'Tập luyện'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
   $('#root').innerHTML = pvBar + `
   <header class="app"><span class="logo">漢</span><h1 class="brand-name">Hán Ngữ Jun Jun</h1>
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
@@ -1476,7 +1562,7 @@ function renderApp() {
 }
 function goTab(k) {
   if (S.examRun) return exitExamConfirm(() => { S.tab = k; renderApp(); });
-  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null;
+  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null;
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   ensureActiveTabVisible();
   renderView();
@@ -1491,7 +1577,14 @@ async function renderView() {
   if (S.tab === 'hoc') return viewLessons(v);
   if (S.tab === 'thi') return viewExams(v);
   if (S.tab === 'kq') return viewMyResults(v);
-  if (S.tab === 'luyen') return viewTyping(v);
+  if (S.tab === 'luyen') {
+    // Giao vien (khong o che do xem thu): vao thang man Luyen go nhu cu.
+    // Hoc vien: tab TAP LUYEN la man chon muc (Luyen go / Luyen nghe) truoc.
+    if (S.me && S.me.role === 'teacher' && !S.preview) return viewTyping(v);
+    if (S.practice === 'typing') { setBackFab('‹ Tập luyện', () => { S.practice = null; renderView(); }); return viewTyping(v); }
+    if (S.practice === 'listening') return viewListening(v);
+    return viewPracticeHub(v);
+  }
   if (S.tab === 'tailieu') return viewMaterials(v);
   if (S.tab === 'giaotrinh') return viewCurriculumAdmin(v);
   if (S.tab === 'de') return viewExamAdmin(v);
@@ -1587,7 +1680,7 @@ function viewExams(v) {
 }
 async function startExam(examId) {
   const e = S.exams.find(x => x.id === examId);
-  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC, và KHÔNG được tính điểm (tổng điểm 0) dù đã trả lời đúng bao nhiêu câu.\n• Trên MÁY TÍNH dùng NHIỀU MÀN HÌNH: bấm/chuyển sang màn hình khác (cửa sổ làm bài mất tiêu điểm) hoặc đưa chuột ra khỏi cửa sổ làm bài quá ~1 giây sẽ bị tính vi phạm và dừng bài ngay như trên; nếu máy đang dùng nhiều màn hình, hệ thống sẽ ghi nhận thông tin này cho giáo viên.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Nếu mất kết nối / mất tín hiệu quá 30 giây rồi quay lại, bài cũng bị chốt là vi phạm (hệ thống không phân biệt được mất mạng với chuyển ứng dụng).\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu'))) return;
+  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC, và KHÔNG được tính điểm (tổng điểm 0) dù đã trả lời đúng bao nhiêu câu.\n• Trên MÁY TÍNH dùng NHIỀU MÀN HÌNH: bấm/chuyển sang màn hình khác (cửa sổ làm bài mất tiêu điểm) hoặc đưa chuột ra khỏi cửa sổ làm bài quá ~1 giây sẽ bị tính vi phạm và dừng bài ngay như trên; nếu máy đang dùng nhiều màn hình, hệ thống sẽ ghi nhận thông tin này cho giáo viên.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Nếu mất kết nối / mất tín hiệu quá 30 giây rồi quay lại, bài cũng bị chốt là vi phạm (hệ thống không phân biệt được mất mạng với chuyển ứng dụng).\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu', false, { scrollUnlock: true }))) return;
   try {
     const r = await apiJSON('/api/exams/' + examId + '/start', 'POST', {});
     S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null, pingInt: null };
@@ -2613,6 +2706,7 @@ function openReview(id) { S.reviewAttempt = S.mine.find(a => a.id === id); rende
 /* ---------- giao vien: giao trinh ---------- */
 function viewCurriculumAdmin(v) {
   if (S.editLesson !== undefined && S.editLesson !== null) return viewLessonEditor(v);
+  if (S.liAdmin) return viewListenAdmin(v);
   v.innerHTML = `
   <div class="row"><button class="btn" onclick="addLevel()">+ Thêm cấp độ</button></div>
   <div class="lv-grid">${S.levels.map(lv => { const nl = S.lessons.filter(l => l.levelId === lv.id).length; const ne = (S.exams || []).filter(e => e.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openLevelPopup('${lv.id}')">
@@ -2620,11 +2714,18 @@ function viewCurriculumAdmin(v) {
     <span class="lv-name">${esc(lv.title)}</span>
     <span class="lv-meta">${nl} bài học${ne ? ` • ${ne} đề kiểm tra` : ''}</span>
   </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>
+  <div class="lv-practice">
   <button type="button" class="lv-folder lv-ty" onclick="goTab('luyen')">
     <span class="lv-ic">${TAB_ICONS.kbd}</span>
-    <span class="lv-ty-tx"><span class="lv-name">Luyện gõ pinyin — kho từ &amp; thêm từ</span>
-    <span class="lv-meta">Kho từ HSK 3.0 lũy kế theo cấp · giáo viên xem kho, luyện thử và thêm từ riêng cho từng cấp tại đây</span></span>
-  </button>`;
+    <span class="lv-ty-tx"><span class="lv-name">Luyện gõ</span>
+    <span class="lv-meta">Kho từ HSK 3.0 lũy kế theo cấp · xem kho, luyện thử và thêm từ riêng cho từng cấp tại đây</span></span>
+  </button>
+  <button type="button" class="lv-folder lv-ty" onclick="openListenAdmin()">
+    <span class="lv-ic">🎧</span>
+    <span class="lv-ty-tx"><span class="lv-name">Luyện nghe</span>
+    <span class="lv-meta">Quản lý Hội thoại và Nghe theo nhạc: tải file âm thanh hoặc dán link, kèm lời thoại / lời bài hát theo từng cấp</span></span>
+  </button>
+  </div>`;
 }
 /* Popup bai hoc cua MOT cap do: sua/xoa/them bai ngay trong popup; vao trinh soan thi
    dong popup, luu xong quay lai luoi o (so dem da cap nhat). Xoa cap thi dong popup. */
@@ -2982,6 +3083,247 @@ const TY_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const TY_KB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>';
 const TY_TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8.5 20h7M12 17c-1.2 0-1.8 1.2-2 3h4c-.2-1.8-.8-3-2-3z"/></svg>';
 function tySpeakBtn(text, cls) { return `<button type="button" class="ty-spk ${cls || ''}" onclick="speak('${esc(text).replace(/'/g, "\\'")}')" aria-label="Nghe phát âm">${TY_SPK}</button>`; }
+/* ---------- hoc vien: man TAP LUYEN (chon Luyen go / Luyen nghe) ---------- */
+function openPractice(k) { S.practice = k; renderView(); window.scrollTo(0, 0); }
+function viewPracticeHub(v) {
+  v.innerHTML = `<div class="level-head"><span class="level-badge">💪</span><span><span class="level-title2">Tập luyện</span><br><span class="mut">Chọn một hình thức luyện tập để bắt đầu</span></span></div>
+  <div class="pr-grid">
+    <button type="button" class="pr-card" onclick="openPractice('typing')">
+      <span class="pr-ic">${TAB_ICONS.kbd}</span>
+      <span class="pr-name">Luyện gõ</span>
+      <span class="pr-desc">Nhìn chữ Hán và nghĩa tiếng Việt, gõ pinyin của từ — luyện nhớ mặt chữ và thanh điệu theo kho từ HSK lũy kế từng cấp.</span>
+    </button>
+    <button type="button" class="pr-card" onclick="openPractice('listening')">
+      <span class="pr-ic">🎧</span>
+      <span class="pr-name">Luyện nghe</span>
+      <span class="pr-desc">Gồm hai phần: <b>Hội thoại</b> và <b>Nghe theo nhạc</b> — ấn vào một mục là nghe ngay, lời thoại / lời bài hát ẩn hiện tùy ý.</span>
+    </button>
+  </div>`;
+}
+/* ---------- Luyen nghe: trinh phat dung chung + phia hoc vien ---------- */
+let liAutoplay = false;
+function fmtT(s) { s = Math.max(0, Math.floor(Number(s) || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function ytIdOf(url) { const m = /(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/.exec(String(url || '')); return m ? m[1] : ''; }
+function isAudioUrl(url) { return /\.(mp3|m4a|wav|ogg|aac)(\?|#|$)/i.test(String(url || '')); }
+function listenSrcOf(it) { return it.source === 'link' ? String(it.url || '') : ('/uploads/' + it.audio); }
+function playerHTML(src) {
+  return `<div class="ap" data-ap><audio preload="metadata" src="${esc(src)}"></audio><button type="button" class="ap-play" aria-label="Phát / tạm dừng">▶</button><button type="button" class="ap-re" aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">↺</button><input type="range" class="ap-seek" min="0" max="1000" value="0" aria-label="Thanh tua"><span class="ap-time">0:00 / 0:00</span><button type="button" class="ap-rate" aria-label="Đổi tốc độ phát" title="Tốc độ phát">1×</button></div>`;
+}
+function wirePlayers(root) {
+  $$('[data-ap]', root || document).forEach(box => {
+    if (box._wired) return; box._wired = true;
+    const au = $('audio', box), play = $('.ap-play', box), re = $('.ap-re', box), seek = $('.ap-seek', box), time = $('.ap-time', box), rate = $('.ap-rate', box);
+    if (!au) return;
+    let seeking = false;
+    const upd = () => { time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); if (!seeking && au.duration) seek.value = Math.round(au.currentTime / au.duration * 1000); play.textContent = au.paused ? '▶' : '❚❚'; };
+    play.addEventListener('click', () => { if (au.paused) { $$('audio').forEach(a => { if (a !== au) a.pause(); }); const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); } else au.pause(); });
+    re.addEventListener('click', () => { try { au.currentTime = 0; } catch (e) {} const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); });
+    rate.addEventListener('click', () => { const order = [1, 1.25, 0.75]; const nx = order[(order.indexOf(au.playbackRate) + 1) % order.length]; au.playbackRate = nx; rate.textContent = (nx === 1 ? '1' : String(nx).replace('0.', '.')) + '×'; upd(); });
+    seek.addEventListener('input', () => { seeking = true; if (au.duration) { au.currentTime = seek.value / 1000 * au.duration; time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); } });
+    seek.addEventListener('change', () => { seeking = false; });
+    ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, upd));
+    upd();
+  });
+}
+/* Than muc nghe khi mo: trinh phat (file / link am thanh truc tiep), khung
+   YouTube nhung, hoac nut mo link du phong cho link khong phat truc tiep duoc. */
+function listenBodyHTML(it) {
+  if (it.kind === 'song' && it.source === 'link') {
+    const yid = ytIdOf(it.url);
+    if (yid) return `<div class="yt-wrap"><iframe src="https://www.youtube.com/embed/${yid}?rel=0" title="${esc(it.title)}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+    if (!isAudioUrl(it.url)) return `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">🔗 Mở liên kết để nghe</a><p class="mut" style="margin-top:7px">Liên kết này không phát trực tiếp trong trang được — bấm nút để mở ở thẻ mới.</p>`;
+  }
+  return playerHTML(listenSrcOf(it));
+}
+function listenTxHTML(it) {
+  if (!it.transcript || !String(it.transcript).trim()) return '';
+  const label = it.kind === 'song' ? 'lời bài hát' : 'lời thoại';
+  return `<button type="button" class="btn small ghost li-txbtn" data-label="${label}" data-tx="${esc(it.transcript)}" onclick="liToggleTx(this)">Hiện ${label}</button>`;
+}
+/* An/hien loi ngay tai cho (khong ve lai trang) de khong lam mat cho dang nghe. */
+function liToggleTx(btn) {
+  const body = btn.closest('.li-body'); if (!body) return;
+  const label = btn.dataset.label || 'lời thoại';
+  const old = $('.li-tx', body);
+  if (old) { old.remove(); btn.textContent = 'Hiện ' + label; return; }
+  const tx = document.createElement('div');
+  tx.className = 'li-tx'; tx.textContent = btn.dataset.tx || '';
+  tx.addEventListener('contextmenu', e => e.preventDefault());
+  body.appendChild(tx);
+  btn.textContent = 'Ẩn ' + label;
+}
+function myListenLevel() { return S.preview ? S.preview.levelId : (S.me ? (S.me.levelId || '') : ''); }
+function viewListening(v) {
+  if (S.liSection === 'dialogue' || S.liSection === 'song') return viewListenList(v, S.liSection);
+  setBackFab('‹ Tập luyện', () => { S.practice = null; renderView(); });
+  const lid = myListenLevel();
+  const items = (S.listenItems || []).filter(it => it.levelId === lid);
+  const nd = items.filter(it => it.kind === 'dialogue').length, ns = items.filter(it => it.kind === 'song').length;
+  v.innerHTML = `<button class="btn small ghost" onclick="S.practice=null;renderView()">‹ Tập luyện</button>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Chọn một phần để vào danh sách</span></span></div>
+  <div class="pr-grid">
+    <button type="button" class="pr-card" onclick="openListenSection('dialogue')">
+      <span class="pr-ic">💬</span>
+      <span class="pr-name">Hội thoại</span>
+      <span class="pr-desc">Nghe các đoạn hội thoại giáo viên tải lên — ấn vào một đoạn là nghe ngay, hiện lời thoại khi cần. (${nd} mục)</span>
+    </button>
+    <button type="button" class="pr-card" onclick="openListenSection('song')">
+      <span class="pr-ic">🎵</span>
+      <span class="pr-name">Nghe theo nhạc</span>
+      <span class="pr-desc">Nghe bài hát giáo viên chọn — ấn vào một bài là nghe ngay, hiện lời bài hát khi cần. (${ns} mục)</span>
+    </button>
+  </div>`;
+}
+function openListenSection(k) { S.liSection = k; S.liOpen = null; renderView(); window.scrollTo(0, 0); }
+function viewListenList(v, kind) {
+  setBackFab('‹ Luyện nghe', () => { S.liSection = null; S.liOpen = null; renderView(); });
+  const lid = myListenLevel();
+  const items = (S.listenItems || []).filter(it => it.kind === kind && it.levelId === lid);
+  const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
+  const icon = kind === 'song' ? '🎵' : '💬';
+  v.innerHTML = `<button class="btn small ghost" onclick="S.liSection=null;S.liOpen=null;renderView()">‹ Luyện nghe</button>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
+  <div style="margin-top:12px">${items.map(it => {
+    const open = S.liOpen === it.id;
+    return `<div class="li-item"><button type="button" class="li-head" onclick="toggleListenItem('${it.id}')"><span class="li-tt">${esc(it.title)}</span><span class="li-caret">${open ? '▾' : '▸'}</span></button>${open ? `<div class="li-body">${listenBodyHTML(it)}${listenTxHTML(it)}</div>` : ''}</div>`;
+  }).join('') || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào cho cấp của bạn — giáo viên sẽ sớm thêm nhé!' : 'Chưa có hội thoại nào cho cấp của bạn — giáo viên sẽ sớm thêm nhé!'}</div>`}</div>`;
+  wirePlayers(v);
+  if (liAutoplay) {
+    liAutoplay = false;
+    const au = $('.li-item .ap audio', v);
+    if (au) { const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
+}
+function toggleListenItem(id) {
+  if (S.liOpen === id) { S.liOpen = null; liAutoplay = false; }
+  else { S.liOpen = id; liAutoplay = true; }
+  renderView();
+}
+/* ---------- giao vien: quan ly LUYEN NGHE (nam tron trong muc Luyen nghe) ---------- */
+function openListenAdmin() { S.liAdmin = true; S.liAdminSection = null; S.liEditId = null; renderView(); window.scrollTo(0, 0); }
+function openListenAdminSection(k) { S.liAdminSection = k; S.liEditId = null; renderView(); window.scrollTo(0, 0); }
+function lvTitleOf(id) { const lv = (S.levels || []).find(l => l.id === id) || (S.allLevels || []).find(l => l.id === id); return lv ? lv.title : '—'; }
+function viewListenAdmin(v) {
+  if (S.liAdminSection === 'dialogue' || S.liAdminSection === 'song') return viewListenAdminSection(v, S.liAdminSection);
+  setBackFab('‹ Giáo trình', () => { S.liAdmin = false; renderView(); });
+  const items = S.listenItems || [];
+  const nd = items.filter(it => it.kind === 'dialogue').length, ns = items.filter(it => it.kind === 'song').length;
+  v.innerHTML = `<button class="btn small ghost" onclick="S.liAdmin=false;renderView()">‹ Giáo trình</button>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Quản lý nội dung nghe — chọn một phần để thêm / sửa / xóa</span></span></div>
+  <div class="pr-grid">
+    <button type="button" class="pr-card" onclick="openListenAdminSection('dialogue')">
+      <span class="pr-ic">💬</span>
+      <span class="pr-name">Hội thoại</span>
+      <span class="pr-desc">Tải file âm thanh + dán lời thoại cho từng cấp. (${nd} mục)</span>
+    </button>
+    <button type="button" class="pr-card" onclick="openListenAdminSection('song')">
+      <span class="pr-ic">🎵</span>
+      <span class="pr-name">Nghe theo nhạc</span>
+      <span class="pr-desc">Tải file nhạc hoặc dán link (YouTube / file nhạc) + lời bài hát cho từng cấp. (${ns} mục)</span>
+    </button>
+  </div>`;
+}
+function listenAdminPreviewHTML(it) {
+  if (it.kind === 'song' && it.source === 'link') {
+    const yid = ytIdOf(it.url);
+    if (yid) return `<div style="margin-top:8px"><button type="button" class="btn small ghost" onclick="liAdminYt(this,'${yid}')">▶ Nghe thử (YouTube)</button><span class="li-yt-slot"></span></div>`;
+    if (!isAudioUrl(it.url)) return `<div style="margin-top:8px"><a class="btn small ghost" href="${esc(it.url)}" target="_blank" rel="noopener">🔗 Mở link</a></div>`;
+  }
+  return playerHTML(listenSrcOf(it));
+}
+function liAdminYt(btn, yid) {
+  const slot = btn.parentElement.querySelector('.li-yt-slot');
+  if (!slot) return;
+  if (slot.innerHTML) { slot.innerHTML = ''; btn.textContent = '▶ Nghe thử (YouTube)'; return; }
+  slot.innerHTML = `<div class="yt-wrap" style="margin-top:8px;max-width:430px"><iframe src="https://www.youtube.com/embed/${yid}?rel=0" title="YouTube" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  btn.textContent = 'Ẩn trình phát';
+}
+function viewListenAdminSection(v, kind) {
+  setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
+  const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId && it.kind === kind) : null;
+  const items = (S.listenItems || []).filter(it => it.kind === kind);
+  const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
+  const txLabel = kind === 'song' ? 'Lời bài hát' : 'Lời thoại';
+  const lvOpts = (S.levels || []).map(lv => `<option value="${lv.id}" ${edit && edit.levelId === lv.id ? 'selected' : ''}>${esc(lv.title)}</option>`).join('');
+  const srcFile = !edit || edit.source !== 'link';
+  v.innerHTML = `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>
+  <div class="card" style="margin-top:12px">
+    <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}</h3>
+    <label class="lb">Tiêu đề</label>
+    <input type="text" id="lf-title" value="${edit ? esc(edit.title) : ''}" placeholder="${kind === 'song' ? 'Tên bài hát' : 'Tên hội thoại'}">
+    <label class="lb">Cấp độ</label>
+    <select id="lf-level">${lvOpts}</select>
+    ${kind === 'song' ? `<label class="lb">Nguồn phát</label>
+    <div class="row" style="gap:18px;align-items:center">
+      <label style="font-weight:600;white-space:nowrap"><input type="radio" name="lf-source" value="file" style="width:auto" ${srcFile ? 'checked' : ''} onchange="liSourceUI()"> Tải file lên</label>
+      <label style="font-weight:600;white-space:nowrap"><input type="radio" name="lf-source" value="link" style="width:auto" ${srcFile ? '' : 'checked'} onchange="liSourceUI()"> Dán link</label>
+    </div>` : ''}
+    <div id="lf-filewrap" style="${kind === 'song' && !srcFile ? 'display:none' : ''}">
+      <label class="lb">File âm thanh (mp3, m4a, wav, ogg)${edit && edit.source === 'file' ? ' — chọn file mới nếu muốn thay' : ''}</label>
+      <input type="file" id="lf-file" accept=".mp3,.m4a,.wav,.ogg,audio/*">
+      ${edit && edit.source === 'file' && edit.audio ? `<p class="mut" style="margin-top:4px">File hiện tại: ${esc(edit.audio)}</p>` : ''}
+    </div>
+    ${kind === 'song' ? `<div id="lf-urlwrap" style="${srcFile ? 'display:none' : ''}"><label class="lb">Link (YouTube hoặc link file nhạc trực tiếp)</label><input type="text" id="lf-url" value="${edit && edit.source === 'link' ? esc(edit.url) : ''}" placeholder="https://www.youtube.com/watch?v=..."></div>` : ''}
+    <label class="lb">${txLabel}</label>
+    <textarea id="lf-tx" rows="6" placeholder="Dán ${txLabel.toLowerCase()} vào đây — giữ nguyên từng dòng như khi bạn dán">${edit ? esc(edit.transcript) : ''}</textarea>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn" onclick="saveListenItem('${kind}')">${edit ? 'Lưu thay đổi' : (kind === 'song' ? 'Thêm bài hát' : 'Thêm hội thoại')}</button>
+      ${edit ? '<button type="button" class="btn ghost" onclick="cancelListenEdit()">Hủy sửa</button>' : ''}
+    </div>
+  </div>
+  <div style="margin-top:14px">${items.map(it => `<div class="li-arow">
+      <div class="li-arow-main"><b>${esc(it.title)}</b> <span class="pill">${esc(lvTitleOf(it.levelId))}</span>${kind === 'song' ? ` <span class="pill">${it.source === 'link' ? 'Link' : 'File'}</span>` : ''}
+      ${listenAdminPreviewHTML(it)}</div>
+      <div class="li-arow-btns"><button type="button" class="btn small ghost" onclick="editListenItem('${it.id}')">Sửa</button><button type="button" class="btn small ghost" onclick="delListenItem('${it.id}')">Xóa</button></div>
+    </div>`).join('') || '<div class="notice">Chưa có mục nào — thêm mục đầu tiên bằng biểu mẫu ở trên nhé.</div>'}</div>`;
+  wirePlayers(v);
+}
+function liSourceUI() {
+  const sel = $('input[name="lf-source"]:checked');
+  const src = sel ? sel.value : 'file';
+  const fw = $('#lf-filewrap'), uw = $('#lf-urlwrap');
+  if (fw) fw.style.display = src === 'file' ? '' : 'none';
+  if (uw) uw.style.display = src === 'link' ? '' : 'none';
+}
+function cancelListenEdit() { S.liEditId = null; renderView(); }
+function editListenItem(id) { S.liEditId = id; renderView(); window.scrollTo(0, 0); }
+async function saveListenItem(kind) {
+  const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId) : null;
+  const title = (($('#lf-title') || {}).value || '').trim();
+  const levelId = ($('#lf-level') || {}).value || '';
+  const tx = ($('#lf-tx') || {}).value || '';
+  if (!title) return uiAlert('Nhập tiêu đề trước đã');
+  let source = 'file', url = '', audio = edit ? (edit.audio || '') : '';
+  if (kind === 'song') {
+    const sel = $('input[name="lf-source"]:checked');
+    source = sel ? sel.value : 'file';
+    if (source === 'link') { url = (($('#lf-url') || {}).value || '').trim(); if (!url) return uiAlert('Dán link bài hát trước đã'); audio = ''; }
+  }
+  const fileInp = $('#lf-file');
+  try {
+    if (source === 'file' && fileInp && fileInp.files && fileInp.files[0]) {
+      const up = await uploadExamMedia(fileInp.files[0]);
+      audio = up.stored;
+    }
+    if (source === 'file' && !audio) return uiAlert('Chọn file âm thanh trước đã');
+    const body = { kind, title, levelId, source, audio, url, transcript: tx };
+    const r = edit ? await apiJSON('/api/listen-items/' + edit.id, 'PUT', body) : await apiJSON('/api/listen-items', 'POST', body);
+    S.listenItems = r.listenItems || S.listenItems;
+    S.liEditId = null;
+    renderView();
+  } catch (e) { uiAlert('Chưa lưu được: ' + e.message); }
+}
+async function delListenItem(id) {
+  const it = (S.listenItems || []).find(x => x.id === id);
+  if (!it) return;
+  if (!(await uiConfirm('Xóa mục nghe', 'Xóa "' + it.title + '"? Học viên sẽ không còn thấy mục này.', 'Xóa', true))) return;
+  try {
+    const r = await apiJSON('/api/listen-items/' + id, 'DELETE');
+    S.listenItems = r.listenItems || [];
+    if (S.liEditId === id) S.liEditId = null;
+    renderView();
+  } catch (e) { uiAlert('Chưa xóa được: ' + e.message); }
+}
 function viewTyping(v) {
   const T = tyState();
   if (T._bankFor !== T.levelId) { const lid = T.levelId; T._bankFor = lid; tyLoadBank(lid).then(() => { if (S.tab === 'luyen' && tyState()._bankFor === lid) renderView(); }); }
