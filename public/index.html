@@ -739,7 +739,22 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .li-pl-row:hover{background:var(--gold-soft)}
 .li-pl-row.on{background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .li-pl-row .li-tt{flex:1;font-size:15px;font-weight:700;min-width:0}
-.li-on-tag{flex:none;font-size:11px;font-weight:800;color:var(--red-d);background:#fff;border:1px solid var(--gold);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.li-on-tag{flex:none;background:#fff;border:1px solid var(--gold);border-radius:999px;padding:4px 9px;white-space:nowrap;line-height:1}
+.li-on-tag{display:inline-flex;align-items:center}
+.li-eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px;flex:none}
+.li-eq i{flex:none;width:3px;height:100%;border-radius:2px;background:var(--red);transform-origin:bottom;animation:liEqA 1s ease-in-out infinite}
+.li-eq i:nth-child(2){animation-delay:.18s}
+.li-eq i:nth-child(3){animation-delay:.36s}
+.li-eq i:nth-child(4){animation-delay:.54s}
+@keyframes liEqA{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.li-on-tag.paused .li-eq i{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.li-eq i{animation:none;transform:scaleY(.6)}}
+/* Nut DONG thong nhat cho moi popup: pill vien manh, chi dau x, SAT GOC tren
+   ben phai cua khung popup (cach mep 8px); tieu de popup chua khoang phai. */
+.pop-x{position:absolute;top:8px;right:8px;width:30px;height:30px;flex:none;border-radius:999px;border:1px solid var(--line);background:#fffdf7;color:var(--red-d);font-size:14px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:6}
+.pop-x:hover{background:var(--gold-soft)}
+.ui-modal .ui-card,.notif-card{position:relative}
+.lv-card .lv-head,.li-pop-card .lv-head,.notif-head{padding-right:38px}
 .li-pop-body{padding:0;overflow-y:auto;min-height:0}
 .li-pop-body .li-tx{max-height:34dvh;overflow-y:auto}
 .li-pop-body .li-txbtn{margin-top:10px}
@@ -974,7 +989,8 @@ body{overflow-wrap:break-word}
 </div>
 <div class="ui-modal" id="lv-modal">
   <div class="ui-card lv-card" role="dialog" aria-modal="true" aria-labelledby="lv-title">
-    <div class="lv-head"><h3 id="lv-title"></h3><button type="button" class="btn small ghost" onclick="closeLevelPopup()">✕ Đóng</button></div>
+    <button type="button" class="pop-x" onclick="closeLevelPopup()" aria-label="Đóng" title="Đóng">✕</button>
+    <div class="lv-head"><h3 id="lv-title"></h3></div>
     <div class="lv-body" id="lv-list"></div>
     <div class="lv-actions">
       <button type="button" class="btn teal" onclick="newLessonFromPopup()">+ Thêm bài học</button>
@@ -985,7 +1001,8 @@ body{overflow-wrap:break-word}
 </div>
 <div class="ui-modal" id="ex-modal">
   <div class="ui-card lv-card ex-card" role="dialog" aria-modal="true" aria-labelledby="ex-title">
-    <div class="lv-head"><h3 id="ex-title"></h3><button type="button" class="btn small ghost" onclick="closeExamPopup()">✕ Đóng</button></div>
+    <button type="button" class="pop-x" onclick="closeExamPopup()" aria-label="Đóng" title="Đóng">✕</button>
+    <div class="lv-head"><h3 id="ex-title"></h3></div>
     <div class="lv-body" id="ex-list"></div>
     <div class="lv-actions">
       <button type="button" class="btn teal" onclick="newExamFromPopup()">+ Thêm đề kiểm tra</button>
@@ -994,7 +1011,8 @@ body{overflow-wrap:break-word}
 </div>
 <div class="ui-modal" id="li-modal" onclick="if(event.target===this)closeListenPopup()">
   <div class="ui-card li-pop-card" role="dialog" aria-modal="true" aria-labelledby="li-pop-title">
-    <div class="lv-head" style="justify-content:space-between"><h3 id="li-pop-title" style="margin-bottom:0"></h3><button type="button" class="btn small ghost" onclick="closeListenPopup()">✕ Đóng</button></div>
+    <button type="button" class="pop-x" onclick="closeListenPopup()" aria-label="Đóng" title="Đóng">✕</button>
+    <div class="lv-head"><h3 id="li-pop-title" style="margin-bottom:0"></h3></div>
     <div class="li-body li-pop-body" id="li-pop-body"></div>
     <div class="li-pop-nav"><button type="button" class="btn ghost" id="li-pop-prev" onclick="stepListenItem(-1)">‹ Bài trước</button><button type="button" class="btn ghost" id="li-pop-next" onclick="stepListenItem(1)">Bài sau ›</button></div>
     <div class="li-pop-list" id="li-pop-list" hidden></div>
@@ -1002,7 +1020,8 @@ body{overflow-wrap:break-word}
 </div>
 <div class="ui-modal" id="vw-modal" onclick="if(event.target===this)closeVocabWord()">
   <div class="ui-card lv-card vw-card" role="dialog" aria-modal="true" aria-labelledby="vw-title">
-    <div class="lv-head"><h3 id="vw-title">Chi tiết từ vựng</h3><button type="button" class="btn small ghost" onclick="closeVocabWord()">✕ Đóng</button></div>
+    <button type="button" class="pop-x" onclick="closeVocabWord()" aria-label="Đóng" title="Đóng">✕</button>
+    <div class="lv-head"><h3 id="vw-title">Chi tiết từ vựng</h3></div>
     <div class="lv-body" id="vw-body"></div>
   </div>
 </div>
@@ -1019,7 +1038,8 @@ body{overflow-wrap:break-word}
 </div>
 <div class="notif-overlay" id="notif-panel">
   <div class="notif-card" role="dialog" aria-modal="true" aria-label="Thông báo">
-    <div class="notif-head"><b>🔔 Thông báo</b><button class="btn small ghost" type="button" onclick="closeNotifs()">Đóng</button></div>
+    <button class="pop-x" type="button" onclick="closeNotifs()" aria-label="Đóng" title="Đóng">✕</button>
+    <div class="notif-head"><b>🔔 Thông báo</b></div>
     <div class="notif-list" id="notif-list"></div>
   </div>
 </div>
@@ -1242,7 +1262,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, matOpen: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -3452,7 +3472,7 @@ function wirePlayers(root) {
     if (abB) abB.addEventListener('click', () => { if (box._abA == null) box._abA = 0; if (au.currentTime > box._abA + 0.3) box._abB = au.currentTime; abInfoSync(); });
     seek.addEventListener('input', () => { seeking = true; if (au.duration) { au.currentTime = seek.value / 1000 * au.duration; time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); } });
     seek.addEventListener('change', () => { seeking = false; });
-    ['play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, () => { if (S.liPlay) liMiniRefresh(); }));
+    ['play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, () => { if (S.liPlay) liMiniRefresh(); liOnTagSync(); }));
     /* Phat het bai -> TU CHUYEN BAI TIEP THEO, chi khi trinh phat dang o
        trong popup nghe hoac host mini (nghe thu o man QUAN LY khong ap
        dung). Lap toan bai: trinh duyet tu lap, 'ended' khong xay ra. Dang
@@ -3516,6 +3536,7 @@ function ytBind(st) {
           if (st.loop && window.YT && YT.PlayerState && e.data === YT.PlayerState.ENDED) { try { e.target.seekTo(0, true); e.target.playVideo(); } catch (err) {} }
           else if (window.YT && YT.PlayerState && e.data === YT.PlayerState.ENDED && (st.el.closest('#li-pop-body') || st.el.closest('#li-mini-media'))) liAutoNext();
           st.playing = !!(window.YT && YT.PlayerState && e.data === YT.PlayerState.PLAYING);
+          liOnTagSync();
           st.playBtn.textContent = st.playing ? '❚❚' : '▶';
           ytUpd(st);
           liMiniRefresh();
@@ -4198,12 +4219,27 @@ function liPopPick(id) { if (id !== S.liPopupId) openListenItem(id); }
    ngay duoi hang Bai truoc/Bai sau: danh so nhu danh sach ngoai trang, bai
    dang phat co nhan "Dang phat", bam vao mot bai la chuyen ngay trong popup.
    Nguon muc lay tu listenPopupItems() nen cung pham vi voi nut chuyen bai. */
+function liIsPlayingNow() {
+  const body = $('#li-pop-body'); if (!body) return false;
+  const au = $('audio', body);
+  if (au) return !au.paused && !au.ended;
+  let playing = false;
+  if (typeof ytRegistry !== 'undefined') ytRegistry.forEach((st, el) => { if (st.playing && body.contains(el)) playing = true; });
+  return playing;
+}
+function liOnTagHTML() {
+  return `<span class="li-on-tag${liIsPlayingNow() ? '' : ' paused'}" title="Đang phát" aria-label="Đang phát"><span class="li-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>`;
+}
+function liOnTagSync() {
+  const tag = $('#li-pop-list .li-on-tag'); if (!tag) return;
+  tag.classList.toggle('paused', !liIsPlayingNow());
+}
 function renderListenPopupList() {
   const wrap = $('#li-pop-list'); if (!wrap) return;
   const items = S.liPopupId ? listenPopupItems() : [];
   if (!items.length) { wrap.hidden = true; wrap.innerHTML = ''; return; }
   wrap.hidden = false;
-  wrap.innerHTML = items.map((it, idx) => `<button type="button" class="li-pl-row${it.id === S.liPopupId ? ' on' : ''}" onclick="liPopPick('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${it.sample ? '<span class="pill">Mẫu</span>' : ''}${liDurSpanHTML(it)}${it.id === S.liPopupId ? '<span class="li-on-tag">♪ Đang phát</span>' : ''}</button>`).join('');
+  wrap.innerHTML = items.map((it, idx) => `<button type="button" class="li-pl-row${it.id === S.liPopupId ? ' on' : ''}" onclick="liPopPick('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${it.sample ? '<span class="pill">Mẫu</span>' : ''}${liDurSpanHTML(it)}${it.id === S.liPopupId ? liOnTagHTML() : ''}</button>`).join('');
   const cur = $('.li-pl-row.on', wrap);
   if (cur) wrap.scrollTop = Math.max(0, cur.offsetTop - Math.max(0, (wrap.clientHeight - cur.clientHeight) / 2));
   liDurInit();
@@ -5365,26 +5401,50 @@ function catManagerHTML() {
   ${S.matcats.map(c => `<div class="file-row"><span class="nm">${esc(c.title)}${c.lessonOrder ? ' <span class="pill">Xếp theo số bài</span>' : ''}</span><button class="btn small ghost" onclick="renameMatcat('${c.id}')">Đổi tên</button><button class="btn small ghost" onclick="delMatcat('${c.id}')">Xóa mục</button></div>`).join('') || '<div class="notice mini">Chưa có mục nào.</div>'}
   <div class="row"><input id="new-matcat" placeholder="Tên mục mới, vd: Tài liệu bổ trợ" style="flex:1"><button class="btn" onclick="addMatcat()">+ Thêm mục</button></div></div>`;
 }
+function matRowHTML(m, t) {
+  return `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${!t && m.downloadable !== false ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`;
+}
+/* Trang Tai lieu: LUOI O CAP DO dung khuon .lv-grid/.lv-folder cua Giao trinh
+   (icon TAB_ICONS.folder, meta "N tai lieu"), nut tai len o hang tieu de nhu nut
+   "+ Them cap do"; bam mot o vao danh sach cua cap do, nhom theo tung muc tai
+   lieu voi tieu de nhom .level-head giong trang Bai hoc. Ca giao vien lan hoc
+   vien dung chung khuon nay; hoc vien xem duoc tai lieu moi cap nhu truoc. */
 function viewMaterials(v) {
   const t = S.me.role === 'teacher';
   if (S.openMaterial) return viewMaterialDetail(v, S.openMaterial);
   if (t && S.editMaterial) return viewMaterialEditor(v);
-  // Tai lieu tham khao KHONG theo cap do: hoc vien xem duoc moi cap (ke ca chua duoc xep cap),
-  // tu chon cap bang o chon nhu giao vien (khong con nhan "Cap do" phia tren o chon).
-  // Danh sach cap day du lay tu S.matLevels (GET /api/materials tra kem) vi S.levels cua
-  // hoc vien chi gom cap cua minh (tu /api/curriculum). Mac dinh chon cap cua chinh hoc vien.
   const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
   if (!S.matCatId || !S.matcats.some(c => c.id === S.matCatId)) S.matCatId = (S.matcats[0] || {}).id || '';
-  if (!S.matLevelId || !lvList.some(l => l.id === S.matLevelId)) S.matLevelId = (S.me.levelId && lvList.some(l => l.id === S.me.levelId)) ? S.me.levelId : ((lvList[0] || {}).id || '');
-  const cat = S.matcats.find(c => c.id === S.matCatId);
-  const list = matSorted(S.materials.filter(m => m.categoryId === S.matCatId && m.levelId === S.matLevelId), cat);
+  if (S.matOpen) {
+    if (lvList.some(l => l.id === S.matOpen)) return viewMaterialLevel(v, S.matOpen, t);
+    S.matOpen = null;
+  }
   v.innerHTML = `
-  ${t ? catManagerHTML() : ''}
-  <div class="chips">${S.matcats.map(c => `<button type="button" class="chip ${c.id === S.matCatId ? 'picked' : ''}" onclick="S.matCatId='${c.id}';S.openMaterial=null;renderView()">${esc(c.title)}</button>`).join('')}</div>
-  <div class="chips">${lvList.map(lv => `<button type="button" class="chip ${lv.id === S.matLevelId ? 'picked' : ''}" onclick="S.matLevelId='${lv.id}';renderView()">${esc(lv.title)}</button>`).join('')}</div>
-  ${t ? `<div style="margin:14px 0"><button class="btn" onclick="newMaterial()">Tải tài liệu lên</button></div>` : ''}
-  <div>${list.map(m => `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${!t && m.downloadable !== false ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
+  ${t ? `<div class="row"><button class="btn" onclick="newMaterial()">+ Tải tài liệu lên</button></div>` : ''}
+  <div class="lv-grid">${lvList.map(lv => { const n = S.materials.filter(m => m.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="S.matOpen='${lv.id}';S.matLevelId='${lv.id}';renderView();window.scrollTo(0,0)">
+    <span class="lv-ic">${TAB_ICONS.folder}</span>
+    <span class="lv-name">${esc(lv.title)}</span>
+    <span class="lv-meta">${n} tài liệu</span>
+  </button>`; }).join('') || '<div class="notice" style="grid-column:1/-1">Chưa có cấp độ nào.</div>'}</div>
+  ${t ? `<div style="margin-top:16px">${catManagerHTML()}</div>` : ''}`;
 }
+function viewMaterialLevel(v, levelId, t) {
+  const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
+  const lv = lvList.find(l => l.id === levelId);
+  setBackFab('‹ Tất cả cấp độ', () => { S.matOpen = null; renderView(); });
+  const inLevel = S.materials.filter(m => m.levelId === levelId);
+  const groups = S.matcats.map(cat => {
+    const list = matSorted(inLevel.filter(m => m.categoryId === cat.id), cat);
+    if (!list.length && !t) return '';
+    return `<div class="level-head"><span class="level-badge">📁</span><span><span class="level-title2">${esc(cat.title)}</span><br><span class="mut">${list.length} tài liệu</span></span></div>
+  <div>${list.map(m => matRowHTML(m, t)).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
+  }).join('');
+  v.innerHTML = `<button class="btn small ghost" onclick="S.matOpen=null;renderView()">‹ Tất cả cấp độ</button>
+  <div class="level-head"><span class="level-badge">📚</span><span><span class="level-title2">${esc(lv ? lv.title : '')}</span><br><span class="mut">${inLevel.length} tài liệu</span></span></div>
+  ${t ? `<div class="row" style="margin-bottom:4px"><button class="btn" onclick="newMaterialInLevel('${levelId}')">+ Tải tài liệu lên</button></div>` : ''}
+  ${groups || '<div class="notice">Chưa có tài liệu nào ở cấp độ này.</div>'}`;
+}
+function newMaterialInLevel(levelId) { S.matLevelId = levelId; newMaterial(); }
 function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
 function viewMaterialDetail(v, m) {
   if (!m) { S.openMaterial = null; return viewMaterials(v); }
@@ -5460,6 +5520,7 @@ async function saveMaterial() {
     else await apiJSON('/api/materials', 'POST', { title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note, lessonNo, downloadable: !!m.downloadable, stored: m.file.stored, name: m.file.name, kind: m.file.kind, size: m.file.size });
   } catch (e) { return uiAlert('Chưa lưu được: ' + e.message); }
   S.matCatId = m.categoryId; S.matLevelId = m.levelId;
+  S.matOpen = m.levelId;
   S.editMaterial = null;
   await loadData(); renderView();
 }
