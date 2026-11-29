@@ -158,6 +158,24 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .vocab .py{display:block;color:var(--teal);font-size:14px;font-weight:600;line-height:1.3}
 .vocab .mn{display:block;font-size:15px;line-height:1.32}
 .vocab .spk{position:absolute;top:5px;right:5px;width:26px;height:26px;font-size:12px}
+/* The tu trong bai hoc: bam vao de mo popup chi tiet */
+.vocab{cursor:pointer}
+/* Popup CHI TIET TU VUNG + huong dan viet chu Han (HanziWriter) */
+.vw-card{max-width:500px}
+.vw-head{text-align:center;border-bottom:1px dashed var(--line);padding:2px 0 14px;margin-bottom:14px}
+.vw-big{font-size:46px;font-weight:800;line-height:1.15}
+.vw-py{color:var(--teal);font-size:19px;font-weight:700;margin-top:2px}
+.vw-mn{font-size:17px;margin-top:3px}
+.vw-char{border:1px solid var(--line);border-radius:14px;background:#fffef9;padding:12px;margin-bottom:12px}
+.vw-char-head{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}
+.vw-char-han{font-size:30px;font-weight:800;line-height:1}
+.vw-char-meta{color:var(--mut);font-size:14.5px;font-weight:600}
+.vw-char-tag{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--red-d);background:var(--gold-soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.vw-frame{margin:0 auto;width:fit-content;border:1.5px solid #dcc9a3;border-radius:8px;background-color:#fffdf6;background-image:linear-gradient(90deg,transparent calc(50% - .5px),rgba(184,67,58,.20) calc(50% - .5px),rgba(184,67,58,.20) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(0deg,transparent calc(50% - .5px),rgba(184,67,58,.20) calc(50% - .5px),rgba(184,67,58,.20) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(45deg,transparent calc(50% - .7px),rgba(184,67,58,.10) calc(50% - .7px),rgba(184,67,58,.10) calc(50% + .7px),transparent calc(50% + .7px)),linear-gradient(-45deg,transparent calc(50% - .7px),rgba(184,67,58,.10) calc(50% - .7px),rgba(184,67,58,.10) calc(50% + .7px),transparent calc(50% + .7px))}
+.vw-status{min-height:21px;text-align:center;font-size:14.5px;font-weight:600;color:var(--red-d);margin-top:9px;line-height:1.4}
+.vw-status.ok{color:var(--teal)}
+.vw-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:7px}
+.vw-btns .btn{min-width:0}
 .spk{border:none;background:#fdf0e6;border-radius:50%;width:38px;height:38px;font-size:17px;flex:none;transition:background .15s}
 .spk:hover{background:#fbe0cd}
 .dlg{padding:5px 3px;border-bottom:1px dashed var(--line);line-height:1.4}
@@ -679,6 +697,14 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .li-arow .li-no{margin-top:1px}
 .li-group-h{margin:18px 2px 9px;font-size:15.5px;font-weight:800;color:var(--red-d)}
 .li-group-h:first-child{margin-top:2px}
+/* Danh sach Luyen nghe (hoc vien + "Nghe nhac" cua giao vien, KHONG ap cho
+   danh sach quan ly): cot toi da 720px can giua o man rong, hang gon hon;
+   dien thoai van gan full chieu ngang (chi tru le trang von co). */
+.li-list{max-width:720px;margin:12px auto 0}
+.li-list .li-head{padding:11px 14px}
+.li-head .li-tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-dur{flex:none;font-size:12.5px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.li-pl-row .li-dur{font-size:12px}
 .li-pop-card{max-height:92dvh}
 .li-pop-card>.lv-head{flex:none}
 .li-pop-body{flex:1 1 auto}
@@ -717,6 +743,16 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .li-tx{white-space:pre-line;background:#fffdf7;border:1px dashed var(--line);border-radius:12px;padding:11px 13px;font-size:15px;line-height:1.6;margin-top:10px;-webkit-user-select:none;user-select:none}
 .li-txbtn{margin-top:10px}
 .yt-wrap{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
+/* Khung BIA YouTube cua web: anh bia + nut phat lon trong khung 16:9 bo goc;
+   bam vao moi nap iframe va phat bang thanh pill cua web (ytCoverPlay). Anh
+   bia loi tai -> an img, nen gradient tong web van con + nut phat dung duoc. */
+.yt-cover{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#8c2f28,var(--red-d) 60%,#5f1d16);cursor:pointer}
+.yt-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border:0}
+.yt-cover-img.err{display:none}
+.yt-cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,5,0) 52%,rgba(30,10,5,.48))}
+.yt-cover-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));box-shadow:0 8px 22px rgba(90,15,8,.45);display:flex;align-items:center;justify-content:center}
+.yt-cover-play svg{width:27px;height:27px;fill:#fff;margin-left:3px}
+.yt-cover-title{position:absolute;left:12px;right:12px;bottom:10px;color:#fff;font-weight:700;font-size:14.5px;text-shadow:0 1px 4px rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ap-fs{flex:none;border:none;background:none;color:var(--red-d);font-weight:800;cursor:pointer;padding:4px 2px;line-height:1;font-size:15px}
 .ytp .ap{margin-top:8px}
@@ -928,6 +964,12 @@ body{overflow-wrap:break-word}
     <div class="li-pop-list" id="li-pop-list" hidden></div>
   </div>
 </div>
+<div class="ui-modal" id="vw-modal" onclick="if(event.target===this)closeVocabWord()">
+  <div class="ui-card lv-card vw-card" role="dialog" aria-modal="true" aria-labelledby="vw-title">
+    <div class="lv-head"><h3 id="vw-title">Chi tiết từ vựng</h3><button type="button" class="btn small ghost" onclick="closeVocabWord()">✕ Đóng</button></div>
+    <div class="lv-body" id="vw-body"></div>
+  </div>
+</div>
 <div id="li-mini" aria-label="Trình phát nhỏ">
   <div id="li-mini-media"></div>
   <div class="li-mini-bar">
@@ -942,6 +984,7 @@ body{overflow-wrap:break-word}
     <div class="notif-list" id="notif-list"></div>
   </div>
 </div>
+<script src="/vendor/hanzi-writer.min.js"></script>
 <script>
 "use strict";
 const $ = (s, r) => (r || document).querySelector(s);
@@ -1715,7 +1758,7 @@ function viewLessonDetail(v, l) {
     <div class="card nosc" id="lesson-content">
       <h3 style="font-size:18px;margin-bottom:4px">${esc(l.title)}</h3>
       ${l.intro ? `<p style="white-space:pre-wrap;margin-top:6px">${esc(l.intro)}</p>` : ''}
-      ${l.vocab && l.vocab.length ? `<h2 class="sec">Từ vựng</h2><div class="vocab-grid">` + l.vocab.map(w => `<div class="vocab"><span class="han">${esc(w.han)}</span><span class="py">${esc(w.pinyin)}</span><span class="mn">${esc(w.mean)}</span><button class="spk" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') + `</div>` : ''}
+      ${l.vocab && l.vocab.length ? `<h2 class="sec">Từ vựng</h2><div class="vocab-grid">` + l.vocab.map((w, wi) => `<div class="vocab" onclick="openVocabWord(${wi})"><span class="han">${esc(w.han)}</span><span class="py">${esc(w.pinyin)}</span><span class="mn">${esc(w.mean)}</span><button class="spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') + `</div>` : ''}
       ${l.grammar && l.grammar.length ? `<h2 class="sec">Ngữ pháp</h2>` + l.grammar.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(e => `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`).join('')}</div>`).join('') : ''}
       ${l.dialogue && l.dialogue.length ? `<h2 class="sec">Hội thoại</h2>` + l.dialogue.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
       ${l.vocab && l.vocab.length ? `<h2 class="sec">Thẻ ghi nhớ</h2><div id="flash-zone"></div>` : ''}
@@ -1736,6 +1779,168 @@ function renderFlash(vocab) {
     <div class="fcard-face fcard-back"><div class="py">${esc(w.pinyin)}</div><div class="mean">${esc(w.mean)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
   </div></div>`;
   z.innerHTML = `<div class="flash-grid">${vocab.map(card).join('')}</div>`;
+}
+
+/* ---------- Popup CHI TIET TU VUNG + huong dan viet chu Han ----------
+   Bam the tu trong trang bai hoc -> popup: thong tin tu (Han tu lon, pinyin,
+   nghia, phat am) + tung chu Han trong tu: khung viet co luoi o chu, xem thu
+   tu net (chay hoat hoa / tung net), TAP VIET bang tay voi quiz kiem tra dung
+   thu tu net cua HanziWriter. Thu vien dong goi kem /vendor/hanzi-writer.min.js
+   (thieu thi tai tu CDN); du lieu net tung chu tai theo yeu cau tu CDN
+   hanzi-writer-data@2.0.1, chi tai cac chu trong tu dang xem. */
+let VW = null, vwGenSeq = 0;
+function hwEnsureLib() {
+  if (window.HanziWriter) return Promise.resolve();
+  if (hwEnsureLib._p) return hwEnsureLib._p;
+  hwEnsureLib._p = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js';
+    sc.onload = () => res(); sc.onerror = () => rej(new Error('hw-lib'));
+    document.head.appendChild(sc);
+  });
+  return hwEnsureLib._p;
+}
+function vwSetStatus(ci, msg, ok) {
+  const el = document.getElementById('vw-status-' + ci); if (!el) return;
+  el.textContent = msg || ''; el.classList.toggle('ok', !!ok);
+}
+function vwTotal(ci) {
+  if (!VW) return 0;
+  const d = VW.cache[VW.chars[ci]];
+  return d && d.strokes ? d.strokes.length : 0;
+}
+function vwCharError(ci) {
+  const ns = document.getElementById('vw-nstrokes-' + ci);
+  if (ns) ns.textContent = 'chưa có dữ liệu nét';
+  vwSetStatus(ci, 'Chưa tải được dữ liệu nét viết, kiểm tra mạng rồi thử lại.');
+  ['vw-anim-', 'vw-step-', 'vw-quiz-'].forEach(p => { const b = document.getElementById(p + ci); if (b) b.disabled = true; });
+}
+function vwInitChar(ci, ch, gen) {
+  const target = document.getElementById('vw-target-' + ci);
+  if (!target || !window.HanziWriter) return;
+  const size = Math.max(220, Math.min(280, document.documentElement.clientWidth - 124));
+  const writer = HanziWriter.create(target, ch, {
+    width: size, height: size, padding: 10,
+    showOutline: true, strokeAnimationSpeed: 1.1, delayBetweenStrokes: 150, drawingWidth: 24,
+    charDataLoader: (char, onComplete, onErr) => {
+      fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(char) + '.json')
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(d => {
+          if (VW && VW.gen === gen) {
+            VW.cache[char] = d;
+            const ns = document.getElementById('vw-nstrokes-' + ci);
+            if (ns) ns.textContent = (d.strokes ? d.strokes.length : 0) + ' nét';
+            vwSetStatus(ci, 'Bấm "Thứ tự nét" để xem cách viết, hoặc "Tập viết" để luyện viết tay.');
+          }
+          onComplete(d);
+        })
+        .catch(err => { if (onErr) onErr(err); });
+    },
+    onLoadCharDataError: () => { if (VW && VW.gen === gen) vwCharError(ci); }
+  });
+  if (VW && VW.gen === gen) VW.writers[ci] = writer;
+}
+function openVocabWord(i) {
+  const l = S.openLesson; if (!l || !l.vocab || !l.vocab[i]) return;
+  const w = l.vocab[i];
+  vwCleanup();
+  const chars = [...String(w.han || '')].filter(ch => /[㐀-鿿豈-﫿]/.test(ch));
+  const syl = String(w.pinyin || '').trim().split(/\s+/).filter(Boolean);
+  const perChar = syl.length === chars.length ? syl : null;
+  VW = { word: w, chars, writers: {}, cache: {}, step: {}, quiz: {}, gen: ++vwGenSeq };
+  const gen = VW.gen;
+  let html = `<div class="vw-head">
+    <div class="vw-big">${esc(w.han)}</div>
+    <div class="vw-py">${esc(w.pinyin)}</div>
+    <div class="vw-mn">${esc(w.mean)}</div>
+    <button type="button" class="btn teal small" style="margin-top:10px" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊 Nghe phát âm</button>
+  </div>`;
+  if (!chars.length) {
+    html += '<p class="mut" style="text-align:center">Từ này không có chữ Hán để xem hướng dẫn viết.</p>';
+  } else {
+    html += chars.map((ch, ci) => `<div class="vw-char">
+      <div class="vw-char-head"><span class="vw-char-han">${esc(ch)}</span><span class="vw-char-meta">${perChar ? esc(perChar[ci]) + ' · ' : ''}<span id="vw-nstrokes-${ci}">… nét</span></span>${chars.length > 1 ? `<span class="vw-char-tag">Chữ ${ci + 1}/${chars.length}</span>` : ''}</div>
+      <div class="vw-frame"><div id="vw-target-${ci}"></div></div>
+      <div class="vw-status" id="vw-status-${ci}">Đang tải dữ liệu nét viết…</div>
+      <div class="vw-btns">
+        <button type="button" class="btn small" id="vw-anim-${ci}" onclick="vwAnimate(${ci})">▶ Thứ tự nét</button>
+        <button type="button" class="btn small ghost" id="vw-step-${ci}" onclick="vwStep(${ci})">Nét tiếp theo</button>
+        <button type="button" class="btn small teal" id="vw-quiz-${ci}" onclick="vwQuizToggle(${ci})">✎ Tập viết</button>
+      </div>
+    </div>`).join('');
+  }
+  $('#vw-body').innerHTML = html;
+  $('#vw-modal').classList.add('open');
+  hwEnsureLib().then(() => {
+    if (!VW || VW.gen !== gen) return;
+    chars.forEach((ch, ci) => vwInitChar(ci, ch, gen));
+  }).catch(() => {
+    if (!VW || VW.gen !== gen) return;
+    chars.forEach((ch, ci) => vwCharError(ci));
+  });
+}
+function vwStopQuiz(ci) {
+  if (!VW || !VW.quiz[ci] || !VW.writers[ci]) return;
+  try { VW.writers[ci].cancelQuiz(); } catch (e) {}
+  VW.quiz[ci] = false;
+  const b = document.getElementById('vw-quiz-' + ci); if (b) b.textContent = '✎ Tập viết';
+}
+function vwAnimate(ci) {
+  if (!VW || !VW.writers[ci]) return;
+  vwStopQuiz(ci);
+  const total = vwTotal(ci);
+  VW.step[ci] = total;
+  vwSetStatus(ci, 'Đang chạy thứ tự nét…');
+  VW.writers[ci].animateCharacter({ onComplete: () => { if (VW) vwSetStatus(ci, 'Đã xem hết ' + total + ' nét. Bấm "Tập viết" để tự viết thử nhé.', true); } });
+}
+function vwStep(ci) {
+  if (!VW || !VW.writers[ci]) return;
+  const total = vwTotal(ci); if (!total) return;
+  vwStopQuiz(ci);
+  let s = VW.step[ci] || 0;
+  if (s >= total) {
+    VW.writers[ci].hideCharacter();
+    VW.step[ci] = 0;
+    vwSetStatus(ci, 'Xem từng nét: bấm "Nét tiếp theo" để hiện nét 1/' + total + '.');
+    return;
+  }
+  VW.writers[ci].animateStroke(s);
+  VW.step[ci] = s + 1;
+  vwSetStatus(ci, 'Đã hiện ' + (s + 1) + '/' + total + ' nét.' + (s + 1 >= total ? ' Đã hết các nét của chữ này.' : ''), s + 1 >= total);
+}
+function vwQuizToggle(ci) {
+  if (!VW || !VW.writers[ci]) return;
+  const ch = VW.chars[ci];
+  if (VW.quiz[ci]) {
+    vwStopQuiz(ci);
+    VW.writers[ci].showCharacter();
+    vwSetStatus(ci, 'Đã dừng tập viết.');
+    return;
+  }
+  const total = vwTotal(ci); if (!total) return;
+  const b = document.getElementById('vw-quiz-' + ci); if (b) b.textContent = '⏹ Dừng tập viết';
+  VW.quiz[ci] = true; VW.step[ci] = 0;
+  vwSetStatus(ci, 'Tập viết chữ ' + ch + ': hãy vẽ nét 1/' + total + ' theo đúng thứ tự.');
+  VW.writers[ci].quiz({
+    showHintAfterMisses: 2, highlightOnComplete: true,
+    onMistake: sd => { if (VW && VW.quiz[ci]) vwSetStatus(ci, 'Chưa đúng nét ' + (sd.strokeNum + 1) + ' — thử lại nét này nhé.'); },
+    onCorrectStroke: sd => { if (VW && VW.quiz[ci]) { const total = vwTotal(ci); const left = total - (sd.strokeNum + 1); vwSetStatus(ci, left > 0 ? 'Đúng rồi! Vẽ tiếp nét ' + (sd.strokeNum + 2) + '/' + total + '.' : 'Đúng nét cuối rồi!', true); } },
+    onComplete: sd => {
+      if (!VW) return;
+      VW.quiz[ci] = false; VW.step[ci] = vwTotal(ci);
+      const qb = document.getElementById('vw-quiz-' + ci); if (qb) qb.textContent = '✎ Tập viết';
+      vwSetStatus(ci, '🎉 Hoàn thành! Bạn đã viết đúng thứ tự ' + vwTotal(ci) + ' nét của chữ ' + ch + '.', true);
+    }
+  });
+}
+function vwCleanup() {
+  if (VW && VW.writers) Object.keys(VW.writers).forEach(ci => { if (VW.quiz[ci]) { try { VW.writers[ci].cancelQuiz(); } catch (e) {} } });
+  VW = null;
+}
+function closeVocabWord() {
+  vwCleanup();
+  const m = $('#vw-modal'); if (m) m.classList.remove('open');
+  const b = $('#vw-body'); if (b) b.innerHTML = '';
 }
 
 /* ---------- hoc vien: kiem tra ---------- */
@@ -3218,6 +3423,16 @@ function wirePlayers(root) {
     if (abB) abB.addEventListener('click', () => { if (box._abA == null) box._abA = 0; if (au.currentTime > box._abA + 0.3) box._abB = au.currentTime; abInfoSync(); });
     seek.addEventListener('input', () => { seeking = true; if (au.duration) { au.currentTime = seek.value / 1000 * au.duration; time.textContent = fmtT(au.currentTime) + ' / ' + fmtT(au.duration); } });
     seek.addEventListener('change', () => { seeking = false; });
+    ['play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, () => { if (S.liPlay) liMiniRefresh(); }));
+    /* Phat het bai -> TU CHUYEN BAI TIEP THEO, chi khi trinh phat dang o
+       trong popup nghe hoac host mini (nghe thu o man QUAN LY khong ap
+       dung). Lap toan bai: trinh duyet tu lap, 'ended' khong xay ra. Dang
+       lap doan A-B: doan duoc uu tien, khong chuyen bai. */
+    au.addEventListener('ended', () => {
+      if (au.loop) return;
+      if (box._abA != null && box._abB != null) return;
+      if (box.closest('#li-pop-body') || box.closest('#li-mini-media')) liAutoNext();
+    });
     ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, upd));
     upd();
   });
@@ -3270,9 +3485,11 @@ function ytBind(st) {
         },
         onStateChange: e => {
           if (st.loop && window.YT && YT.PlayerState && e.data === YT.PlayerState.ENDED) { try { e.target.seekTo(0, true); e.target.playVideo(); } catch (err) {} }
+          else if (window.YT && YT.PlayerState && e.data === YT.PlayerState.ENDED && (st.el.closest('#li-pop-body') || st.el.closest('#li-mini-media'))) liAutoNext();
           st.playing = !!(window.YT && YT.PlayerState && e.data === YT.PlayerState.PLAYING);
           st.playBtn.textContent = st.playing ? '❚❚' : '▶';
           ytUpd(st);
+          liMiniRefresh();
         }
       }
     });
@@ -3283,6 +3500,7 @@ function ytUpd(st) {
   let cur = 0, dur = 0;
   try { cur = st.player.getCurrentTime() || 0; dur = st.player.getDuration() || 0; } catch (e) { return; }
   st.timeEl.textContent = fmtT(cur) + ' / ' + fmtT(dur);
+  if (dur > 0) liDurFromYt(st.el.getAttribute('data-yid'), dur);
   if (!st.seeking && dur) st.seekEl.value = Math.round(cur / dur * 1000);
 }
 function ytPlay(st) {
@@ -3355,12 +3573,139 @@ function wireYtPlayers(root) {
     if (ytApiReady) ytBind(st);
   });
 }
+/* ---------- Thoi luong bai nghe (chi HIEN THI, khong luu db) ----------
+   File audio (tai len hoac link file): doc metadata bang the audio an
+   preload="metadata", dem ket qua trong phien. Link YouTube: tham do bang
+   trinh phat AN tam thoi qua IFrame API, LAN LUOT tung bai mot (doc xong
+   huy ngay); bai da tung phat trong popup thi ytUpd lay luon duration cap
+   nhat vao hang. Loi doc (mat mang/CDN) -> de trong, khong hien 0:00. */
+const liDurCache = {}, liDurTried = {};
+let liDurQueue = [], liDurBusy = false;
+function liDurText(sec) { return (typeof sec === 'number' && isFinite(sec) && sec > 0) ? fmtT(sec) : ''; }
+function liDurSpanHTML(it) { return `<span class="li-dur" data-dur="${it.id}">${liDurText(liDurCache[it.id])}</span>`; }
+function liDurApply(id) { $$('[data-dur="' + id + '"]').forEach(el => { el.textContent = liDurText(liDurCache[id]); }); }
+function liDurKindOf(it) {
+  if (it.kind === 'song' && it.source === 'link') {
+    if (ytIdOf(it.url)) return 'yt';
+    if (isAudioUrl(it.url)) return 'audio';
+    return '';
+  }
+  return 'audio';
+}
+function liDurInit() {
+  const seen = {};
+  $$('[data-dur]').forEach(el => {
+    const id = el.getAttribute('data-dur');
+    el.textContent = liDurText(liDurCache[id]);
+    if (seen[id] || liDurTried[id] || liDurCache[id] != null) return;
+    seen[id] = 1;
+    const it = (S.listenItems || []).find(x => x.id === id);
+    if (!it) return;
+    const k = liDurKindOf(it);
+    if (k === 'audio') { liDurTried[id] = 1; liDurResolveAudio(it); }
+    else if (k === 'yt') { liDurTried[id] = 1; liDurQueue.push(id); liDurProbeNext(); }
+  });
+}
+function liDurResolveAudio(it) {
+  const a = new Audio();
+  a.preload = 'metadata';
+  a.addEventListener('loadedmetadata', () => {
+    liDurCache[it.id] = (isFinite(a.duration) && a.duration > 0) ? a.duration : null;
+    liDurApply(it.id);
+    try { a.removeAttribute('src'); a.load(); } catch (e) {}
+  });
+  a.addEventListener('error', () => { liDurCache[it.id] = null; });
+  a.src = listenSrcOf(it);
+}
+function liDurProbeNext() {
+  if (liDurBusy) return;
+  const id = liDurQueue.shift();
+  if (!id) return;
+  const it = (S.listenItems || []).find(x => x.id === id);
+  const yid = it ? ytIdOf(it.url) : '';
+  if (!it || !yid) { liDurProbeNext(); return; }
+  liDurBusy = true;
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:12px;height:12px;overflow:hidden;visibility:hidden;pointer-events:none';
+  holder.innerHTML = `<iframe src="https://www.youtube.com/embed/${esc(yid)}?enablejsapi=1&controls=0&rel=0" width="12" height="12" title="yt-probe"></iframe>`;
+  document.body.appendChild(holder);
+  let done = false, player = null;
+  const finish = sec => {
+    if (done) return; done = true;
+    try { if (player) player.destroy(); } catch (e) {}
+    holder.remove();
+    liDurCache[id] = (typeof sec === 'number' && isFinite(sec) && sec > 0) ? sec : null;
+    liDurApply(id);
+    liDurBusy = false;
+    liDurProbeNext();
+  };
+  setTimeout(() => finish(null), 10000);
+  const waitApi = () => {
+    if (done) return;
+    if (window.YT && YT.Player) {
+      try {
+        player = new YT.Player(holder.querySelector('iframe'), {
+          events: {
+            onReady: e => { let d = 0; try { d = e.target.getDuration() || 0; } catch (err) {} finish(d); },
+            onError: () => finish(null)
+          }
+        });
+      } catch (e) { finish(null); }
+      return;
+    }
+    setTimeout(waitApi, 250);
+  };
+  ytEnsureApi();
+  waitApi();
+}
+function liDurFromYt(yid, sec) {
+  if (!yid || !(sec > 0)) return;
+  (S.listenItems || []).forEach(it => {
+    if (it.kind === 'song' && it.source === 'link' && ytIdOf(it.url) === yid && liDurCache[it.id] !== sec) {
+      liDurCache[it.id] = sec; liDurTried[it.id] = 1; liDurApply(it.id);
+    }
+  });
+}
 /* Than muc nghe khi mo: trinh phat (file / link am thanh truc tiep), khung
    YouTube nhung, hoac nut mo link du phong cho link khong phat truc tiep duoc. */
+/* Khung BIA YouTube: chua nap iframe khi mo popup — chi hien anh bia
+   i.ytimg.com + nut phat lon cua web. Bam vao bia moi thay bang trinh phat
+   pill cua web (ytPlayerHTML + IFrame API, controls=0) va phat ngay. */
+function ytCoverHTML(yid, title) {
+  return `<div class="yt-cover" data-yt-cover data-yid="${esc(yid)}" data-title="${esc(title || 'YouTube')}" role="button" tabindex="0" aria-label="Phát video YouTube" onclick="ytCoverPlay(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ytCoverPlay(this)}">
+  <img class="yt-cover-img" src="https://i.ytimg.com/vi/${esc(yid)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.classList.add('err')">
+  <span class="yt-cover-shade"></span>
+  <span class="yt-cover-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+  ${title ? `<span class="yt-cover-title">${esc(title)}</span>` : ''}
+  </div>`;
+}
+function ytCoverPlay(el) {
+  const yid = el.getAttribute('data-yid'); if (!yid) return;
+  const title = el.getAttribute('data-title') || 'YouTube';
+  const host = el.parentElement; if (!host) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = ytPlayerHTML(yid, title);
+  const playerEl = tmp.firstElementChild;
+  el.replaceWith(playerEl);
+  wireYtPlayers(host);
+  const st = ytRegistry.get(playerEl);
+  if (st) { if (st.ready) ytPlay(st); else st.pendingPlay = true; }
+  /* O popup "Nghe nhac" cua giao vien: video chi duoc tinh la DANG PHAT sau
+     khi da bam khung bia — luc nay moi ghi S.liPlay de dong popup se thu
+     xuong thanh mini; chua bam bia thi dong popup la dong han nhu binh
+     thuong, khong co gi de thu nho. */
+  if (S.liSolo && S.liPopupId) {
+    const pb = $('#li-pop-body');
+    if (pb && pb.contains(playerEl)) {
+      const it = (S.listenItems || []).find(x => x.id === S.liPopupId);
+      if (it) { S.liPlay = { id: it.id, kind: it.kind }; liMiniSync(); }
+    }
+  }
+}
 function listenBodyHTML(it) {
   if (it.kind === 'song' && it.source === 'link') {
     const yid = ytIdOf(it.url);
-    if (yid) return ytPlayerHTML(yid, it.title);
+    if (yid) return ytCoverHTML(yid, it.title);
     if (!isAudioUrl(it.url)) return `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">🔗 Mở liên kết để nghe</a><p class="mut" style="margin-top:7px">Liên kết này không phát trực tiếp trong trang được — bấm nút để mở ở thẻ mới.</p>`;
   }
   return playerHTML(listenSrcOf(it));
@@ -3414,9 +3759,10 @@ function viewListenList(v, kind) {
   const icon = kind === 'song' ? '🎵' : '💬';
   v.innerHTML = `<button class="btn small ghost" onclick="S.liSection=null;S.liOpen=null;renderView()">‹ Luyện nghe</button>
   <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
-  <div style="margin-top:12px">${items.map((it, idx) => {
-    return `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span><span class="li-caret">▸</span></button></div>`;
+  <div class="li-list">${items.map((it, idx) => {
+    return `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${liDurSpanHTML(it)}<span class="li-caret">▸</span></button></div>`;
   }).join('') || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — giáo viên sẽ sớm thêm nhé!' : 'Chưa có hội thoại nào cho cấp của bạn — giáo viên sẽ sớm thêm nhé!'}</div>`}</div>`;
+  liDurInit();
 }
 function toggleListenItem(id) {
   if (S.liOpen === id) { S.liOpen = null; liAutoplay = false; }
@@ -3618,16 +3964,70 @@ function liMiniBack() {
   renderView();
   openListenItem(it.id);
 }
+/* ---------- TU DONG CHUYEN BAI khi phat het (popup nghe + thanh mini) --
+   Bai phat het thi tu sang bai TIEP THEO trong dung pham vi dang nghe va
+   TU PHAT bai moi (cap nhat tieu de / loi / dau Dang phat / danh sach nhu
+   khi bam Bai sau); het bai cuoi thi dung han, khong quay vong. Lap toan
+   bai va lap doan A-B duoc uu tien — co che lap xu ly o tang trinh phat
+   nen khong bao gio chay toi day khi dang lap. */
+let liAdvancing = false;
+function liAutoNext() {
+  if (liAdvancing) return;
+  const curId = S.liPopupId || (S.liPlay && S.liPlay.id);
+  if (!curId) return;
+  const items = liItemsForId(curId);
+  const i = items.findIndex(it => it.id === curId);
+  if (i < 0) return;
+  if (i >= items.length - 1) { liMiniRefresh(); return; }
+  const nx = items[i + 1];
+  liAdvancing = true;
+  setTimeout(() => { liAdvancing = false; }, 400);
+  const inMini = !S.liPopupId && S.liPlay && S.liPlay.id === curId;
+  if (inMini) { liMiniAdvance(nx); return; }
+  openListenItem(nx.id);
+  /* Bai dich la YouTube: tu bam khung bia de nap trinh phat va THU tu phat
+     ngay qua IFrame API; trinh duyet chan tu phat co tieng thi video giu
+     trang thai da nap + tam dung de nguoi nghe bam phat — khong la loi. */
+  const body = $('#li-pop-body');
+  const cov = body ? $('[data-yt-cover]', body) : null;
+  if (cov) ytCoverPlay(cov);
+  liMiniRefresh();
+}
+/* Thanh mini tu chuyen bai: dung bai cu, nap phan tu phat cua bai moi ngay
+   trong host ben va phat tiep, thanh mini cap nhat tieu de nhu binh thuong. */
+function liMiniAdvance(nx) {
+  const host = $('#li-mini-media'); if (!host) return;
+  const auOld = $('audio', host); if (auOld) { try { auOld.pause(); } catch (e) {} }
+  const yelOld = $('[data-ytp]', host);
+  const stOld = yelOld ? ytRegistry.get(yelOld) : null;
+  if (stOld && stOld.player) { try { stOld.player.pauseVideo(); } catch (e) {} }
+  if (yelOld) ytRegistry.delete(yelOld);
+  host.innerHTML = '';
+  S.liPlay = { id: nx.id, kind: nx.kind };
+  host.innerHTML = listenBodyHTML(nx);
+  const cov = $('[data-yt-cover]', host);
+  if (cov) ytCoverPlay(cov);
+  wirePlayers(host);
+  wireYtPlayers(host);
+  const au = $('audio', host);
+  if (au) { const pr = au.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  else {
+    const yel = $('[data-ytp]', host);
+    const st = yel ? ytRegistry.get(yel) : null;
+    if (st) { if (st.ready) ytPlay(st); else st.pendingPlay = true; }
+  }
+  liMiniSync();
+}
 /* Danh sach cua popup: dung phan dang nghe (S.liSection) + cap cua hoc vien,
    thu tu khop het danh sach danh so dang hien ngoai man hinh. */
-function listenPopupItems() {
+function liItemsForId(curId) {
   if (S.liSolo) {
     const sk = S.liSoloSection;
     if (sk !== 'dialogue' && sk !== 'song') return [];
     if (sk === 'song') return listenSoloItems('song');
-    /* Hoi thoai trong "Nghe nhac" chia nhom theo cap: nut Bai truoc / Bai
-       sau chi chuyen bai trong CUNG nhom cap cua muc dang nghe. */
-    const cur = (S.listenItems || []).find(x => x.id === S.liPopupId);
+    /* Hoi thoai trong "Nghe nhac" chia nhom theo cap: chuyen bai chi trong
+       CUNG nhom cap cua muc dang nghe. */
+    const cur = (S.listenItems || []).find(x => x.id === curId);
     const items = listenSoloItems('dialogue');
     return cur ? items.filter(it => it.levelId === cur.levelId) : items;
   }
@@ -3636,6 +4036,7 @@ function listenPopupItems() {
   const lid = myListenLevel();
   return (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || it.levelId === lid));
 }
+function listenPopupItems() { return liItemsForId(S.liPopupId); }
 function renderListenPopupNav() {
   const prev = $('#li-pop-prev'), next = $('#li-pop-next');
   if (!prev || !next) return;
@@ -3654,9 +4055,10 @@ function renderListenPopupList() {
   const items = S.liPopupId ? listenPopupItems() : [];
   if (!items.length) { wrap.hidden = true; wrap.innerHTML = ''; return; }
   wrap.hidden = false;
-  wrap.innerHTML = items.map((it, idx) => `<button type="button" class="li-pl-row${it.id === S.liPopupId ? ' on' : ''}" onclick="liPopPick('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${it.id === S.liPopupId ? '<span class="li-on-tag">♪ Đang phát</span>' : ''}</button>`).join('');
+  wrap.innerHTML = items.map((it, idx) => `<button type="button" class="li-pl-row${it.id === S.liPopupId ? ' on' : ''}" onclick="liPopPick('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${liDurSpanHTML(it)}${it.id === S.liPopupId ? '<span class="li-on-tag">♪ Đang phát</span>' : ''}</button>`).join('');
   const cur = $('.li-pl-row.on', wrap);
   if (cur) wrap.scrollTop = Math.max(0, cur.offsetTop - Math.max(0, (wrap.clientHeight - cur.clientHeight) / 2));
+  liDurInit();
 }
 function stepListenItem(d) {
   const items = listenPopupItems();
@@ -3735,7 +4137,7 @@ function viewListenSoloList(v, kind) {
   const items = listenSoloItems(kind);
   const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
   const icon = kind === 'song' ? '🎵' : '💬';
-  const row = (it, n) => `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${n}</span><span class="li-tt">${esc(it.title)}</span><span class="li-caret">▸</span></button></div>`;
+  const row = (it, n) => `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${n}</span><span class="li-tt">${esc(it.title)}</span>${liDurSpanHTML(it)}<span class="li-caret">▸</span></button></div>`;
   let listHTML;
   if (kind === 'song') {
     /* Bai hat: mot danh sach chung, danh so lien tuc, khong chip cap. */
@@ -3754,7 +4156,8 @@ function viewListenSoloList(v, kind) {
   }
   v.innerHTML = `<button class="btn small ghost" onclick="S.liSoloSection=null;renderView()">‹ Nghe nhạc</button>
   <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
-  <div style="margin-top:12px">${listHTML || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — thêm ở phần Nghe theo nhạc nhé!' : 'Chưa có hội thoại nào — thêm ở phần Hội thoại nhé!'}</div>`}</div>`;
+  <div class="li-list">${listHTML || `<div class="notice">${kind === 'song' ? 'Chưa có bài hát nào — thêm ở phần Nghe theo nhạc nhé!' : 'Chưa có hội thoại nào — thêm ở phần Hội thoại nhé!'}</div>`}</div>`;
+  liDurInit();
 }
 function listenAdminPreviewHTML(it) {
   if (it.kind === 'song' && it.source === 'link') {
@@ -3768,8 +4171,7 @@ function liAdminYt(btn, yid) {
   const slot = btn.parentElement.querySelector('.li-yt-slot');
   if (!slot) return;
   if (slot.innerHTML) { slot.innerHTML = ''; btn.textContent = '▶ Nghe thử (YouTube)'; return; }
-  slot.innerHTML = `<div style="margin-top:8px;max-width:430px">${ytPlayerHTML(yid, 'YouTube')}</div>`;
-  wireYtPlayers(slot);
+  slot.innerHTML = `<div style="margin-top:8px;max-width:430px">${ytCoverHTML(yid, 'YouTube')}</div>`;
   btn.textContent = 'Ẩn trình phát';
 }
 function viewListenAdminSection(v, kind) {
