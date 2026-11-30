@@ -1187,11 +1187,11 @@ $('#ui-modal-cancel').addEventListener('click', uiModalCancel);
 /* Hop chon 3 nut cho luong nhap de tu file: them noi tiep / thay the toan bo / huy */
 let uiChoiceResolve = null;
 function uiChoiceDone(v) { $('#ui-choice').classList.remove('open'); if (uiChoiceResolve) { const r = uiChoiceResolve; uiChoiceResolve = null; r(v); } }
-function uiImportChoice(existing, incoming) {
+function uiImportChoice(existing, existingUnits, incoming, incomingUnits) {
   return new Promise(res => {
     uiChoiceResolve = res;
-    $('#ui-choice-title').textContent = 'Trình soạn đang có ' + existing + ' câu';
-    $('#ui-choice-msg').textContent = 'File vừa đọc được ' + incoming + ' câu. Bạn muốn thêm nối tiếp vào cuối danh sách, hay thay thế toàn bộ ' + existing + ' câu đang soạn?';
+    $('#ui-choice-title').textContent = 'Trình soạn đang có ' + (existingUnits && existingUnits > existing ? existingUnits + ' câu (gồm ' + existing + ' mục)' : existing + ' câu');
+    $('#ui-choice-msg').textContent = 'File vừa đọc được ' + (incomingUnits && incomingUnits > incoming ? incomingUnits + ' câu (gồm ' + incoming + ' mục — một số mục là nhóm chứa nhiều câu con bên trong)' : incoming + ' câu') + '. Bạn muốn thêm nối tiếp vào cuối danh sách, hay thay thế toàn bộ số câu đang soạn?';
     $('#ui-choice').classList.add('open');
   });
 }
@@ -2075,7 +2075,7 @@ function viewExams(v) {
     const last = mine[0];
     const lv = S.levels.find(x => x.id === e.levelId);
     return `<div class="card exam-card"><h3>${esc(e.title)}</h3>
-      <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${e.questions.length} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
+      <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${examUnitTotal(e)} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
       ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
       <div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
   }).join('') || '<div class="notice">Chưa có đề kiểm tra.</div>';
@@ -2085,9 +2085,10 @@ async function startExam(examId) {
   if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC, và KHÔNG được tính điểm (tổng điểm 0) dù đã trả lời đúng bao nhiêu câu.\n• Trên MÁY TÍNH dùng NHIỀU MÀN HÌNH: bấm/chuyển sang màn hình khác hoặc đưa chuột ra khỏi cửa sổ làm bài quá ~1 giây sẽ bị tính vi phạm và dừng bài ngay như trên; nếu máy đang dùng nhiều màn hình, hệ thống sẽ ghi nhận thông tin này cho giáo viên.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Nếu mất kết nối / mất tín hiệu quá 30 giây rồi quay lại, bài cũng bị chốt là vi phạm.\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu', false, { scrollUnlock: true }))) return;
   try {
     const r = await apiJSON('/api/exams/' + examId + '/start', 'POST', {});
-    S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null, pingInt: null };
+    S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null, pingInt: null, reads: {}, listens: r.attempt.listens || {} };
     if (r.optmaps) toDisplayAnswers(S.examRun, r.optmaps);
     renderView();
+    swRestoreReads();
     S.examRun.timerInt = setInterval(tickTimer, 250);
     S.examRun.pingInt = setInterval(examPing, 5000); examPing();
     window.addEventListener('pagehide', examPageHide);
@@ -2123,6 +2124,7 @@ function examPageHide() {
 }
 function tickTimer() {
   const el = $('#ftimer'); if (!el || !S.examRun) return;
+  swTickAll();
   const remain = S.examRun.attempt.deadline - (Date.now() + S.examRun.offset);
   if (remain <= 0) { finishExam('timeout'); return; }
   const s = Math.ceil(remain / 1000);
@@ -2141,7 +2143,7 @@ function viewExamRun(v) {
   const wmLabel = esc(myLabel() + ' • ' + (S.me ? S.me.email : ''));
   for (let i = 0; i < 8; i++) wm.push(`<span style="left:${(i % 2) * 52}%;top:${Math.floor(i / 2) * 30 + 6}%">${wmLabel}</span>`);
   v.innerHTML = `<div class="exam-zone"><div class="wm exam-wm">${wm.join('')}</div><h3 class="exam-run-title">${esc(exam.title)}</h3>
-  ${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
+  ${sharedListenHTML(exam)}${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
   <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>
   <div class="exam-pad"></div>
   <div class="ftimer" id="ftimer"><div class="ft-pill"><span class="ft-ringwrap"><svg class="ft-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bgc" cx="15" cy="15" r="12.5" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="15" cy="15" r="12.5" pathLength="100"></circle></svg><svg class="ft-clockic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 8.6V12l2.5 1.7"></path></svg></span><span class="ft-clock" id="ft-clock">--:--</span></div></div></div>`;
@@ -2149,12 +2151,13 @@ function viewExamRun(v) {
 }
 function qHTML(q, i, given) {
   const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
-  if (q.type === 'mc') { const ops = q.options || []; return `<div class="q">${head}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
-  if (q.type === 'tf') return `<div class="q">${head}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`;
+  const pass = q.passage ? `<div class="passage">${esc(q.passage)}</div>` : '';
+  if (q.type === 'mc') { const ops = q.options || []; return `<div class="q">${head}${pass}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
+  if (q.type === 'tf') return `<div class="q">${head}${pass}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`;
   if (q.type === 'pic-tf') { const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const stmt = q.listen ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.text || '')}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div><div class="mut" style="margin-bottom:6px">Nghe câu vừa đọc và cho biết hình có đúng với câu đó không.</div>` : ''; const headP = q.listen ? `<div class="qt">Câu ${i + 1}. <span class="pts">(${q.points} điểm)</span></div>` : head; return `<div class="q">${headP}${img}${stmt}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`; }
   if (q.type === 'pic-mc') { const ops = q.options || []; const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const au = q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : ''; return `<div class="q">${head}${img}${au}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
   if (q.type === 'pinyin-fill') return pfHTML(q, i, given);
-  if (q.type === 'fill') return `<div class="q">${head}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
+  if (q.type === 'fill') return `<div class="q">${head}${pass}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
   if (q.type === 'order-words' || q.type === 'order-sentences') return ordHTML(q, i, given);
   if (q.type === 'listen-picture') return lpHTML(q, i, given);
   if (q.type === 'match') return matchHTML(q, i, given);
@@ -2165,8 +2168,91 @@ function qHTML(q, i, given) {
   if (q.type === 'listening') return listeningHTML(q, i, given);
   if (q.type === 'write-para') return `<div class="q">${head}${(q.givenWords || '').trim() ? `<div class="mut">Dùng các từ đã cho:</div><div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết đoạn văn bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
   if (q.type === 'make-sentence') return `<div class="q">${head}${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Đặt câu bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
+  if (q.type === 'summary-write') return swHTML(q, i, given);
   if (q.type === 'essay') return `<div class="q">${head}${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết bài làm của bạn">${esc(given || '')}</textarea><p class="mut">Câu tự luận do giáo viên chấm.</p></div>`;
   return `<div class="q">${head}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết bài làm của bạn">${esc(given || '')}</textarea><p class="mut">Câu tự luận do giáo viên chấm.</p></div>`;
+}
+/* ===== Dang VIET TOM TAT DOAN VAN (summary-write) =====
+   Bai van chi hien trong CUA SO DOC do server cap: moc bat dau doc luu
+   phia server gan voi attempt + cau (at.reads), trang chi giu ban tam
+   trang thai o S.examRun.reads[qid] = { phase: 'idle'|'reading'|'done',
+   startedAt, endsAt, passage }. Dong ho doc chay bang dong ho
+   server (offset nhu dong ho tong), nam TRONG tong thoi gian lam bai. */
+function swState(qid) {
+  if (!S.examRun) return { phase: 'done' };
+  if (!S.examRun.reads) S.examRun.reads = {};
+  return S.examRun.reads[qid] || { phase: 'idle' };
+}
+function swRender(qid) {
+  if (!S.examRun) return;
+  const idx = S.examRun.exam.questions.findIndex(x => x.id === qid);
+  if (idx < 0) return;
+  const wrap = document.getElementById('qwrap-' + qid);
+  if (wrap) wrap.innerHTML = qHTML(S.examRun.exam.questions[idx], idx, S.examRun.attempt.answers[qid]);
+}
+function swHTML(q, i, given) {
+  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
+  const st = swState(q.id);
+  const mins = Math.max(1, Number(q.readingMinutes) || 10);
+  let zone = '';
+  if (st.phase === 'reading') {
+    zone = `<div class="passage">${esc(st.passage || '')}</div>
+    <div class="row" style="margin:6px 0"><span class="mut">⏱ Thời gian đọc còn lại: <b id="sw-cd-${q.id}">--:--</b></span></div>`;
+  } else if (st.phase === 'done') {
+    zone = `<p class="mut" style="margin:6px 0">Đã hết thời gian đọc — bài văn đã ẩn và không mở lại được. Hãy viết bài tóm tắt theo trí nhớ.</p>`;
+  } else {
+    zone = `<div style="margin:6px 0"><p class="mut">Câu này có một bài văn cho sẵn. Khi bấm "Đọc đoạn văn", bạn có <b>${mins} phút</b> để đọc bài văn — chỉ đọc được <b>một lần</b>, hết giờ bài văn sẽ tự ẩn và không mở lại được. Thời gian đọc tính luôn trong tổng thời gian làm bài. <b>Phải đợi hết thời gian đọc</b>, bài văn ẩn đi rồi bạn mới viết được bài tóm tắt.</p>
+    <div class="row"><button type="button" class="btn teal" onclick="swStartRead('${q.id}')">📖 Đọc đoạn văn</button></div></div>`;
+  }
+  const locked = st.phase !== 'done';
+  return `<div class="q">${head}${zone}<textarea ${locked ? 'disabled' : ''} oninput="answerQDeb('${q.id}', this.value)" placeholder="${locked ? 'Ô viết sẽ mở sau khi phần đọc kết thúc' : 'Viết bài tóm tắt của bạn'}">${esc(given || '')}</textarea><p class="mut">Câu viết tóm tắt do giáo viên chấm.</p></div>`;
+}
+async function swStartRead(qid) {
+  if (!S.examRun) return;
+  try {
+    const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/read-start', 'POST', { qid });
+    if (r.status && r.status !== 'running') { finishLocal(r.status); return; }
+    if (!S.examRun.reads) S.examRun.reads = {};
+    if (r.state === 'reading') S.examRun.reads[qid] = { phase: 'reading', startedAt: r.startedAt, endsAt: r.endsAt, passage: r.passage || '' };
+    else S.examRun.reads[qid] = { phase: 'done' };
+    swRender(qid);
+  } catch (e) { uiAlert('Không mở được bài văn: ' + e.message); }
+}
+function swTickAll() {
+  if (!S.examRun || !S.examRun.reads) return;
+  const nowSrv = Date.now() + (S.examRun.offset || 0);
+  for (const q of S.examRun.exam.questions) {
+    if (q.type !== 'summary-write') continue;
+    const st = S.examRun.reads[q.id];
+    if (!st || st.phase !== 'reading') continue;
+    const remain = st.endsAt - nowSrv;
+    if (remain <= 0) { st.phase = 'done'; st.passage = ''; swRender(q.id); continue; }
+    const el = document.getElementById('sw-cd-' + q.id);
+    if (el) { const s = Math.ceil(remain / 1000); el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  }
+}
+async function swRestoreReads() {
+  if (!S.examRun) return;
+  const saved = (S.examRun.attempt && S.examRun.attempt.reads) || {};
+  if (!S.examRun.reads) S.examRun.reads = {};
+  for (const q of S.examRun.exam.questions) {
+    if (q.type !== 'summary-write') continue;
+    const rs = saved[q.id];
+    if (!rs) continue;
+    const mins = Math.max(1, Number(q.readingMinutes) || 10);
+    const endsAt = (rs.startedAt || 0) + mins * 60000;
+    if (!rs.startedAt) continue;
+    if (Date.now() + (S.examRun.offset || 0) >= endsAt) { S.examRun.reads[q.id] = { phase: 'done' }; swRender(q.id); continue; }
+    // Van trong cua so doc (vd tai lai trang): xin server cap lai bai van -
+    // server tra dung moc cu, khong dat lai dong ho.
+    try {
+      const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/read-start', 'POST', { qid: q.id });
+      if (!S.examRun) return;
+      if (r.state === 'reading') S.examRun.reads[q.id] = { phase: 'reading', startedAt: r.startedAt, endsAt: r.endsAt, passage: r.passage || '' };
+      else S.examRun.reads[q.id] = { phase: 'done' };
+      swRender(q.id);
+    } catch (e) {}
+  }
 }
 function pfHTML(q, i, given) {
   const head = `<div class="qt">Câu ${i + 1}. <span class="pts">(${q.points} điểm)</span></div>`;
@@ -2364,12 +2450,84 @@ function listeningSubHTML(q, sb, j, given) {
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div></div>`;
   const sops = sb.options || []; return `<div class="reading-sub">${subHead}<div class="opts-grid c${optsCols(sops.length)}">${sops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`;
 }
+/* ===== NGHE 1 LAN trong luc lam bai (Tri chot): ap dung cho file nghe
+   CHUNG cua de (key 'exam') va file nghe cua cac cau nghe dang nhom
+   (key 'q:<qid>'). Moi attempt, moi file chi phat DUNG MOT LAN: bam phat
+   -> server ghi moc da nghe vao attempt (POST listen-start) -> phat tu
+   dau toi cuoi, trinh phat khong co nut tam dung/tua; phat xong, hoac
+   tai lai trang/resume, trinh phat KHOA voi ghi chu da nghe 1 lan.
+   Giao vien xem thu (preview) duoc mien. Ngoai luc lam bai (xem lai,
+   luyen nghe, cac trinh phat khac) khong dung co che nay. ===== */
+function listenOnceMode() { return !!(S.examRun && !S.preview && !(S.examRun.attempt && S.examRun.attempt.preview)); }
+function listenLocked(key) { return !!(S.examRun && S.examRun.listens && S.examRun.listens[key]); }
+function listenLockedHTML() { return `<button type="button" class="btn" disabled>🔊 Đã nghe</button> <span class="mut">Bạn đã nghe file này 1 lần — không nghe lại được.</span>`; }
+function lockListenWrap(wrap) { if (wrap) wrap.innerHTML = listenLockedHTML(); }
+async function examListenStart(key) {
+  const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/listen-start', 'POST', { key });
+  if (r.status && r.status !== 'running') { finishLocal(r.status); return false; }
+  if (!S.examRun.listens) S.examRun.listens = {};
+  S.examRun.listens[key] = r.startedAt || Date.now();
+  if (S.examRun.attempt) S.examRun.attempt.listens = S.examRun.listens;
+  return true;
+}
+async function examListenGate(btn, key) {
+  const wrap = btn.closest('[data-listen-wrap]');
+  btn.disabled = true;
+  try { return { wrap, ok: await examListenStart(key) }; }
+  catch (e) {
+    if (e && e.message === 'listened') lockListenWrap(wrap);
+    else { btn.disabled = false; uiAlert('Chưa phát được file nghe: ' + ((e && e.message) || e)); }
+    return { wrap, ok: false };
+  }
+}
+async function examListenPlay(btn, key) {
+  if (!S.examRun) return;
+  const { wrap, ok } = await examListenGate(btn, key);
+  if (!ok) return;
+  const au = wrap ? wrap.querySelector('audio') : null;
+  if (!au) { lockListenWrap(wrap); return; }
+  btn.textContent = '🔊 Đang phát…';
+  au.onended = () => lockListenWrap(wrap);
+  au.onerror = () => lockListenWrap(wrap);
+  try { au.currentTime = 0; await au.play(); } catch (e) { lockListenWrap(wrap); }
+}
+async function examListenSpeak(btn, key) {
+  if (!S.examRun) return;
+  const { wrap, ok } = await examListenGate(btn, key);
+  if (!ok) return;
+  const text = btn.dataset.say || (key === 'exam' && S.examRun.exam ? S.examRun.exam.listenText : '');
+  lockListenWrap(wrap);
+  if (text) speak(text);
+}
+function sharedListenHTML(exam) {
+  if (!exam.listenStored && !exam.listenText) return '';
+  let player;
+  if (listenOnceMode()) {
+    const key = 'exam';
+    if (listenLocked(key)) player = listenLockedHTML();
+    else if (exam.listenStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần — phát hết cả file, không tạm dừng/tua được)</span><audio preload="auto" src="/uploads/${exam.listenStored}" style="display:none"></audio></div>`;
+    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenSpeak(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần)</span></div>`;
+  } else {
+    player = exam.listenStored
+      ? `<audio controls preload="metadata" src="/uploads/${exam.listenStored}"></audio>`
+      : `<button class="btn" onclick="speakText(S.examRun.exam.listenText)">🔊 Nghe</button>`;
+  }
+  return `<div class="listen-player"><div class="qt" style="margin-bottom:6px">🎧 File nghe chung của đề — nghe và trả lời các câu phần nghe bên dưới</div>${player}</div>`;
+}
 function listeningHTML(q, i, given) {
   const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Nghe và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points} điểm)</span></div>`;
   const answers = parseArr(given);
-  const player = q.audioStored
-    ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%"></audio>`
-    : (q.audioText ? `<button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span>` : '<span class="mut">Giáo viên chưa thêm file nghe cho nhóm này.</span>');
+  let player;
+  if (listenOnceMode() && (q.audioStored || q.audioText)) {
+    const key = 'q:' + q.id;
+    if (listenLocked(key)) player = listenLockedHTML();
+    else if (q.audioStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần — phát hết cả file, không tạm dừng/tua được)</span><audio preload="auto" src="/uploads/${esc(q.audioStored)}" style="display:none"></audio></div>`;
+    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="examListenSpeak(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần)</span></div>`;
+  } else {
+    player = q.audioStored
+      ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%"></audio>`
+      : (q.audioText ? `<button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span>` : '<span class="mut">Giáo viên chưa thêm file nghe cho nhóm này.</span>');
+  }
   return `<div class="q">${head}
   <div class="listen-player">${player}</div>
   ${(q.subs || []).map((sb, j) => listeningSubHTML(q, sb, j, answers[j])).join('')}
@@ -3066,12 +3224,12 @@ function viewReview(v, at) {
       const isHand = HAND_TYPES_C.includes(q.type);
       if (!isHand && q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && q.type === 'pic-tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${q.listen ? ' <span class="mut">(câu nghe)</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">${(r.key === '' || r.key === undefined || r.key === null) ? '—' : letterOf(r.key)}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`; }
-      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${q.type === 'essay' && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
+      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${(q.type === 'essay' || q.type === 'summary-write') && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
   </div>`;
   const _tierFx = scoreTierOf(at); if (_tierFx && _tierFx.fx > 0) celebrateScoreFx(_tierFx);
 }
@@ -4616,7 +4774,7 @@ function viewTyping(v) {
 
 /* ---------- giao vien: de kiem tra ---------- */
 function fmtDate(ts) { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); }
-function examAdminRowHTML(e) { const lv = S.levels.find(x => x.id === e.levelId); const lvName = lv ? lv.title : 'Đề chung'; return `<div class="file-row"><span class="nm">${esc(e.title)} ${e.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'} <span class="pill">${esc(lvName)}</span>${e.description ? `<br><span class="exam-desc">${esc(e.description)}</span>` : ''}<br><span class="mut">⏱ ${e.minutes} phút • ${e.questions.length} câu • ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm${e.createdAt ? ' • Tạo: ' + fmtDate(e.createdAt) : ''} • Đã làm: ${e.attemptCount || 0} lượt</span>${e.pendingCount ? ' <span class="pill red">Chờ giáo viên chấm: ' + e.pendingCount + '</span>' : ''}</span><button class="btn small ghost" onclick="editExamFromPopup('${e.id}')">Sửa</button><button class="btn small ghost" onclick="delExamFromPopup('${e.id}')">Xóa</button></div>`; }
+function examAdminRowHTML(e) { const lv = S.levels.find(x => x.id === e.levelId); const lvName = lv ? lv.title : 'Đề chung'; return `<div class="file-row"><span class="nm">${esc(e.title)} ${e.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'} <span class="pill">${esc(lvName)}</span>${e.description ? `<br><span class="exam-desc">${esc(e.description)}</span>` : ''}<br><span class="mut">⏱ ${e.minutes} phút • ${examUnitTotal(e)} câu${examUnitTotal(e) > e.questions.length ? ' (gồm ' + e.questions.length + ' mục)' : ''} • ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm${e.createdAt ? ' • Tạo: ' + fmtDate(e.createdAt) : ''} • Đã làm: ${e.attemptCount || 0} lượt</span>${e.pendingCount ? ' <span class="pill red">Chờ giáo viên chấm: ' + e.pendingCount + '</span>' : ''}</span><button class="btn small ghost" onclick="editExamFromPopup('${e.id}')">Sửa</button><button class="btn small ghost" onclick="delExamFromPopup('${e.id}')">Xóa</button></div>`; }
 /* Danh sach de cua giao vien: LUOI THU MUC CAP DO giong het phan Giao trinh —
    the .lv-folder cho DU moi cap (ke ca cap chua co de) + the "De chung"; icon
    tren the la icon cua tab De kiem tra (TAB_ICONS.exam) de nhan dien khu vuc.
@@ -4664,7 +4822,7 @@ const QTYPE_GROUPS = [
   ['Nghe', [['listen-picture', 'Nghe — chọn hình'], ['listening', 'Nghe hiểu (1 file nghe + nhiều câu hỏi)']]],
   ['Đọc', [['reading', 'Đọc hiểu (đoạn văn + câu hỏi con)'], ['match', 'Ghép cặp câu (bảng đáp án chung)'], ['passage-fill', 'Điền câu vào đoạn văn'], ['word-fill', 'Chọn từ điền vào chỗ trống'], ['passage-word', 'Chọn từ điền vào đoạn văn'], ['order-sentences', 'Sắp xếp câu thành đoạn']]],
   ['Hình ảnh', [['pic-tf', 'Câu hỏi với hình — Đúng / Sai'], ['pic-mc', 'Câu hỏi với hình — Trắc nghiệm']]],
-  ['Viết', [['order-words', 'Sắp xếp từ thành câu'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận']]]
+  ['Viết', [['order-words', 'Sắp xếp từ thành câu'], ['make-sentence', 'Đặt câu'], ['write-para', 'Viết đoạn văn (từ đã cho)'], ['essay', 'Tự luận'], ['summary-write', 'Viết tóm tắt đoạn văn']]]
 ];
 function qTypeOptionsHTML(cur) { return QTYPE_GROUPS.map(([g, items]) => `<optgroup label="${g}">${items.map(([val, lab]) => `<option value="${val}" ${cur === val ? 'selected' : ''}>${lab}</option>`).join('')}</optgroup>`).join(''); }
 function qTypeLabel(val) { for (const [g, items] of QTYPE_GROUPS) for (const [v, l] of items) if (v === val) return l; return val; }
@@ -4712,6 +4870,7 @@ function viewExamEditor(v) {
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
     ${(q.type === 'passage-fill' || q.type === 'passage-word') ? '' : `<input data-q="text" value="${esc(q.text)}" placeholder="Nội dung câu hỏi / yêu cầu">`}
     ${q.type === 'mc' ? mcOptRows(q, i) : ''}
+    ${q.type === 'mc' && q.passage ? `<div style="margin-top:8px"><label class="lb">Bài văn dùng chung gắn với câu này (từ file nhập)</label><textarea data-q="passage" rows="4">${esc(q.passage)}</textarea></div>` : ''}
     ${q.type === 'tf' ? `<div class="row" style="margin-top:8px"><span class="mut">Đáp án đúng:</span><select data-q="answer" style="flex:1"><option value="true" ${q.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${q.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>` : ''}
     ${q.type === 'fill' ? `<input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |" style="margin-top:8px">` : ''}
     ${q.type === 'pinyin-fill' ? `<div style="margin-top:8px"><div class="row"><span style="flex:1"><label class="lb">Pinyin gợi ý (in phía trên chỗ trống)</label><input data-q="pinyin" value="${esc(q.pinyin || '')}" placeholder="Vd: huā" oninput="updateExamSum()"></span><span style="flex:1.4"><label class="lb">Đáp án đúng (chữ Hán)</label><input data-q="answer" value="${esc(q.answer || '')}" oninput="updateExamSum()" placeholder="Vd: 花 — nhiều đáp án cách nhau bằng dấu |"></span></div><p class="mut" style="margin-top:4px">Gõ <b>___</b> vào ô "Nội dung câu hỏi" phía trên tại đúng vị trí chỗ trống trong câu, vd: 我爸爸为了买它，___了近 60 万块钱。 Khi làm bài, học viên thấy pinyin in nhỏ phía trên ô nhập ngay tại chỗ trống và gõ chữ Hán vào đó. Máy tự chấm như câu điền từ.</p></div>` : ''}
@@ -4829,6 +4988,12 @@ function viewExamEditor(v) {
     ${q.type === 'write-para' ? `<input data-q="givenwords" value="${esc(q.givenWords || '')}" placeholder="Các từ đã cho, cách nhau bằng dấu 、 hoặc dấu phẩy — vd: 学校、老师、朋友" style="margin-top:8px"><p class="mut" style="margin-top:4px">Viết đoạn văn: ghi yêu cầu ở ô "Nội dung câu hỏi", học viên viết đoạn văn dùng các từ đã cho; bạn chấm tay trong mục Kết quả.</p>` : ''}
     ${q.type === 'essay' ? '<p class="mut" style="margin-top:8px">Câu tự luận: bạn chấm tay trong mục Kết quả.</p>' : ''}
     ${q.type === 'essay' ? `<label class="lb" style="margin-top:8px">Bài văn / tài liệu cho sẵn (nếu có — vd bài văn để học viên đọc rồi viết rút gọn; hiện thành khung riêng phía trên ô viết bài)</label><textarea class="rd-passage" data-q="essay-passage" placeholder="Dán / gõ bài văn cho sẵn vào đây">${esc(q.passage || '')}</textarea>` : ''}
+    ${q.type === 'summary-write' ? `<div style="margin-top:8px">
+      <p class="mut">Câu viết tóm tắt đoạn văn (đúng thể thức phần viết rút gọn của HSK): khi làm bài, học viên bấm nút đọc thì bài văn mới hiện, chỉ hiện trong đúng số phút bạn đặt ở dưới rồi TỰ ẨN và không mở lại được; đọc xong học viên mới viết tóm tắt theo trí nhớ. Bạn chấm tay trong mục Kết quả.</p>
+      <label class="lb" style="margin-top:8px">Bài văn cho sẵn</label><textarea class="rd-passage" data-q="sw-passage" placeholder="Dán / gõ bài văn cho sẵn vào đây">${esc(q.passage || '')}</textarea>
+      <div class="row" style="margin-top:8px"><span style="flex:1"><label class="lb">Thời gian đọc bài văn (phút)</label><input data-q="reading-minutes" type="number" min="1" max="180" step="1" value="${q.readingMinutes || 10}"></span><span style="flex:2"><p class="mut" style="margin-top:18px">Thời gian đọc tính từ lúc học viên bấm nút đọc, và tính luôn trong tổng thời gian làm bài (không cộng thêm giờ).</p></span></div>
+      <p class="mut" style="margin-top:4px">Ô "Nội dung câu hỏi" phía trên là yêu cầu / hướng dẫn viết (vd: "Đọc bài văn rồi viết lại thành một bài tóm tắt khoảng 400 chữ, không chép lại nguyên văn").</p>
+    </div>` : ''}
   </div>`;
   v.innerHTML = `<button class="btn small ghost" onclick="closeExamEditor()">‹ Quay lại</button>
   <div class="card ee-card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
@@ -4838,6 +5003,12 @@ function viewExamEditor(v) {
     <label class="lb"><input type="checkbox" id="ee-pub" style="width:auto" ${e.published ? 'checked' : ''}> Xuất bản cho học viên</label>
     <label class="lb">Mô tả đề (không bắt buộc)</label><textarea id="ee-desc" maxlength="300" placeholder="vd: Đề cuối kỳ, nhập từ file HSK1…" style="min-height:54px">${esc(e.description || '')}</textarea>
     <div class="exam-info" id="ee-info"></div>
+    <div style="margin:10px 0;padding:10px 12px;border:1.5px dashed var(--gold);border-radius:12px">
+      <label class="lb" style="margin-top:0">🎧 File nghe chung của đề — MỘT file duy nhất cho cả phần nghe (đề nhập từ file HSK)</label>
+      ${e.listenStored ? `<audio controls preload="metadata" src="/uploads/${e.listenStored}" style="width:100%"></audio><div style="margin-top:6px"><button class="btn ghost sm" onclick="eeListenClear()">🗑 Bỏ file nghe chung</button></div>` : `<label class="upbtn">⬆ Tải file nghe chung<input type="file" accept="audio/*" style="display:none" onchange="eeListenUpload(this)"></label>`}
+      <input id="ee-listen-text" type="text" placeholder="Hoặc dán nội dung nghe (transcript) để máy đọc thành tiếng…" value="${esc(e.listenText || '')}" style="margin-top:8px">
+      <p class="mut" style="margin-top:4px">Khi học viên làm bài, trình phát nghe chung này hiện ở đầu bài để nghe suốt phần nghe và trả lời các câu độc lập bên dưới. Đề soạn tay theo nhóm (câu nghe có câu con) không cần mục này.</p>
+    </div>
     <label class="lb">Câu hỏi<span class="sum-pill" id="ee-sum"></span></label><div id="ee-qs">${e.questions.map(qrow).join('')}</div>
     <div class="row">
       <button class="btn small ghost" onclick="addQ()">+ Thêm câu</button>
@@ -4872,14 +5043,14 @@ Câu 4: [Tự luận] Viết 2–3 câu tự giới thiệu bản thân.</pre>
 }
 function collectExam() {
   const e = S.editExam;
-  e.title = $('#ee-title').value; e.minutes = Number($('#ee-min').value) || 10; e.levelId = $('#ee-level').value; e.published = $('#ee-pub').checked; const descEl = $('#ee-desc'); e.description = descEl ? descEl.value : (e.description || '');
+  e.title = $('#ee-title').value; e.minutes = Number($('#ee-min').value) || 10; e.levelId = $('#ee-level').value; e.published = $('#ee-pub').checked; const descEl = $('#ee-desc'); e.description = descEl ? descEl.value : (e.description || ''); const ltEl = $('#ee-listen-text'); if (ltEl) e.listenText = ltEl.value;
   e.questions = $$('#ee-qs .qedit').map((box, i) => {
     const old = e.questions[i] || {};
     const type = $('[data-q="type"]', box).value;
-    const q = { id: old.id || ('q' + Math.random().toString(36).slice(2, 9)), type, text: $('[data-q="text"]', box).value, points: Number($('[data-q="points"]', box).value) || 0, options: [], answer: '', words: old.words || [], sentences: old.sentences || [], images: old.images || [], imageStored: old.imageStored || '', listen: !!old.listen, audioStored: old.audioStored || '', audioText: '', givenWords: '', pool: old.pool || [], items: old.items || [], passage: old.passage || '', pinyin: old.pinyin || '', fileStored: old.fileStored || '', fileName: old.fileName || '', fileKind: old.fileKind || '', subs: old.subs || [] };
+    const q = { id: old.id || ('q' + Math.random().toString(36).slice(2, 9)), type, text: $('[data-q="text"]', box).value, points: Number($('[data-q="points"]', box).value) || 0, options: [], answer: '', words: old.words || [], sentences: old.sentences || [], images: old.images || [], imageStored: old.imageStored || '', listen: !!old.listen, audioStored: old.audioStored || '', audioText: '', givenWords: '', pool: old.pool || [], items: old.items || [], passage: old.passage || '', readingMinutes: old.readingMinutes !== undefined && old.readingMinutes !== null ? old.readingMinutes : 10, pinyin: old.pinyin || '', fileStored: old.fileStored || '', fileName: old.fileName || '', fileKind: old.fileKind || '', subs: old.subs || [] };
     if (old.sourceNo !== undefined && old.sourceNo !== null) q.sourceNo = old.sourceNo;
     const gv = sel => { const el = $(sel, box); return el ? el.value : ''; };
-    if (type === 'mc') { q.options = $$('[data-opt]', box).map(inp => inp.value); while (q.options.length > 2 && !q.options[q.options.length - 1].trim()) q.options.pop(); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : ''; if (q.answer !== '' && Number(q.answer) >= q.options.length) q.answer = ''; }
+    if (type === 'mc') { q.options = $$('[data-opt]', box).map(inp => inp.value); while (q.options.length > 2 && !q.options[q.options.length - 1].trim()) q.options.pop(); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : ''; if (q.answer !== '' && Number(q.answer) >= q.options.length) q.answer = ''; const pvEl = $('[data-q="passage"]', box); if (pvEl) q.passage = pvEl.value; }
     if (type === 'tf') q.answer = gv('[data-q="answer"]') || 'true';
     if (type === 'fill') q.answer = gv('[data-q="answer"]');
     if (type === 'pinyin-fill') { q.pinyin = gv('[data-q="pinyin"]').trim(); q.answer = gv('[data-q="answer"]'); }
@@ -4919,6 +5090,7 @@ function collectExam() {
     if (type === 'pic-tf') { const h = $('[data-pic-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); const lc = $('[data-pic-listen]', box); q.listen = !!(lc && lc.checked); q.answer = gv('[data-q="answer"]') || 'true'; }
     if (type === 'pic-mc') { const h = $('[data-pic-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); q.audioText = gv('[data-q="audiotext"]').trim(); q.options = $$('[data-opt]', box).map(inp => inp.value); while (q.options.length > 2 && !q.options[q.options.length - 1].trim()) q.options.pop(); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : ''; if (q.answer !== '' && Number(q.answer) >= q.options.length) q.answer = ''; }
     if (type === 'essay') { const pv = $('[data-q="essay-passage"]', box); if (pv) q.passage = pv.value; }
+    if (type === 'summary-write') { const pv = $('[data-q="sw-passage"]', box); if (pv) q.passage = pv.value; const rm = $('[data-q="reading-minutes"]', box); q.readingMinutes = rm ? (Number(rm.value) || 10) : 10; }
     if (type === 'passage-fill') {
       q.options = $$('[data-pfopt]', box).map(inp => inp.value);
       q.blanks = pfHarvestChips(box).map((hb, j) => { const ob = (old.blanks || [])[j]; if (ob && ob.sourceNo !== undefined) hb.sourceNo = ob.sourceNo; return hb; });
@@ -5315,6 +5487,18 @@ async function lnPicUploadImg(i, j, oi, btn) {
 }
 function lnAddSub(i) { collectExam(); const q = S.editExam.questions[i]; q.subs = q.subs || []; q.subs.push({ type: 'mc', text: '', options: ['', '', '', ''], answer: '0', points: 1 }); renderView(); }
 function lnDelSub(i, j) { collectExam(); const q = S.editExam.questions[i]; if (q && q.subs) q.subs.splice(j, 1); renderView(); }
+async function eeListenUpload(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  try {
+    const fd = new FormData(); fd.append('file', f);
+    const r = await (await fetch('/api/uploads', { method: 'POST', body: fd })).json();
+    if (r.error) throw new Error(r.error);
+    collectExam();
+    S.editExam.listenStored = r.stored;
+    renderView();
+  } catch (e) { uiAlert('⚠️ ' + (e.message || e)); }
+}
+function eeListenClear() { collectExam(); S.editExam.listenStored = ''; renderView(); }
 async function lnUploadAudio(i, btn) {
   const box = btn.closest('.qedit');
   const inp = $('input[data-media="lnaudio"]', box);
@@ -5333,9 +5517,17 @@ function updateExamSum() {
   let pts = 0;
   const byType = {};
   let missing = 0;
+  let units = 0;
   boxes.forEach((box, i) => {
     const type = ($('[data-q="type"]', box) || {}).value;
     if (type) byType[type] = (byType[type] || 0) + 1;
+    if (type === 'reading') units += Math.max(1, $$('[data-rs]', box).length);
+    else if (type === 'listening') units += Math.max(1, $$('[data-ls]', box).length);
+    else if (type === 'match') units += Math.max(1, $$('[data-mi]', box).length);
+    else if (type === 'word-fill') units += Math.max(1, $$('[data-wfi]', box).length);
+    else if (type === 'passage-fill') units += Math.max(1, $$('[data-pf-chip]', box).length);
+    else if (type === 'passage-word') units += Math.max(1, $$('[data-pwb]', box).length);
+    else units += 1;
     if (type === 'match') { $$('[data-mi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'word-fill') { $$('[data-wfi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'passage-word') { $$('[data-pwb-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
@@ -5348,13 +5540,14 @@ function updateExamSum() {
     else if (type === 'passage-fill') { const chips = $$('[data-pf-chip]', box); if (!chips.length || chips.some(ch => !ch.dataset.ans)) missing++; }
   });
   const total = Math.round(pts * 100) / 100;
-  el.textContent = boxes.length + ' câu · Tổng ' + total + ' điểm';
+  const unitNote = units > boxes.length ? units + ' câu (gồm ' + boxes.length + ' mục)' : boxes.length + ' câu';
+  el.textContent = unitNote + ' · Tổng ' + total + ' điểm';
   const info = document.getElementById('ee-info');
   if (info) {
     const lvSel = document.getElementById('ee-level');
     const lvName = lvSel ? (lvSel.value ? lvSel.options[lvSel.selectedIndex].textContent : 'Đề chung') : '';
     const parts = Object.keys(byType).map(t => (QTYPE_LABEL[t] || t) + ' ×' + byType[t]).join(' · ');
-    info.innerHTML = '<b>Tổng: ' + boxes.length + ' câu · ' + total + ' điểm</b>' + (lvName ? ' <span class="pill">' + esc(lvName) + '</span>' : '') + (parts ? '<br><span class="mut">' + esc(parts) + '</span>' : '') + (missing ? '<br><span class="pill red">⚠ ' + missing + ' câu chưa có đáp án</span>' : '');
+    info.innerHTML = '<b>Tổng: ' + unitNote + ' · ' + total + ' điểm</b>' + (lvName ? ' <span class="pill">' + esc(lvName) + '</span>' : '') + (parts ? '<br><span class="mut">' + esc(parts) + '</span>' : '') + (missing ? '<br><span class="pill red">⚠ ' + missing + ' câu chưa có đáp án</span>' : '');
   }
 }
 function addQ() { collectExam(); S.editExam.questions.push({ type: 'mc', text: '', points: 1, options: ['', '', '', ''], answer: '0' }); renderView(); }
@@ -5363,13 +5556,26 @@ function chgQType(i, type) { collectExam(); const q = S.editExam.questions[i]; q
 async function saveExam() {
   collectExam();
   const e = S.editExam;
-  const body = { title: e.title, minutes: e.minutes, levelId: e.levelId, published: e.published, description: e.description || '', questions: e.questions };
+  const body = { title: e.title, minutes: e.minutes, levelId: e.levelId, published: e.published, description: e.description || '', listenStored: e.listenStored || '', listenText: e.listenText || '', questions: e.questions };
   if (e.id) await apiJSON('/api/exams/' + e.id, 'PUT', body); else await apiJSON('/api/exams', 'POST', body);
   await loadData(); closeExamEditor();
 }
 /* Nhap de tu file: gui file len /api/exams/import, nhan ban nhap cau hoi roi dien vao
    trinh soan (them noi tiep hoac thay the, hoi truoc neu dang co cau san).
    KHONG tu luu thanh de — giao vien xem lai/sua roi bam "Luu de" nhu thuong. */
+/* So DON VI tinh diem cua mot cau: cau nhom (doc hieu / nghe hieu) tinh theo
+   so cau con, ghep cap / chon tu tinh theo so muc, dien vao doan van tinh
+   theo so cho trong; cau don tinh 1. Dung de bao cao nhap file + tong ket
+   trinh soan hien ca hai con so (so cau cap cao nhat va tong don vi), tranh
+   hieu nham "thieu cau" voi de lon kieu HSK (29 cau nhom = 101 don vi). */
+function examUnitTotal(e) { return ((e && e.questions) || []).reduce((s, q) => s + qUnitCount(q), 0); }
+function qUnitCount(q) {
+  if (!q) return 1;
+  if (q.type === 'reading' || q.type === 'listening') return Math.max(1, (q.subs || []).length);
+  if (q.type === 'match' || q.type === 'word-fill') return Math.max(1, (q.items || []).length);
+  if (q.type === 'passage-fill' || q.type === 'passage-word') return Math.max(1, (q.blanks || []).length);
+  return 1;
+}
 async function importExamFile(inp) {
   const file = inp.files && inp.files[0];
   inp.value = '';
@@ -5388,15 +5594,18 @@ async function importExamFile(inp) {
     await uiImportResult('Không nhập được câu nào', 'Không nhận dạng được câu hỏi nào trong file. Bạn kiểm tra lại file theo mẫu quy ước trong phần hướng dẫn ngay dưới nút Nhập từ file nhé.', data);
     return;
   }
+  const totalUnits = qs.reduce((s, q) => s + qUnitCount(q), 0);
   let mode = 'append';
   if (S.editExam.questions.length) {
-    mode = await uiImportChoice(S.editExam.questions.length, qs.length);
+    mode = await uiImportChoice(S.editExam.questions.length, examUnitTotal(S.editExam), qs.length, qs.reduce((s, q) => s + qUnitCount(q), 0));
     if (!mode) return;
   }
   if (mode === 'replace') S.editExam.questions = qs;
   else S.editExam.questions = S.editExam.questions.concat(qs);
+  if (data.listenStored) S.editExam.listenStored = data.listenStored;
+  if (data.listenText) S.editExam.listenText = data.listenText;
   renderView();
-  await uiImportResult('Đã nhập xong', 'Đã điền ' + qs.length + ' câu từ file vào trình soạn. Bạn xem lại, sửa nếu cần rồi bấm "Lưu đề" nhé.', data);
+  await uiImportResult('Đã nhập xong', 'Đã điền ' + totalUnits + ' câu từ file vào trình soạn' + (totalUnits > qs.length ? ' (gồm ' + qs.length + ' mục — một số mục là nhóm chứa nhiều câu con bên trong, nên tổng số câu tính cả câu con là ' + totalUnits + ')' : '') + '. Bạn xem lại, sửa nếu cần rồi bấm "Lưu đề" nhé.', data);
 }
 
 /* ---------- file dap an rieng ----------
@@ -5996,9 +6205,9 @@ function resSetLevel(k) { S.resFL = k; refreshResList(); }
 function resSetStatus(k) { S.resFS = (k !== 'all' && S.resFS === k) ? 'all' : k; refreshResList(); }
 function fmtDateTime(ts) { const d = new Date(ts); return fmtDate(ts) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function fmtDur(ms) { const s = Math.max(0, Math.round(ms / 1000)); const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60; if (hh) return hh + ' giờ ' + String(mm).padStart(2, '0') + ' phút'; if (mm) return mm + ' phút ' + String(ss).padStart(2, '0') + ' giây'; return ss + ' giây'; }
-const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', 'pinyin-fill': 'Điền chữ theo pinyin', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'match': 'Ghép cặp câu', 'passage-fill': 'Điền câu vào đoạn văn', 'word-fill': 'Chọn từ điền vào chỗ trống', 'passage-word': 'Chọn từ điền vào đoạn văn', 'reading': 'Đọc hiểu', 'listening': 'Nghe hiểu', 'pic-tf': 'Hình + Đúng/Sai', 'pic-mc': 'Hình + trắc nghiệm' };
-const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn' };
-const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para'];
+const QTYPE_LABEL = { mc: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', 'pinyin-fill': 'Điền chữ theo pinyin', essay: 'Tự luận', 'order-words': 'Sắp xếp từ thành câu', 'order-sentences': 'Sắp xếp câu thành đoạn', 'listen-picture': 'Nghe — chọn hình', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'summary-write': 'Viết tóm tắt đoạn văn', 'match': 'Ghép cặp câu', 'passage-fill': 'Điền câu vào đoạn văn', 'word-fill': 'Chọn từ điền vào chỗ trống', 'passage-word': 'Chọn từ điền vào đoạn văn', 'reading': 'Đọc hiểu', 'listening': 'Nghe hiểu', 'pic-tf': 'Hình + Đúng/Sai', 'pic-mc': 'Hình + trắc nghiệm' };
+const HAND_LABEL = { essay: 'Tự luận', 'make-sentence': 'Đặt câu', 'write-para': 'Viết đoạn văn', 'summary-write': 'Viết tóm tắt đoạn văn' };
+const HAND_TYPES_C = ['essay', 'make-sentence', 'write-para', 'summary-write'];
 /* Dat co ack (giao vien da bam Cham/Xem) cho thong bao cua mot bai lam: cap
    nhat ngay S.resNotifs trong trang de nhan tat khi quay lai danh sach, dong
    thoi goi server luu ben vung. Chi goi POST khi co thong bao chua ack de
@@ -6049,7 +6258,7 @@ function viewResultDetail(v, at) {
   </div>
   ${violHTML(at)}
   ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}</div>`; if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${wordFillReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Chọn từ điền vào đoạn văn</div>${passageWordReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Điền câu thích hợp vào chỗ trống trong đoạn văn</div>${passageFillReviewHTML(q, r, true)}</div>`; if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true) : readingReviewHTML(q, r, true)}</div>`; if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; if (q.type === 'pic-tf' || q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(givenTextOf(q, r.key))}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
-  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${q.type === 'essay' && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
+  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${(q.type === 'essay' || q.type === 'summary-write') && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
 }
 async function delAttempt(id) {
