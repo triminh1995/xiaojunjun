@@ -350,7 +350,7 @@ function needTeacher(req, res) { const u = needLogin(req, res); if (u && !isTeac
 // Neu sau nay nguoi dung chot chuyen sang tu cham: chi can sua nhanh cham cua 2 kieu
 // make-sentence / write-para trong gradeAttempt (kiem tra co dung du tu da cho...) va
 // bo chung khoi HAND_TYPES.
-const HAND_TYPES = ['essay', 'make-sentence', 'write-para'];
+const HAND_TYPES = ['essay', 'make-sentence', 'write-para', 'summary-write'];
 const normFill = s => String(s || '').trim().toLowerCase().replace(/[\s　]+/g, ' ').replace(/[。.．?？!！]+$/g, '');
 // Khoa chuan hoa TEN HIEN THI de so trung giua cac hoc vien: cat khoang trang hai dau,
 // gop khoang trang lien tiep (ke ca khoang trang toan bo rong), ha thuong, bo dau tieng
@@ -541,6 +541,16 @@ function stripQ(q, pools, at) {
   // giu nguyen doan van (passage) va file doc (fileStored/fileName/fileKind).
   if (q.type === 'reading' || q.type === 'listening') return { ...rest, subs: (q.subs || []).map((sb, j) => { const { answer, ...sr } = sb || {}; if (sb && sb.type === 'mc' && om && Array.isArray(om[j])) sr.options = om[j].map(oi => (sb.options || [])[oi]); return sr; }) };
   if (q.type === 'mc' && Array.isArray(om)) return { ...rest, options: om.map(oi => (q.options || [])[oi]) };
+  // Kieu summary-write (viet tom tat doan van): trong payload LAM BAI (at la
+  // attempt that, co id) thi KHONG gui bai van - bai van chi duoc cap qua
+  // endpoint read-start khi hoc vien bam nut doc, kem moc thoi gian server.
+  // Ngoai ngu canh attempt (danh sach de phuc vu man XEM LAI sau khi nop)
+  // giu bai van nhu essay de hoc vien doi chieu.
+  if (q.type === 'summary-write') {
+    const mins = Math.max(1, Number(q.readingMinutes) || 10);
+    if (at && at.id) { const { passage, ...r2 } = rest; return { ...r2, passage: '', hasPassage: !!String(q.passage || '').trim(), readingMinutes: mins }; }
+    return { ...rest, readingMinutes: mins };
+  }
   return rest;
 }
 // Kieu match + reading: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
@@ -667,6 +677,14 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
     // Cau hoi co HINH o de + danh gia DUNG/SAI mot phat bieu; listen=true thi
     // phat bieu duoc doc TTS va bi an khoi man lam bai (ban Nghe cua HSK).
     return { ...q, imageStored: String(q.imageStored || ''), listen: !!q.listen, answer: q.answer === 'false' ? 'false' : 'true' };
+  }
+  if (q && q.type === 'summary-write') {
+    // Viet tom tat doan van cho san (mo phong phan ShuXie/SuoXie cua HSK):
+    // text = huong dan/yeu cau, passage = bai van cho san, readingMinutes =
+    // thoi gian doc bai van do giao vien thiet lap (mac dinh 10, kep 1-180).
+    // Cham tay nhu tu luan (HAND_TYPES). Cau loai khac khong bi anh huong.
+    const mins = Math.round(Number(q.readingMinutes));
+    return { ...q, text: String(q.text || ''), passage: String(q.passage || ''), readingMinutes: Number.isFinite(mins) ? Math.min(180, Math.max(1, mins)) : 10, answer: '' };
   }
   return q;
 });
@@ -1869,18 +1887,26 @@ function detectHSKPaper(rawText) {
     } catch (e) { /* khong co khoa thi de tam nhu thuong */ }
   }
   const questions = [];
-  // --- PHAN NGHE: moi phan con la MOT nhom nghe (phan nghe de trong) ---
+  // --- PHAN NGHE: MOT cau nghe DUY NHAT cho ca phan nghe (phan nghe de trong) ---
+  // The thuc de HSK: ca phan nghe chi co MOT file nghe chay suot tu dau toi
+  // cuoi, khong tach rieng theo tung phan con - nen gom cau con cua ca 3
+  // phan con vao MOT cau nghe theo dung thu tu/so in goc; giao vien chi can
+  // tai MOT file nghe duy nhat cho ca phan nghe vao cau nghe nay.
   let listenSubs = 0;
   const lzParts = hskSplitParts(norm.slice(lStart, rStart));
   const lzSegs = lzParts.length ? lzParts : [{ part: 1, lines: norm.slice(lStart, rStart).split('\n') }];
+  const allListenSubs = [];
   for (const seg of lzSegs) {
     const subs = hskCoreMc(seg.lines.join('\n')).map(sb => ({ ...sb, text: '' }));
-    if (!subs.length) continue;
-    const q = hskBase('listening', subs[0].sourceNo, '');
-    q.subs = subs;
-    q.points = subs.reduce((s2, x) => s2 + x.points, 0);
+    allListenSubs.push(...subs);
+  }
+  if (allListenSubs.length) {
+    allListenSubs.sort((a, b) => (a.sourceNo || 0) - (b.sourceNo || 0));
+    const q = hskBase('listening', allListenSubs[0].sourceNo, '');
+    q.subs = allListenSubs;
+    q.points = allListenSubs.reduce((s2, x) => s2 + x.points, 0);
     questions.push(q);
-    listenSubs += subs.length;
+    listenSubs = allListenSubs.length;
   }
   // --- PHAN DOC ---
   let readUnits = 0;
@@ -1907,7 +1933,7 @@ function detectHSKPaper(rawText) {
     const text = hskCleanJoined(body.split('\n').map(s => s.trim()).filter(Boolean).join(' '));
     const noM = wSlice.replace(/\s+/g, ' ').match(/第\s*(\d{1,3})\s*题/);
     if (text.length >= 100) {
-      writingQ = hskBase('essay', noM ? parseInt(noM[1], 10) : 101, text);
+      writingQ = hskBase('summary-write', noM ? parseInt(noM[1], 10) : 101, text);
       // Cau viet HSK (rut gon) la dang "bai van cho san + viet lai": tach
       // HUONG DAN lam bai (giu o text) khoi NGUYEN BAI VAN (chuyen sang
       // passage - o tai lieu rieng nhu doan van cua cau doc hieu). Ca hai
@@ -1917,6 +1943,12 @@ function detectHSKPaper(rawText) {
         const art = text.slice(cut + 5).trim();
         if (art.length >= 100) { writingQ.text = text.slice(0, cut + 5).trim(); writingQ.passage = art; }
       }
+      // Thoi gian DOC bai van: lay tu huong dan in trong de (vd
+      // "\u4ed4\u7ec6\u9605\u8bfb...\u65f6\u95f4\u4e3a10\u5206\u949f" - moc thoi gian dau tien trong phan
+      // huong dan la thoi gian doc, moc sau la thoi gian viet); khong thay
+      // thi mac dinh 10 phut nhu the thuc HSK.
+      const rmM = writingQ.text.match(/\u65f6\u95f4\s*\u4e3a\s*(\d{1,3})\s*\u5206\u949f/);
+      writingQ.readingMinutes = rmM ? parseInt(rmM[1], 10) : 10;
       questions.push(writingQ);
     }
   }
@@ -1934,8 +1966,8 @@ function detectHSKPaper(rawText) {
     else if (q.type === 'reading' || q.type === 'listening') for (const sb of (q.subs || [])) if (sb.type === 'mc') applyOne(sb, sb.options);
   }
   const warnings = [];
-  warnings.push('Phần nghe (' + listenSubs + ' câu con): đề chỉ in các lựa chọn, không in nội dung nghe — đã tạo các nhóm nghe với phần nghe để trống. Thầy/cô bổ sung file nghe hoặc đoạn chữ để trang đọc (transcript) cho từng nhóm trong trình soạn.');
-  if (trStart > 0) warnings.push('File có kèm phần "听力材料" (lời thoại phần nghe) ở cuối — bản nhập này chưa tự gắn lời thoại vào các nhóm nghe; thầy/cô có thể sao chép lời thoại vào ô đoạn chữ của từng nhóm nếu cần.');
+  warnings.push('Phần nghe (' + listenSubs + ' câu): đề chỉ in các lựa chọn, không in nội dung nghe — đã tạo ' + listenSubs + ' câu trắc nghiệm ĐỘC LẬP theo đúng số gốc. File nghe của đề là MỘT file chung cho cả phần nghe — thầy/cô tải file nghe chung ở mục File nghe chung của đề ở đầu trình soạn (khi làm bài, trình phát nghe chung hiện ở đầu bài), hoặc dán đoạn chữ để trang đọc (transcript) vào mục đó.');
+  if (trStart > 0) warnings.push('File có kèm phần "听力材料" (lời thoại phần nghe) ở cuối — bản nhập này chưa tự gắn lời thoại vào câu nghe; thầy/cô có thể sao chép lời thoại vào ô đoạn chữ của câu nghe nếu cần.');
   if (keyMap.size && applied >= mcTotal) warnings.push('Đã tự áp đáp án in sẵn trong file cho toàn bộ ' + applied + ' câu trắc nghiệm.');
   else if (keyMap.size) warnings.push('Đã tự áp đáp án in sẵn trong file cho ' + applied + '/' + mcTotal + ' câu trắc nghiệm; ' + (mcTotal - applied) + ' câu còn lại chưa có đáp án trong file — đang để tạm đáp án A, thầy/cô tự đặt lại trong trình soạn.');
   else warnings.push('Không tìm thấy mục đáp án in sẵn trong file — các câu trắc nghiệm đang để tạm đáp án A; thầy/cô tải file đáp án riêng (nút 🔑 ở đầu trình soạn) hoặc tự đặt lại đáp án trong trình soạn.');
@@ -2653,7 +2685,7 @@ async function api(req, res, url) {
   // endpoint bat/tat xem thu. Chan that o server, khong chi an nut phia client.
   const pvStudentFlow = p === '/api/preview/start' || p === '/api/preview/stop' || p === '/api/me/level'
     || (seg[1] === 'exams' && seg[3] === 'start')
-    || (seg[1] === 'attempts' && (seg[3] === 'answer' || seg[3] === 'finish'));
+    || (seg[1] === 'attempts' && (seg[3] === 'answer' || seg[3] === 'finish' || seg[3] === 'listen-start'));
   if (reqPreview && method !== 'GET' && !pvStudentFlow) {
     return sendJSON(res, 403, { error: 'Đang xem thử như học viên — thao tác quản trị đang bị khóa. Hãy thoát xem thử để tiếp tục.' });
   }
@@ -2755,6 +2787,58 @@ async function api(req, res, url) {
 
   // Nhap de tu file (.docx / .txt / .pdf) — CHI giao vien. Server chi phan tich va tra
   // ban nhap cau hoi; file khong luu xuong dia, de khong tu luu (giao vien xem lai roi Luu).
+
+// NGUYEN TAC PHANG cho luong NHAP TOAN DE tu file (giao vien yeu cau): moi
+// muc danh so trong file goc thanh MOT CAU DOC LAP — khong gom cau cha/con.
+// Nhom nghe -> cac cau doc lap + file nghe CHUNG o cap de (listenStored /
+// listenText tra kem ket qua nhap); nhom doc -> moi cau con thanh cau doc
+// lap mang theo bai doc (passage) va file tai lieu neu co; cau dien-cau-vao-
+// doan nhieu cho trong -> moi cho trong thanh mot cau doc lap, cac cho
+// trong con lai hien thanh vi tri danh dau (N) chu khong phai tra loi.
+// Cac luong giao vien chu dong gom nhom (tai file noi dung vao MOT cau
+// nghe/doc dang soan) KHONG di qua ham nay — giu nguyen co che nhom.
+function flattenImported(parsed) {
+  const out = [];
+  let listenStored = '', listenText = '';
+  const flatSub = (parent, sub) => {
+    const base = { points: sub.points != null ? sub.points : 1 };
+    if (sub.sourceNo != null) base.sourceNo = sub.sourceNo;
+    if (sub.type === 'pic') {
+      out.push({ ...base, type: 'listen-picture', text: sub.text || '', images: sub.images || [], answer: sub.answer != null ? sub.answer : 0 });
+      return;
+    }
+    const q = { ...base, type: (sub.type === 'tf' || sub.type === 'fill') ? sub.type : 'mc', text: sub.text || '' };
+    if (q.type === 'mc') { q.options = sub.options || []; q.answer = sub.answer != null ? sub.answer : 0; }
+    if (q.type === 'tf') q.answer = sub.answer === true;
+    if (q.type === 'fill') q.answer = sub.answer || '';
+    if (parent.passage) q.passage = parent.passage;
+    if (parent.fileStored) { q.fileStored = parent.fileStored; q.fileName = parent.fileName || ''; q.fileKind = parent.fileKind || ''; }
+    out.push(q);
+  };
+  for (const q of parsed.questions || []) {
+    if (q.type === 'listening') {
+      if (!listenStored && q.audioStored) listenStored = q.audioStored;
+      if (!listenText && q.audioText) listenText = q.audioText;
+      (q.subs || []).forEach(sb => flatSub(q, sb));
+    } else if (q.type === 'reading') {
+      (q.subs || []).forEach(sb => flatSub(q, sb));
+    } else if (q.type === 'passage-fill' && Array.isArray(q.blanks) && q.blanks.length > 1) {
+      const parts = String(q.text || '').split('___');
+      if (parts.length - 1 === q.blanks.length) {
+        q.blanks.forEach((b, bi) => {
+          let t = parts[0] || '';
+          for (let g = 0; g < q.blanks.length; g++) t += (g === bi ? '___' : '（' + (q.blanks[g].sourceNo != null ? q.blanks[g].sourceNo : (g + 1)) + '）') + (parts[g + 1] || '');
+          const nq = { type: 'passage-fill', text: t, options: q.options || [], blanks: [{ answer: b.answer, points: b.points != null ? b.points : 1 }] };
+          if (b.sourceNo != null) { nq.sourceNo = b.sourceNo; nq.blanks[0].sourceNo = b.sourceNo; }
+          if (q.passage) nq.passage = q.passage;
+          out.push(nq);
+        });
+      } else out.push(q);
+    } else out.push(q);
+  }
+  return { questions: out, listenStored, listenText };
+}
+
   if (p === '/api/exams/import' && method === 'POST') {
     const u = sessionUser(req);
     if (!u) return sendJSON(res, 401, { error: 'login' });
@@ -2779,7 +2863,9 @@ async function api(req, res, url) {
         : extractExamText(fp.data, ext);
     } catch (e) { return sendJSON(res, 400, { error: (ext === 'docx' && e.message === 'docx') ? DOCX_BAD_MSG : e.message }); }
     if (text.replace(/\s+/g, '').length < 10) return sendJSON(res, 400, { error: 'Không đọc được nội dung nào trong file — file có thể bị hỏng hoặc trống.' });
-    return sendJSON(res, 200, parseExamText(text));
+    const parsedImp = parseExamText(text);
+    const flatImp = flattenImported(parsedImp);
+    return sendJSON(res, 200, { ...parsedImp, questions: flatImp.questions, listenStored: flatImp.listenStored, listenText: flatImp.listenText });
   }
 
   // Doc FILE DAP AN RIENG (.docx / .txt / .pdf) — CHI giao vien. Server chi doc
@@ -3089,7 +3175,7 @@ async function api(req, res, url) {
   if (p === '/api/exams' && method === 'POST') {
     if (!needTeacher(req, res)) return;
     const b = await readJSON(req);
-    const e = { id: uid(), title: String(b.title || 'Đề mới').slice(0, 160), levelId: b.levelId || '', minutes: Math.max(1, Number(b.minutes) || 10), published: !!b.published, description: String(b.description || '').slice(0, 300), createdAt: now(), updatedAt: now(), questions: normalizeQuestions(b.questions) };
+    const e = { id: uid(), title: String(b.title || 'Đề mới').slice(0, 160), levelId: b.levelId || '', minutes: Math.max(1, Number(b.minutes) || 10), published: !!b.published, description: String(b.description || '').slice(0, 300), listenStored: b.listenStored || '', listenText: b.listenText || '', createdAt: now(), updatedAt: now(), questions: normalizeQuestions(b.questions) };
     db.exams.push(e); saveDB(); return sendJSON(res, 200, e);
   }
   if (seg[1] === 'exams' && seg[2] && method === 'PUT') {
@@ -3101,6 +3187,8 @@ async function api(req, res, url) {
     if (b.minutes !== undefined) e.minutes = Math.max(1, Number(b.minutes) || 10);
     if (b.published !== undefined) e.published = !!b.published;
     if (b.description !== undefined) e.description = String(b.description || '').slice(0, 300);
+    if (b.listenStored !== undefined) e.listenStored = b.listenStored || '';
+    if (b.listenText !== undefined) e.listenText = b.listenText || '';
     if (Array.isArray(b.questions)) e.questions = normalizeQuestions(b.questions);
     e.updatedAt = now();
     saveDB(); return sendJSON(res, 200, e);
@@ -3135,6 +3223,8 @@ async function api(req, res, url) {
     if (resume) {
       for (const at of running) if (at !== resume) finalize(at, 'stopped');
       resume.lastSeenAt = now();
+      if (!resume.reads) resume.reads = {};
+      if (!resume.listens) resume.listens = {};
       if (!resume.pools) resume.pools = {};
       if (!Array.isArray(resume.violations)) resume.violations = [];
       return sendJSON(res, 200, { attempt: publicAttempt(resume), exam: stripAnswers(exam, resume.pools, resume), optmaps: resume.optmaps || {}, serverNow: now(), resumed: true });
@@ -3156,7 +3246,7 @@ async function api(req, res, url) {
     // sao chep, nhip tim phat hien chuyen app) GIU NGUYEN.
     const qorder = exam.questions.map(q => q.id);
     const optmaps = {};
-    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), lastSeenAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview };
+    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), lastSeenAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview, reads: {}, listens: {} };
     db.attempts.push(at); saveDB();
     return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam, pools, at), optmaps, serverNow: now() });
   }
@@ -3185,10 +3275,74 @@ async function api(req, res, url) {
       let val = b.value === undefined ? '' : String(b.value).slice(0, 8000);
       const exam = db.exams.find(e => e.id === at.examId);
       const q = exam && exam.questions.find(x => x.id === b.qid);
+      // Dang summary-write: o viet chi mo SAU khi cua so doc da troi qua
+      // TRON VEN tinh tu moc bat dau doc (startedAt) - khong co ket thuc
+      // som, khong co bo qua phan doc. Chua het gio doc ma gui dap an
+      // viet -> khong luu (client binh thuong khong bao gio gui trong
+      // trang thai nay vi o viet dang khoa).
+      if (q && q.type === 'summary-write') {
+        const rs = (at.reads || {})[b.qid];
+        const rMs = Math.max(1, Number(q.readingMinutes) || 10) * 60000;
+        const readDone = !!rs && !!rs.startedAt && now() >= rs.startedAt + rMs;
+        if (!readDone) return sendJSON(res, 200, { status: 'running', rejected: true, reason: 'reading' });
+      }
       if (q) val = unmapGivenAnswer(at, q, val);
       at.answers[b.qid] = val; saveDB();
     } else { saveDB(); }
     return sendJSON(res, 200, { status: 'running', saved: true });
+  }
+  // DOC BAI VAN cua dang summary-write: hoc vien bam nut "Doc doan van" ->
+  // server GHI MOC bat dau doc (startedAt) gan voi attempt + cau, tra bai
+  // van + moc ket thuc (endsAt). Goi lai trong cua so doc (vd tai lai trang)
+  // tra lai dung moc cu - KHONG dat lai dong ho; qua cua so doc thi chi
+  // tra trang thai 'done', khong tra bai van nua. Khong co cach nao ket
+  // thuc phan doc som: phai doi het tron thoi gian doc giao vien da dat.
+  if (seg[1] === 'attempts' && seg[2] && seg[3] === 'read-start' && method === 'POST') {
+    const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
+    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
+    const b = await readJSON(req).catch(() => ({}));
+    const exam = db.exams.find(e => e.id === at.examId);
+    const q = exam && exam.questions.find(x => x.id === (b && b.qid) && x.type === 'summary-write');
+    if (!q) return sendJSON(res, 404, { error: 'question' });
+    at.lastSeenAt = now();
+    if (!at.reads) at.reads = {};
+    let rs = at.reads[q.id];
+    if (!rs) { rs = at.reads[q.id] = { startedAt: now() }; saveDB(); } else if (!at._lsDb || now() - at._lsDb >= 15000) { at._lsDb = now(); saveDB(); }
+    const endsAt = (rs.startedAt || 0) + Math.max(1, Number(q.readingMinutes) || 10) * 60000;
+    if (!rs.startedAt || now() >= endsAt) return sendJSON(res, 200, { state: 'done', serverNow: now(), startedAt: rs.startedAt || 0, endsAt });
+    return sendJSON(res, 200, { state: 'reading', passage: String(q.passage || ''), startedAt: rs.startedAt, endsAt, serverNow: now() });
+  }
+  // NGHE 1 LAN trong luc lam bai: hoc vien bam phat mot file nghe (file
+  // nghe CHUNG cua de - key 'exam', hoac file nghe cua mot cau nghe dang
+  // nhom - key 'q:<qid>') -> server GHI MOC da nghe vao at.listens gan voi
+  // attempt. Moi attempt, moi file chi ghi moc DUOC MOT LAN: goi lai khi
+  // da co moc -> 409 'listened', client khoa trinh phat. Trang thai nam
+  // trong attempt (publicAttempt tra kem) nen tai lai trang / resume van
+  // giu khoa. Attempt xem thu cua giao vien (preview) duoc mien: khong
+  // ghi moc, nghe thu tu do.
+  if (seg[1] === 'attempts' && seg[2] && seg[3] === 'listen-start' && method === 'POST') {
+    const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
+    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
+    const b = await readJSON(req).catch(() => ({}));
+    const key = String((b && b.key) || '');
+    const exam = db.exams.find(e => e.id === at.examId);
+    if (!exam) return sendJSON(res, 404, { error: 'exam' });
+    let valid = false;
+    if (key === 'exam') valid = !!(exam.listenStored || exam.listenText);
+    else if (key.startsWith('q:')) { const q = exam.questions.find(x => x.id === key.slice(2) && x.type === 'listening'); valid = !!(q && (q.audioStored || q.audioText)); }
+    if (!valid) return sendJSON(res, 404, { error: 'audio' });
+    at.lastSeenAt = now();
+    if (!at.listens) at.listens = {};
+    if (at.preview) return sendJSON(res, 200, { ok: true, free: true, serverNow: now() });
+    if (at.listens[key]) return sendJSON(res, 409, { error: 'listened', startedAt: at.listens[key] });
+    at.listens[key] = now(); saveDB();
+    return sendJSON(res, 200, { ok: true, startedAt: at.listens[key], serverNow: now() });
   }
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'finish' && method === 'POST') {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
