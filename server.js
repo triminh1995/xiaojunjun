@@ -563,6 +563,17 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
       if (sb && sb.type === 'tf') {
         return { type: 'tf', ...(sb.sourceNo !== undefined && sb.sourceNo !== null ? { sourceNo: sb.sourceNo } : {}), text: String(sb.text || ''), options: [], answer: sb.answer === 'false' ? 'false' : 'true', points: Number(sb.points) || 0 };
       }
+      if (sb && sb.type === 'pic') {
+        // Cau con CHON HINH trong nhom nghe: xu ly nhu cau listen-picture doc
+        // lap — bo cac o hinh trong (chua tai hinh) va anh xa lai chi so dap
+        // an dung theo cac hinh con lai; vi tri hinh KHONG xao tron.
+        const imgs = Array.isArray(sb.images) ? sb.images : [];
+        const ans = Number(sb.answer) || 0;
+        let newAns = -1;
+        const out = [];
+        imgs.forEach((im, k) => { if (im) { if (k === ans) newAns = out.length; out.push(String(im)); } });
+        return { type: 'pic', ...(sb.sourceNo !== undefined && sb.sourceNo !== null ? { sourceNo: sb.sourceNo } : {}), text: String(sb.text || ''), images: out, answer: String(newAns >= 0 ? newAns : 0), points: Number(sb.points) || 0 };
+      }
       const opts = (Array.isArray(sb && sb.options) ? sb.options : []).map(o => String(o == null ? '' : o));
       while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
       let ans = (sb && sb.answer !== undefined && sb.answer !== null && sb.answer !== '') ? Number(sb.answer) : 0;
@@ -833,7 +844,7 @@ function serveFile(req, res, file, opts) {
 // (xem public/mau-de-thi.txt) roi tra ve BAN NHAP cau hoi dung cau truc noi bo de client
 // dien vao trinh soan. Giao vien xem lai/sua roi moi bam Luu — server KHONG tu luu de.
 // Chi dung module co san cua Node (zlib), khong them thu vien ngoai.
-const PDF_NO_TEXT_MSG = 'File PDF này không có lớp chữ để đọc (có thể là bản scan/ảnh chụp). Hãy mở file bằng Word hoặc Google Docs rồi lưu lại thành .docx, hoặc dùng file .txt theo mẫu.';
+const PDF_NO_TEXT_MSG = 'File PDF này không có lớp chữ để đọc (có thể là bản scan/ảnh chụp). Hãy mở file bằng Word hoặc Google Docs rồi lưu lại thành .docx, dùng file .txt theo mẫu, hoặc chạy file qua một công cụ OCR (nhận dạng chữ từ ảnh) rồi nhập lại file kết quả.';
 const DOCX_BAD_MSG = 'File .docx bị hỏng hoặc không đúng định dạng Word. Hãy mở file bằng Word hoặc Google Docs rồi lưu lại thành .docx.';
 
 // Doc zip toi thieu: doc central directory, tra Map(ten file -> Buffer da giai nen).
@@ -1019,8 +1030,21 @@ function pdfDecodeBytes(bytes, cmapInfo) {
         if (i + len > bytes.length) continue;
         const h = bytes.slice(i, i + len).toString('hex').toUpperCase();
         if (map.has(h)) { out += map.get(h); i += len; done = true; break; }
+        // Doan cuoi ngan hon mot ma day du: thu khoa dem so 0 o truoc
+        // (vd byte don 0x37 duoi CMap 2-byte -> khoa <0037>).
+        if (bytes.length - i < step && h.length < keyLen) {
+          const hp = '0'.repeat(keyLen - h.length) + h;
+          if (map.has(hp)) { out += map.get(hp); i += len; done = true; break; }
+        }
       }
-      if (!done) i += step;
+      if (!done) {
+        // Fallback kieu poppler: mot so file (Word/3-Heights) ghi cac cum ky
+        // tu ASCII (so cau, so lieu nhu "1000") bang byte ASCII don ngay
+        // duoi font CID 2-byte; CMap khong chua cac ma nay. Byte ASCII in
+        // duoc thi giu nguyen, cac byte khac bo qua nhu cu.
+        if (bytes[i] >= 0x20 && bytes[i] <= 0x7e) { out += String.fromCharCode(bytes[i]); i += 1; }
+        else i += step;
+      }
     }
     return out;
   }
@@ -1080,19 +1104,46 @@ function pdfContentText(content, fontFor) {
   }
   return out;
 }
+// Trich map ten font -> so object font tu dict cua mot nut (trang hoac nut
+// Pages): /Resources co the nam ngay trong dict, hoac la mot object rieng;
+// /Font ben trong Resources cung co the la dict inline hoac object rieng.
+function pdfFontMapOf(dictText, objs) {
+  let resText = dictText;
+  const rm = dictText.match(/\/Resources\s+(\d+)\s+\d+\s+R/);
+  if (rm) { const ro = objs.get(parseInt(rm[1], 10)); if (ro) resText = ro.dict; }
+  let fontText = null;
+  const fi = resText.match(/\/Font\s*<<([\s\S]*?)>>/);
+  if (fi) fontText = fi[1];
+  else {
+    const fr = resText.match(/\/Font\s+(\d+)\s+\d+\s+R/);
+    if (fr) { const fo = objs.get(parseInt(fr[1], 10)); if (fo) fontText = fo.dict; }
+  }
+  const map = new Map();
+  if (fontText) for (const e of fontText.matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g)) map.set(e[1], parseInt(e[2], 10));
+  return map;
+}
+// Duyet cay trang: tra ve [{ num, fonts }] — fonts la map ten font HIEU LUC
+// cho trang do (ke thua tu cac nut Pages cha, nut con ghi de). PDF ghep tu
+// nhieu file nguon (vd de thi merge) tai dung cac ten F1, F2... cho NHUNG
+// font khac nhau o moi phan; map toan cuc theo ten se lam cac trang o phan
+// sau giai ma bang CMap cua phan truoc -> chu rac. Vi vay phai pham vi theo
+// cay trang.
 function pdfPageOrder(objs) {
   const isPage = d => /\/Type\s*\/Page(?![a-zA-Z])/.test(d);
   let root = null;
   for (const [, o] of objs) if (/\/Type\s*\/Catalog/.test(o.dict)) { const m = o.dict.match(/\/Pages\s+(\d+)\s+\d+\s+R/); if (m) { root = parseInt(m[1], 10); break; } }
   const pages = [];
-  const walk = num => {
+  const walk = (num, inherited) => {
     const o = objs.get(num); if (!o) return;
-    if (isPage(o.dict)) { pages.push(num); return; }
+    const own = pdfFontMapOf(o.dict, objs);
+    const fonts = new Map(inherited);
+    for (const [k, v] of own) fonts.set(k, v);
+    if (isPage(o.dict)) { pages.push({ num, fonts }); return; }
     const kids = o.dict.match(/\/Kids\s*\[([^\]]*)\]/);
-    if (kids) for (const r of kids[1].matchAll(/(\d+)\s+\d+\s+R/g)) walk(parseInt(r[1], 10));
+    if (kids) for (const r of kids[1].matchAll(/(\d+)\s+\d+\s+R/g)) walk(parseInt(r[1], 10), fonts);
   };
-  if (root != null) walk(root);
-  if (!pages.length) [...objs.keys()].sort((a, b) => a - b).forEach(num => { if (isPage(objs.get(num).dict)) pages.push(num); });
+  if (root != null) walk(root, new Map());
+  if (!pages.length) [...objs.keys()].sort((a, b) => a - b).forEach(num => { if (isPage(objs.get(num).dict)) pages.push({ num, fonts: pdfFontMapOf(objs.get(num).dict, objs) }); });
   return pages;
 }
 function pdfToText(buf) {
@@ -1108,14 +1159,10 @@ function pdfToText(buf) {
     const m = o.dict.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
     if (m) fontCmap.set(num, cmapByObj.get(parseInt(m[1], 10)) || null);
   }
-  const nameFont = new Map(); // ten tai nguyen (F1...) -> so object font (gop tu moi Resources)
-  for (const [, o] of objs) for (const fm of o.dict.matchAll(/\/Font\s*<<([\s\S]*?)>>/g))
-    for (const e of fm[1].matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g))
-      if (!nameFont.has(e[1])) nameFont.set(e[1], parseInt(e[2], 10));
-  const fontFor = name => { const fn = nameFont.get(name); return fn != null && fontCmap.has(fn) ? fontCmap.get(fn) : null; };
   let out = '';
-  for (const pn of pdfPageOrder(objs)) {
-    const o = objs.get(pn); if (!o) continue;
+  for (const pg of pdfPageOrder(objs)) {
+    const o = objs.get(pg.num); if (!o) continue;
+    const fontFor = name => { const fn = pg.fonts.get(name); return fn != null && fontCmap.has(fn) ? fontCmap.get(fn) : null; };
     let refs = [];
     const arr = o.dict.match(/\/Contents\s*\[([^\]]*)\]/);
     if (arr) refs = [...arr[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(x => parseInt(x[1], 10));
@@ -1496,7 +1543,7 @@ function parseExamTextCore(text) {
 // Tach cac lua chon chu cai (A-F) nam LIEN trong mot khoi van ban: moc la chu cai
 // dung sau khoang trang (hoac dau khoi) va ngay sau no la khoang trang, xep dung
 // thu tu A, B, C... Phan chu truoc moc A la noi dung cau hoi.
-function splitInlineOptions(body) {
+function splitInlineOptions(body, allowEmptyStem) {
   const re = /(^|\s)([A-F])(?=\s)/g;
   const marks = [];
   let m;
@@ -1508,7 +1555,7 @@ function splitInlineOptions(body) {
   }
   if (marks.length < 2) return null;
   const stem = body.slice(0, marks[0].at).trim();
-  if (!stem) return null;
+  if (!stem && !allowEmptyStem) return null;
   const options = marks.map((mk, i) => body.slice(mk.textStart, i + 1 < marks.length ? marks[i + 1].at : body.length).trim());
   if (options.some(o => !o)) return null;
   return { stem, options };
@@ -1568,6 +1615,312 @@ function inlineResegment(t) {
 // Khoa dap an (neu file in kem): dang tung so "76. E" / "76-E" / "76：E" hoac
 // dang khoang "76-80: E D C B A". Cho trong nao khong co khoa thi de TAM dap an
 // A (chi so 0) nhu tien le cua bo nhap, kem canh bao dem so cau thuoc dien nay.
+// ===== DE THI HSK TRON BO (nhieu sach ghep: de + khoa dap an + loi thoai) =====
+// File de HSK chinh thong dang ghep (vd H61110-merged.pdf) gom: PHAN NGHE
+// (chi in cac lua chon, noi dung nghe khong in), PHAN DOC 4 phan con (chon
+// cau co loi / chon tu dien cho trong nhieu o / chon cau dien vao doan / doc
+// doan dai + cau hoi), PHAN VIET (rut gon bai van), kem MUC DAP AN in san va
+// muc loi thoai o cuoi file. Cac detector don le o duoi khong gom duoc ca
+// file (moi detector chi tra mot khoi), nen phai co bo dieu phoi rieng:
+// cat van ban theo cac phan lon roi ap dung parser phu hop cho tung phan,
+// cuoi cung ap khoa dap an in san (neu co) theo so cau.
+// Dieu kien nhan dien CHAT de khong nuot cac dang file khac: phai co ca hai
+// tieu de "一、听力第X部分" va "二、阅读第X部分" (tim tren van ban da bo het
+// khoang trang vi tieu de hay bi trich tach doi dong), va moi phan phai tach
+// duoc du so cau toi thieu; khong du dieu kien thi tra null, di tiep nhu cu.
+function hskBase(type, sourceNo, text) {
+  return { id: uid(), type, sourceNo, text: text || '', points: 1, options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs: [] };
+}
+function hskCleanJoined(s) {
+  return String(s || '').replace(/\s+/g, ' ').replace(/\s+([，。；：、！？）】」』％])/g, '$1').replace(/([（【「『])\s+/g, '$1').trim();
+}
+// Chuan hoa dong cho van ban trich tu PDF de HSK: bo chan trang cua trang
+// nguon, noi cac so bi tach doi ba dong, noi dong chu cai lua chon voi dong
+// noi dung ke tiep, noi dong so cau voi dong dau cau bi tach rieng. Chi ap
+// dung trong nhanh HSK nay, khong doi hanh vi cac dang file cu.
+function hskNormalize(text) {
+  let lines = String(text || '').split('\n');
+  lines = lines.filter(l => !/tiengtrungthuonghai\.vn/i.test(l));
+  // Chan trang "H61110 - N": dong ma de, dong '-', dong so trang. So trang
+  // nam ngay truoc so cau dau trang sau — phai bo truoc khi noi so, neu
+  // khong buoc noi so se ghep nham thanh so cau (vd trang 2 + cau 13 = 213).
+  {
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (/^H\d{4,6}$/.test(t) && i + 1 < lines.length && lines[i + 1].trim() === '-') {
+        let k = i + 2; while (k < lines.length && !lines[k].trim()) k++;
+        if (k < lines.length && /^\d{1,3}$/.test(lines[k].trim())) { i = k; continue; }
+      }
+      if (t === 'H' && i + 1 < lines.length && /^\d{4,6}$/.test(lines[i + 1].trim())) { i++; continue; }
+      if (t === '-' && i + 2 < lines.length && /^\d{1,3}$/.test(lines[i + 1].trim()) && lines[i + 2].trim() === '-') { i += 2; continue; }
+      out.push(lines[i]);
+    }
+    lines = out;
+  }
+  // Noi so bi tach: cac dong lien tiep chi gom 1-2 chu so (bo qua dong trang
+  // xen giua) ghep thanh mot so nguyen, toi da 4 chu so.
+  {
+    const out = []; let buf = null;
+    const flush = () => { if (buf !== null) { out.push(buf); buf = null; } };
+    for (const raw of lines) {
+      const t = raw.trim();
+      if (buf !== null && t === '') continue;
+      if (/^\d{1,2}$/.test(t) && (buf !== null || /^\d$/.test(t))) {
+        if (buf === null) buf = t;
+        else if ((buf + t).length <= 4) buf += t;
+        else { flush(); if (/^\d$/.test(t)) buf = t; else out.push(raw); }
+        continue;
+      }
+      flush(); out.push(raw);
+    }
+    flush(); lines = out;
+  }
+  // Noi dong chu cai lua chon (chi mot chu A-F dung mot minh) voi dong noi
+  // dung ke tiep (nhin qua cac dong trang). Neu dong ke tiep la mot SO dung
+  // mot minh thi phan biet: ngay sau so la dau cau tach rieng / chu cai lua
+  // chon -> do la SO CAU TIEP THEO (khong noi); sau so la chu thuong -> so
+  // la phan mo dau cua noi dung lua chon (vd "3天", "2月9日...") thi noi.
+  {
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (/^[A-F]$/.test(t)) {
+        let k = i + 1; while (k < lines.length && !lines[k].trim()) k++;
+        if (k < lines.length) {
+          const nx = lines[k].trim();
+          if (/^\d{1,3}[．.、]?$/.test(nx)) {
+            let a = k + 1; while (a < lines.length && !lines[a].trim()) a++;
+            const after = a < lines.length ? lines[a].trim() : '';
+            const isQNum = /[．.、]$/.test(nx) || /^[．.、]$/.test(after) || /^[A-F]$/.test(after) || after === '';
+            if (!isQNum) { out.push(t + '. ' + nx); i = k; continue; }
+          } else if (!/^[A-F]$/.test(nx) && !/^[．.、)）]$/.test(nx) && !/^第[一二三四五六七八九十\d]+部分/.test(nx)) {
+            out.push(t + '. ' + nx); i = k; continue;
+          }
+        }
+      }
+      out.push(lines[i]);
+    }
+    lines = out;
+  }
+  // Noi dong so cau voi dong dau cau bi tach rieng (nhin qua dong trang),
+  // xuat dau '.' ASCII de khop bo phan tich theo dong hien co.
+  {
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (/^\d{1,3}$/.test(t)) {
+        let k = i + 1; while (k < lines.length && !lines[k].trim()) k++;
+        if (k < lines.length) {
+          const pm = lines[k].trim().match(/^[．.、]\s*(.*)$/);
+          if (pm) { out.push(t + '.' + (pm[1] ? ' ' + pm[1] : '')); i = k; continue; }
+        }
+      }
+      out.push(lines[i]);
+    }
+    lines = out;
+  }
+  return lines.join('\n').replace(/^(\d{1,3})．/gm, '$1.');
+}
+function hskSqueezeMap(text) {
+  const map = []; let sq = '';
+  for (let i = 0; i < text.length; i++) { if (/\s/.test(text[i])) continue; map.push(i); sq += text[i]; }
+  return { sq, map };
+}
+function hskSplitParts(text) {
+  const numerals = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5 };
+  const segs = []; let cur = null;
+  for (const l of String(text || '').split('\n')) {
+    const m = l.trim().match(/^第([一二三四五])部分$/);
+    if (m) { cur = { part: numerals[m[1]], lines: [] }; segs.push(cur); continue; }
+    if (cur) cur.lines.push(l);
+  }
+  return segs;
+}
+function hskCoreMc(segText) {
+  const r = parseExamTextCore(segText);
+  const seen = new Set(); const out = [];
+  for (const q of r.questions) {
+    if (q.type !== 'mc' || !(q.options || []).length || q.sourceNo === undefined || q.sourceNo === null) continue;
+    if (seen.has(q.sourceNo)) continue;
+    seen.add(q.sourceNo);
+    out.push({ type: 'mc', sourceNo: q.sourceNo, text: q.text || '', options: q.options.slice(), answer: (q.answer === '' || q.answer === undefined || q.answer === null) ? '0' : String(q.answer), points: Number(q.points) || 1 });
+  }
+  out.sort((a, b) => a.sourceNo - b.sourceNo);
+  return out;
+}
+// Phan doc 2 (选词填空): moi cau la mot doan van co NHIEU cho trong (dong
+// trang trong trich xuat) + luoi dap an 4 hang A-D, moi HANG la mot to hop
+// tu (moi tu cho mot cho trong) -> cau mc voi options la cac to hop tu.
+function hskParseCloze(segText) {
+  const lines = String(segText || '').split('\n');
+  const starts = [];
+  lines.forEach((l, idx) => { const m = l.trim().match(/^(\d{1,3})[．.、]\s*$/); if (m) starts.push({ no: parseInt(m[1], 10), idx }); });
+  const qs = [];
+  for (let s = 0; s < starts.length; s++) {
+    const body = lines.slice(starts[s].idx + 1, s + 1 < starts.length ? starts[s + 1].idx : lines.length);
+    const oi = body.findIndex(l => /^([A-D])[.．、:：]\s*\S/.test(l.trim()));
+    if (oi < 0) continue;
+    const parts = [];
+    for (const l of body.slice(0, oi)) {
+      const t = l.trim();
+      if (!t) { if (l.length > 0) parts.push('___'); continue; }
+      parts.push(t);
+    }
+    while (parts.length && parts[0] === '___') parts.shift();
+    while (parts.length && parts[parts.length - 1] === '___') parts.pop();
+    const passage = hskCleanJoined(parts.join(' '));
+    const options = []; let cur = -1;
+    for (const l of body.slice(oi)) {
+      const t = l.trim(); if (!t) continue;
+      const m = t.match(/^([A-D])[.．、:：]\s*(.*)$/);
+      if (m && m[1].charCodeAt(0) - 65 === cur + 1) { options.push((m[2] || '').trim()); cur++; }
+      else if (cur >= 0) options[cur] = (options[cur] + ' ' + t).trim();
+    }
+    if (options.length < 2 || !passage) continue;
+    const q = hskBase('mc', starts[s].no, passage);
+    q.options = options; q.answer = '0';
+    qs.push(q);
+  }
+  qs.sort((a, b) => a.sourceNo - b.sourceNo);
+  return qs;
+}
+// Phan doc 4: nhieu nhom "N-M." — moi nhom la mot doan van dai + cac cau
+// hoi con danh so bat dau tu N.
+function hskParseReadingGroups(segText) {
+  const GRE = /(\d{1,3})\s*[-–—~～]\s*(\d{1,3})\s*[．.、]/g;
+  const heads = []; let m;
+  while ((m = GRE.exec(segText))) heads.push({ start: parseInt(m[1], 10), end: parseInt(m[2], 10), from: m.index, to: m.index + m[0].length });
+  const qs = [];
+  for (let g = 0; g < heads.length; g++) {
+    const content = segText.slice(heads[g].to, g + 1 < heads.length ? heads[g + 1].from : segText.length);
+    const sm = content.match(new RegExp('(?:^|\\n)\\s*' + heads[g].start + '\\s*[．.、]'));
+    if (!sm) continue;
+    const passage = hskCleanJoined(content.slice(0, sm.index).split('\n').map(s => s.trim()).filter(Boolean).join(' '));
+    if (passage.length < 50) continue;
+    const subs = hskCoreMc(content.slice(sm.index)).filter(sb => sb.sourceNo >= heads[g].start && sb.sourceNo <= heads[g].end);
+    if (!subs.length) continue;
+    const q = hskBase('reading', heads[g].start, '');
+    q.passage = passage; q.subs = subs;
+    q.points = subs.reduce((s2, x) => s2 + x.points, 0);
+    qs.push(q);
+  }
+  return qs;
+}
+// Phan doc 3 (选句填空): nhieu nhom "N-M." — moi nhom dung lai dung bo nhan
+// dang passage-fill san co (doan co cho trong (NN) + ngan hang cau A-E).
+function hskParsePassageGroups(segText) {
+  const GRE = /(\d{1,3})\s*[-–—~～]\s*(\d{1,3})\s*[．.、]/g;
+  const heads = []; let m;
+  while ((m = GRE.exec(segText))) heads.push({ from: m.index, to: m.index + m[0].length });
+  const qs = [];
+  for (let g = 0; g < heads.length; g++) {
+    const content = segText.slice(heads[g].to, g + 1 < heads.length ? heads[g + 1].from : segText.length);
+    const pf = detectPassageFill(content);
+    if (pf && pf.questions && pf.questions.length) qs.push(...pf.questions);
+  }
+  return qs;
+}
+function detectHSKPaper(rawText) {
+  const norm = hskNormalize(rawText);
+  const { sq, map } = hskSqueezeMap(norm);
+  const lsM = sq.match(/一、听力第[一二三四五]部分/);
+  const rsM = sq.match(/二、阅读第[一二三四五]部分/);
+  if (!lsM || !rsM || rsM.index <= lsM.index) return null;
+  const lStart = map[lsM.index], rStart = map[rsM.index];
+  const keyM = sq.slice(rsM.index).match(/卷答案|参考答案|标准答案/);
+  const keySq = keyM ? rsM.index + keyM.index : -1;
+  const keyStart = keySq >= 0 ? map[keySq] : -1;
+  const trSq = sq.indexOf('听力材料', rsM.index);
+  const trStart = trSq >= 0 ? map[trSq] : -1;
+  let mainEnd = norm.length;
+  for (const x of [keyStart, trStart]) if (x > rStart && x < mainEnd) mainEnd = x;
+  // Phan viet: ung vien "三、书写" hop le khi ngay sau no (trong vong 80 ky
+  // tu da bo khoang trang) co chu 缩写 — loai ung vien nam trong muc dap an
+  // (chi ghi "101.（略）"). Lay ung vien hop le CUOI CUNG.
+  let wStart = -1;
+  {
+    const re = /三、书写/g; let wm;
+    while ((wm = re.exec(sq))) {
+      if (wm.index <= rsM.index) continue;
+      const near = sq.indexOf('缩写', wm.index);
+      if (near >= 0 && near - wm.index < 80) wStart = map[wm.index];
+    }
+  }
+  // Khoa dap an in san trong file (neu co muc dap an rieng)
+  const keyMap = new Map();
+  if (keyStart > 0) {
+    const keyEnd = trStart > keyStart ? trStart : (wStart > keyStart ? wStart : norm.length);
+    try {
+      const kr = parseAnswerKey(norm.slice(keyStart, keyEnd));
+      for (const e of (kr.entries || [])) if (e.letter !== undefined) keyMap.set(e.no, e.letter);
+    } catch (e) { /* khong co khoa thi de tam nhu thuong */ }
+  }
+  const questions = [];
+  // --- PHAN NGHE: moi phan con la MOT nhom nghe (phan nghe de trong) ---
+  let listenSubs = 0;
+  const lzParts = hskSplitParts(norm.slice(lStart, rStart));
+  const lzSegs = lzParts.length ? lzParts : [{ part: 1, lines: norm.slice(lStart, rStart).split('\n') }];
+  for (const seg of lzSegs) {
+    const subs = hskCoreMc(seg.lines.join('\n')).map(sb => ({ ...sb, text: '' }));
+    if (!subs.length) continue;
+    const q = hskBase('listening', subs[0].sourceNo, '');
+    q.subs = subs;
+    q.points = subs.reduce((s2, x) => s2 + x.points, 0);
+    questions.push(q);
+    listenSubs += subs.length;
+  }
+  // --- PHAN DOC ---
+  let readUnits = 0;
+  const rzEnd = (wStart > rStart && wStart < mainEnd) ? wStart : mainEnd;
+  const rzParts = hskSplitParts(norm.slice(rStart, rzEnd));
+  if (!rzParts.length) return null;
+  for (const seg of rzParts) {
+    const txt = seg.lines.join('\n');
+    if (seg.part === 1) { const qs = hskCoreMc(txt).map(sb => { const q = hskBase('mc', sb.sourceNo, sb.text || ''); q.options = sb.options; q.answer = sb.answer; q.points = sb.points; return q; }); questions.push(...qs); readUnits += qs.length; }
+    else if (seg.part === 2) { const qs = hskParseCloze(txt); questions.push(...qs); readUnits += qs.length; }
+    else if (seg.part === 3) { const qs = hskParsePassageGroups(txt); questions.push(...qs); readUnits += qs.reduce((s2, q) => s2 + ((q.blanks || []).length || 1), 0); }
+    else if (seg.part === 4) { const qs = hskParseReadingGroups(txt); questions.push(...qs); readUnits += qs.reduce((s2, q) => s2 + (q.subs || []).length, 0); }
+  }
+  // Dieu kien chat: phai gom du ca nghe va doc voi so luong dang ke, neu
+  // khong de cac detector cu xu ly (tra null).
+  if (listenSubs < 10 || readUnits < 10) return null;
+  // --- PHAN VIET ---
+  const skipped = [];
+  let writingQ = null;
+  if (wStart > 0) {
+    const wSlice = norm.slice(wStart, trStart > wStart ? trStart : norm.length);
+    const idx = wSlice.indexOf('缩写');
+    const body = idx >= 0 ? wSlice.slice(idx) : wSlice;
+    const text = hskCleanJoined(body.split('\n').map(s => s.trim()).filter(Boolean).join(' '));
+    const noM = wSlice.replace(/\s+/g, ' ').match(/第\s*(\d{1,3})\s*题/);
+    if (text.length >= 100) {
+      writingQ = hskBase('essay', noM ? parseInt(noM[1], 10) : 101, text);
+      questions.push(writingQ);
+    }
+  }
+  if (!writingQ) skipped.push('Không tìm thấy phần viết （书写） trong file — thầy/cô tạo câu viết tay trong trình soạn nếu cần.');
+  // --- Ap khoa dap an in san ---
+  let applied = 0, mcTotal = 0;
+  const applyOne = (holder, opts) => {
+    mcTotal++;
+    const li = keyMap.get(holder.sourceNo);
+    if (li !== undefined && li < (opts || []).length) { holder.answer = typeof holder.answer === 'number' ? li : String(li); applied++; }
+  };
+  for (const q of questions) {
+    if (q.type === 'mc') applyOne(q, q.options);
+    else if (q.type === 'passage-fill') for (const b of (q.blanks || [])) applyOne(b, q.options);
+    else if (q.type === 'reading' || q.type === 'listening') for (const sb of (q.subs || [])) if (sb.type === 'mc') applyOne(sb, sb.options);
+  }
+  const warnings = [];
+  warnings.push('Phần nghe (' + listenSubs + ' câu con): đề chỉ in các lựa chọn, không in nội dung nghe — đã tạo các nhóm nghe với phần nghe để trống. Thầy/cô bổ sung file nghe hoặc đoạn chữ để trang đọc (transcript) cho từng nhóm trong trình soạn.');
+  if (trStart > 0) warnings.push('File có kèm phần "听力材料" (lời thoại phần nghe) ở cuối — bản nhập này chưa tự gắn lời thoại vào các nhóm nghe; thầy/cô có thể sao chép lời thoại vào ô đoạn chữ của từng nhóm nếu cần.');
+  if (keyMap.size && applied >= mcTotal) warnings.push('Đã tự áp đáp án in sẵn trong file cho toàn bộ ' + applied + ' câu trắc nghiệm.');
+  else if (keyMap.size) warnings.push('Đã tự áp đáp án in sẵn trong file cho ' + applied + '/' + mcTotal + ' câu trắc nghiệm; ' + (mcTotal - applied) + ' câu còn lại chưa có đáp án trong file — đang để tạm đáp án A, thầy/cô tự đặt lại trong trình soạn.');
+  else warnings.push('Không tìm thấy mục đáp án in sẵn trong file — các câu trắc nghiệm đang để tạm đáp án A; thầy/cô tải file đáp án riêng (nút 🔑 ở đầu trình soạn) hoặc tự đặt lại đáp án trong trình soạn.');
+  return { questions, skipped, warnings, total: questions.length + skipped.length, preambleText: '', tempAnsCount: mcTotal - applied };
+}
+
 function detectPassageFill(text) {
 const BLANK_RE = /[（(]\s*(\d{1,3})\s*[）)]/g;
 const blanks = [];
@@ -1866,15 +2219,155 @@ function detectListening(text) {
     return { questions: out, skipped: [], warnings, total: out.length, preambleText: '', tempAnsCount: tempTotal };
   }
 
-  return tryOptionsOnly() || tryTranscript();
+  // ---------- (C) muc nghe ma cac LUA CHON LA HINH (file docx nhung hinh) --
+  // Moi muc danh so chi gom cac dong danh dau [[IMG:...]] trich tu file,
+  // khong co lua chon chu -> gom thanh MOT nhom nghe voi cac cau con dang
+  // 'pic' (giu nguyen ten file hinh da luu luc trich). Dieu kien chat: tieu
+  // de truoc muc dau tien co dau hieu nghe, >= 2 muc, moi muc 2-6 hinh, so
+  // muc lien tiep sau khi sap xep (trich hai cot co the xao thu tu), khong
+  // muc nao co lua chon chu. Co dong "Đáp án: B" in kem thi ap theo vi tri
+  // hinh; khong co thi de tam hinh A + canh bao nhu cac dang khac.
+  function tryPicSubs() {
+    if (!/\[\[IMG:/.test(text)) return null;
+    const MARK_RE = /(^|[\s\u3000])(\d{1,3})\s*[．.、)）]\s*/g;
+    const cands = [];
+    let mm;
+    while ((mm = MARK_RE.exec(text))) cands.push({ num: parseInt(mm[2], 10), start: mm.index + mm[1].length, end: mm.index + mm[0].length });
+    if (cands.length < 2) return null;
+    const head = text.slice(0, cands[0].start);
+    if (!HEAD_SIGNAL.test(head)) return null;
+    if (head.replace(/\s+/g, '').length > 200) return null;
+    const items = [];
+    const seen = new Set();
+    for (let i = 0; i < cands.length; i++) {
+      const from = cands[i].end;
+      const to = i + 1 < cands.length ? cands[i + 1].start : text.length;
+      const chunk = text.slice(from, to);
+      const imgs = [...chunk.matchAll(/\[\[IMG:([^\]]+)\]\]/g)].map(x => x[1]);
+      if (imgs.length < 2 || imgs.length > 6) return null;
+      if (seen.has(cands[i].num)) return null;
+      seen.add(cands[i].num);
+      const rest = chunk.replace(/\[\[IMG:[^\]]+\]\]/g, ' ').replace(/\s+/g, ' ').trim();
+      let answer = null;
+      const am = rest.match(/(?:đáp\s*án|answer)\s*[:：]\s*([A-Fa-f])/i);
+      if (am) answer = am[1].toUpperCase().charCodeAt(0) - 65;
+      const restNoAns = rest.replace(/(?:đáp\s*án|answer)\s*[:：]\s*[A-Fa-f]/i, '').trim();
+      if (/(^|\s)[A-F][．.、)）]/.test(restNoAns)) return null;
+      if (restNoAns.length > 60) return null;
+      items.push({ num: cands[i].num, images: imgs, answer, text: restNoAns });
+    }
+    items.sort((a, b) => a.num - b.num);
+    for (let i = 1; i < items.length; i++) if (items[i].num !== items[i - 1].num + 1) return null;
+    let temp = 0;
+    const subs = items.map(it => {
+      if (it.answer !== null && it.answer < it.images.length) return { type: 'pic', sourceNo: it.num, text: it.text || '', images: it.images, answer: String(it.answer), points: 1 };
+      temp++;
+      return { type: 'pic', sourceNo: it.num, text: it.text || '', images: it.images, answer: '0', points: 1 };
+    });
+    const warnings = ['Câu Nghe hiểu từ file chưa có file âm thanh/transcript — hãy tải file ghi âm hoặc gõ lời thoại vào ô "đoạn chữ để trang đọc" trong trình soạn'];
+    if (temp > 0) warnings.push('1 câu Nghe hiểu (' + subs.length + ' câu con chọn hình) chưa có đáp án in trong file — đã để tạm hình A cho mỗi câu con, hãy chọn lại hình đúng trong trình soạn');
+    const skipped = ['Tiêu đề phần (đã bỏ qua): "' + cleanInline(head).slice(0, 60) + '"'];
+    return { questions: [mkListening('', subs)], skipped, warnings, total: 1 + skipped.length, preambleText: '', tempAnsCount: temp };
+  }
+
+  return tryOptionsOnly() || tryPicSubs() || tryTranscript();
+}
+
+// DONG KHOA GON O CUOI FILE: nhieu de in dap an thanh mot day gon o cuoi
+// trang, dang "89．D 90．A 91．B 92．D" (so cau + dau cham tron/dung + chu
+// cai, lien tiep tang dan). Dong nay thuong bi trich thanh mot phan cua lua
+// chon cuoi cung. Tach no ra truoc khi phan tich, phan tich xong thi ap dap
+// an theo SO CAU in goc cho moi cau/cau con trac nghiem; neu khong khop cau
+// nao thi bo qua va phan tich lai van ban goc nguyen ven (giu tuong thich).
+function extractTrailingKey(text) {
+  const trimmed = String(text || '').replace(/\s+$/, '');
+  const m = trimmed.match(/((?:\d{1,3}[．.、]\s*[A-Fa-f](?:[\s,，、]+|$))+)$/);
+  if (!m) return null;
+  const start = trimmed.length - m[0].length;
+  if (start > 0 && !/\s/.test(trimmed[start - 1])) return null;
+  let entries = [];
+  try { entries = (parseAnswerKey(m[0]).entries || []).filter(e => e.letter !== undefined && e.letter !== null); } catch (e) { return null; }
+  if (entries.length < 2) return null;
+  for (let i = 1; i < entries.length; i++) if (entries[i].no <= entries[i - 1].no) return null;
+  return { entries, stripped: trimmed.slice(0, start).replace(/\s+$/, '') };
+}
+function applyTrailingKey(result, entries) {
+  const map = new Map(entries.map(e => [e.no, e.letter]));
+  let applied = 0;
+  const visit = q => {
+    if (!q) return;
+    if (q.sourceNo !== undefined && q.sourceNo !== null && map.has(q.sourceNo)) {
+      const li = map.get(q.sourceNo);
+      if ((q.type === 'mc' || q.type === 'pic-mc') && Array.isArray(q.options) && li < q.options.length) { q.answer = String(li); applied++; }
+      else if (q.type === 'pic' && Array.isArray(q.images) && li < q.images.length) { q.answer = String(li); applied++; }
+    }
+    (q.subs || []).forEach(visit);
+    (q.blanks || []).forEach(visit);
+  };
+  (result.questions || []).forEach(visit);
+  return applied;
+}
+
+// DE NGHE CHI IN LUA CHON (de nghe HSK in tren giay): toan bo file chi gom
+// cac muc danh so ma moi muc CHI co cac lua chon A-D lien tren mot dong,
+// khong co than cau hoi (noi dung nam trong file nghe). Co the co dong tieu
+// de phan nghe o dau hoac khong. Nhan thanh MOT cau nghe voi cac cau con
+// trac nghiem than rong; file nghe/transcript de trong + canh bao nhu cac
+// dang nghe thieu noi dung in khac; dap an chua co thi de tam A.
+function detectOptionsOnlyListening(text) {
+  let work = String(text || '');
+  work = work.replace(/^\s*(?:[一二三四五六七八九十]+、\s*)?(?:听力|聽力)[^\n]{0,40}\n/, '');
+  const QRE = /(^|[\s\u3000])(\d{1,3})[．.、]\s*/g;
+  const cands = [];
+  let m;
+  while ((m = QRE.exec(work))) cands.push({ num: parseInt(m[2], 10), start: m.index + m[1].length, end: m.index + m[0].length });
+  if (cands.length < 2) return null;
+  let best = null;
+  for (let s = 0; s < cands.length; s++) {
+    const chain = [cands[s]];
+    for (let k = s + 1; k < cands.length; k++) if (cands[k].num > chain[chain.length - 1].num) chain.push(cands[k]);
+    if (chain.length < 2) continue;
+    if (best && chain.length <= best.chain.length) continue;
+    const parts = [];
+    let valid = true;
+    for (let i = 0; i < chain.length; i++) {
+      const from = chain[i].end;
+      const to = i + 1 < chain.length ? chain[i + 1].start : work.length;
+      const split = splitInlineOptions(work.slice(from, to).trim(), true);
+      if (!split || split.stem) { valid = false; break; }
+      parts.push({ num: chain[i].num, options: split.options });
+    }
+    if (valid) best = { chain, parts };
+  }
+  if (!best) return null;
+  if (work.slice(0, best.chain[0].start).replace(/\s+/g, '')) return null;
+  const subs = best.parts.map(p => ({ type: 'mc', sourceNo: p.num, text: '', options: p.options, answer: '0', points: 1 }));
+  const q = { id: uid(), type: 'listening', text: '', points: subs.length, options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs };
+  const warnings = ['Câu Nghe hiểu từ file chưa có file âm thanh/transcript — hãy tải file ghi âm hoặc gõ lời thoại vào ô "đoạn chữ để trang đọc" trong trình soạn'];
+  return { questions: [q], skipped: [], warnings, total: 1, preambleText: '', tempAnsCount: subs.length };
 }
 
 function parseExamText(rawText) {
-const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+const text0 = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+const tk = extractTrailingKey(text0);
+if (!tk) return parseExamTextPipeline(text0);
+const r = parseExamTextPipeline(tk.stripped);
+const applied = applyTrailingKey(r, tk.entries);
+if (!applied) return parseExamTextPipeline(text0);
+r.tempAnsCount = Math.max(0, (r.tempAnsCount || 0) - applied);
+if (r.tempAnsCount === 0) r.warnings = (r.warnings || []).filter(w => !/tạm|chưa có đáp án|chưa thấy đáp án/.test(w));
+r.warnings = r.warnings || [];
+r.warnings.push('Đã áp đáp án từ dòng khóa ở cuối file cho ' + applied + ' câu.');
+return r;
+}
+
+function parseExamTextPipeline(text) {
 // Khoi passage-fill (doan van + cho trong (NN) + ngan hang chu cai) phai nhan
 // dang TRUOC parser theo dong: khoa dap an in kem dang "76. E" bi parser loi
 // hieu nham la cau hoi moi. detectPassageFill chi tra ket qua khi dung dinh
 // dang chat (co ngan hang theo sau), cac file khac tra null va di tiep nhu cu.
+const hk = detectHSKPaper(text);
+if (hk) return hk;
 const pf = detectPassageFill(text);
 if (pf) return pf;
 // Khoi NGHE (transcript + cau hoi, hoac chi lua chon nhu de nghe in tren
@@ -1882,6 +2375,8 @@ if (pf) return pf;
 // se bi detectReading gom nham thanh cau doc hieu. detectListening dieu
 // kien chat (dau hieu nghe trong tieu de / moc nguoi noi), file khac tra
 // null va di tiep nhu cu.
+const lo = detectOptionsOnlyListening(text);
+if (lo) return lo;
 const ln = detectListening(text);
 if (ln) return ln;
 // Khoi doc hieu (doan van dai + day cau trac nghiem danh so) cung phai gop
@@ -2320,6 +2815,48 @@ async function api(req, res, url) {
       else if (q.type === 'fill') subs.push({ type: 'fill', sourceNo: q.sourceNo, text: q.text || '', options: [], answer: String(q.answer || ''), points: Number(q.points) || 1 });
     }
     return sendJSON(res, 200, { passage: String(parsed.preambleText || '').trim(), subs, totalQuestions: parsed.questions.length, warnings: parsed.warnings || [], tempAnswers: (parsed.tempAnsCount || 0) > 0 });
+  }
+
+  // Nhan dang FILE NOI DUNG cua mot cau NGHE (nut "Tai file noi dung len"
+  // trong trinh soan cau nghe): trich noi dung file roi tra ve danh sach
+  // cau hoi con (trac nghiem / dung-sai / chon hinh) de trinh soan tu dien
+  // vao nhom nghe dang soan. File .docx trich ca HINH NHUNG (co che
+  // [[IMG:...]]) nen cac muc nghe co lua chon la hinh nhan thanh cau con
+  // chon hinh. Song song voi /api/exams/reading-recognize cua cau doc hieu.
+  if (p === '/api/exams/listening-recognize' && method === 'POST') {
+    const u = sessionUser(req);
+    if (!u) return sendJSON(res, 401, { error: 'login' });
+    if (!isTeacher(u)) return sendJSON(res, 403, { error: 'teacher' });
+    const ct = req.headers['content-type'] || '';
+    const bm = ct.match(/boundary=(.+)$/); if (!bm) return sendJSON(res, 400, { error: 'Không đọc được dữ liệu tải lên.' });
+    if (Number(req.headers['content-length'] || 0) > 11 * 1024 * 1024) return sendJSON(res, 400, { error: 'File quá lớn — chỉ nhận file tối đa 10MB.' });
+    let buf;
+    try { buf = await readBody(req, 10 * 1024 * 1024); } catch (e) { return sendJSON(res, 400, { error: 'File quá lớn — chỉ nhận file tối đa 10MB.' }); }
+    const parts = parseMultipart(buf, bm[1].trim());
+    const fp = parts.find(x => x.name === 'file' && x.filename);
+    if (!fp) return sendJSON(res, 400, { error: 'Chưa chọn file.' });
+    const ext = (fp.filename.split('.').pop() || '').toLowerCase();
+    if (!['txt', 'docx', 'pdf'].includes(ext)) return sendJSON(res, 400, { error: 'Chỉ nhận dạng được file .docx, .txt hoặc .pdf.' });
+    let text;
+    try {
+      text = ext === 'docx'
+        ? docxToTextWithImages(fp.data, (data, iext) => { const stored = uid() + '.' + iext; fs.writeFileSync(path.join(UPL, stored), data); return stored; })
+        : extractExamText(fp.data, ext);
+    } catch (e) { return sendJSON(res, 400, { error: e.message }); }
+    if (text.replace(/\s+/g, '').length < 10) return sendJSON(res, 400, { error: 'Không trích được nội dung chữ từ file — nếu đây là PDF scan/ảnh chụp thì bản scan không có lớp chữ. Bạn thử dùng bản .docx hoặc .txt của tài liệu nhé.' });
+    const parsed = parseExamText(text);
+    const subs = [];
+    const pushMc = sb => subs.push({ type: 'mc', sourceNo: sb.sourceNo, text: sb.text || '', options: (sb.options || []).slice(), answer: (sb.answer === '' || sb.answer === undefined || sb.answer === null) ? '0' : String(sb.answer), points: Number(sb.points) || 1 });
+    const pushTf = sb => subs.push({ type: 'tf', sourceNo: sb.sourceNo, text: sb.text || '', options: [], answer: sb.answer === 'false' ? 'false' : 'true', points: Number(sb.points) || 1 });
+    const pushPic = sb => subs.push({ type: 'pic', sourceNo: sb.sourceNo, text: sb.text || '', images: (sb.images || []).slice(), answer: (sb.answer === '' || sb.answer === undefined || sb.answer === null) ? '0' : String(sb.answer), points: Number(sb.points) || 1 });
+    for (const q of (parsed.questions || [])) {
+      if (subs.length >= 20) break;
+      if (q.type === 'listening' || q.type === 'reading') for (const sb of (q.subs || [])) { if (subs.length >= 20) break; if (sb.type === 'mc') pushMc(sb); else if (sb.type === 'tf') pushTf(sb); else if (sb.type === 'pic') pushPic(sb); }
+      else if (q.type === 'mc') pushMc(q);
+      else if (q.type === 'tf') pushTf(q);
+      else if (q.type === 'listen-picture') pushPic(q);
+    }
+    return sendJSON(res, 200, { subs: subs.slice(0, 20), totalQuestions: (parsed.questions || []).length, warnings: parsed.warnings || [], tempAnswers: (parsed.tempAnsCount || 0) > 0 });
   }
 
   const u = needLogin(req, res); if (!u) return;
