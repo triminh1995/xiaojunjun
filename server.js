@@ -637,6 +637,22 @@ const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
     }
     return { ...q, text, options: cleanOpts, blanks, points: blanks.reduce((sm, b) => sm + b.points, 0) };
   }
+  if (q && q.type === 'pic-mc') {
+    // Cau hoi co HINH o de + lua chon CHU: chuan hoa nhu mc (bo lua chon trong
+    // o cuoi, kep 2-6, dap an la chi so hop le), giu imageStored/audioText.
+    // Khong xao tron lua chon (nhat quan voi listen-picture).
+    const opts = (Array.isArray(q.options) ? q.options : []).map(o => String(o == null ? '' : o));
+    while (opts.length > 2 && !opts[opts.length - 1].trim()) opts.pop();
+    const clean = opts.slice(0, 6);
+    let ans = (q.answer === '' || q.answer === null || q.answer === undefined) ? '' : Number(q.answer);
+    if (!Number.isInteger(ans) || ans < 0 || ans >= clean.length) ans = '';
+    return { ...q, options: clean, answer: ans === '' ? '' : String(ans), imageStored: String(q.imageStored || ''), audioText: String(q.audioText || '') };
+  }
+  if (q && q.type === 'pic-tf') {
+    // Cau hoi co HINH o de + danh gia DUNG/SAI mot phat bieu; listen=true thi
+    // phat bieu duoc doc TTS va bi an khoi man lam bai (ban Nghe cua HSK).
+    return { ...q, imageStored: String(q.imageStored || ''), listen: !!q.listen, answer: q.answer === 'false' ? 'false' : 'true' };
+  }
   return q;
 });
 // Thong ke quan ly de danh rieng cho GIAO VIEN: so luot lam (khong tinh bai xem thu),
@@ -856,16 +872,56 @@ function xmlUnescape(s) {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 }
 // .docx -> van ban tho: moi doan w:p la mot dong, w:t la chu, w:tab la khoang, w:br la ngat dong.
+function docxXmlToText(xml) {
+  return xmlUnescape(xml
+    .replace(/<w:tab\b[^>]*\/>/g, '\t')
+    .replace(/<w:br\b[^>]*\/>/g, '\n')
+    .replace(/<\/w:p>/g, '\n')
+    .replace(/<[^>]+>/g, ''));
+}
 function docxToText(buf) {
   const entries = zipEntries(buf);
   const doc = entries.get('word/document.xml');
   if (!doc) throw new Error('docx');
-  const xml = doc.toString('utf8')
-    .replace(/<w:tab\b[^>]*\/>/g, '\t')
-    .replace(/<w:br\b[^>]*\/>/g, '\n')
-    .replace(/<\/w:p>/g, '\n')
-    .replace(/<[^>]+>/g, '');
-  return xmlUnescape(xml);
+  return docxXmlToText(doc.toString('utf8'));
+}
+// Ban trich docx CO trich hinh: moi hinh trong tai lieu duoc luu vao uploads
+// qua callback saveImage(data, ext) -> ten file da luu, va chen mot dong danh
+// dau "[[IMG:ten-file]]" vao dung vi tri cua hinh trong van ban, de bo nhan
+// dang gan hinh vao cau hoi tuong ung. Hinh nao khong doc duoc thi bo qua
+// (giu hanh vi trich chu nhu cu).
+function docxToTextWithImages(buf, saveImage) {
+  const entries = zipEntries(buf);
+  const doc = entries.get('word/document.xml');
+  if (!doc) throw new Error('docx');
+  let xml = doc.toString('utf8');
+  const rels = new Map();
+  const relDoc = entries.get('word/_rels/document.xml.rels');
+  if (relDoc) {
+    const relXml = relDoc.toString('utf8');
+    const tagRe = /<Relationship\b[^>]*>/g;
+    let tm;
+    while ((tm = tagRe.exec(relXml))) {
+      const idM = tm[0].match(/Id="([^"]+)"/);
+      const tgM = tm[0].match(/Target="([^"]+)"/);
+      if (idM && tgM) rels.set(idM[1], tgM[1]);
+    }
+  }
+  xml = xml.replace(/<w:drawing>[\s\S]*?<\/w:drawing>/g, whole => {
+    const bm = whole.match(/r:embed="([^"]+)"/);
+    if (!bm) return '';
+    const target = rels.get(bm[1]);
+    if (!target) return '';
+    const key = 'word/' + target.replace(/^\.\//, '').replace(/^\//, '');
+    const data = entries.get(key);
+    if (!data) return '';
+    const ext = (target.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+    let stored = '';
+    try { stored = saveImage(data, ext) || ''; } catch (e) { stored = ''; }
+    if (!stored) return '';
+    return '<w:p><w:r><w:t>[[IMG:' + stored + ']]</w:t></w:r></w:p>';
+  });
+  return docxXmlToText(xml);
 }
 
 // ----- Trich van ban PDF (best-effort): giai nen stream FlateDecode, doc bang ma
@@ -1112,7 +1168,7 @@ function parseExamTextCore(text) {
   // Ngu canh phan hien tai (dat lai o moi tieu de phan): picture = cau chon hinh
   // (lua chon la hinh anh dung chung); wordbankFill = phan chon tu dien vao cho trong,
   // dong chu ngay sau tieu de la ngan hang tu.
-  const ctx = { picture: false, wordbankFill: false, bankDisplay: null };
+  const ctx = { picture: false, wordbankFill: false, bankDisplay: null, listening: false };
   let bareNoAns = 0;   // so cau chi co lua chon, chua co noi dung + dap an (de nghe HSK)
   let tempAnsCount = 0; // so cau trac nghiem phai de TAM dap an A vi file khong in dap an
   let unclearCount = 0; // so cau khong ro kieu -> de tam tu luan
@@ -1251,7 +1307,42 @@ function parseExamTextCore(text) {
     const hasBlank = /___|…/.test(stem);
     // Phan CHON HINH: lua chon la hinh anh (khong co chu) -> khong tu dien duoc,
     // bo qua kem ly do ro rang de giao vien tao tay va them hinh trong trinh soan.
-    if (b.pic && b.options.length < 2) return { skip: label + ': câu chọn hình — lựa chọn là hình ảnh, hãy tạo tay trong trình soạn và thêm hình' };
+    // Cau co HINH o de: hoac gan hinh trich tu file docx (b.imgs), hoac nam
+    // trong phan co hinh (tieu de phan chua 图片/看图 - hinh chua co san,
+    // giao vien tai hinh trong trinh soan). Co lua chon chu -> pic-mc;
+    // khong co lua chon chu nhung co phat bieu hoac dap an dung/sai -> pic-tf.
+    const img0 = (b.imgs && b.imgs.length) ? b.imgs[0] : '';
+    if (img0 || b.pic) {
+      const picWarn = [];
+      if ((b.imgs || []).length > 1) picWarn.push(label + ': có ' + b.imgs.length + ' hình trong một câu — chỉ gắn hình đầu tiên, hãy kiểm tra lại');
+      if (!img0) picWarn.push(label + ': câu thuộc phần có hình ở đề — hãy tải hình cho câu trong trình soạn');
+      if (b.options.length >= 2 && b.options.length <= 6) {
+        const q = { ...base, type: 'pic-mc', options: b.options.slice(), imageStored: img0, audioText: '', listen: false };
+        if (b.options.some(o => !o)) picWarn.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
+        if (ans != null && /^[A-Fa-f]$/.test(ans)) {
+          const ai = ans.toUpperCase().charCodeAt(0) - 65;
+          if (ai < b.options.length) q.answer = String(ai); else { q.answer = '0'; tempAnsCount++; picWarn.push(label + ': đáp án "' + ans.toUpperCase() + '" nằm ngoài số lựa chọn — đã để tạm A, hãy kiểm tra lại'); }
+        } else { q.answer = '0'; tempAnsCount++; picWarn.push(label + ': chưa thấy đáp án trong file — đã để tạm đáp án A, hãy chọn lại đáp án đúng'); }
+        for (const w of picWarn) warnings.push(w);
+        return { q };
+      }
+      if (b.options.length > 6) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 6 lựa chọn, hãy nhập tay câu này' };
+      // Khong noi dung, khong dap an: khong du dau hieu nhan dang (co the la
+      // cau nghe chon hinh ma lua chon la hinh) -> giu cach bao bo qua nhu cu.
+      if (!stem && ans == null) return { skip: label + ': câu chọn hình — lựa chọn là hình ảnh, hãy tạo tay trong trình soạn và thêm hình' };
+      const q = { ...base, type: 'pic-tf', imageStored: img0, listen: !!b.lis, options: [] };
+      const lowA = ans != null ? ans.toLowerCase().replace(/[.。]$/, '') : null;
+      if (ans != null && /^[A-Fa-f]$/.test(ans)) {
+        const ai = ans.toUpperCase().charCodeAt(0) - 65;
+        if (ai === 0) q.answer = 'true';
+        else if (ai === 1) q.answer = 'false';
+        else { q.answer = 'true'; tempAnsCount++; picWarn.push(label + ': đáp án chữ "' + ans.toUpperCase() + '" không ánh xạ được sang Đúng/Sai (A=Đúng, B=Sai) — đã để tạm Đúng, hãy kiểm tra lại'); }
+      } else if (lowA != null && /^(对|√|✓|đúng|true|t)$/.test(lowA)) q.answer = 'true';
+      else if (lowA != null && /^(错|×|✗|sai|false|f)$/.test(lowA)) q.answer = 'false';
+      else { q.answer = 'true'; tempAnsCount++; picWarn.push(label + ': chưa thấy đáp án Đúng/Sai trong file — đã để tạm Đúng, hãy kiểm tra lại'); }
+      for (const w of picWarn) warnings.push(w);
+      return { q };
+    }
     if (!stem) {
       // Muc chi co so thu tu + lua chon (de nghe HSK): giu dang trac nghiem,
       // noi dung de trong, dap an CHUA DAT — giao vien tu dien dap an trong trinh soan.
@@ -1286,8 +1377,8 @@ function parseExamTextCore(text) {
     if (essayMark) return { q: { ...base, type: 'essay' } };
     if (ans) {
       const low = ans.toLowerCase().replace(/[.。]$/, '');
-      if (/^(đúng|true|đ)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'true' } };
-      if (/^(sai|false|s)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'false' } };
+      if (/^(đúng|true|đ|对)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'true' } };
+      if (/^(sai|false|s|错)$/.test(low)) return { q: { ...base, type: 'tf', answer: 'false' } };
       if (!hasBlank) warnings.push(label + ': chưa thấy chỗ trống (___ / …) trong câu điền từ — hãy kiểm tra lại vị trí cần điền');
       const fq = { ...base, type: 'fill', answer: ans };
       if (b.bankDisplay) fq.text = stem + ' (Chọn từ: ' + b.bankDisplay + ')';
@@ -1305,6 +1396,7 @@ function parseExamTextCore(text) {
     return { q: { ...base, type: 'essay' } };
   }
   let cur = null;
+  let pendingImgs = [];
   const preamble = [];
   const exampleLines = [];
   let inExample = false;
@@ -1327,8 +1419,16 @@ function parseExamTextCore(text) {
     bareBuf = [];
   }
   for (const rawLine of text.split('\n')) {
-    const line = rawLine.replace(/\t/g, ' ').trim();
+    let line = rawLine.replace(/\t/g, ' ').trim();
     if (!line) continue;
+    // Dong danh dau hinh trich tu docx: gan hinh vao cau dang mo (hoac cau
+    // sap mo neu hinh dung truoc so cau); phan chu con lai di tiep nhu cu.
+    if (line.includes('[[IMG:')) {
+      const found = [];
+      line = line.replace(/\[\[IMG:([^\]]+)\]\]/g, (mm, nm) => { found.push(nm); return ' '; }).replace(/\s+/g, ' ').trim();
+      if (found.length) { if (cur) cur.imgs.push(...found); else pendingImgs.push(...found); }
+      if (!line) continue;
+    }
     const bareLine = !cur && BARE_NUM_RE.test(line);
     if (!bareLine && bareBuf.length) resolveBare();
     if (bareLine) { bareBuf.push(parseInt(line, 10)); continue; }
@@ -1336,13 +1436,14 @@ function parseExamTextCore(text) {
     // de dinh vao noi dung cau dang mo.
     if (PART_RE.test(line)) {
       flush(); inExample = false;
-      ctx.picture = false; ctx.wordbankFill = false; ctx.bankDisplay = null;
+      ctx.picture = /图片|圖片|看图|看圖|图像/.test(line); ctx.listening = /听力|聽力/.test(line); ctx.wordbankFill = false; ctx.bankDisplay = null;
       skipped.push('Tiêu đề phần (đã bỏ qua): "' + trunc(line, 60) + '"');
       continue;
     }
     if (SECT_RE.test(line) || RANGE_RE.test(line)) {
       flush(); inExample = false;
-      ctx.picture = /图片|圖片/.test(line);
+      ctx.picture = /图片|圖片|看图|看圖|图像/.test(line);
+      if (/听力|聽力/.test(line)) ctx.listening = true;
       ctx.wordbankFill = /选词填空/.test(line);
       ctx.bankDisplay = null;
       skipped.push('Tiêu đề phần (đã bỏ qua): "' + trunc(line, 60) + '"');
@@ -1354,11 +1455,11 @@ function parseExamTextCore(text) {
     if (m || om) {
       flush(); inExample = false;
       if (m) {
-        cur = { no: parseInt(m[1], 10), stem: [], options: [], answerRaw: null, pic: ctx.picture, bankDisplay: ctx.bankDisplay };
+        cur = { no: parseInt(m[1], 10), stem: [], options: [], answerRaw: null, pic: ctx.picture, lis: ctx.listening, imgs: pendingImgs.splice(0), bankDisplay: ctx.bankDisplay };
         const rest = (m[2] || '').trim();
         if (rest) feedContentLine(cur, rest);
       } else {
-        cur = { no: parseInt(om[1], 10), stem: [], options: [], answerRaw: null, pic: ctx.picture, bankDisplay: ctx.bankDisplay, orderRaw: (om[2] || '').trim() };
+        cur = { no: parseInt(om[1], 10), stem: [], options: [], answerRaw: null, pic: ctx.picture, lis: ctx.listening, imgs: [], bankDisplay: ctx.bankDisplay, orderRaw: (om[2] || '').trim() };
       }
       continue;
     }
@@ -1817,7 +1918,7 @@ function parseAnswerKey(rawText) {
   const okNo = n => Number.isInteger(n) && n >= 1 && n <= 999;
   const setL = (n, li) => { if (okNo(n) && !map.has(n)) map.set(n, { letter: li }); };
   const setT = (n, v) => { if (okNo(n) && !map.has(n)) map.set(n, { tf: v }); };
-  const TF_OF = t => (t === '对' || t === '√' || t === '✓' || /^(đúng|true)$/i.test(t));
+  const TF_OF = t => (t === '对' || t === '√' || t === '✓' || /^(đúng|true|t)$/i.test(t));
   for (const rawLine of text.split('\n')) {
     const line = rawLine.replace(/\t/g, ' ').trim();
     if (!line) continue;
@@ -1842,7 +1943,7 @@ function parseAnswerKey(rawText) {
       const LRE = /(\d{1,3})\s*[.．、:：\-–—]?\s*([A-F])(?![\u4e00-\u9fffA-Za-z])/g;
       let m;
       while ((m = LRE.exec(line))) hits.push({ at: m.index, no: parseInt(m[1], 10), letter: m[2].charCodeAt(0) - 65 });
-      const TRE = /(\d{1,3})\s*[.．、:：\-–—]?\s*(对|错|√|×|✓|✗|Đúng|Sai|True|False)(?![\u4e00-\u9fffA-Za-z])/gi;
+      const TRE = /(\d{1,3})\s*[.．、:：\-–—]?\s*(对|错|√|×|✓|✗|Đúng|Sai|True|False|T|F)(?![\u4e00-\u9fffA-Za-z])/gi;
       while ((m = TRE.exec(line))) hits.push({ at: m.index, no: parseInt(m[1], 10), tf: TF_OF(m[2]) });
       hits.sort((a, b) => a.at - b.at);
       for (const h of hits) {
@@ -1856,8 +1957,20 @@ function parseAnswerKey(rawText) {
       if (unknown.length < 15) unknown.push(truncK(line, 80));
     }
   }
+  // Luot quet TOAN VAN BAN cho dang LUOI SO-CHU (nhieu muc "N. X" tren mot
+  // hang, xen tieu de phan bang chu Han, hoac bang Word tach so va chu cai
+  // sang o/dong khac nhau): chi dien cac so con thieu - moi khoa cac luot
+  // theo dong o tren da ghi deu thang (setL chi ghi khi chua co). Chi nhan
+  // dau cham (. / fullwidth / 、) lam dau phan cach de khong cham dang day
+  // "76-80: ..." (dung dau hai cham) va cac dang khoa cu.
+  const GRE = /(\d{1,3})\s*[.．、]\s*([A-F])(?![\u4e00-\u9fffA-Za-z])/g;
+  let gm;
+  while ((gm = GRE.exec(text))) setL(parseInt(gm[1], 10), gm[2].charCodeAt(0) - 65);
   const entries = [...map.entries()].sort((a, b) => a[0] - b[0]).map(([no, v]) => v.letter !== undefined ? { no, letter: v.letter } : { no, tf: v.tf });
-  return { entries, unknown };
+  // Bo cac dong manh vun (chi gom so/dau cham/khoang trang, hoac mot chu cai
+  // dung mot minh - thuong la o bang bi tach cot) khoi danh sach khong hieu.
+  const cleanUnknown = unknown.filter(l => !/^[\d\s.．、:：\-–—~～]+$/.test(l) && !/^[A-F]$/i.test(l));
+  return { entries, unknown: cleanUnknown };
 }
 // ---------- API ----------
 // Lam sach + kiem tra mot muc LUYEN NGHE (Hoi thoai / Nghe theo nhac) tu body
@@ -2137,7 +2250,14 @@ async function api(req, res, url) {
     const ext = (fp.filename.split('.').pop() || '').toLowerCase();
     if (!['txt', 'docx', 'pdf'].includes(ext)) return sendJSON(res, 400, { error: 'Chỉ nhận file .docx, .txt hoặc .pdf. Hãy kiểm tra lại file đã chọn.' });
     let text;
-    try { text = extractExamText(fp.data, ext); } catch (e) { return sendJSON(res, 400, { error: e.message }); }
+    try {
+      // File .docx: trich ca HINH (luu vao uploads + chen dong danh dau vao
+      // van ban) de bo nhan dang gan hinh vao cau hoi tuong ung (cac dang cau
+      // co hinh o de). Dinh dang khac giu nguyen trich chu nhu cu.
+      text = ext === 'docx'
+        ? docxToTextWithImages(fp.data, (data, iext) => { const stored = uid() + '.' + iext; fs.writeFileSync(path.join(UPL, stored), data); return stored; })
+        : extractExamText(fp.data, ext);
+    } catch (e) { return sendJSON(res, 400, { error: (ext === 'docx' && e.message === 'docx') ? DOCX_BAD_MSG : e.message }); }
     if (text.replace(/\s+/g, '').length < 10) return sendJSON(res, 400, { error: 'Không đọc được nội dung nào trong file — file có thể bị hỏng hoặc trống.' });
     return sendJSON(res, 200, parseExamText(text));
   }
