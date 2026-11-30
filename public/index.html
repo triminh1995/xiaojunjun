@@ -2455,12 +2455,13 @@ function listeningSubHTML(q, sb, j, given) {
    (key 'q:<qid>'). Moi attempt, moi file chi phat DUNG MOT LAN: bam phat
    -> server ghi moc da nghe vao attempt (POST listen-start) -> phat tu
    dau toi cuoi, trinh phat khong co nut tam dung/tua; phat xong, hoac
-   tai lai trang/resume, trinh phat KHOA voi ghi chu da nghe 1 lan.
+   tai lai trang/resume, trinh phat KHOA (nut mo "Da nghe", khong kem
+   dong chu giai thich — Tri yeu cau bo dong chu do 01/12).
    Giao vien xem thu (preview) duoc mien. Ngoai luc lam bai (xem lai,
    luyen nghe, cac trinh phat khac) khong dung co che nay. ===== */
 function listenOnceMode() { return !!(S.examRun && !S.preview && !(S.examRun.attempt && S.examRun.attempt.preview)); }
 function listenLocked(key) { return !!(S.examRun && S.examRun.listens && S.examRun.listens[key]); }
-function listenLockedHTML() { return `<button type="button" class="btn" disabled>🔊 Đã nghe</button> <span class="mut">Bạn đã nghe file này 1 lần — không nghe lại được.</span>`; }
+function listenLockedHTML() { return `<button type="button" class="btn" disabled>🔊 Đã nghe</button>`; }
 function lockListenWrap(wrap) { if (wrap) wrap.innerHTML = listenLockedHTML(); }
 async function examListenStart(key) {
   const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/listen-start', 'POST', { key });
@@ -2510,7 +2511,7 @@ function sharedListenHTML(exam) {
   } else {
     player = exam.listenStored
       ? `<audio controls preload="metadata" src="/uploads/${exam.listenStored}"></audio>`
-      : `<button class="btn" onclick="speakText(S.examRun.exam.listenText)">🔊 Nghe</button>`;
+      : `<button type="button" class="btn" data-say="${esc(exam.listenText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button>`;
   }
   return `<div class="listen-player"><div class="qt" style="margin-bottom:6px">🎧 File nghe chung của đề — nghe và trả lời các câu phần nghe bên dưới</div>${player}</div>`;
 }
