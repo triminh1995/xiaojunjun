@@ -455,9 +455,12 @@ a.file-row:active{transform:scale(.995)}
 .pic-tag.key{color:#1e7a34}
 .given-words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .given-words span{background:var(--gold-soft);color:#8a6d1f;border-radius:999px;padding:3px 11px;font-weight:700;font-size:15px}
-.match-pool{background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0 4px}
-.match-pool .mi{display:flex;gap:9px;padding:3px 0;font-size:17.5px;align-items:flex-start}
+/* Ngan hang dap an (ghep cap / chon tu / dien cau vao doan): toi da 3 muc
+   moi cot, muc thu 4 tro di tu dong sang cot ke tiep - khong liet ke doc dai */
+.match-pool{background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0 4px;display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:24px}
+.match-pool .mi{display:flex;gap:9px;padding:3px 0;font-size:17.5px;align-items:flex-start;min-width:0}
 .match-pool .mi b{color:var(--red-d);min-width:20px}
+.match-pool .mi span{min-width:0;overflow-wrap:break-word}
 .match-item{margin:12px 0 4px}
 .match-item .txt{font-size:17.5px;margin-bottom:2px;white-space:pre-line}
 .pf-passage{white-space:pre-wrap;font-size:17.5px;line-height:2.15;background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0}
@@ -1579,6 +1582,37 @@ function stopSync() {
 }
 window.__sync = { tick: syncTick, apply: syncApply, state: () => ({ rev: S.syncRev, pending: S.syncPending, structural: S.syncStructural, timer: !!S.syncTimer, blocked: syncBlocked() }) };
 
+/* ---------- tu cap nhat BAN MOI cua trang (khi giao vien deploy ban moi) ---------- */
+// Hoi /api/app-version: mot lan luc mo trang (lay lam MOC), khi quay lai
+// foreground va moi 20 giay. Ma tra ve KHAC moc = server da chay ban moi
+// -> TU TAI LAI trang ngay de dung ban moi, khong ai phai xoa cache hay
+// ghim lai. AN TOAN BAT BUOC: dang o trang thai "chan cung" (dang LAM BAI
+// kiem tra - tai lai se kich hoat chong gian lan dung/khoa bai; dang soan
+// de/bai hoc/tai lieu; dang luyen nghe/go...) thi TUYET DOI khong tai lai:
+// HOAN sang lan kiem tra ke tiep - nop bai xong / roi man soan se tu
+// cap nhat ngay trong vong toi da ~20 giay hoac khi quay lai foreground.
+let _appV = null;
+// Trang thai chan RIENG cua tu cap nhat ban moi: chi chan khi co viec dang
+// do THAT (bai dang lam, trinh soan dang mo, phien luyen go/nghe dang chay).
+// Man xem lai ket qua la chi-doc nen khong chan - nop bai xong la cap nhat.
+function appVerBlocked() {
+  return !!(S.examRun || S.editExam != null || S.editLesson != null || S.editMaterial != null || (S.typing && S.typing.phase === 'run') || S.liPlay != null);
+}
+async function checkAppVersion() {
+  try {
+    const r = await fetch('/api/app-version', { credentials: 'same-origin', cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const v = j && (j.v || j.version);
+    if (!v) return;
+    if (_appV === null) { _appV = String(v); return; }
+    if (String(v) !== _appV && !appVerBlocked()) location.reload();
+  } catch (e) { /* loi mang tam thoi: bo qua, lan sau thu lai */ }
+}
+setInterval(checkAppVersion, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppVersion(); });
+checkAppVersion();
+
 /* ---------- thong bao cho giao vien ---------- */
 function updateNotifBadge() {
   const b = $('#notif-badge'); if (!b) return;
@@ -2131,6 +2165,7 @@ function qHTML(q, i, given) {
   if (q.type === 'listening') return listeningHTML(q, i, given);
   if (q.type === 'write-para') return `<div class="q">${head}${(q.givenWords || '').trim() ? `<div class="mut">Dùng các từ đã cho:</div><div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết đoạn văn bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
   if (q.type === 'make-sentence') return `<div class="q">${head}${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Đặt câu bằng tiếng Trung…">${esc(given || '')}</textarea><p class="mut">Câu này do giáo viên chấm.</p></div>`;
+  if (q.type === 'essay') return `<div class="q">${head}${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết bài làm của bạn">${esc(given || '')}</textarea><p class="mut">Câu tự luận do giáo viên chấm.</p></div>`;
   return `<div class="q">${head}<textarea oninput="answerQDeb('${q.id}', this.value)" placeholder="Viết bài làm của bạn">${esc(given || '')}</textarea><p class="mut">Câu tự luận do giáo viên chấm.</p></div>`;
 }
 function pfHTML(q, i, given) {
@@ -3036,7 +3071,7 @@ function viewReview(v, at) {
       if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">${(r.key === '' || r.key === undefined || r.key === null) ? '—' : letterOf(r.key)}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`; }
-      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
+      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${q.type === 'essay' && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
   </div>`;
   const _tierFx = scoreTierOf(at); if (_tierFx && _tierFx.fx > 0) celebrateScoreFx(_tierFx);
 }
@@ -4793,6 +4828,7 @@ function viewExamEditor(v) {
     </div>` : ''}
     ${q.type === 'write-para' ? `<input data-q="givenwords" value="${esc(q.givenWords || '')}" placeholder="Các từ đã cho, cách nhau bằng dấu 、 hoặc dấu phẩy — vd: 学校、老师、朋友" style="margin-top:8px"><p class="mut" style="margin-top:4px">Viết đoạn văn: ghi yêu cầu ở ô "Nội dung câu hỏi", học viên viết đoạn văn dùng các từ đã cho; bạn chấm tay trong mục Kết quả.</p>` : ''}
     ${q.type === 'essay' ? '<p class="mut" style="margin-top:8px">Câu tự luận: bạn chấm tay trong mục Kết quả.</p>' : ''}
+    ${q.type === 'essay' ? `<label class="lb" style="margin-top:8px">Bài văn / tài liệu cho sẵn (nếu có — vd bài văn để học viên đọc rồi viết rút gọn; hiện thành khung riêng phía trên ô viết bài)</label><textarea class="rd-passage" data-q="essay-passage" placeholder="Dán / gõ bài văn cho sẵn vào đây">${esc(q.passage || '')}</textarea>` : ''}
   </div>`;
   v.innerHTML = `<button class="btn small ghost" onclick="closeExamEditor()">‹ Quay lại</button>
   <div class="card ee-card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
@@ -4882,6 +4918,7 @@ function collectExam() {
     if (type === 'make-sentence') { const h = $('[data-ms-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); }
     if (type === 'pic-tf') { const h = $('[data-pic-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); const lc = $('[data-pic-listen]', box); q.listen = !!(lc && lc.checked); q.answer = gv('[data-q="answer"]') || 'true'; }
     if (type === 'pic-mc') { const h = $('[data-pic-stored]', box); q.imageStored = h ? h.value : (old.imageStored || ''); q.audioText = gv('[data-q="audiotext"]').trim(); q.options = $$('[data-opt]', box).map(inp => inp.value); while (q.options.length > 2 && !q.options[q.options.length - 1].trim()) q.options.pop(); const c = $(`input[name="correct-${i}"]:checked`, box); q.answer = c ? c.value : ''; if (q.answer !== '' && Number(q.answer) >= q.options.length) q.answer = ''; }
+    if (type === 'essay') { const pv = $('[data-q="essay-passage"]', box); if (pv) q.passage = pv.value; }
     if (type === 'passage-fill') {
       q.options = $$('[data-pfopt]', box).map(inp => inp.value);
       q.blanks = pfHarvestChips(box).map((hb, j) => { const ob = (old.blanks || [])[j]; if (ob && ob.sourceNo !== undefined) hb.sourceNo = ob.sourceNo; return hb; });
@@ -6012,7 +6049,7 @@ function viewResultDetail(v, at) {
   </div>
   ${violHTML(at)}
   ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}</div>`; if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${wordFillReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Chọn từ điền vào đoạn văn</div>${passageWordReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Điền câu thích hợp vào chỗ trống trong đoạn văn</div>${passageFillReviewHTML(q, r, true)}</div>`; if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true) : readingReviewHTML(q, r, true)}</div>`; if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; if (q.type === 'pic-tf' || q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(givenTextOf(q, r.key))}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
-  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
+  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${q.type === 'essay' && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
 }
 async function delAttempt(id) {

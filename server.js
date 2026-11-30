@@ -545,6 +545,10 @@ function stripQ(q, pools, at) {
 }
 // Kieu match + reading: diem cua ca nhom = tong diem cac cau con (chuan hoa moi khi luu de).
 const normalizeQuestions = qs => (Array.isArray(qs) ? qs : []).map(q => {
+  // Moi cau PHAI co id rieng: thieu id thi cac cau bi trung khoa khi phat de
+  // (bang tra theo id trong stripAnswers) - tu cap id moi o day, dung mot
+  // noi duy nhat moi lan luu de.
+  if (q && !q.id) q = { ...q, id: uid() };
   if (q && (q.type === 'match' || q.type === 'word-fill')) {
     const items = Array.isArray(q.items) ? q.items : [];
     return { ...q, points: items.reduce((s, it) => s + (Number(it && it.points) || 0), 0) };
@@ -685,9 +689,14 @@ const stripAnswers = (exam, pools, at) => {
   const { description, createdAt, updatedAt, ...rest } = exam;
   let qs = exam.questions.map(q => stripQ(q, pools, at));
   if (at && Array.isArray(at.qorder) && at.qorder.length === qs.length) {
-    const byId = {}; qs.forEach(q => { byId[q.id] = q; });
-    const ordered = at.qorder.map(id => byId[id]).filter(Boolean);
-    if (ordered.length === qs.length) qs = ordered;
+    // Chi anh xa lai khi moi cau co id rieng biet; thieu/trung id thi giu
+    // nguyen thu tu da map (khong de mot cau bi nhan ban thay cac cau khac).
+    const ids = qs.map(q => q.id);
+    if (ids.every(Boolean) && new Set(ids).size === ids.length) {
+      const byId = {}; qs.forEach(q => { byId[q.id] = q; });
+      const ordered = at.qorder.map(id => byId[id]).filter(Boolean);
+      if (ordered.length === qs.length) qs = ordered;
+    }
   }
   return { ...rest, questions: qs };
 };
@@ -1632,7 +1641,10 @@ function hskBase(type, sourceNo, text) {
   return { id: uid(), type, sourceNo, text: text || '', points: 1, options: [], answer: '', words: [], sentences: [], images: [], audioStored: '', audioText: '', givenWords: '', pool: [], items: [], passage: '', fileStored: '', fileName: '', fileKind: '', subs: [] };
 }
 function hskCleanJoined(s) {
-  return String(s || '').replace(/\s+/g, ' ').replace(/\s+([，。；：、！？）】」』％])/g, '$1').replace(/([（【「『])\s+/g, '$1').trim();
+  // Bo not ma de + so trang cua chan trang bi trich chen NGANG vao giua cau
+  // (vd "H61 11 0 - 2" nam giua bai van viet) - chi la rac trich xuat, khong
+  // phai noi dung de.
+  return String(s || '').replace(/H\d[\d ]*?-\s*\d{1,3}/g, '').replace(/\s+/g, ' ').replace(/\s+([，。；：、！？）】」』％])/g, '$1').replace(/([（【「『])\s+/g, '$1').trim();
 }
 // Chuan hoa dong cho van ban trich tu PDF de HSK: bo chan trang cua trang
 // nguon, noi cac so bi tach doi ba dong, noi dong chu cai lua chon voi dong
@@ -1817,7 +1829,7 @@ function hskParsePassageGroups(segText) {
   for (let g = 0; g < heads.length; g++) {
     const content = segText.slice(heads[g].to, g + 1 < heads.length ? heads[g + 1].from : segText.length);
     const pf = detectPassageFill(content);
-    if (pf && pf.questions && pf.questions.length) qs.push(...pf.questions);
+    if (pf && pf.questions && pf.questions.length) { for (const q of pf.questions) if ((q.sourceNo === undefined || q.sourceNo === null) && (q.blanks || []).length && q.blanks[0].sourceNo !== undefined) q.sourceNo = q.blanks[0].sourceNo; qs.push(...pf.questions); }
   }
   return qs;
 }
@@ -1877,7 +1889,7 @@ function detectHSKPaper(rawText) {
   if (!rzParts.length) return null;
   for (const seg of rzParts) {
     const txt = seg.lines.join('\n');
-    if (seg.part === 1) { const qs = hskCoreMc(txt).map(sb => { const q = hskBase('mc', sb.sourceNo, sb.text || ''); q.options = sb.options; q.answer = sb.answer; q.points = sb.points; return q; }); questions.push(...qs); readUnits += qs.length; }
+    if (seg.part === 1) { const im = txt.match(/第\s*\d{1,3}\s*[-\u2013\u2014~\uFF5E]\s*\d{1,3}\s*题\s*[：:]\s*([^\n]+)/); const stem = im ? im[1].trim() : ''; const qs = hskCoreMc(txt).map(sb => { const q = hskBase('mc', sb.sourceNo, sb.text || stem); q.options = sb.options; q.answer = sb.answer; q.points = sb.points; return q; }); questions.push(...qs); readUnits += qs.length; }
     else if (seg.part === 2) { const qs = hskParseCloze(txt); questions.push(...qs); readUnits += qs.length; }
     else if (seg.part === 3) { const qs = hskParsePassageGroups(txt); questions.push(...qs); readUnits += qs.reduce((s2, q) => s2 + ((q.blanks || []).length || 1), 0); }
     else if (seg.part === 4) { const qs = hskParseReadingGroups(txt); questions.push(...qs); readUnits += qs.reduce((s2, q) => s2 + (q.subs || []).length, 0); }
@@ -1896,6 +1908,15 @@ function detectHSKPaper(rawText) {
     const noM = wSlice.replace(/\s+/g, ' ').match(/第\s*(\d{1,3})\s*题/);
     if (text.length >= 100) {
       writingQ = hskBase('essay', noM ? parseInt(noM[1], 10) : 101, text);
+      // Cau viet HSK (rut gon) la dang "bai van cho san + viet lai": tach
+      // HUONG DAN lam bai (giu o text) khoi NGUYEN BAI VAN (chuyen sang
+      // passage - o tai lieu rieng nhu doan van cua cau doc hieu). Ca hai
+      // phan giu nguyen ven, dung thu tu nhu trong file.
+      const cut = text.indexOf('答题卡上。');
+      if (cut > 0) {
+        const art = text.slice(cut + 5).trim();
+        if (art.length >= 100) { writingQ.text = text.slice(0, cut + 5).trim(); writingQ.passage = art; }
+      }
       questions.push(writingQ);
     }
   }
@@ -2605,8 +2626,12 @@ async function api(req, res, url) {
   const method = req.method;
 
   if (p === '/api/app-version') {
-    const st = fs.statSync(path.join(PUB, 'index.html'));
-    return sendJSON(res, 200, { v: String(st.mtimeMs) });
+    // Ma phien ban BAN DUNG cua trang: ghep moc sua doi cua index.html +
+    // server.js - deploy ban moi de file len Render la ca hai deu doi, ma
+    // nay khac ngay; client tham do de tu tai lai trang sang ban moi.
+    let v = '0';
+    try { v = String(Math.floor(fs.statSync(path.join(PUB, 'index.html')).mtimeMs)) + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
+    return sendJSON(res, 200, { v });
   }
   const reqUser = sessionUser(req);
   const reqPreview = reqUser ? previewOf(req) : null;
@@ -3101,7 +3126,7 @@ async function api(req, res, url) {
     sweepTimeouts();
     // MOT PHIEN LAM BAI DUY NHAT: neu hoc vien dang co bai chay cua chinh de nay
     // (cung che do that/xem thu) thi TIEP TUC bai do (resume, giu nguyen thu tu
-    // da xao va dap an da luu) thay vi dung bai cu roi tao bai moi song song.
+    // goc va dap an da luu) thay vi dung bai cu roi tao bai moi song song.
     // Bai chay o che do khac thi van bi dung nhu cu.
     let running = db.attempts.filter(a => a.examId === exam.id && a.email === u.email && a.status === 'running');
     for (const at of running) staleViolation(at);
@@ -3122,21 +3147,15 @@ async function api(req, res, url) {
       if (q.type === 'order-words') pools[q.id] = shuffleArr(q.words || []);
       if (q.type === 'order-sentences') pools[q.id] = shuffleArr(q.sentences || []);
     }
-    // CHONG GIAN LAN: xao thu tu CAU HOI cap cao nhat + thu tu LUA CHON cua cau
-    // mc doc lap va cau con mc (doc hieu/nghe hieu) theo TUNG bai lam.
-    // optmaps[qid] = mang chi so GOC theo vi tri HIEN THI (mc), hoac
-    // {chiSoCauCon: mang} voi nhom doc/nghe. Ngan hang cua passage-fill/
-    // word-fill/match va cau truc ben trong cac nhom KHONG xao.
-    const qorder = shuffleArr(exam.questions.map(q => q.id));
+    // KHONG XAO TRON DE (giao vien chot 30/11: "hay de y nguyen nhu file"):
+    // moi lan vao lam, thu tu CAU HOI va thu tu LUA CHON deu dung y nguyen
+    // nhu de da soan / nhap tu file - qorder giu nguyen thu tu goc, optmaps
+    // de trong (stripAnswers / unmapGivenAnswer tu dong thanh dong nhat,
+    // cham diem theo dap an goc nhu thuong). Cac lop chong gian lan khac
+    // (dung bai khi vi pham lan dau, watermark, mot phien duy nhat, chan
+    // sao chep, nhip tim phat hien chuyen app) GIU NGUYEN.
+    const qorder = exam.questions.map(q => q.id);
     const optmaps = {};
-    for (const q of exam.questions) {
-      if (q.type === 'mc' && Array.isArray(q.options) && q.options.length > 1) optmaps[q.id] = shuffleArr(q.options.map((_, i) => i));
-      if ((q.type === 'reading' || q.type === 'listening') && Array.isArray(q.subs)) {
-        const m = {};
-        q.subs.forEach((sb, j) => { if (sb && sb.type === 'mc' && Array.isArray(sb.options) && sb.options.length > 1) m[j] = shuffleArr(sb.options.map((_, i) => i)); });
-        if (Object.keys(m).length) optmaps[q.id] = m;
-      }
-    }
     const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), lastSeenAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview };
     db.attempts.push(at); saveDB();
     return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam, pools, at), optmaps, serverNow: now() });
