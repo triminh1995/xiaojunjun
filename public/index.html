@@ -436,11 +436,14 @@ a.file-row:active{transform:scale(.995)}
 .wf-sel{display:inline-block;width:auto;max-width:100%;margin:0 4px;padding:3px 8px;font-size:15.5px;font-weight:700;color:var(--red-d);background:#fff8ec;border:1.5px solid var(--gold);border-radius:9px;vertical-align:1px}
 .match-pool .mi.wf-used{opacity:.42}
 .q-img{display:block;max-width:100%;max-height:330px;border-radius:12px;margin:9px 0;border:1px solid var(--line)}
-.pic-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.pic-opt{border:2px solid var(--line);border-radius:14px;padding:7px;background:#fff;cursor:pointer;text-align:center}
-.pic-opt img{width:100%;height:110px;object-fit:cover;border-radius:9px;display:block}
+.pic-grid{display:flex;flex-direction:column;gap:10px}
+@media(min-width:768px){.pic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.pic-opt{display:block;border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:#fff;cursor:pointer}
+.pic-opt img{width:100%;height:auto;display:block}
 .pic-opt.sel{border-color:var(--teal);background:var(--teal-soft)}
-.pic-opt input{width:auto;margin-top:6px}
+.pic-opt input{width:auto;margin:0}
+.pic-pick{display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 10px}
+.pic-letter{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:16px;flex:none}
 .given-words{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .given-words span{background:var(--gold-soft);color:#8a6d1f;border-radius:999px;padding:3px 11px;font-weight:700;font-size:15px}
 .match-pool{background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:6px 0 4px}
@@ -472,6 +475,10 @@ input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
 .listen-player audio{width:100%;display:block}
 .qedit .subedit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
 .qedit img.prev{max-width:110px;max-height:80px;border-radius:8px;border:1px solid var(--line);display:block;margin-top:4px}
+.lp-imgrow{flex-wrap:nowrap}
+.lp-imgrow .lp-thumb{flex:none;width:68px;height:68px;border:1.5px dashed var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center}
+.lp-imgrow .lp-thumb img.prev{width:100%;height:100%;object-fit:cover;max-width:none;max-height:none;border:none;border-radius:0;margin-top:0}
+.lp-imgrow .lp-thumb .mut{font-size:12px;line-height:1.25;padding:2px}
 .score-big{font-size:40px;font-weight:800;color:var(--red-d);text-align:center;overflow-wrap:anywhere}
 .review-q{border-bottom:1px dashed var(--line);padding:11px 0}
 .review-q.hand-q{background:var(--gold-soft);border:1px solid #ecd28f;border-left:5px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0}
@@ -2175,7 +2182,7 @@ function lpHTML(q, i, given) {
     ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%;margin:6px 0"></audio>`
     : (q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" onclick="speak('${esc(q.audioText).replace(/'/g, "\\'")}')">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : '');
   return `<div class="q">${head}${player}
-  <div class="pic-grid">${(q.images || []).map((im, oi) => `<label class="pic-opt ${String(oi) === String(given) ? 'sel' : ''}"><img src="/uploads/${esc(im)}" alt="Hình ${oi + 1}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> Hình ${oi + 1}</label>`).join('')}</div></div>`;
+  <div class="pic-grid">${(q.images || []).map((im, oi) => `<label class="pic-opt ${String(oi) === String(given) ? 'sel' : ''}"><img src="/uploads/${esc(im)}" alt="Đáp án ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"></span></label>`).join('')}</div></div>`;
 }
 const letterOf = k => String.fromCharCode(65 + (Number(k) || 0));
 function matchHTML(q, i, given) {
@@ -2985,7 +2992,7 @@ function viewReview(v, at) {
       if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">Hình ${(r.key === '' || r.key === undefined || r.key === null) ? '—' : Number(r.key) + 1}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">${(r.key === '' || r.key === undefined || r.key === null) ? '—' : letterOf(r.key)}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`; }
       return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
   </div>`;
@@ -2995,7 +3002,7 @@ function givenTextOf(q, given) {
   if (given === undefined || given === null || given === '') return '(chưa trả lời)';
   if (q.type === 'mc') return (q.options && q.options[Number(given)] !== undefined) ? letterOf(given) + '. ' + q.options[Number(given)] : '(chưa trả lời)';
   if (q.type === 'tf') return given === 'true' ? 'Đúng' : given === 'false' ? 'Sai' : '(chưa trả lời)';
-  if (q.type === 'listen-picture') return 'Hình ' + (Number(given) + 1);
+  if (q.type === 'listen-picture') return letterOf(given);
   if (q.type === 'match') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.items || []).map((it, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]))).join(', '); }
   if (q.type === 'word-fill') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.items || []).map((it, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]) + '. ' + ((q.bank || [])[a[j]] || ''))).join(', '); }
   if (q.type === 'passage-word') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.blanks || []).map((b, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]) + '. ' + ((b.options || [])[a[j]] || ''))).join(', '); }
@@ -3113,7 +3120,7 @@ function viewLessonEditor(v) {
   ${l.id ? `<div class="card"><h3>File trình chiếu & video bài giảng</h3>
     <div id="le-files">${(l.files || []).map(f => `<div class="file-row"><span>${f.kind === 'video' ? '🎬' : f.kind === 'pdf' ? '📑' : '📊'}</span><span class="nm">${esc(f.name)} <span class="mut">(${(f.size / 1048576).toFixed(1)} MB)</span></span><button class="btn small ghost" onclick="delFile('${f.id}')">Xóa</button></div>`).join('') || '<div class="notice mini">Chưa có file nào.</div>'}</div>
     <label class="lb">Tải file lên (PowerPoint, PDF, video…)</label>
-    <div class="row"><input type="file" id="le-file" style="flex:1"><button class="btn teal" onclick="doUpload()">Tải lên</button></div>
+    <div class="row"><input type="file" id="le-file" style="display:none" onchange="doUpload()"><button class="btn teal" style="flex:1" onclick="pickFileById('le-file', 1)">Tải lên</button></div>
     <p class="mut" style="margin-top:6px">PDF và video xem/chạy ngay trong bài; file PowerPoint sẽ hiện nút tải về để mở bằng ứng dụng trình chiếu.</p>
   </div>` : '<p class="mut" style="margin-top:10px">Lưu bài học trước, rồi quay lại để tải file trình chiếu/video lên.</p>'}`;
 }
@@ -4368,7 +4375,7 @@ function viewListenAdminSection(v, kind) {
     </div>` : ''}
     <div id="lf-filewrap" style="${kind === 'song' && !srcFile ? 'display:none' : ''}">
       <label class="lb">File âm thanh (mp3, m4a, wav, ogg)${edit && edit.source === 'file' ? ' — chọn file mới nếu muốn thay' : ''}</label>
-      <input type="file" id="lf-file" accept=".mp3,.m4a,.wav,.ogg,audio/*">
+      <div class="row"><input type="file" id="lf-file" accept=".mp3,.m4a,.wav,.ogg,audio/*" style="display:none" onchange="lfFileName(this)"><button type="button" class="btn small teal" onclick="pickFileById('lf-file')">Tải file âm thanh</button><span class="mut" id="lf-fname" style="word-break:break-all"></span></div>
       ${edit && edit.source === 'file' && edit.audio ? `<p class="mut" style="margin-top:4px">File hiện tại: ${esc(edit.audio)}</p>` : ''}
     </div>
     ${kind === 'song' ? `<div id="lf-urlwrap" style="${srcFile ? 'display:none' : ''}"><label class="lb">Link (YouTube hoặc link file nhạc trực tiếp)</label><input type="text" id="lf-url" value="${edit && edit.source === 'link' ? esc(edit.url) : ''}" placeholder="https://www.youtube.com/watch?v=..."></div>` : ''}
@@ -4632,11 +4639,11 @@ function viewExamEditor(v) {
     ${q.type === 'order-sentences' ? `<textarea data-q="sentences" placeholder="Mỗi dòng một câu, theo đúng thứ tự đoạn văn" style="margin-top:8px">${esc((q.sentences || []).join('\n'))}</textarea><p class="mut" style="margin-top:4px">Mỗi dòng là một câu, nhập theo đúng thứ tự của đoạn văn. Khi làm bài, các câu sẽ bị xáo trộn cho học viên xếp lại — đúng định dạng 排列顺序 của HSK: mỗi câu tự mang nhãn A, B, C… và học viên thấy dãy chữ cái mình đã chọn (vd B → A → C).</p>` : ''}
     ${q.type === 'listen-picture' ? `<div style="margin-top:8px">
       <label class="lb">File nghe (MP3/WAV…) — hoặc để trống và dùng ô chữ bên dưới</label>
-      ${q.audioStored ? `<div class="row"><audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="flex:1"></audio><button type="button" class="btn small ghost" onclick="lpClearAudio(${i})">Bỏ file nghe</button></div>` : `<div class="row"><input type="file" accept="audio/*" data-media="audio" style="flex:1"><button type="button" class="btn small teal" onclick="lpUploadAudio(${i}, this)">Tải file nghe lên</button></div>`}
+      ${q.audioStored ? `<div class="row"><audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="flex:1"></audio><button type="button" class="btn small ghost" onclick="lpClearAudio(${i})">Bỏ file nghe</button></div>` : `<div class="row"><input type="file" accept="audio/*" data-media="audio" style="display:none" onchange="lpUploadAudio(${i}, this)"><button type="button" class="btn small teal" style="flex:1" onclick="pickFile(this)">Tải file nghe lên</button></div>`}
       <label class="lb">Đoạn chữ để trang đọc thành tiếng (nếu không có file nghe)</label>
       <input data-q="audiotext" value="${esc(q.audioText || '')}" placeholder="Vd: 我有一只猫">
       <label class="lb">Các hình đáp án — tích vào hình đúng (bấm "+ Thêm hình" nếu cần nhiều hơn 4 hình)</label>
-      ${(q.images && q.images.length ? q.images : ['', '', '', '']).map((im, oi) => `<div class="row" data-lp-slot="${oi}" style="margin-bottom:6px"><input type="radio" name="lp-correct-${i}" value="${oi}" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto"><input type="hidden" data-lp-stored value="${esc(im || '')}"><span style="flex:1">${im ? `<img class="prev" src="/uploads/${esc(im)}">` : '<span class="mut">Chưa có hình ' + (oi + 1) + '</span>'}</span><input type="file" accept="image/*" data-media="img" data-slot="${oi}" style="flex:1.4"><button type="button" class="btn small teal" onclick="lpUploadImg(${i}, ${oi}, this)">Tải hình ${oi + 1}</button><button type="button" class="btn small ghost" onclick="lpDelImg(${i}, ${oi})">✕</button></div>`).join('')}
+      ${(q.images && q.images.length ? q.images : ['', '', '', '']).map((im, oi) => `<div class="row lp-imgrow" data-lp-slot="${oi}" style="margin-bottom:6px"><input type="radio" name="lp-correct-${i}" value="${oi}" ${String(q.answer) === String(oi) ? 'checked' : ''} style="width:auto;flex:none"><input type="hidden" data-lp-stored value="${esc(im || '')}"><span class="lp-thumb">${im ? `<img class="prev" src="/uploads/${esc(im)}">` : '<span class="mut">Chưa có hình ' + (oi + 1) + '</span>'}</span><input type="file" accept="image/*" data-media="img" data-slot="${oi}" style="display:none" onchange="lpUploadImg(${i}, ${oi}, this)"><button type="button" class="btn small teal" style="flex:1" onclick="pickFile(this)">Tải hình ${oi + 1}</button><button type="button" class="btn small ghost" style="flex:none" onclick="lpDelImg(${i}, ${oi})">✕</button></div>`).join('')}
       <button type="button" class="btn small ghost" onclick="lpAddImg(${i})">+ Thêm hình</button>
       <p class="mut" style="margin-top:4px">Ô hình nào chưa tải hình lên sẽ tự bị bỏ qua khi lưu đề — phía học viên chỉ thấy các hình có thật, và đáp án đúng tự ánh xạ lại theo đúng hình đã chọn.</p>
     </div>` : ''}
@@ -4690,7 +4697,7 @@ function viewExamEditor(v) {
       <textarea class="rd-passage" data-q="passage" placeholder="Dán / gõ đoạn văn tiếng Trung vào đây">${esc(q.passage || '')}</textarea>
       <div style="margin-top:6px"><button type="button" class="btn small ghost" onclick="rdTogglePassage(this)">⤢ Mở rộng ô đoạn văn</button></div>
       <label class="lb">File tài liệu đọc (PDF, hình ảnh…)</label>
-      ${q.fileStored ? `<div class="row"><span style="flex:1">📎 <b>${esc(q.fileName || q.fileStored)}</b></span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" target="_blank" rel="noopener">Xem</a><button type="button" class="btn small ghost" onclick="rdClearFile(${i})">Bỏ file đọc</button></div>` : `<div class="row"><input type="file" accept=".pdf,.txt,image/*,.doc,.docx,.ppt,.pptx" data-media="rdfile" style="flex:1"><button type="button" class="btn small teal" onclick="rdUploadFile(${i}, this)">Tải file đọc lên</button></div>`}
+      ${q.fileStored ? `<div class="row"><span style="flex:1">📎 <b>${esc(q.fileName || q.fileStored)}</b></span><a class="btn small ghost" href="/uploads/${esc(q.fileStored)}" target="_blank" rel="noopener">Xem</a><button type="button" class="btn small ghost" onclick="rdClearFile(${i})">Bỏ file đọc</button></div>` : `<div class="row"><input type="file" accept=".pdf,.txt,image/*,.doc,.docx,.ppt,.pptx" data-media="rdfile" style="display:none" onchange="rdUploadFile(${i}, this)"><button type="button" class="btn small teal" style="flex:1" onclick="pickFile(this)">Tải file đọc lên</button></div>`}
       ${q.rdNote ? `<p class="mut" style="margin-top:6px">${esc(q.rdNote)}</p>` : ''}
       </div>
       <div class="ed2-b">
@@ -4702,7 +4709,7 @@ function viewExamEditor(v) {
     </div>` : ''}
     ${q.type === 'listening' ? `<div style="margin-top:8px">
       <label class="lb">File nghe — một file cho cả nhóm (MP3/WAV…), học viên nghe và trả lời lần lượt các câu hỏi con bên dưới</label>
-      ${q.audioStored ? `<div class="row"><audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="flex:1"></audio><button type="button" class="btn small ghost" onclick="lnClearAudio(${i})">Bỏ file nghe</button></div>` : `<div class="row"><input type="file" accept="audio/*" data-media="lnaudio" style="flex:1"><button type="button" class="btn small teal" onclick="lnUploadAudio(${i}, this)">Tải file nghe lên</button></div>`}
+      ${q.audioStored ? `<div class="row"><audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="flex:1"></audio><button type="button" class="btn small ghost" onclick="lnClearAudio(${i})">Bỏ file nghe</button></div>` : `<div class="row"><input type="file" accept="audio/*" data-media="lnaudio" style="display:none" onchange="lnUploadAudio(${i}, this)"><button type="button" class="btn small teal" style="flex:1" onclick="pickFile(this)">Tải file nghe lên</button></div>`}
       <label class="lb">Hoặc đoạn chữ để trang đọc thành tiếng (nếu không có file nghe)</label>
       <input data-q="audiotext" value="${esc(q.audioText || '')}" placeholder="Vd: đoạn hội thoại tiếng Trung để trang đọc">
       <label class="lb">Các câu hỏi con — mỗi câu chọn dạng trắc nghiệm hoặc đúng/sai; câu trắc nghiệm CÓ THỂ ĐỂ TRỐNG nội dung câu (câu hỏi nằm trong file nghe như đề HSK)</label>
@@ -4713,7 +4720,7 @@ function viewExamEditor(v) {
     ${q.type === 'make-sentence' ? `<div style="margin-top:8px">
       <label class="lb">Ảnh gợi ý (không bắt buộc) — đúng định dạng phần viết câu HSK: một ảnh + một từ cho sẵn</label>
       <input type="hidden" data-ms-stored value="${esc(q.imageStored || '')}">
-      ${q.imageStored ? `<div class="row"><img class="prev" src="/uploads/${esc(q.imageStored)}"><button type="button" class="btn small ghost" onclick="msClearImg(${i})">Bỏ ảnh</button></div>` : `<div class="row"><input type="file" accept="image/*" data-media="msimg" style="flex:1"><button type="button" class="btn small teal" onclick="msUploadImg(${i}, this)">Tải ảnh lên</button></div>`}
+      ${q.imageStored ? `<div class="row"><img class="prev" src="/uploads/${esc(q.imageStored)}"><button type="button" class="btn small ghost" onclick="msClearImg(${i})">Bỏ ảnh</button></div>` : `<div class="row"><input type="file" accept="image/*" data-media="msimg" style="display:none" onchange="msUploadImg(${i}, this)"><button type="button" class="btn small teal" style="flex:1" onclick="pickFile(this)">Tải ảnh lên</button></div>`}
       <p class="mut" style="margin-top:4px">Đặt câu: ghi từ / cụm từ gợi ý ở ô "Nội dung câu hỏi" (vd: 乒乓球). Học viên xem ảnh + từ rồi tự viết một câu dùng từ đó; bạn chấm tay trong mục Kết quả.</p>
     </div>` : ''}
     ${q.type === 'write-para' ? `<input data-q="givenwords" value="${esc(q.givenWords || '')}" placeholder="Các từ đã cho, cách nhau bằng dấu 、 hoặc dấu phẩy — vd: 学校、老师、朋友" style="margin-top:8px"><p class="mut" style="margin-top:4px">Viết đoạn văn: ghi yêu cầu ở ô "Nội dung câu hỏi", học viên viết đoạn văn dùng các từ đã cho; bạn chấm tay trong mục Kết quả.</p>` : ''}
@@ -4842,6 +4849,13 @@ function collectExam() {
     return q;
   });
 }
+/* Bam nut tai -> mo hop chon tep cua input file AN cung hang; chon xong
+   input kich onchange -> chay luon buoc tai len (MOT BUOC, khong bam nut
+   lan hai). pickFile/pickFileById(reset) xoa value truoc khi mo de chon
+   lai cung mot file van kich hoat change. */
+function pickFile(btn) { const row = btn.closest('.row'); const inp = row ? row.querySelector('input[type="file"]') : null; if (inp) { inp.value = ''; inp.click(); } }
+function pickFileById(id, reset) { const inp = document.getElementById(id); if (!inp) return; if (reset) inp.value = ''; inp.click(); }
+function lfFileName(inp) { const el = document.getElementById('lf-fname'); if (el) el.textContent = (inp.files && inp.files[0]) ? inp.files[0].name : ''; }
 async function uploadExamMedia(file) {
   const fd = new FormData(); fd.append('file', file);
   const r = await fetch('/api/uploads', { method: 'POST', body: fd, credentials: 'same-origin' });
@@ -5491,7 +5505,7 @@ function viewMaterialEditor(v) {
   <div class="card" style="margin-top:12px"><h3>${m.id ? 'Sửa tài liệu' : 'Tải tài liệu lên'}</h3>
     ${m.file ? `<p class="mut" style="margin:8px 0">📎 File: <b>${esc(m.file.name)}</b> (${(m.file.size / 1048576).toFixed(2)} MB)${m.id ? '<br>Khi sửa không thay được file — muốn đổi file, hãy xóa tài liệu này rồi tải lên lại.' : ''}</p>` : `
     <label class="lb">Chọn file (PDF, hình ảnh, video, âm thanh, PowerPoint, Word…)</label>
-    <div class="row"><input type="file" id="mt-file" style="flex:1"><button class="btn teal" onclick="uploadMaterialFile()">Tải file lên</button></div>
+    <div class="row"><input type="file" id="mt-file" style="display:none" onchange="uploadMaterialFile()"><button class="btn teal" style="flex:1" onclick="pickFileById('mt-file', 1)">Tải file lên</button></div>
     <p class="mut" style="margin-top:6px">PDF, hình, video và âm thanh xem/phát ngay trong trang; định dạng khác (PPT, DOC…) học viên tải về mở.</p>`}
     <label class="lb">Tiêu đề tài liệu</label><input id="mt-title" value="${esc(m.title)}" placeholder="Vd: Tài liệu ngữ pháp bài 3">
     <label class="lb">Mục</label><select id="mt-cat">${S.matcats.map(c => `<option value="${c.id}" ${c.id === m.categoryId ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select>
