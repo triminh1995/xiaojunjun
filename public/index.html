@@ -139,6 +139,14 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 /* ----- the de kiem tra ----- */
 .exam-card h3{font-size:20px}
 .info-chips{margin:8px 0 2px}
+/* Danh sach de phia hoc vien: luoi 1 cot (dien thoai) / 2 cot (tablet) / 3 cot (desktop) */
+.exam-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:720px){.exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.exam-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.exam-grid .exam-card{margin-bottom:0;padding:16px;display:flex;flex-direction:column}
+.exam-grid .exam-card h3{font-size:19px;overflow-wrap:break-word}
+.exam-grid .chip.info{font-size:15.5px;padding:6px 12px}
+.exam-grid .exam-go{margin-top:auto;padding-top:12px}
 .chip.info{cursor:default;background:var(--bg);border-color:var(--line);font-weight:700;color:var(--ink)}
 .chip.info:hover{border-color:var(--line)}
 /* login */
@@ -1336,6 +1344,7 @@ async function boot() {
   S.tab = S.me.role === 'teacher' ? 'giaotrinh' : 'hoc';
   await loadData();
   renderApp();
+  syncPushSub();
 }
 const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.name)) || '';
 const myLevelTitle = () => { const lv = (S.levels || []).find(l => l.id === (S.me && S.me.levelId)); return lv ? lv.title : ''; };
@@ -1432,9 +1441,77 @@ function toggleWhoMenu(ev) {
   if (ev) ev.stopPropagation();
   const m = $('#who-menu'); if (!m) return;
   m.hidden = !m.hidden;
+  if (!m.hidden) refreshPushState();
 }
 function closeWhoMenu() { const m = $('#who-menu'); if (m) m.hidden = true; }
 function whoMenuRename() { closeWhoMenu(); renameMyName(); }
+/* ---------- THONG BAO DAY (Web Push) ---------- */
+// Service worker toi thieu (public/sw.js) chi xu ly push + bam thong bao,
+// khong cache gi — dang ky ngay khi trang tai, khong anh huong /api/app-version.
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {} }
+const pushSupported = () => ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+function urlB64ToU8(str) { const pad = '='.repeat((4 - str.length % 4) % 4); const b = (str + pad).replace(/-/g, '+').replace(/_/g, '/'); const raw = atob(b); const out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
+async function pushIsOn() {
+  if (!pushSupported()) return false;
+  try {
+    if (Notification.permission !== 'granted') return false;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return false;
+    return !!(await reg.pushManager.getSubscription());
+  } catch (e) { return false; }
+}
+async function refreshPushState() {
+  const el = document.getElementById('push-state'); if (!el) return;
+  if (!pushSupported()) { el.textContent = 'Không hỗ trợ'; return; }
+  el.textContent = (await pushIsOn()) ? 'Đã bật' : 'Chưa bật';
+}
+// Da bat san tu truoc (quyen con hieu luc + con dang ky tren trinh duyet) thi
+// dong bo lai dang ky len server mot lan moi khi vao app — endpoint co the da
+// bi don chet phia server hoac doi khoa, dang ky lai giu lien lac ben vung.
+let _pushSynced = false;
+async function syncPushSub() {
+  if (_pushSynced || !pushSupported() || !S.me) return;
+  _pushSynced = true;
+  try {
+    if (Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) await apiJSON('/api/push/subscribe', 'POST', sub.toJSON()).catch(() => {});
+  } catch (e) {}
+}
+// Bam muc "Thong bao day" trong menu tai khoan: bat/tat theo trang thai hien tai.
+// Xin quyen Notification PHAI xuat phat tu thao tac bam nay (yeu cau cua trinh duyet).
+async function whoMenuPush(ev) {
+  if (ev) ev.stopPropagation();
+  if (!pushSupported()) {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+    closeWhoMenu();
+    return uiAlert(ios && !window.navigator.standalone
+      ? 'Trên iPhone, thông báo đẩy chỉ chạy khi app đã được ghim ra màn hình chính: bấm nút Chia sẻ → "Thêm vào màn hình chính", mở app từ biểu tượng ngoài màn hình chính rồi vào đây bật lại.'
+      : 'Thiết bị/trình duyệt này chưa hỗ trợ thông báo đẩy. Trên iPhone hãy ghim app ra màn hình chính rồi mở app từ biểu tượng đó; trên Android/máy tính hãy mở bằng Chrome.');
+  }
+  closeWhoMenu();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const cur = await reg.pushManager.getSubscription();
+    if (cur && Notification.permission === 'granted') {
+      // TAT: huy dang ky ca phia trinh duyet lan phia server.
+      try { await apiJSON('/api/push/unsubscribe', 'POST', { endpoint: cur.endpoint }); } catch (e) {}
+      await cur.unsubscribe().catch(() => {});
+      return uiAlert('Đã tắt thông báo đẩy trên thiết bị này.');
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return uiAlert('Bạn chưa cho phép thông báo. Hãy cho phép thông báo cho trang này trong cài đặt của trình duyệt rồi quay lại bật.');
+    const keyJson = await api('/api/push/key');
+    const sub = cur || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(keyJson.publicKey) });
+    await apiJSON('/api/push/subscribe', 'POST', sub.toJSON());
+    return uiAlert(S.me && S.me.role === 'teacher'
+      ? 'Đã bật thông báo đẩy. Từ nay mỗi khi có học viên nộp bài, điện thoại của bạn sẽ hiện thông báo.'
+      : 'Đã bật thông báo đẩy. Khi giáo viên chấm xong bài của bạn, điện thoại sẽ hiện thông báo có kết quả.');
+  } catch (e) { return uiAlert('Chưa bật được thông báo đẩy: ' + (e && e.message ? e.message : e)); }
+}
+
 document.addEventListener('click', e => { if (!(e.target && e.target.closest && e.target.closest('.who-menu-wrap'))) closeWhoMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWhoMenu(); });
 /* Hoc vien tu doi cap do NGAY TREN BANNER: o chon pill canh nhan cap hien tai,
@@ -1815,7 +1892,7 @@ function renderApp() {
   $('#root').innerHTML = pvBar + `
   <header class="app"><img class="brand-logo" src="/icons/logo-junjun.png" alt="Jun Jun">
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" id="push-menu-btn" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span id="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
   </header>
   <main id="view"></main>`;
   if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
@@ -2095,15 +2172,16 @@ function viewExams(v) {
   // Danh sach hien thi: hoc vien chi thay de cap cua minh + de chung (de da lam khac cap
   // chi con trong du lieu de xem lai ket qua, khong liet ke o day).
   const examList = (S.exams || []).filter(e => !S.me || S.me.role === 'teacher' || !e.levelId || e.levelId === S.me.levelId);
-  v.innerHTML = examList.map(e => {
+  if (!examList.length) { v.innerHTML = '<div class="notice">Chưa có đề kiểm tra.</div>'; return; }
+  v.innerHTML = `<div class="exam-grid">${examList.map(e => {
     const mine = S.mine.filter(a => a.examId === e.id);
     const last = mine[0];
     const lv = S.levels.find(x => x.id === e.levelId);
     return `<div class="card exam-card"><h3>${esc(e.title)}</h3>
       <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${examUnitTotal(e)} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
       ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
-      <div style="margin-top:12px"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
-  }).join('') || '<div class="notice">Chưa có đề kiểm tra.</div>';
+      <div class="exam-go"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
+  }).join('')}</div>`;
 }
 async function startExam(examId) {
   const e = S.exams.find(x => x.id === examId);
