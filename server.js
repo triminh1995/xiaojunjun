@@ -139,13 +139,18 @@ function cleanDeckSlide(sl) {
       x: cl(num(el.x, 0.1), -0.5, 1), y: cl(num(el.y, 0.1), -0.5, 1),
       w: cl(num(el.w, 0.3), 0.01, 1.5), h: cl(num(el.h, 0.15), 0.005, 1.5)
     };
+    // role: vai tro theo chu de (h/a/b/s cho chu; line/cell/box cho hinh) —
+    // phuc vu thay ao slide khi doi chu de; phan tu tu do khong co role.
+    const role = ['h', 'a', 'b', 's', 'line', 'cell', 'box'].includes(el.role) ? el.role : '';
     if (el.type === 'image') return { ...base, type: 'image', stored: s(el.stored, 200) };
-    if (el.type === 'shape') return { ...base, type: 'shape', shape: ['rect', 'round', 'ellipse', 'line'].includes(el.shape) ? el.shape : 'rect', fill: s(el.fill, 40) || '#9e2b25', stroke: s(el.stroke, 40), sw: cl(num(el.sw, 0), 0, 40) };
-    return { ...base, type: 'text', text: s(el.text, 4000), fs: cl(num(el.fs, 0.055), 0.015, 0.4), bold: !!el.bold, color: s(el.color, 40) || '#2b2320', align: ['left', 'center', 'right'].includes(el.align) ? el.align : 'left' };
+    if (el.type === 'shape') return { ...base, type: 'shape', shape: ['rect', 'round', 'ellipse', 'line'].includes(el.shape) ? el.shape : 'rect', fill: s(el.fill, 40) || '#9e2b25', stroke: s(el.stroke, 40), sw: cl(num(el.sw, 0), 0, 40), ...(role ? { role } : {}) };
+    return { ...base, type: 'text', text: s(el.text, 4000), fs: cl(num(el.fs, 0.055), 0.015, 0.4), bold: !!el.bold, color: s(el.color, 40) || '#2b2320', align: ['left', 'center', 'right'].includes(el.align) ? el.align : 'left', ...(role ? { role } : {}) };
   }).filter(el => el.type !== 'image' || el.stored);
   return {
     id: s(sl.id, 40) || uid(),
     bg: bg.t === 'i' && bg.v ? { t: 'i', v: s(bg.v, 200) } : { t: 'c', v: s(bg.v, 40) || '#ffffff' },
+    // bgk: loai nen theo chu de (main/alt/cover) de doi chu de thay dung nen.
+    ...(['main', 'alt', 'cover'].includes(sl.bgk) ? { bgk: sl.bgk } : {}),
     elements: els
   };
 }
@@ -157,6 +162,9 @@ function cleanDeckSlides(slides) {
 // Danh sach cho phep co dinh; gia tri la -> mac dinh 'fade' (mo dan).
 const DECK_TRANSITIONS = ['none', 'fade', 'slide', 'zoom'];
 const cleanDeckTransition = t => DECK_TRANSITIONS.includes(t) ? t : 'fade';
+// Chu de bai giang (bo mau phoi san): khoa hop le co dinh, mac dinh do-son.
+const DECK_THEME_KEYS = ['do-son', 'thanh-hoa', 'muc-tau', 'ngoc-luc', 'truc-xanh', 'tra-am', 'hong-dao', 'dem-vang'];
+const cleanDeckTheme = t => DECK_THEME_KEYS.includes(t) ? t : 'do-son';
 // Sinh FILE HTML TU CHUA cua mot deck de hoc vien tai ve xem offline:
 // anh (phan tu + nen) duoc nhung base64 ngay trong file; bo cuc slide giu
 // nguyen ti le 16:9 va toa do %, chuyen slide bang phim mui ten / nut bam.
@@ -3312,7 +3320,10 @@ function flattenImported(parsed) {
     return sendJSON(res, 200, {
       levels: lid ? levels.filter(l => l.id === lid) : [],
       lessons: visLessons,
-      decks: db.decks.filter(d => visIds.has(d.lessonId)),
+      // KHOA XEM SLIDE: hoc vien chi nhan METADATA cua deck (ten, so slide,
+      // quyen tai ve) — KHONG nhan noi dung slide. Noi dung slide chi chay
+      // qua kenh phien truc tiep GET /api/live khi giao vien dang trinh chieu.
+      decks: db.decks.filter(d => visIds.has(d.lessonId)).map(d => ({ id: d.id, lessonId: d.lessonId, title: d.title, allowDownload: !!d.allowDownload, transition: d.transition || 'fade', theme: d.theme || 'do-son', slideCount: (d.slides || []).length, slides: [] })),
       typeWords: db.typeWords,
       listenItems: allListenItems().filter(it => it.kind === 'song' || it.sample || (lid && it.levelId === lid))
     });
@@ -3501,7 +3512,7 @@ function flattenImported(parsed) {
     const b = await readJSON(req);
     const lesson = db.lessons.find(x => x.id === b.lessonId);
     if (!lesson) return sendJSON(res, 404, { error: 'Bài học không tồn tại.' });
-    const d = { id: uid(), lessonId: lesson.id, title: String(b.title || 'Bài giảng mới').slice(0, 160), slides: cleanDeckSlides(b.slides), allowDownload: false, transition: cleanDeckTransition(b.transition), createdAt: now(), updatedAt: now() };
+    const d = { id: uid(), lessonId: lesson.id, title: String(b.title || 'Bài giảng mới').slice(0, 160), slides: cleanDeckSlides(b.slides), allowDownload: false, transition: cleanDeckTransition(b.transition), theme: cleanDeckTheme(b.theme), createdAt: now(), updatedAt: now() };
     db.decks.push(d); saveDB(); return sendJSON(res, 200, d);
   }
   if (seg[1] === 'decks' && seg[2] && !seg[3] && method === 'PUT') {
@@ -3513,6 +3524,7 @@ function flattenImported(parsed) {
     if (Array.isArray(b.slides)) d.slides = cleanDeckSlides(b.slides);
     if (b.allowDownload !== undefined) d.allowDownload = !!b.allowDownload;
     if (b.transition !== undefined) d.transition = cleanDeckTransition(b.transition);
+    if (b.theme !== undefined) d.theme = cleanDeckTheme(b.theme);
     d.updatedAt = now();
     saveDB(); return sendJSON(res, 200, d);
   }
@@ -3579,7 +3591,16 @@ function flattenImported(parsed) {
     const ls = lessonId ? liveForLesson(lessonId) : null;
     if (!ls) return sendJSON(res, 200, { live: null });
     const deck = db.decks.find(x => x.id === ls.deckId);
-    return sendJSON(res, 200, { live: { lessonId: ls.lessonId, deckId: ls.deckId, idx: ls.idx, teacher: ls.name, slides: deck ? deck.slides.length : 0, voice: !!(ls.voice && ls.voice.on), listeners: voiceListenerCount(ls), viewers: liveViewerNames(ls) } });
+    // Hoc vien (ke ca giao vien o che do xem thu) chi nhan duoc phien cua bai
+    // hoc DA XUAT BAN thuoc DUNG cap cua minh — cung quy tac nhu curriculum.
+    const eu = effOf(u);
+    if (!isTeacher(eu)) {
+      const lesson = db.lessons.find(x => x.id === ls.lessonId);
+      if (!lesson || !lesson.published || lesson.levelId !== (eu.levelId || '')) return sendJSON(res, 200, { live: null });
+    }
+    // Slide HIEN TAI chi phat qua kenh phien truc tiep nay; payload
+    // curriculum cua hoc vien khong con chua noi dung slide nua.
+    return sendJSON(res, 200, { live: { lessonId: ls.lessonId, deckId: ls.deckId, idx: ls.idx, teacher: ls.name, title: deck ? deck.title : '', transition: deck ? (deck.transition || 'fade') : 'fade', slide: deck ? (deck.slides[ls.idx] || null) : null, slides: deck ? deck.slides.length : 0, voice: !!(ls.voice && ls.voice.on), listeners: voiceListenerCount(ls), viewers: liveViewerNames(ls) } });
   }
 
   // ----- Tieng noi TRUC TIEP: signaling WebRTC qua polling HTTP -----
