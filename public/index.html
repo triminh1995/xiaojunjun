@@ -325,6 +325,11 @@ a.file-row:active{transform:scale(.995)}
 .ft-ring .fgc{fill:none;stroke:var(--gold);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear,stroke .3s ease}
 .ft-clockic{position:absolute;top:50%;left:50%;width:16px;height:16px;transform:translate(-50%,-50%);fill:none;stroke:#ffd98a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ft-clock{font-size:16.5px;font-weight:800;letter-spacing:.4px;line-height:1;font-variant-numeric:tabular-nums}
+.sw-cdbox{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#8c2f27,var(--red-d));color:#fff;border-radius:14px;padding:10px 16px;margin:10px 0;box-shadow:0 8px 20px rgba(124,31,26,.3),inset 0 1px 0 rgba(255,255,255,.18)}
+.sw-cd-lab{font-size:14.5px;font-weight:700;opacity:.92}
+.sw-cd-num{font-size:31px;font-weight:800;letter-spacing:1px;line-height:1;font-variant-numeric:tabular-nums}
+.sw-cdbox.warn{background:linear-gradient(135deg,#d97706,#b45309)}
+.sw-cdbox.low{background:linear-gradient(135deg,#e03428,#b42318);animation:pulse 1s infinite}
 .ftimer.warn .ft-pill{background:linear-gradient(135deg,#d97706,#b45309)}
 .ftimer.warn .ft-ring .fgc{stroke:#ffe9b8}
 .ftimer.low .ft-pill{background:linear-gradient(135deg,#e03428,#b42318);animation:pulse 1s infinite}
@@ -486,8 +491,11 @@ input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
 .reading-file{margin:8px 0}
 .reading-file img{width:100%;border-radius:14px;border:1px solid var(--line)}
 /* Nhom nghe: trinh phat DINH o dau nhom khi cuon qua cac cau con (desktop: duoi header 63px + thanh tab ~56px) */
-.listen-player{position:sticky;top:122px;z-index:20;background:#fffdf7;border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;margin:8px 0 4px;box-shadow:0 6px 16px rgba(124,31,26,.12)}
-.listen-player audio{width:100%;display:block}
+.listen-player{position:sticky;top:122px;z-index:20;background:#fffdf7;border:1.5px solid var(--gold);border-radius:999px;padding:5px 10px;margin:8px 0 12px;box-shadow:0 4px 12px rgba(124,31,26,.12);display:flex;align-items:center;gap:8px;min-height:38px}
+.listen-player [data-listen-wrap]{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.listen-player .btn{padding:5px 14px;font-size:14px;line-height:1.25;white-space:nowrap;border-radius:999px}
+.listen-player audio{flex:1;min-width:0;height:34px;display:block}
+.lp-ic{font-size:17px;line-height:1;flex:none}
 .qedit .subedit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
 .qedit img.prev{max-width:110px;max-height:80px;border-radius:8px;border:1px solid var(--line);display:block;margin-top:4px}
 .lp-imgrow{flex-wrap:nowrap}
@@ -1790,6 +1798,20 @@ function renderApp() {
   const tabs = t
     ? [['giaotrinh', TAB_ICONS.book, 'Giáo trình'], ['de', TAB_ICONS.exam, 'Đề kiểm tra'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['ketqua', TAB_ICONS.chart, 'Kết quả'], ['taikhoan', TAB_ICONS.user, 'Tài khoản']]
     : [['hoc', TAB_ICONS.book, 'Bài học'], ['thi', TAB_ICONS.exam, 'Kiểm tra'], ['luyen', TAB_ICONS.kbd, 'Tập luyện'], ['tailieu', TAB_ICONS.folder, 'Tài liệu tham khảo', 'Tài liệu'], ['kq', TAB_ICONS.chart, 'Kết quả của tôi', 'Kết quả']];
+  // CHOT DONG BO VAI TRO: vai tro co the vua bi giao vien doi trong luc
+  // nguoi dung dang mo app (luong sync ap dung tai cho qua renderApp nay).
+  // Tab hien tai co the KHONG thuoc bo tab cua vai tro moi (vd hoc vien
+  // dang o tab Bai hoc thi duoc thang giao vien): neu cu giu tab cu,
+  // renderView se ve noi dung cua tab cu ben trong khung cua vai tro moi
+  // -> trang thai LAN LON (huy hieu/tabs mot vai tro, noi dung mot vai tro
+  // khac) va phai chuyen tab moi het. Gap truong hop do: dua ve tab mac
+  // dinh cua vai tro moi + don cac trang thai xem tam, de khung va noi
+  // dung dong bo MOT LAN ngay tai day. Tab dung chung ca hai vai tro
+  // (tailieu, luyen) thi giu nguyen vi renderView tu nhanh theo vai tro.
+  if (!tabs.some(([k]) => k === S.tab) && !(t && S.tab === 'luyen')) {
+    S.tab = t ? 'giaotrinh' : 'hoc';
+    S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.resultDetail = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; S.matOpen = null; S.matCatOpen = null;
+  }
   $('#root').innerHTML = pvBar + `
   <header class="app"><img class="brand-logo" src="/icons/logo-junjun.png" alt="Jun Jun">
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
@@ -2283,8 +2305,8 @@ function swHTML(q, i, given) {
   const mins = Math.max(1, Number(q.readingMinutes) || 10);
   let zone = '';
   if (st.phase === 'reading') {
-    zone = `<div class="passage">${esc(st.passage || '')}</div>
-    <div class="row" style="margin:6px 0"><span class="mut">⏱ Thời gian đọc còn lại: <b id="sw-cd-${q.id}">--:--</b></span></div>`;
+    zone = `<div class="sw-cdbox" id="sw-cdbox-${q.id}"><span class="sw-cd-lab">⏱ Thời gian đọc còn lại</span><span class="sw-cd-num" id="sw-cd-${q.id}">--:--</span></div>
+    <div class="passage">${esc(st.passage || '')}</div>`;
   } else if (st.phase === 'done') {
     zone = `<p class="mut" style="margin:6px 0">Đã hết thời gian đọc — bài văn đã ẩn và không mở lại được. Hãy viết bài tóm tắt theo trí nhớ.</p>`;
   } else {
@@ -2316,6 +2338,8 @@ function swTickAll() {
     if (remain <= 0) { st.phase = 'done'; st.passage = ''; swRender(q.id); continue; }
     const el = document.getElementById('sw-cd-' + q.id);
     if (el) { const s = Math.ceil(remain / 1000); el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+    const box = document.getElementById('sw-cdbox-' + q.id);
+    if (box) { box.classList.toggle('warn', remain < 300000 && remain >= 60000); box.classList.toggle('low', remain < 60000); }
   }
 }
 async function swRestoreReads() {
@@ -2593,14 +2617,14 @@ function sharedListenHTML(exam) {
   if (listenOnceMode()) {
     const key = 'exam';
     if (listenLocked(key)) player = listenLockedHTML();
-    else if (exam.listenStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần — phát hết cả file, không tạm dừng/tua được)</span><audio preload="auto" src="/uploads/${exam.listenStored}" style="display:none"></audio></div>`;
-    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenSpeak(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần)</span></div>`;
+    else if (exam.listenStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">🎧 Bấm để nghe và trả lời câu hỏi</button><audio preload="auto" src="/uploads/${exam.listenStored}" style="display:none"></audio></div>`;
+    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenSpeak(this, '${key}')">🎧 Bấm để nghe và trả lời câu hỏi</button></div>`;
   } else {
     player = exam.listenStored
       ? `<audio controls preload="metadata" src="/uploads/${exam.listenStored}"></audio>`
       : `<button type="button" class="btn" data-say="${esc(exam.listenText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button>`;
   }
-  return `<div class="listen-player"><div class="qt" style="margin-bottom:6px">🎧 File nghe chung của đề — nghe và trả lời các câu phần nghe bên dưới</div>${player}</div>`;
+  return `<div class="listen-player">${player}</div>`;
 }
 function listeningHTML(q, i, given) {
   const gl = groupHeadLabel(q, i, examQs()); const head = `<div class="qt">${gl ? gl + ' ' : ''}${esc(q.text || 'Nghe và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points} điểm)</span></div>`;
@@ -2609,15 +2633,15 @@ function listeningHTML(q, i, given) {
   if (listenOnceMode() && (q.audioStored || q.audioText)) {
     const key = 'q:' + q.id;
     if (listenLocked(key)) player = listenLockedHTML();
-    else if (q.audioStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần — phát hết cả file, không tạm dừng/tua được)</span><audio preload="auto" src="/uploads/${esc(q.audioStored)}" style="display:none"></audio></div>`;
-    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="examListenSpeak(this, '${key}')">▶ Nghe</button> <span class="mut">(chỉ nghe được 1 lần)</span></div>`;
+    else if (q.audioStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">▶ Nghe</button><audio preload="auto" src="/uploads/${esc(q.audioStored)}" style="display:none"></audio></div>`;
+    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="examListenSpeak(this, '${key}')">▶ Nghe</button></div>`;
   } else {
     player = q.audioStored
       ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%"></audio>`
       : (q.audioText ? `<button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span>` : '<span class="mut">Giáo viên chưa thêm file nghe cho nhóm này.</span>');
   }
   return `<div class="q">${head}
-  <div class="listen-player">${player}</div>
+  <div class="listen-player"><span class="lp-ic">🎧</span>${player}</div>
   ${(q.subs || []).map((sb, j) => listeningSubHTML(q, sb, j, answers[j], examQs() ? startNoOf(examQs(), i) : null)).join('')}
   </div>`;
 }
@@ -5171,10 +5195,10 @@ function viewExamEditor(v) {
     <label class="lb">Mô tả đề (không bắt buộc)</label><textarea id="ee-desc" maxlength="300" placeholder="vd: Đề cuối kỳ, nhập từ file HSK1…" style="min-height:54px">${esc(e.description || '')}</textarea>
     <div class="exam-info" id="ee-info"></div>
     <div style="margin:10px 0;padding:10px 12px;border:1.5px dashed var(--gold);border-radius:12px">
-      <label class="lb" style="margin-top:0">🎧 File nghe chung của đề — MỘT file duy nhất cho cả phần nghe (đề nhập từ file HSK)</label>
+      <label class="lb" style="margin-top:0">🎧 File nghe chung của đề — MỘT file duy nhất cho cả phần nghe (áp dụng cho mọi đề, kể cả đề soạn tay)</label>
       ${e.listenStored ? `<audio controls preload="metadata" src="/uploads/${e.listenStored}" style="width:100%"></audio><div style="margin-top:6px"><button class="btn ghost sm" onclick="eeListenClear()">🗑 Bỏ file nghe chung</button></div>` : `<label class="upbtn">⬆ Tải file nghe chung<input type="file" accept="audio/*" style="display:none" onchange="eeListenUpload(this)"></label>`}
       <input id="ee-listen-text" type="text" placeholder="Hoặc dán nội dung nghe (transcript) để máy đọc thành tiếng…" value="${esc(e.listenText || '')}" style="margin-top:8px">
-      <p class="mut" style="margin-top:4px">Khi học viên làm bài, trình phát nghe chung này hiện ở đầu bài để nghe suốt phần nghe và trả lời các câu độc lập bên dưới. Đề soạn tay theo nhóm (câu nghe có câu con) không cần mục này.</p>
+      <p class="mut" style="margin-top:4px">Khi học viên làm bài, trình phát nghe chung này hiện ở đầu bài để nghe suốt phần nghe và trả lời các câu nghe độc lập bên dưới (mỗi học viên chỉ nghe được 1 lần). Dùng mục này khi cả phần nghe dùng chung một file — kể cả đề bạn tự soạn tay có các câu nghe độc lập. Nếu đề soạn theo nhóm câu nghe (có câu con) và mỗi nhóm đã có file nghe riêng thì không cần mục này.</p>
     </div>
     <label class="lb">Câu hỏi<span class="sum-pill" id="ee-sum"></span></label><div id="ee-qs">${e.questions.map(qrow).join('')}</div>
     <div class="row">
@@ -5693,7 +5717,7 @@ function updateExamSum() {
     else if (type === 'match') units += Math.max(1, $$('[data-mi]', box).length);
     else if (type === 'word-fill') units += Math.max(1, $$('[data-wfi]', box).length);
     else if (type === 'passage-fill') units += Math.max(1, $$('[data-pf-chip]', box).length);
-    else if (type === 'passage-word') units += Math.max(1, $$('[data-pwb]', box).length);
+    else if (type === 'passage-word') { const oq = (S.editExam.questions || [])[i]; const hasNo = oq && (oq.blanks || []).some(b => b && b.sourceNo !== undefined && b.sourceNo !== null); units += (oq && !hasNo) ? 1 : Math.max(1, $$('[data-pwb]', box).length); }
     else units += 1;
     if (type === 'match') { $$('[data-mi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
     else if (type === 'word-fill') { $$('[data-wfi-points]', box).forEach(inp => { pts += Number(inp.value) || 0; }); }
@@ -5740,7 +5764,15 @@ function qUnitCount(q) {
   if (!q) return 1;
   if (q.type === 'reading' || q.type === 'listening') return Math.max(1, (q.subs || []).length);
   if (q.type === 'match' || q.type === 'word-fill') return Math.max(1, (q.items || []).length);
-  if (q.type === 'passage-fill' || q.type === 'passage-word') return Math.max(1, (q.blanks || []).length);
+  if (q.type === 'passage-fill') return Math.max(1, (q.blanks || []).length);
+  if (q.type === 'passage-word') {
+    // Cho trong mang sourceNo rieng = moi cho la mot cau danh so doc lap
+    // (dem theo cho). Ca doan chi la MOT cau danh so (vd 选词填空 cau
+    // 61-70 cua de HSK: khoa la MOT chu cai cho ca cau, cac cho trong
+    // khong co so rieng) -> dem 1 cau.
+    const hasNo = (q.blanks || []).some(b => b && b.sourceNo !== undefined && b.sourceNo !== null);
+    return hasNo ? Math.max(1, (q.blanks || []).length) : 1;
+  }
   return 1;
 }
 async function importExamFile(inp) {
