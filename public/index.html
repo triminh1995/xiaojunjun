@@ -147,6 +147,7 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .exam-grid .exam-card h3{font-size:19px;overflow-wrap:break-word}
 .exam-grid .chip.info{font-size:15.5px;padding:6px 12px}
 .exam-grid .exam-go{margin-top:auto;padding-top:12px}
+.exam-new-badge{display:inline-block;background:#c22f27;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;vertical-align:middle;margin-left:8px;white-space:nowrap}
 .chip.info{cursor:default;background:var(--bg);border-color:var(--line);font-weight:700;color:var(--ink)}
 .chip.info:hover{border-color:var(--line)}
 /* login */
@@ -212,6 +213,10 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .grm .ex{display:flex;align-items:center;gap:8px;padding-top:5px}
 .grm .ex .zh{font-size:17.5px;font-weight:600}
 .grm .ex .py{color:var(--teal);font-size:14px;font-weight:600}
+.ex-img{display:block;max-width:280px;max-height:190px;width:auto;height:auto;border-radius:10px;margin:6px 0 2px;cursor:zoom-in;border:1px solid var(--line)}
+.ex-thumb{height:36px;width:auto;max-width:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.imgzoom{position:fixed;inset:0;z-index:1300;background:rgba(10,8,6,.92);display:none;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.imgzoom img{max-width:100%;max-height:100%;border-radius:12px}
 .grm-block{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .grm-block textarea{width:100%}
 /* Luoi the ghi nho: nhieu the nho cung luc, moi the tu lat 3D doc lap */
@@ -999,6 +1004,97 @@ body{overflow-wrap:break-word}
   .qedit .subedit>.row:first-child select[data-rs-type]{flex:1 1 calc(100% - 112px)!important}
   .qedit .subedit>.row:first-child input[data-rs-points]{flex:1 1 76px!important}
 }
+/* ----- Bai giang SLIDE (deck): soan keo-tha + trinh chieu + truc tiep ----- */
+.dslide{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#fff;border-radius:6px;flex:none}
+.dslide .del{position:absolute;box-sizing:border-box}
+.dslide .del-text{white-space:pre-wrap;word-break:break-word;line-height:1.25;padding:.004em .01em;overflow:hidden}
+.dslide .del-img{width:100%;height:100%;object-fit:fill;display:block}
+.deck-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fffef9;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.deck-row .deck-ic{font-size:22px;flex:none}
+.deck-row .deck-nm{font-weight:800;color:var(--red-d);font-size:16.5px}
+.deck-row .deck-sub{color:var(--mut);font-size:13.5px;font-weight:600}
+.deck-row .grow{flex:1}
+.live-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#b8433a,var(--red) 55%,var(--red-d));color:#fff;border-radius:14px;padding:13px 16px;margin-bottom:12px;box-shadow:0 8px 20px rgba(158,43,37,.3)}
+.live-dot{width:11px;height:11px;border-radius:50%;background:#ffd98a;flex:none;animation:livepulse 1.2s infinite}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
+.live-banner .grow{flex:1;font-weight:700}
+.live-banner button{background:#ffd98a;color:var(--red-d);border:none;font:inherit;font-size:14.5px;font-weight:800;border-radius:999px;padding:8px 14px;cursor:pointer;flex:none}
+/* Trinh soan */
+.de-wrap{display:flex;flex-direction:column;gap:12px}
+.de-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.de-top input.de-title{flex:1;min-width:180px;font-weight:800}
+.de-main{display:flex;gap:12px;align-items:flex-start}
+.de-slides{flex:0 0 132px;display:flex;flex-direction:column;gap:8px;max-height:74vh;overflow:auto;padding:2px}
+.de-thumb{border:2px solid var(--line);border-radius:8px;padding:3px;background:#fff;cursor:pointer;position:relative}
+.de-thumb.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(158,43,37,.2)}
+.de-thumb .dslide{border-radius:4px;pointer-events:none}
+.de-thumb .de-th-num{position:absolute;left:6px;bottom:5px;background:rgba(43,35,32,.75);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+.de-thumb-ops{display:flex;gap:3px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.de-thumb-ops button{border:1px solid var(--line);background:#fffdf7;border-radius:7px;font-size:12px;padding:2px 6px;cursor:pointer;line-height:1.3}
+.de-stage-box{flex:1;min-width:0}
+.de-stage{border:1.5px solid #dcc9a3;border-radius:8px;box-shadow:var(--shadow);touch-action:none}
+.de-stage .del{cursor:grab;overflow:visible}
+.de-stage .del.sel{outline:2px solid var(--red);outline-offset:1px}
+.de-stage .del .hdl{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--red);border-radius:50%;z-index:5;touch-action:none}
+.de-props{flex:0 0 264px;border:1px solid var(--line);border-radius:14px;background:#fffef9;padding:12px;max-height:74vh;overflow:auto}
+.de-props h4{color:var(--red-d);font-size:15.5px;margin-bottom:8px}
+.de-props .lb{margin-top:10px}
+.de-props .row{gap:6px}
+.de-swatches{display:flex;gap:6px;flex-wrap:wrap}
+.de-sw{width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(0,0,0,.15);cursor:pointer;padding:0}
+.de-sw.on{outline:2px solid var(--red);outline-offset:1px}
+@media (max-width:900px){.de-main{flex-direction:column}.de-slides{flex:none;flex-direction:row;max-height:none;overflow-x:auto;max-width:100%}.de-thumb{flex:0 0 104px}.de-props{flex:none;width:100%;max-height:none}}
+/* Trinh chieu / xem slide (overlay toan man hinh) */
+.dshow{position:fixed;inset:0;z-index:1200;background:#111;display:none;flex-direction:column}
+.dshow.open{display:flex}
+.dshow-stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px}
+.dshow .dslide{box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.dshow-bar{display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));color:#fff}
+.dshow-bar .btn{box-shadow:none}
+.dshow-count{font-weight:800;font-size:15.5px;white-space:nowrap}
+.dshow-live-tag{background:#c22f27;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+.dshow-voice{font-size:13.5px;font-weight:700;color:#ffd98a;white-space:nowrap}
+@media (max-width:560px){.dshow-bar{flex-wrap:wrap}.dshow-voice{white-space:normal}}
+.viewers-panel{position:absolute;right:12px;bottom:76px;z-index:6;background:#1d1d1f;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px;min-width:210px;max-width:300px;max-height:46vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.viewers-panel-title{font-weight:800;font-size:13.5px;margin-bottom:6px;color:#ffd98a}
+.viewers-panel-item{font-size:14px;padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}
+.viewers-panel-item:first-of-type{border-top:none}
+.dshow-ended{color:#ffd98a;font-weight:700;text-align:center;padding:22px;font-size:17px;line-height:1.6}
+/* Hieu ung chuyen slide khi trinh chieu: hai slide xep chong tuyet doi trong
+   luc chay hieu ung (lop .fx-abs + khung .fx-run khoa tran), xong thi slide moi
+   tro lai dong chay binh thuong. Thoi luong .45s. */
+.dshow-stage.fx-run{overflow:hidden}
+.dslide.fx-abs{position:absolute;margin:0;flex:none}
+@keyframes dfxFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes dfxFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes dfxSlideInR{from{transform:translateX(102%);opacity:.35}to{transform:translateX(0);opacity:1}}
+@keyframes dfxSlideOutL{from{transform:translateX(0)}to{transform:translateX(-102%)}}
+@keyframes dfxSlideInL{from{transform:translateX(-102%);opacity:.35}to{transform:translateX(0);opacity:1}}
+@keyframes dfxSlideOutR{from{transform:translateX(0)}to{transform:translateX(102%)}}
+@keyframes dfxZoomIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes dfxZoomOut{from{transform:scale(1);opacity:1}to{transform:scale(1.05);opacity:0}}
+.dslide.fx-in-fade{animation:dfxFadeIn .45s ease both}
+.dslide.fx-out-fade{animation:dfxFadeOut .45s ease both}
+.dslide.fx-in-slide-r{animation:dfxSlideInR .45s ease both}
+.dslide.fx-out-slide-l{animation:dfxSlideOutL .45s ease both}
+.dslide.fx-in-slide-l{animation:dfxSlideInL .45s ease both}
+.dslide.fx-out-slide-r{animation:dfxSlideOutR .45s ease both}
+.dslide.fx-in-zoom{animation:dfxZoomIn .45s ease both}
+.dslide.fx-out-zoom{animation:dfxZoomOut .45s ease both}
+/* Han tu */
+.hanzi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.hanzi-cell{border:1px solid var(--line);background:#fffef9;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;font:inherit}
+.hanzi-cell:hover{border-color:var(--gold)}
+.hanzi-cell .hz-han{font-size:34px;font-weight:800;line-height:1.15;font-family:var(--cjk)}
+.hanzi-cell .hz-py{color:var(--teal);font-size:13.5px;font-weight:700}
+.hanzi-cell .hz-mn{color:var(--mut);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:9px}
+.hz-meta .pill{font-size:13.5px;padding:4px 12px}
+.hz-examples{text-align:left;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.hz-examples .ex{margin-bottom:7px;font-size:16px}
+.hz-examples .ex .zh{font-family:var(--cjk);font-weight:700}
+.hz-examples .ex .py{color:var(--teal);font-weight:600;font-size:14.5px}
+.hz-examples .ex .vi{color:var(--mut);font-size:14.5px}
 </style>
 </head>
 <body>
@@ -1078,6 +1174,11 @@ body{overflow-wrap:break-word}
     <div class="lv-head"><h3 id="vw-title">Chi tiết từ vựng</h3></div>
     <div class="lv-body" id="vw-body"></div>
   </div>
+</div>
+<div class="dshow" id="dshow" role="dialog" aria-modal="true" aria-label="Trình chiếu bài giảng">
+  <div class="dshow-stage" id="dshow-stage"></div>
+  <div class="dshow-bar" id="dshow-bar"></div>
+  <div class="viewers-panel" id="viewers-panel" hidden></div>
 </div>
 <div id="li-mini" aria-label="Trình phát nhỏ">
   <div id="li-mini-media"></div>
@@ -1316,7 +1417,7 @@ async function api(path, opts) {
 }
 const apiJSON = (path, method, body) => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, matOpen: null, matCatOpen: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null };
+const S = { me: null, devLogin: false, googleConfigured: false, tab: 'hoc', levels: [], lessons: [], typeWords: [], exams: [], mine: [], users: [], results: [], openLesson: null, examRun: null, reviewAttempt: null, matcats: [], materials: [], matCatId: null, matLevelId: null, matOpen: null, matCatOpen: null, openMaterial: null, editMaterial: null, matLevels: [], notifUnread: 0, notifSeenInit: false, syncRev: null, syncTimer: null, syncBusy: false, syncPending: false, syncStructural: false, syncApplying: false, allLevels: [], preview: null, practice: null, listenItems: [], liSection: null, liOpen: null, liAdmin: false, liAdminSection: null, liEditId: null, liSolo: false, liSoloSection: null, liSoloLevel: null, liAdminLevel: null, liPlay: null, decks: [], deckEdit: null, deckShow: null };
 
 /* ---------- phat am ---------- */
 let audioEl = null;
@@ -1345,6 +1446,7 @@ async function boot() {
   await loadData();
   renderApp();
   syncPushSub();
+  maybeApplyGoDest(); // co dich den tu thong bao day thi vao thang man dich
 }
 const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.name)) || '';
 const myLevelTitle = () => { const lv = (S.levels || []).find(l => l.id === (S.me && S.me.levelId)); return lv ? lv.title : ''; };
@@ -1399,6 +1501,7 @@ async function saveProfileGate() {
     S.tab = 'hoc';
     await loadData();
     renderApp();
+    maybeApplyGoDest(); // qua cong ho so xong: neu dang giu dich den tu thong bao day thi toi dich
     // Khong hien toast chao nua: nhap ten xong vao thang lop hoc lang le.
   } catch (e) { gateNameErr(e.message); }
 }
@@ -1449,6 +1552,53 @@ function whoMenuRename() { closeWhoMenu(); renameMyName(); }
 // Service worker toi thieu (public/sw.js) chi xu ly push + bam thong bao,
 // khong cache gi — dang ky ngay khi trang tai, khong anh huong /api/app-version.
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {} }
+/* ---------- DICH DEN TU THONG BAO DAY: bam thong bao -> vao THANG man dung ----------
+   Giao vien (thong bao "Bai nop moi") -> man cham cua dung bai nop do;
+   hoc vien (thong bao "Da co ket qua") -> man xem lai cua dung bai lam cua minh.
+   Dich den di kem URL mo app (?go=grade:<attemptId> / ?go=review:<attemptId>)
+   hoac qua tin nhan tu service worker khi app dang mo. Dich duoc GHI TAM vao
+   sessionStorage (song sot qua vong dang nhap Google cung tab) va chi dung
+   MOT LAN: xu ly xong (hoac khong du quyen) la xoa, mo lai app khong nhay lai. */
+const GO_KEY = 'jj-go';
+function parseGoDest(raw) {
+  const m = /^(grade|review):([A-Za-z0-9_-]+)$/.exec(String(raw || '').trim());
+  return m ? { kind: m[1], attemptId: m[2] } : null;
+}
+function destFromUrl(u) {
+  try { return parseGoDest(new URL(u, location.origin).searchParams.get('go')); } catch (e) { return null; }
+}
+function stashGoDest(dest) { try { if (dest) sessionStorage.setItem(GO_KEY, JSON.stringify(dest)); } catch (e) {} }
+function takeGoDest() {
+  try { const s = sessionStorage.getItem(GO_KEY); if (s) { sessionStorage.removeItem(GO_KEY); return JSON.parse(s); } } catch (e) {}
+  return null;
+}
+// Bat dich den tren URL ngay khi trang tai (truoc ca dang nhap) roi lam sach URL.
+(function captureGoFromUrl() {
+  const dest = destFromUrl(location.href);
+  if (!dest) return;
+  stashGoDest(dest);
+  try { const u = new URL(location.href); u.searchParams.delete('go'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+})();
+let goApplying = false;
+async function maybeApplyGoDest() {
+  if (goApplying) return;
+  if (!S.me || S.preview) return; // chua dang nhap / dang xem thu: GIU dich trong sessionStorage, dang nhap xong se tu toi
+  if (S.me.role !== 'teacher' && (!String(S.me.displayName || '').trim() || !S.me.levelId)) return; // chua qua cong ho so: giu dich
+  if (S.examRun) { takeGoDest(); return; } // dang lam bai: bo dich de khong gian doan bai dang lam
+  const dest = takeGoDest(); // dung MOT LAN: lay ra la xoa ngay
+  if (!dest) return;
+  goApplying = true;
+  try {
+    // Kiem quyen theo vai tro: sai vai tro thi bo qua dich, ve man mac dinh nhu thuong.
+    // (Chinh cac man dich da co kiem quyen phia server: /api/results chi giao vien,
+    //  /api/attempts/mine chi tra bai cua chinh hoc vien.)
+    if (dest.kind === 'grade' && S.me.role === 'teacher') await gradeFromNotif(dest.attemptId);
+    else if (dest.kind === 'review' && S.me.role !== 'teacher') await openStudentResult(dest.attemptId);
+  } catch (e) {}
+  goApplying = false;
+}
+function handlePushNavUrl(u) { const dest = destFromUrl(u); if (dest) { stashGoDest(dest); maybeApplyGoDest(); } }
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'jj-push-nav') handlePushNavUrl(e.data.url); }); } catch (e) {} }
 const pushSupported = () => ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
 function urlB64ToU8(str) { const pad = '='.repeat((4 - str.length % 4) % 4); const b = (str + pad).replace(/-/g, '+').replace(/_/g, '/'); const raw = atob(b); const out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
 async function pushIsOn() {
@@ -1529,7 +1679,7 @@ async function changeMyLevel(levelId) {
 }
 async function loadData() {
   const c = await api('/api/curriculum');
-  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || [];
+  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || []; S.decks = c.decks || [];
   S.exams = await api('/api/exams');
   const mt = await api('/api/materials');
   S.matcats = mt.categories; S.materials = mt.materials; S.matLevels = mt.levels || [];
@@ -1556,7 +1706,7 @@ async function syncFetchJSON(path) {
 // Ban sao cua loadData nhung dung fetch rieng (khong reload khi 401) cho luong tu cap nhat.
 async function syncLoadData() {
   const c = await syncFetchJSON('/api/curriculum'); if (!c) return false;
-  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || [];
+  S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || []; S.decks = c.decks || [];
   const ex = await syncFetchJSON('/api/exams'); if (!ex) return false;
   S.exams = ex;
   const mt = await syncFetchJSON('/api/materials'); if (!mt) return false;
@@ -1568,7 +1718,7 @@ async function syncLoadData() {
 // dang soan / mat o nhap diem). Rieng trang doc CHI TIET bai hoc/tai lieu thi khong chan:
 // syncApply cap nhat ngay tai cho trong trang chi tiet do.
 function syncHardBlocked() {
-  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.reviewAttempt || S.resultDetail || (S.typing && S.typing.phase === 'run') || S.liAdmin || S.liOpen != null || S.liPlay != null);
+  return !!(S.examRun || S.editLesson != null || S.editExam != null || S.editMaterial != null || S.deckEdit != null || S.reviewAttempt || S.resultDetail || (S.typing && S.typing.phase === 'run') || S.liAdmin || S.liOpen != null || S.liPlay != null);
 }
 function syncBlocked() { return syncHardBlocked() || !!(S.openLesson || S.openMaterial); }
 function mineAttSig(a) { return a ? [a.status, a.score, a.maxScore, a.pendingEssay ? 1 : 0, JSON.stringify(a.essayScores || {})].join(':') : ''; }
@@ -1684,7 +1834,7 @@ let _appV = null;
 // do THAT (bai dang lam, trinh soan dang mo, phien luyen go/nghe dang chay).
 // Man xem lai ket qua la chi-doc nen khong chan - nop bai xong la cap nhat.
 function appVerBlocked() {
-  return !!(S.examRun || S.editExam != null || S.editLesson != null || S.editMaterial != null || (S.typing && S.typing.phase === 'run') || S.liPlay != null);
+  return !!(S.examRun || S.editExam != null || S.editLesson != null || S.editMaterial != null || S.deckEdit != null || (S.typing && S.typing.phase === 'run') || S.liPlay != null);
 }
 async function checkAppVersion() {
   try {
@@ -1887,7 +2037,7 @@ function renderApp() {
   // (tailieu, luyen) thi giu nguyen vi renderView tu nhanh theo vai tro.
   if (!tabs.some(([k]) => k === S.tab) && !(t && S.tab === 'luyen')) {
     S.tab = t ? 'giaotrinh' : 'hoc';
-    S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.resultDetail = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; S.matOpen = null; S.matCatOpen = null;
+    S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.resultDetail = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; S.matOpen = null; S.matCatOpen = null; S.deckEdit = null; closeDeckShow(); stopLessonLivePoll();
   }
   $('#root').innerHTML = pvBar + `
   <header class="app"><img class="brand-logo" src="/icons/logo-junjun.png" alt="Jun Jun">
@@ -1903,7 +2053,7 @@ function renderApp() {
 }
 function goTab(k) {
   if (S.examRun) return exitExamConfirm(() => { S.tab = k; renderApp(); });
-  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null;
+  S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; S.deckEdit = null; closeDeckShow(); stopLessonLivePoll();
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   ensureActiveTabVisible();
   renderView();
@@ -1916,6 +2066,7 @@ async function renderView() {
   // Co cap nhat dang bi hoan (luc dang lam bai/soan/doc chi tiet) va gio da ve trang thai
   // binh thuong -> ap dung ngay tai day (tai du lieu + ve lai), khong reload trang.
   if (S.syncPending && !syncHardBlocked()) { S.syncPending = false; syncApply(); return; }
+  if (S.deckEdit) return viewDeckEditor(v);
   if (S.tab === 'hoc') return viewLessons(v);
   if (S.tab === 'thi') return viewExams(v);
   if (S.tab === 'kq') return viewMyResults(v);
@@ -1944,11 +2095,11 @@ function lessonFilesHTML(l) {
   }).join('');
 }
 function lessonCardHTML(l) {
-  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length, ng = (l.grammar || []).length;
+  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length, ng = (l.grammar || []).length, nh = (l.hanzi || []).length, nd2 = (S.decks || []).filter(d => d.lessonId === l.id).length;
   return `<button class="lesson-card" onclick="openLesson('${l.id}')">
     <span class="lesson-name">${esc(l.title)}</span>
     ${l.intro ? `<span class="lesson-intro">${esc(l.intro)}</span>` : ''}
-    <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${ng ? `<span>📖 ${ng} điểm ngữ pháp</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}</span>
+    <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${ng ? `<span>📖 ${ng} điểm ngữ pháp</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nh ? `<span>✍️ ${nh} Hán tự</span>` : ''}${nd2 ? `<span>🖥️ ${nd2} bài giảng</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}</span>
   </button>`;
 }
 const NO_LEVEL_NOTICE = '<div class="notice">Bạn chưa được xếp cấp độ.<br>Hãy liên hệ giáo viên để được xếp cấp — sau đó bạn sẽ thấy bài học, đề kiểm tra và tài liệu đúng cấp của mình.</div>';
@@ -1966,28 +2117,59 @@ function viewLessons(v) {
   }).join('') || '<div class="notice">Chưa có giáo trình.</div>');
 }
 function openLesson(id) { S.openLesson = S.lessons.find(l => l.id === id); renderView(); window.scrollTo(0, 0); }
+function exLineHTML(e) {
+  const line = `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`;
+  if (!e.img) return line;
+  return `<div>${line}<img class="ex-img" src="/uploads/${esc(e.img)}" alt="" loading="lazy" onclick="exImgZoom('/uploads/${esc(e.img)}')"></div>`;
+}
+/* Xem lon anh dinh kem (bam vao anh nho -> lop phu toan man hinh, bam de dong) */
+function exImgZoom(src) {
+  let ov = document.getElementById('imgzoom');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'imgzoom'; ov.className = 'imgzoom';
+    ov.innerHTML = '<img alt="">';
+    ov.addEventListener('click', () => { ov.style.display = 'none'; });
+    document.body.appendChild(ov);
+  }
+  ov.querySelector('img').src = src;
+  ov.style.display = 'flex';
+}
 function viewLessonDetail(v, l) {
   setBackFab('‹ Tất cả bài học', () => { S.openLesson = null; renderView(); });
   const wm = [];
   const label = esc(myLabel() + ' • ' + S.me.email);
   for (let i = 0; i < 8; i++) wm.push(`<span style="left:${(i % 2) * 52}%;top:${Math.floor(i / 2) * 30 + 6}%">${label}</span>`);
+  const decks = (S.decks || []).filter(d => d.lessonId === l.id);
+  const isT = S.me && S.me.role === 'teacher' && !S.preview;
   v.innerHTML = `
   <button class="btn small ghost" onclick="S.openLesson=null;renderView()">‹ Tất cả bài học</button>
   <div class="lesson-body" style="margin-top:12px">
     <div class="wm">${wm.join('')}</div>
+    <div id="live-zone"></div>
     <div class="card nosc" id="lesson-content">
       <h3 style="font-size:18px;margin-bottom:4px">${esc(l.title)}</h3>
       ${l.intro ? `<p style="white-space:pre-wrap;margin-top:6px">${esc(l.intro)}</p>` : ''}
+      ${l.dialogue && l.dialogue.length ? `<h2 class="sec">Bài khóa</h2>` + l.dialogue.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
       ${l.vocab && l.vocab.length ? `<h2 class="sec">Từ vựng</h2><div class="vocab-grid">` + l.vocab.map((w, wi) => `<div class="vocab" onclick="openVocabWord(${wi})"><span class="han">${esc(w.han)}</span><span class="py">${esc(w.pinyin)}</span><span class="mn">${esc(w.mean)}</span><button class="spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') + `</div>` : ''}
-      ${l.grammar && l.grammar.length ? `<h2 class="sec">Ngữ pháp</h2>` + l.grammar.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(e => `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`).join('')}</div>`).join('') : ''}
-      ${l.dialogue && l.dialogue.length ? `<h2 class="sec">Hội thoại</h2>` + l.dialogue.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
       ${l.vocab && l.vocab.length ? `<h2 class="sec">Thẻ ghi nhớ</h2><div id="flash-zone"></div>` : ''}
+      ${l.grammar && l.grammar.length ? `<h2 class="sec">Ngữ pháp</h2>` + l.grammar.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(exLineHTML).join('')}</div>`).join('') : ''}
+      ${l.examples && l.examples.length ? `<h2 class="sec">Ví dụ</h2><div class="grm">` + l.examples.map(exLineHTML).join('') + `</div>` : ''}
+      ${l.hanzi && l.hanzi.length ? `<h2 class="sec">Hán tự</h2><div class="hanzi-grid">` + l.hanzi.map((c, ci) => `<button type="button" class="hanzi-cell" onclick="openHanziChar(${ci})"><div class="hz-han">${esc(c.han)}</div><div class="hz-py">${esc(c.pinyin)}</div><div class="hz-mn">${esc(c.mean)}</div></button>`).join('') + `</div>` : ''}
     </div>
+    ${decks.length ? `<div class="card"><h3>🖥️ Bài giảng</h3>${decks.map(d => deckRowHTML(d, isT)).join('')}</div>` : ''}
     <div class="nosc">${lessonFilesHTML(l)}</div>
   </div>`;
   const c = $('#lesson-content');
   if (c) c.addEventListener('contextmenu', e => e.preventDefault());
   if (l.vocab && l.vocab.length) renderFlash(l.vocab);
+  startLessonLivePoll(l.id);
+}
+function deckRowHTML(d, isT) {
+  const n = (d.slides || []).length;
+  return `<div class="deck-row"><span class="deck-ic">🖥️</span><span><span class="deck-nm">${esc(d.title)}</span><br><span class="deck-sub">${n} slide${isT ? ` · Tải về: ${d.allowDownload ? 'Đang bật' : 'Đang tắt'}` : ''}</span></span><span class="grow"></span>
+  ${isT ? `<button class="btn small ghost" onclick="toggleDeckDownload('${d.id}')">${d.allowDownload ? 'Tắt tải về' : 'Bật tải về'}</button><button class="btn small ghost" onclick="openDeckEditor('${d.id}')">Soạn</button><button class="btn small teal" onclick="openDeckShow('${d.id}','present')">Trình chiếu</button><button class="btn small ghost" onclick="delDeck('${d.id}')">Xóa</button>` : `<button class="btn small" onclick="openDeckShow('${d.id}','view')">Xem slide</button>${d.allowDownload ? `<a class="btn small ghost" href="/api/decks/${d.id}/download" download>⬇ Tải về</a>` : ''}`}
+  </div>`;
 }
 /* The ghi nho dang LUOI: moi the tu lat doc lap bang class .flipped (CSS transition 3D),
    khong re-render nen hieu ung muot va khong anh huong the khac. Nut loa nam tren tung
@@ -2089,6 +2271,7 @@ function openVocabWord(i) {
       </div>
     </div>`).join('');
   }
+  const vtt = $('#vw-title'); if (vtt) vtt.textContent = 'Chi tiết từ vựng';
   $('#vw-body').innerHTML = html;
   $('#vw-modal').classList.add('open');
   hwEnsureLib().then(() => {
@@ -2163,12 +2346,722 @@ function closeVocabWord() {
   const b = $('#vw-body'); if (b) b.innerHTML = '';
 }
 
+/* ---------- Han tu: popup chi tiet mot chu (tai dung HanziWriter cua tu vung) ---------- */
+function openHanziChar(i) {
+  const l = S.openLesson; if (!l || !(l.hanzi || [])[i]) return;
+  const c = l.hanzi[i];
+  vwCleanup();
+  const ch = [...String(c.han || '')].filter(x => /[㐀-鿿豈-﫿]/.test(x))[0] || '';
+  VW = { word: c, chars: ch ? [ch] : [], writers: {}, cache: {}, step: {}, quiz: {}, gen: ++vwGenSeq };
+  const gen = VW.gen;
+  let html = `<div class="vw-head">
+    <div class="vw-big">${esc(c.han)}</div>
+    <div class="vw-py">${esc(c.pinyin)}</div>
+    <div class="vw-mn">${esc(c.mean)}</div>
+    <div class="hz-meta">${c.radical ? `<span class="pill">Bộ thủ: ${esc(c.radical)}</span>` : ''}${c.strokes ? `<span class="pill">${c.strokes} nét</span>` : ''}</div>
+    <button type="button" class="btn teal small" style="margin-top:10px" onclick="speak('${esc(c.han).replace(/'/g, "\\'")}')">🔊 Nghe phát âm</button>
+  </div>`;
+  if (ch) {
+    html += `<div class="vw-char">
+      <div class="vw-char-head"><span class="vw-char-han">${esc(ch)}</span><span class="vw-char-meta">${esc(c.pinyin)} · <span id="vw-nstrokes-0">… nét</span></span></div>
+      <div class="vw-frame"><div id="vw-target-0"></div></div>
+      <div class="vw-status" id="vw-status-0">Đang tải dữ liệu nét viết…</div>
+      <div class="vw-btns">
+        <button type="button" class="btn small" id="vw-anim-0" onclick="vwAnimate(0)">▶ Thứ tự nét</button>
+        <button type="button" class="btn small ghost" id="vw-step-0" onclick="vwStep(0)">Nét tiếp theo</button>
+        <button type="button" class="btn small teal" id="vw-quiz-0" onclick="vwQuizToggle(0)">✎ Tập viết</button>
+      </div>
+    </div>`;
+  } else {
+    html += '<p class="mut" style="text-align:center">Mục này không có chữ Hán để xem hướng dẫn viết.</p>';
+  }
+  if ((c.examples || []).length) {
+    html += `<div class="hz-examples"><b>Từ ghép / câu ví dụ:</b>` + c.examples.map(e => `<div class="ex">${esc(e)}</div>`).join('') + `</div>`;
+  }
+  const tt = $('#vw-title'); if (tt) tt.textContent = 'Chi tiết Hán tự';
+  $('#vw-body').innerHTML = html;
+  $('#vw-modal').classList.add('open');
+  if (ch) hwEnsureLib().then(() => { if (VW && VW.gen === gen) vwInitChar(0, ch, gen); }).catch(() => { if (VW && VW.gen === gen) vwCharError(0); });
+}
+
+/* ---------- Trinh chieu truc tiep: hoc vien thay phien cua bai dang mo ---------- */
+let lessonLiveTimer = null;
+function stopLessonLivePoll() { if (lessonLiveTimer) { clearInterval(lessonLiveTimer); lessonLiveTimer = null; } }
+function startLessonLivePoll(lessonId) {
+  stopLessonLivePoll();
+  const tick = async () => {
+    if (!S.openLesson || S.openLesson.id !== lessonId) { stopLessonLivePoll(); return; }
+    if (S.deckShow) return;
+    const zone = document.getElementById('live-zone'); if (!zone) return;
+    try {
+      const r = await api('/api/live?lessonId=' + encodeURIComponent(lessonId));
+      const lv = r && r.live;
+      const d = lv ? (S.decks || []).find(x => x.id === lv.deckId) : null;
+      if (lv && d) {
+        if (zone.dataset.deck !== lv.deckId) {
+          zone.dataset.deck = lv.deckId;
+          zone.innerHTML = `<div class="live-banner"><span class="live-dot"></span><span class="grow">🔴 Giáo viên đang dạy trực tiếp: ${esc(d.title)}</span><button type="button" onclick="openDeckLive('${lv.deckId}')">Vào xem trực tiếp</button></div>`;
+        }
+      } else if (zone.dataset.deck) { zone.dataset.deck = ''; zone.innerHTML = ''; }
+    } catch (e) {}
+  };
+  tick();
+  lessonLiveTimer = setInterval(tick, 3000);
+}
+
+/* ---------- Bai giang SLIDE: dung slide / phan tu (dung chung soan + xem + chieu) ---------- */
+function deckSlideBg(slide) {
+  const bg = slide.bg || { t: 'c', v: '#ffffff' };
+  return bg.t === 'i' && bg.v ? `background-image:url('/uploads/${esc(bg.v)}');background-size:cover;background-position:center` : `background:${esc(bg.v || '#ffffff')}`;
+}
+function deckElHTML(el, sel) {
+  const st = `left:${el.x * 100}%;top:${el.y * 100}%;width:${el.w * 100}%;height:${el.h * 100}%`;
+  const hdls = sel ? ['nw', 'ne', 'sw', 'se'].map(c => {
+    const pos = { nw: 'left:-7px;top:-7px;cursor:nwse-resize', ne: 'right:-7px;top:-7px;cursor:nesw-resize', sw: 'left:-7px;bottom:-7px;cursor:nesw-resize', se: 'right:-7px;bottom:-7px;cursor:nwse-resize' }[c];
+    return `<span class="hdl" data-h="${c}" style="${pos}"></span>`;
+  }).join('') : '';
+  const cls = 'del' + (sel ? ' sel' : '');
+  if (el.type === 'image') return `<div class="${cls}" data-el="${el.id}" style="${st}"><img class="del-img" src="/uploads/${esc(el.stored)}" alt="" draggable="false">${hdls}</div>`;
+  if (el.type === 'shape') {
+    let extra = '';
+    if (el.shape === 'ellipse') extra = 'border-radius:50%';
+    else if (el.shape === 'round') extra = 'border-radius:.05em';
+    const bd = el.sw > 0 && el.stroke ? `border:${(el.sw / 720)}em solid ${esc(el.stroke)};` : '';
+    return `<div class="${cls}" data-el="${el.id}" style="${st};background:${esc(el.fill || 'transparent')};${bd}${extra}">${hdls}</div>`;
+  }
+  return `<div class="${cls} del-text" data-el="${el.id}" style="${st};font-size:${el.fs}em;color:${esc(el.color)};font-weight:${el.bold ? 800 : 400};text-align:${el.align}">${esc(el.text)}${hdls}</div>`;
+}
+function deckSlideHTML(slide, selId) {
+  return `<div class="dslide" style="${deckSlideBg(slide)}">${(slide.elements || []).map(el => deckElHTML(el, selId && el.id === selId)).join('')}</div>`;
+}
+function fitDeckStages(root) {
+  $$('.dslide', root || document).forEach(s => { s.style.fontSize = s.clientHeight + 'px'; });
+}
+
+/* ---------- Trinh chieu / xem slide (overlay) + phien truc tiep ---------- */
+let liveHbTimer = null;
+function deckShowCleanup() {
+  const sh = S.deckShow;
+  if (viewersTimer) { clearInterval(viewersTimer); viewersTimer = null; viewersTickFn = null; }
+  if (sh) {
+    if (sh.timer) { clearInterval(sh.timer); sh.timer = null; }
+    if (sh.fxTimer) { clearTimeout(sh.fxTimer); sh.fxTimer = null; }
+    if (sh.mode === 'present') { stopTeacherVoice(); stopLiveSession(); }
+    if (sh.mode === 'live') { studentVoiceStop(); liveViewLeave(); }
+  }
+  document.removeEventListener('keydown', deckShowKey, true);
+}
+function closeDeckShow() {
+  deckShowCleanup();
+  S.deckShow = null;
+  const ov = $('#dshow'); if (ov) ov.classList.remove('open');
+  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+}
+function openDeckShow(deckId, mode) {
+  const d = (S.decks || []).find(x => x.id === deckId); if (!d) return;
+  deckShowCleanup();
+  S.deckShow = { deckId, mode, idx: 0 };
+  $('#dshow').classList.add('open');
+  document.addEventListener('keydown', deckShowKey, true);
+  if (mode === 'present') {
+    startLiveSession(d);
+    lastViewers = [];
+    const vp = document.getElementById('viewers-panel'); if (vp) vp.hidden = true;
+    startViewersPoll(d);
+    const ov = $('#dshow');
+    try { if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {}); } catch (e) {}
+  }
+  renderDeckShow();
+}
+function openDeckLive(deckId) {
+  const d = (S.decks || []).find(x => x.id === deckId); if (!d) return;
+  deckShowCleanup();
+  S.deckShow = { deckId, mode: 'live', idx: 0, started: false, timer: null };
+  $('#dshow').classList.add('open');
+  document.addEventListener('keydown', deckShowKey, true);
+  renderDeckShow();
+  liveViewTick();
+  S.deckShow.timer = setInterval(liveViewTick, 2000);
+}
+async function liveViewTick() {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'live') return;
+  const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
+  try {
+    const r = await api('/api/live?lessonId=' + encodeURIComponent(d.lessonId));
+    if (!S.deckShow || S.deckShow.mode !== 'live') return;
+    if (!r.live || r.live.deckId !== sh.deckId) { endLiveView(); return; }
+    if (!sh.started || r.live.idx !== sh.idx) { const wasStarted = sh.started; const dir = r.live.idx > sh.idx ? 1 : -1; sh.idx = r.live.idx; sh.started = true; renderDeckShow(wasStarted ? dir : 0); }
+    const von = !!r.live.voice;
+    sh.voiceOn = von;
+    if (von && !voiceS) studentVoiceStart(d.lessonId);
+    if (!von && voiceS) studentVoiceStop();
+    voiceStudentUI();
+    apiJSON('/api/live/view', 'POST', { lessonId: d.lessonId }).catch(() => {});
+  } catch (e) {}
+}
+function endLiveView() {
+  const sh = S.deckShow; if (!sh) return;
+  studentVoiceStop();
+  if (sh.timer) { clearInterval(sh.timer); sh.timer = null; }
+  sh.ended = true;
+  const d = (S.decks || []).find(x => x.id === sh.deckId);
+  $('#dshow-stage').innerHTML = '<div class="dshow-ended">Buổi dạy trực tiếp đã kết thúc.<br>Bạn vẫn có thể xem lại bài giảng này ở chế độ xem thường.</div>';
+  $('#dshow-bar').innerHTML = `<span style="flex:1"></span>${d ? `<button type="button" class="btn ghost small" onclick="openDeckShow('${d.id}','view')">Xem bài giảng thường</button>` : ''}<button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>`;
+}
+function sizeDeckShowStage() {
+  const stage = $('#dshow-stage'); if (!stage) return;
+  const sls = stage.querySelectorAll('.dslide'); if (!sls.length) return;
+  const aw = Math.max(220, stage.clientWidth - 16), ah = Math.max(160, stage.clientHeight - 16);
+  const w = Math.min(aw, ah * 16 / 9);
+  // Trong luc hieu ung chuyen slide co 2 slide xep chong: dinh co ca hai bang nhau.
+  sls.forEach(sl => { sl.style.width = w + 'px'; sl.style.fontSize = (w * 9 / 16) + 'px'; });
+}
+/* Hieu ung chuyen slide HIEU LUC cua mot deck: gia tri giao vien da chon
+   (deck.transition: none/fade/slide/zoom; deck cu chua co -> mac dinh 'fade').
+   He thong dat "giam chuyen dong" (prefers-reduced-motion) thi tat hieu ung. */
+function deckFxOf(d) {
+  const t = d && d.transition;
+  let fx = ['fade', 'slide', 'zoom'].includes(t) ? t : (t === 'none' ? 'none' : 'fade');
+  if (fx !== 'none' && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) fx = 'none';
+  return fx;
+}
+/* animDir: 0 = dung yen (mo lan dau / khong chuyen), 1 = tien, -1 = lui.
+   Khi chuyen slide co hieu ung: slide cu va slide moi xep chong tuyet doi
+   cung mot cho, chay animation .45s roi don slide cu, slide moi ve dong chay. */
+function renderDeckShow(animDir) {
+  const sh = S.deckShow; if (!sh) return;
+  const d = (S.decks || []).find(x => x.id === sh.deckId);
+  const stage = $('#dshow-stage'), bar = $('#dshow-bar');
+  if (!d) { stage.innerHTML = '<div class="dshow-ended">Bài giảng không còn tồn tại.</div>'; bar.innerHTML = '<span style="flex:1"></span><button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>'; return; }
+  const n = d.slides.length;
+  const prevIdx = sh._shownIdx;
+  sh.idx = Math.max(0, Math.min(n - 1, sh.idx));
+  const fx = deckFxOf(d);
+  const oldSlide = stage.querySelector('.dslide');
+  let curSlide = null;
+  const animate = !!animDir && fx !== 'none' && !!oldSlide && prevIdx !== undefined && prevIdx !== sh.idx;
+  if (sh.fxTimer) { clearTimeout(sh.fxTimer); sh.fxTimer = null; }
+  if (animate) {
+    const sr = stage.getBoundingClientRect(), orr = oldSlide.getBoundingClientRect();
+    const geo = { left: orr.left - sr.left, top: orr.top - sr.top, width: orr.width };
+    const tmp = document.createElement('div');
+    tmp.innerHTML = deckSlideHTML(d.slides[sh.idx]);
+    const newSlide = tmp.firstElementChild;
+    [oldSlide, newSlide].forEach(sl => {
+      sl.classList.add('fx-abs');
+      sl.style.left = geo.left + 'px'; sl.style.top = geo.top + 'px';
+      sl.style.width = geo.width + 'px'; sl.style.fontSize = (geo.width * 9 / 16) + 'px';
+    });
+    stage.classList.add('fx-run');
+    stage.appendChild(newSlide);
+    const fwd = animDir > 0;
+    if (fx === 'fade') { newSlide.classList.add('fx-in-fade'); oldSlide.classList.add('fx-out-fade'); }
+    else if (fx === 'slide') { newSlide.classList.add(fwd ? 'fx-in-slide-r' : 'fx-in-slide-l'); oldSlide.classList.add(fwd ? 'fx-out-slide-l' : 'fx-out-slide-r'); }
+    else { newSlide.classList.add('fx-in-zoom'); oldSlide.classList.add('fx-out-zoom'); }
+    oldSlide.style.pointerEvents = 'none';
+    curSlide = newSlide;
+    sh.fxTimer = setTimeout(() => {
+      sh.fxTimer = null;
+      if (oldSlide.parentNode) oldSlide.remove();
+      newSlide.classList.remove('fx-abs', 'fx-in-fade', 'fx-in-slide-r', 'fx-in-slide-l', 'fx-in-zoom');
+      newSlide.style.left = ''; newSlide.style.top = '';
+      stage.classList.remove('fx-run');
+      if (S.deckShow === sh) sizeDeckShowStage();
+    }, 480);
+  } else {
+    stage.classList.remove('fx-run');
+    stage.innerHTML = deckSlideHTML(d.slides[sh.idx]);
+    curSlide = stage.querySelector('.dslide');
+  }
+  sh._shownIdx = sh.idx;
+  const ctl = sh.mode !== 'live';
+  bar.innerHTML = `
+    ${sh.mode === 'live' ? '<span class="dshow-live-tag">🔴 TRỰC TIẾP</span>' : ''}
+    ${sh.mode === 'present' ? '<span class="dshow-live-tag">🔴 Đang phát trực tiếp</span>' : ''}
+    ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="mic-btn" onclick="toggleMic()">${voiceT && voiceT.on ? '🔴 Tắt micro' : '🎤 Bật micro'}</button><span class="dshow-voice" id="mic-state"></span>` : ''}
+    ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="viewers-chip" onclick="toggleViewersPanel()">👁 Đang xem (${lastViewers.length})</button>` : ''}
+    ${sh.mode === 'live' ? `<span class="dshow-voice" id="voice-state"></span><button type="button" class="btn ghost small" id="spk-btn" onclick="toggleSpeaker()">🔊 Tắt tiếng</button>` : ''}
+    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(-1)" ${sh.idx === 0 ? 'disabled' : ''}>‹ Trước</button>` : ''}
+    <span class="dshow-count">${sh.idx + 1} / ${n}</span>
+    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(1)" ${sh.idx === n - 1 ? 'disabled' : ''}>Tiếp ›</button>` : ''}
+    <span style="flex:1"></span>
+    <span style="font-weight:700">${esc(d.title)}</span>
+    <button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>`;
+  const sl = curSlide;
+  if (sl && ctl) sl.addEventListener('click', e => {
+    const r = sl.getBoundingClientRect();
+    deckShowGo(e.clientX - r.left > r.width / 2 ? 1 : -1);
+  });
+  requestAnimationFrame(sizeDeckShowStage);
+  if (sh.mode === 'present') voiceTeacherUI();
+  if (sh.mode === 'live') voiceStudentUI();
+}
+function deckShowGo(dir) {
+  const sh = S.deckShow; if (!sh || sh.mode === 'live') return;
+  const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
+  const ni = Math.max(0, Math.min(d.slides.length - 1, sh.idx + dir));
+  if (ni === sh.idx) return;
+  sh.idx = ni;
+  renderDeckShow(dir);
+  if (sh.mode === 'present') apiJSON('/api/live/slide', 'POST', { idx: ni }).catch(() => {});
+}
+function deckShowKey(e) {
+  const sh = S.deckShow; if (!sh) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeDeckShow(); return; }
+  if (sh.mode === 'live') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); deckShowGo(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); deckShowGo(-1); }
+}
+async function startLiveSession(d) {
+  try { await apiJSON('/api/live/start', 'POST', { lessonId: d.lessonId, deckId: d.id, idx: 0 }); } catch (e) {}
+  if (liveHbTimer) clearInterval(liveHbTimer);
+  liveHbTimer = setInterval(() => { apiJSON('/api/live/ping', 'POST', {}).catch(() => {}); }, 5000);
+}
+function stopLiveSession() {
+  if (liveHbTimer) { clearInterval(liveHbTimer); liveHbTimer = null; }
+  try { fetch('/api/live/stop', { method: 'POST', credentials: 'same-origin', keepalive: true }); } catch (e) {}
+}
+
+/* ---------- Tieng noi TRUC TIEP (WebRTC 1 chieu giao vien -> hoc vien) ----------
+   Server chi lam trung gian tin hieu qua cac endpoint /api/live/voice/* dang
+   polling; am thanh chay ngang hang (peer-to-peer) qua STUN cong cong.
+   Gioi han: KHONG co TURN server nen mot so mang NAT nghiem ngat co the khong
+   noi duoc tieng (slide truc tiep van xem binh thuong).
+   voiceT = phia giao vien { stream, pcs: {email: RTCPeerConnection}, pollTimer, on }
+   voiceS = phia hoc vien  { pc, pollTimer, lessonId, audio, muted, state, needTap } */
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+let voiceT = null;
+let voiceS = null;
+window.__voice = function () { return { teacher: voiceT, student: voiceS }; };
+
+function voiceTeacherUI() {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'present') return;
+  const btn = document.getElementById('mic-btn'), st = document.getElementById('mic-state');
+  if (!btn) return;
+  if (voiceT && voiceT.on) {
+    btn.textContent = '🔴 Tắt micro';
+    if (st) st.textContent = '🎤 Đang phát tiếng · ' + Object.keys(voiceT.pcs).length + ' học viên đang nghe';
+  } else {
+    btn.textContent = '🎤 Bật micro';
+    if (st) st.textContent = '';
+  }
+}
+async function toggleMic() {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'present') return;
+  if (voiceT && voiceT.on) { stopTeacherVoice(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { uiAlert('Trình duyệt này không hỗ trợ thu âm micro.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { uiAlert('Không dùng được micro: ' + (e && e.message ? e.message : 'quyền micro bị từ chối')); return; }
+  voiceT = { stream, pcs: {}, pollTimer: null, on: true };
+  voiceTeacherUI();
+  // Bao server bat tieng (phien live co the vua dang ky xong -> thu lai 1 lan)
+  for (let i = 0; i < 2; i++) {
+    try { await apiJSON('/api/live/voice/state', 'POST', { on: true }); break; }
+    catch (e) { if (i === 0) await new Promise(r => setTimeout(r, 800)); }
+  }
+  if (!voiceT || !voiceT.on) return; // da tat trong luc cho
+  voiceTeacherPoll();
+  voiceT.pollTimer = setInterval(voiceTeacherPoll, 1500);
+}
+async function voiceTeacherPoll() {
+  if (!voiceT || !voiceT.on) return;
+  let r;
+  try { r = await apiJSON('/api/live/voice/teacher-poll', 'POST', {}); } catch (e) { return; }
+  if (!voiceT || !voiceT.on) return;
+  if (!r.on) { stopTeacherVoice(true); return; }
+  const alive = new Set(r.peers || []);
+  for (const em of Object.keys(voiceT.pcs)) {
+    if (!alive.has(em)) { try { voiceT.pcs[em].close(); } catch (e) {} delete voiceT.pcs[em]; }
+  }
+  for (const o of (r.offers || [])) {
+    if (voiceT.pcs[o.student]) continue;
+    try { await voiceTeacherAnswer(o); } catch (e) {}
+  }
+  for (const em of Object.keys(r.ice || {})) {
+    const pc = voiceT.pcs[em]; if (!pc) continue;
+    for (const c of r.ice[em]) { try { await pc.addIceCandidate(c); } catch (e) {} }
+  }
+  voiceTeacherUI();
+}
+async function voiceTeacherAnswer(o) {
+  const pc = new RTCPeerConnection(RTC_CFG);
+  voiceT.pcs[o.student] = pc;
+  voiceT.stream.getAudioTracks().forEach(t => pc.addTrack(t, voiceT.stream));
+  pc.onicecandidate = e => {
+    if (e.candidate) apiJSON('/api/live/voice/ice', 'POST', { student: o.student, candidate: e.candidate.toJSON() }).catch(() => {});
+  };
+  pc.onconnectionstatechange = () => {
+    if ((pc.connectionState === 'failed' || pc.connectionState === 'closed') && voiceT && voiceT.pcs[o.student] === pc) {
+      try { pc.close(); } catch (e) {}
+      delete voiceT.pcs[o.student];
+      voiceTeacherUI();
+    }
+  };
+  await pc.setRemoteDescription(o.offer);
+  const ans = await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  await apiJSON('/api/live/voice/answer', 'POST', { student: o.student, answer: { type: 'answer', sdp: ans.sdp } });
+}
+function stopTeacherVoice(silent) {
+  if (!voiceT) return;
+  const vt = voiceT; voiceT = null;
+  if (vt.pollTimer) clearInterval(vt.pollTimer);
+  for (const em of Object.keys(vt.pcs)) { try { vt.pcs[em].close(); } catch (e) {} }
+  if (vt.stream) vt.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+  if (!silent) { try { fetch('/api/live/voice/state', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: false }), keepalive: true }); } catch (e) {} }
+  voiceTeacherUI();
+}
+
+function voiceStudentUI() {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'live') return;
+  const st = document.getElementById('voice-state'), btn = document.getElementById('spk-btn');
+  if (!st) return;
+  if (!sh.voiceOn) { st.textContent = '🔇 Giáo viên chưa bật micro'; if (btn) btn.style.display = 'none'; return; }
+  if (btn) { btn.style.display = ''; btn.textContent = (voiceS && voiceS.muted) ? '🔇 Bật tiếng' : '🔊 Tắt tiếng'; }
+  if (!voiceS) st.textContent = 'Đang nối tiếng…';
+  else if (voiceS.needTap) st.textContent = '🔊 Bấm nút loa để bắt đầu nghe';
+  else if (voiceS.state === 'connected') st.textContent = '🔊 Đang nghe giáo viên';
+  else if (voiceS.state === 'failed') st.textContent = 'Không nối được tiếng — vẫn xem được slide';
+  else st.textContent = 'Đang nối tiếng…';
+}
+async function studentVoiceStart(lessonId) {
+  if (voiceS) return;
+  const vs = voiceS = { pc: null, pollTimer: null, lessonId, audio: null, muted: false, state: 'connecting', needTap: false };
+  try {
+    const pc = new RTCPeerConnection(RTC_CFG);
+    vs.pc = pc;
+    pc.addTransceiver('audio', { direction: 'recvonly' });
+    const audio = new Audio();
+    audio.autoplay = true;
+    vs.audio = audio;
+    pc.ontrack = e => {
+      if (voiceS !== vs) return;
+      audio.srcObject = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+      vs.state = 'connected';
+      const pr = audio.play();
+      if (pr && pr.catch) pr.catch(() => { vs.needTap = true; voiceStudentUI(); });
+      voiceStudentUI();
+    };
+    pc.onicecandidate = e => {
+      if (e.candidate) apiJSON('/api/live/voice/ice', 'POST', { lessonId, candidate: e.candidate.toJSON() }).catch(() => {});
+    };
+    pc.onconnectionstatechange = () => {
+      if (voiceS !== vs) return;
+      if (pc.connectionState === 'connected') { vs.state = 'connected'; voiceStudentUI(); }
+      else if (pc.connectionState === 'failed') {
+        vs.state = 'failed'; voiceStudentUI();
+        setTimeout(() => { if (voiceS === vs && vs.state === 'failed') studentVoiceStop(); }, 3000);
+      }
+    };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await apiJSON('/api/live/voice/join', 'POST', { lessonId, offer: { type: 'offer', sdp: offer.sdp } });
+    if (voiceS !== vs) return;
+    vs.pollTimer = setInterval(studentVoicePoll, 1500);
+    studentVoicePoll();
+  } catch (e) {
+    if (voiceS === vs) {
+      vs.state = 'failed'; voiceStudentUI();
+      setTimeout(() => { if (voiceS === vs && vs.state === 'failed') studentVoiceStop(); }, 3000);
+    }
+  }
+}
+async function studentVoicePoll() {
+  const vs = voiceS; if (!vs || !vs.pc) return;
+  let r;
+  try { r = await apiJSON('/api/live/voice/poll', 'POST', { lessonId: vs.lessonId }); } catch (e) { return; }
+  if (voiceS !== vs) return;
+  if (!r.live || !r.on || r.gone) {
+    studentVoiceStop();
+    const sh = S.deckShow;
+    if (sh && sh.mode === 'live') { sh.voiceOn = !!r.on; voiceStudentUI(); }
+    return;
+  }
+  if (r.answer && vs.pc.signalingState === 'have-local-offer') {
+    try { await vs.pc.setRemoteDescription(r.answer); } catch (e) {}
+  }
+  for (const c of (r.ice || [])) { try { await vs.pc.addIceCandidate(c); } catch (e) {} }
+}
+function studentVoiceStop() {
+  if (!voiceS) return;
+  const vs = voiceS; voiceS = null;
+  if (vs.pollTimer) clearInterval(vs.pollTimer);
+  if (vs.pc) { try { vs.pc.close(); } catch (e) {} }
+  if (vs.audio) { try { vs.audio.pause(); vs.audio.srcObject = null; } catch (e) {} }
+  try { fetch('/api/live/voice/leave', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lessonId: vs.lessonId }), keepalive: true }); } catch (e) {}
+}
+function toggleSpeaker() {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'live') return;
+  if (!voiceS) return;
+  voiceS.muted = !voiceS.muted;
+  if (voiceS.audio) {
+    voiceS.audio.muted = voiceS.muted;
+    if (!voiceS.muted) { voiceS.needTap = false; voiceS.audio.play().catch(() => {}); }
+  }
+  voiceStudentUI();
+}
+
+/* ---------- Danh sach hoc vien DANG XEM (phia giao vien) ----------
+   Giao vien tham do GET /api/live moi 3s khi dang trinh chieu de cap nhat
+   chip "Dang xem (N)" + panel ten; hoc vien ghi danh bang nhip tim
+   POST /api/live/view ngay trong man xem truc tiep (liveViewTick). */
+let viewersTimer = null;
+let viewersTickFn = null;
+let lastViewers = [];
+function startViewersPoll(d) {
+  if (viewersTimer) clearInterval(viewersTimer);
+  viewersTickFn = async () => {
+    const sh = S.deckShow; if (!sh || sh.mode !== 'present') return;
+    try {
+      const r = await api('/api/live?lessonId=' + encodeURIComponent(d.lessonId));
+      if (!S.deckShow || S.deckShow.mode !== 'present') return;
+      renderViewers(r && r.live ? (r.live.viewers || []) : []);
+    } catch (e) {}
+  };
+  viewersTickFn();
+  viewersTimer = setInterval(viewersTickFn, 3000);
+}
+function renderViewers(names) {
+  lastViewers = Array.isArray(names) ? names : [];
+  const chip = document.getElementById('viewers-chip');
+  if (chip) {
+    chip.textContent = '👁 Đang xem (' + lastViewers.length + ')';
+    chip.title = lastViewers.length ? lastViewers.join(', ') : 'Chưa có học viên nào đang xem';
+  }
+  const panel = document.getElementById('viewers-panel');
+  if (panel && !panel.hidden) {
+    panel.innerHTML = '<div class="viewers-panel-title">Học viên đang xem (' + lastViewers.length + ')</div>' +
+      (lastViewers.length ? lastViewers.map(n => '<div class="viewers-panel-item">' + esc(n) + '</div>').join('') : '<div class="viewers-panel-item">Chưa có học viên nào</div>');
+  }
+}
+function toggleViewersPanel() {
+  const panel = document.getElementById('viewers-panel'); if (!panel) return;
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) { renderViewers(lastViewers); if (viewersTickFn) viewersTickFn(); }
+}
+function liveViewLeave() {
+  const sh = S.deckShow; if (!sh) return;
+  const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
+  try { fetch('/api/live/view-leave', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lessonId: d.lessonId }), keepalive: true }); } catch (e) {}
+}
+window.addEventListener('resize', () => { fitDeckStages(); if (S.deckShow) sizeDeckShowStage(); });
+
+/* ---------- Trinh soan SLIDE (giao vien): keo-tha tu do nhu PowerPoint ---------- */
+const DE_BG_COLORS = ['#ffffff', '#fdf3dd', '#fdeeec', '#f6f1e8', '#9e2b25', '#7c1f1a', '#0f766e', '#274b73', '#d9a441', '#2b2320'];
+function deUid() { return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+async function createDeck(lessonId) {
+  const t = await uiPrompt('Tạo bài giảng mới', 'Bài giảng mới'); if (t === null) return;
+  const title = String(t).trim(); if (!title) return;
+  try {
+    const d = await apiJSON('/api/decks', 'POST', { lessonId, title });
+    await loadData();
+    openDeckEditor(d.id);
+  } catch (e) { uiAlert('Chưa tạo được bài giảng: ' + e.message); }
+}
+function openDeckEditor(id) {
+  const d = (S.decks || []).find(x => x.id === id); if (!d) return;
+  S.deckEdit = { id: d.id, lessonId: d.lessonId, title: d.title, slides: JSON.parse(JSON.stringify(d.slides)), allowDownload: !!d.allowDownload, transition: d.transition || 'fade', cur: 0, sel: null };
+  renderView(); window.scrollTo(0, 0);
+}
+function exitDeckEditor() { S.deckEdit = null; renderView(); }
+async function toggleDeckDownload(id) {
+  const d = (S.decks || []).find(x => x.id === id); if (!d) return;
+  await apiJSON('/api/decks/' + id, 'PUT', { allowDownload: !d.allowDownload });
+  await loadData(); renderView();
+}
+async function delDeck(id) {
+  if (!(await uiConfirm('Xóa bài giảng', 'Xóa bài giảng này?', 'Xóa', true))) return;
+  await api('/api/decks/' + id, { method: 'DELETE' });
+  await loadData(); renderView();
+}
+async function saveDeck() {
+  const ed = S.deckEdit; if (!ed) return;
+  const ti = $('#de-title'); if (ti) ed.title = ti.value;
+  await apiJSON('/api/decks/' + ed.id, 'PUT', { title: ed.title, slides: ed.slides, allowDownload: !!ed.allowDownload, transition: ed.transition || 'fade' });
+  await loadData();
+  const nd = (S.decks || []).find(x => x.id === ed.id);
+  if (nd) { ed.slides = JSON.parse(JSON.stringify(nd.slides)); ed.title = nd.title; ed.allowDownload = !!nd.allowDownload; ed.transition = nd.transition || 'fade'; }
+  renderView();
+}
+async function presentFromEditor() {
+  const ed = S.deckEdit; if (!ed) return;
+  const id = ed.id;
+  await saveDeck();
+  S.deckEdit = null;
+  renderView();
+  openDeckShow(id, 'present');
+}
+function deCur() { return S.deckEdit.slides[S.deckEdit.cur]; }
+function deSelEl() { const ed = S.deckEdit; if (!ed) return null; return deCur().elements.find(e => e.id === ed.sel) || null; }
+function viewDeckEditor(v) {
+  const ed = S.deckEdit;
+  const lesson = S.lessons.find(l => l.id === ed.lessonId);
+  const sl = deCur();
+  v.innerHTML = `<button class="btn small ghost" onclick="exitDeckEditor()">‹ Quay lại</button>
+  <div class="card de-wrap" style="margin-top:12px">
+    <div class="de-top">
+      <input class="de-title" id="de-title" value="${esc(ed.title)}" placeholder="Tên bài giảng">
+      <button class="btn" onclick="saveDeck()">💾 Lưu bài giảng</button>
+      <button class="btn teal" onclick="presentFromEditor()">▶ Trình chiếu</button>
+      <label style="font-weight:700"><input type="checkbox" id="de-dl" style="width:auto" ${ed.allowDownload ? 'checked' : ''} onchange="S.deckEdit.allowDownload=this.checked"> Cho phép học viên tải về</label>
+      <label style="font-weight:700">Hiệu ứng chuyển slide:
+        <select id="de-fx" style="width:auto;display:inline-block" onchange="S.deckEdit.transition=this.value">
+          <option value="none" ${ed.transition === 'none' ? 'selected' : ''}>Không hiệu ứng</option>
+          <option value="fade" ${ed.transition === 'fade' ? 'selected' : ''}>Mờ dần</option>
+          <option value="slide" ${ed.transition === 'slide' ? 'selected' : ''}>Trượt ngang</option>
+          <option value="zoom" ${ed.transition === 'zoom' ? 'selected' : ''}>Phóng nhẹ</option>
+        </select>
+      </label>
+      <span class="mut">${lesson ? esc(lesson.title) : ''} · ${ed.slides.length} slide</span>
+    </div>
+    <div class="de-top">
+      <button class="btn small ghost" onclick="deAddText()">+ Chữ</button>
+      <input type="file" id="de-img-file" accept="image/*" style="display:none" onchange="deAddImageFile(this)">
+      <button class="btn small ghost" onclick="pickFileById('de-img-file',1)">+ Ảnh</button>
+      <button class="btn small ghost" onclick="deAddShape('rect')">▭ Chữ nhật</button>
+      <button class="btn small ghost" onclick="deAddShape('round')">▢ Bo góc</button>
+      <button class="btn small ghost" onclick="deAddShape('ellipse')">⬭ Elip</button>
+      <button class="btn small ghost" onclick="deAddShape('line')">― Đường thẳng</button>
+    </div>
+    <div class="de-top">
+      <span class="mut" style="font-weight:700">Nền slide:</span>
+      <span class="de-swatches">${DE_BG_COLORS.map(c => `<button type="button" class="de-sw ${sl.bg.t === 'c' && sl.bg.v === c ? 'on' : ''}" style="background:${c}" onclick="deSetBgColor('${c}')" aria-label="Màu nền"></button>`).join('')}</span>
+      <input type="color" value="${sl.bg.t === 'c' ? sl.bg.v : '#ffffff'}" onchange="deSetBgColor(this.value)" style="width:52px;padding:4px;height:36px;flex:none">
+      <input type="file" id="de-bg-file" accept="image/*" style="display:none" onchange="deSetBgImage(this)">
+      <button class="btn small ghost" onclick="pickFileById('de-bg-file',1)">Ảnh nền</button>
+      ${sl.bg.t === 'i' ? '<button class="btn small ghost" onclick="deClearBgImage()">Bỏ ảnh nền</button>' : ''}
+    </div>
+    <div class="de-main">
+      <div class="de-slides">
+        ${ed.slides.map((s, i) => `<div class="de-thumbwrap">
+          <div class="de-thumb ${i === ed.cur ? 'on' : ''}" onclick="deGoSlide(${i})">${deckSlideHTML(s)}<span class="de-th-num">${i + 1}</span></div>
+          <div class="de-thumb-ops"><button type="button" title="Nhân bản slide" onclick="deDupSlide(${i})">⧉</button><button type="button" title="Lên" onclick="deMoveSlide(${i},-1)">↑</button><button type="button" title="Xuống" onclick="deMoveSlide(${i},1)">↓</button><button type="button" title="Xoá slide" onclick="deDelSlide(${i})">✕</button></div>
+        </div>`).join('')}
+        <button class="btn small ghost" onclick="deAddSlide()">+ Slide</button>
+      </div>
+      <div class="de-stage-box"><div id="de-stage">${deckSlideHTML(sl, ed.sel).replace('class="dslide"', 'class="dslide de-stage"')}</div></div>
+      <div class="de-props" id="de-props">${dePropsHTML()}</div>
+    </div>
+    <p class="mut">Kéo phần tử để di chuyển · kéo 4 góc để đổi kích thước · bấm đúp vào hộp chữ để sửa chữ ngay trên slide · nhớ bấm <b>Lưu bài giảng</b> khi soạn xong.</p>
+  </div>`;
+  const stage = $('#de-stage .dslide');
+  if (stage) {
+    stage.addEventListener('pointerdown', deStagePointerDown);
+    stage.addEventListener('dblclick', deStageDblClick);
+  }
+  fitDeckStages();
+}
+function dePropsHTML() {
+  const el = deSelEl();
+  if (!el) return `<h4>Phần tử</h4><p class="mut">Bấm vào một phần tử trên slide để chọn sửa, hoặc thêm phần tử mới bằng các nút ở trên. Thứ tự trong danh sách phần tử là thứ tự lớp: phần tử thêm sau nằm trên.</p>`;
+  let h = '<h4>' + (el.type === 'text' ? 'Hộp chữ' : el.type === 'image' ? 'Ảnh' : 'Hình') + '</h4>';
+  if (el.type === 'text') {
+    h += `<label class="lb">Nội dung</label><textarea onchange="deSetProp('text', this.value)">${esc(el.text)}</textarea>
+    <label class="lb">Cỡ chữ (${Math.round(el.fs * 100)}% chiều cao slide)</label>
+    <input type="range" min="0.02" max="0.2" step="0.005" value="${el.fs}" onchange="deSetProp('fs', parseFloat(this.value))">
+    <div class="row" style="align-items:center;margin-top:8px">
+      <label style="flex:1"><input type="checkbox" style="width:auto" ${el.bold ? 'checked' : ''} onchange="deSetProp('bold', this.checked)"> Đậm</label>
+      <span class="mut">Màu chữ</span><input type="color" value="${el.color}" onchange="deSetProp('color', this.value)" style="width:52px;padding:4px;height:36px;flex:none">
+    </div>
+    <label class="lb">Căn lề</label><div class="row">
+      <button class="btn small ${el.align === 'left' ? '' : 'ghost'}" onclick="deSetProp('align','left')">Trái</button>
+      <button class="btn small ${el.align === 'center' ? '' : 'ghost'}" onclick="deSetProp('align','center')">Giữa</button>
+      <button class="btn small ${el.align === 'right' ? '' : 'ghost'}" onclick="deSetProp('align','right')">Phải</button>
+    </div>`;
+  } else if (el.type === 'image') {
+    h += `<p class="mut">Kéo thả / co giãn ảnh tự do trên slide.</p>
+    <input type="file" id="de-reimg" accept="image/*" style="display:none" onchange="deReplaceImage(this)">
+    <button class="btn small ghost" onclick="pickFileById('de-reimg',1)">Đổi ảnh khác</button>`;
+  } else {
+    h += `<label class="lb">Màu nền / màu đường</label><input type="color" value="${el.fill && el.fill !== 'transparent' ? el.fill : '#d9a441'}" onchange="deSetProp('fill', this.value)">
+    <label class="lb">Màu viền</label><input type="color" value="${el.stroke || '#9e2b25'}" onchange="deSetProp('stroke', this.value)">
+    <label class="lb">Độ dày viền: ${el.sw || 0}</label><input type="range" min="0" max="24" step="1" value="${el.sw || 0}" onchange="deSetProp('sw', parseInt(this.value))">`;
+  }
+  h += `<label class="lb">Thứ tự lớp</label><div class="row">
+    <button class="btn small ghost" style="flex:1" onclick="deLayer(1)">Lên trên</button>
+    <button class="btn small ghost" style="flex:1" onclick="deLayer(-1)">Xuống dưới</button></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn small ghost" style="flex:1" onclick="deDupEl()">Nhân bản</button>
+    <button class="btn small ghost" style="flex:1" onclick="deDelEl()">Xoá phần tử</button></div>`;
+  return h;
+}
+let deDrag = null;
+function deStagePointerDown(e) {
+  const ed = S.deckEdit; if (!ed) return;
+  if (e.target.closest && e.target.closest('[contenteditable="true"]')) return;
+  const elNode = e.target.closest ? e.target.closest('.del') : null;
+  if (!elNode) { if (ed.sel) { ed.sel = null; renderView(); } return; }
+  const id = elNode.dataset.el;
+  const el = deCur().elements.find(x => x.id === id); if (!el) return;
+  const handle = e.target.dataset && e.target.dataset.h;
+  if (ed.sel !== id) { ed.sel = id; renderView(); }
+  const stage = $('#de-stage .dslide'); if (!stage) return;
+  deDrag = { id, mode: handle ? 'resize' : 'move', corner: handle || '', sx: e.clientX, sy: e.clientY, rect: stage.getBoundingClientRect(), g: { x: el.x, y: el.y, w: el.w, h: el.h } };
+  window.addEventListener('pointermove', deDragMove);
+  window.addEventListener('pointerup', deDragEnd, { once: true });
+  e.preventDefault();
+}
+function deDragMove(e) {
+  if (!deDrag || !S.deckEdit) return;
+  const el = deCur().elements.find(x => x.id === deDrag.id); if (!el) return;
+  const dx = (e.clientX - deDrag.sx) / deDrag.rect.width;
+  const dy = (e.clientY - deDrag.sy) / deDrag.rect.height;
+  const g = deDrag.g, c = deDrag.corner;
+  if (deDrag.mode === 'move') { el.x = g.x + dx; el.y = g.y + dy; }
+  else {
+    if (c.includes('e')) el.w = Math.max(0.02, g.w + dx);
+    if (c.includes('s')) el.h = Math.max(0.01, g.h + dy);
+    if (c.includes('w')) { const nw = Math.max(0.02, g.w - dx); el.x = g.x + (g.w - nw); el.w = nw; }
+    if (c.includes('n')) { const nh = Math.max(0.01, g.h - dy); el.y = g.y + (g.h - nh); el.h = nh; }
+  }
+  el.x = Math.max(-0.5, Math.min(1, el.x)); el.y = Math.max(-0.5, Math.min(1, el.y));
+  el.w = Math.min(1.5, el.w); el.h = Math.min(1.5, el.h);
+  const node = $('#de-stage .del[data-el="' + el.id + '"]');
+  if (node) { node.style.left = el.x * 100 + '%'; node.style.top = el.y * 100 + '%'; node.style.width = el.w * 100 + '%'; node.style.height = el.h * 100 + '%'; }
+}
+function deDragEnd() { window.removeEventListener('pointermove', deDragMove); deDrag = null; }
+function deStageDblClick(e) {
+  const elNode = e.target.closest ? e.target.closest('.del-text') : null;
+  if (!elNode || !S.deckEdit) return;
+  const el = deCur().elements.find(x => x.id === elNode.dataset.el); if (!el) return;
+  elNode.contentEditable = 'true';
+  elNode.focus();
+  try { document.execCommand('selectAll', false, null); } catch (err) {}
+  elNode.addEventListener('blur', () => {
+    el.text = elNode.innerText.replace(/\s+$/, '');
+    elNode.contentEditable = 'false';
+    renderView();
+  }, { once: true });
+}
+function deGoSlide(i) { const ed = S.deckEdit; ed.cur = i; ed.sel = null; renderView(); }
+function deAddSlide() { const ed = S.deckEdit; ed.slides.push({ id: deUid(), bg: { t: 'c', v: '#ffffff' }, elements: [] }); ed.cur = ed.slides.length - 1; ed.sel = null; renderView(); }
+function deDupSlide(i) { const ed = S.deckEdit; const cp = JSON.parse(JSON.stringify(ed.slides[i])); cp.id = deUid(); cp.elements.forEach(el => { el.id = deUid(); }); ed.slides.splice(i + 1, 0, cp); ed.cur = i + 1; ed.sel = null; renderView(); }
+function deDelSlide(i) { const ed = S.deckEdit; if (ed.slides.length <= 1) return uiAlert('Bài giảng cần ít nhất 1 slide'); ed.slides.splice(i, 1); ed.cur = Math.min(ed.cur, ed.slides.length - 1); ed.sel = null; renderView(); }
+function deMoveSlide(i, dir) { const ed = S.deckEdit; const j = i + dir; if (j < 0 || j >= ed.slides.length) return; const t = ed.slides[i]; ed.slides[i] = ed.slides[j]; ed.slides[j] = t; if (ed.cur === i) ed.cur = j; else if (ed.cur === j) ed.cur = i; renderView(); }
+function deSetBgColor(c) { deCur().bg = { t: 'c', v: c }; renderView(); }
+async function deSetBgImage(inp) { if (!inp.files || !inp.files[0]) return; try { const up = await uploadExamMedia(inp.files[0]); deCur().bg = { t: 'i', v: up.stored }; renderView(); } catch (e) { uiAlert('Tải ảnh nền thất bại'); } }
+function deClearBgImage() { deCur().bg = { t: 'c', v: '#ffffff' }; renderView(); }
+function deAddText() { const ed = S.deckEdit; const el = { id: deUid(), type: 'text', x: 0.28, y: 0.42, w: 0.44, h: 0.16, text: 'Nhập nội dung', fs: 0.06, bold: false, color: '#2b2320', align: 'left' }; deCur().elements.push(el); ed.sel = el.id; renderView(); }
+function deAddShape(shape) { const ed = S.deckEdit; const el = { id: deUid(), type: 'shape', shape, x: 0.35, y: 0.35, w: 0.3, h: shape === 'line' ? 0.014 : 0.3, fill: shape === 'line' ? '#9e2b25' : '#d9a441', stroke: '', sw: 0 }; deCur().elements.push(el); ed.sel = el.id; renderView(); }
+async function deAddImageFile(inp) { if (!inp.files || !inp.files[0]) return; try { const up = await uploadExamMedia(inp.files[0]); const ed = S.deckEdit; const el = { id: deUid(), type: 'image', x: 0.3, y: 0.25, w: 0.4, h: 0.4, stored: up.stored }; deCur().elements.push(el); ed.sel = el.id; renderView(); } catch (e) { uiAlert('Tải ảnh thất bại'); } }
+async function deReplaceImage(inp) { if (!inp.files || !inp.files[0]) return; const el = deSelEl(); if (!el) return; try { const up = await uploadExamMedia(inp.files[0]); el.stored = up.stored; renderView(); } catch (e) { uiAlert('Tải ảnh thất bại'); } }
+function deSetProp(k, val) { const el = deSelEl(); if (!el) return; el[k] = val; renderView(); }
+function deLayer(dir) { const ed = S.deckEdit; const els = deCur().elements; const i = els.findIndex(e => e.id === ed.sel); const j = i + dir; if (i < 0 || j < 0 || j >= els.length) return; const t = els[i]; els[i] = els[j]; els[j] = t; renderView(); }
+function deDupEl() { const ed = S.deckEdit; const el = deSelEl(); if (!el) return; const cp = JSON.parse(JSON.stringify(el)); cp.id = deUid(); cp.x = Math.min(0.95, cp.x + 0.03); cp.y = Math.min(0.95, cp.y + 0.03); deCur().elements.push(cp); ed.sel = cp.id; renderView(); }
+function deDelEl() { const ed = S.deckEdit; const els = deCur().elements; const i = els.findIndex(e => e.id === ed.sel); if (i >= 0) els.splice(i, 1); ed.sel = null; renderView(); }
+
 /* ---------- hoc vien: kiem tra ---------- */
 const STATUS_VI = { running: 'Đang làm', submitted: 'Đã nộp', stopped: 'Dừng giữa chừng', timeout: 'Hết giờ' };
+/* Nhan "MOI" phia hoc vien: de tao trong vong 7 ngay gan nhat (theo createdAt
+   phia server). De khong co moc tao thi khong hien nhan — khong doan. */
+const EXAM_NEW_MS = 7 * 24 * 3600 * 1000;
+const isNewExam = e => { const t = Number(e && e.createdAt) || 0; if (!t) return false; const age = Date.now() - t; return age >= 0 && age < EXAM_NEW_MS; };
 function viewExams(v) {
   if (S.examRun) return viewExamRun(v);
   if (S.reviewAttempt) return viewReview(v, S.reviewAttempt);
   if (S.me && S.me.role !== 'teacher' && !S.me.levelId) { v.innerHTML = NO_LEVEL_NOTICE; return; }
+  const studentSide = !S.me || S.me.role !== 'teacher' || !!S.preview;
   // Danh sach hien thi: hoc vien chi thay de cap cua minh + de chung (de da lam khac cap
   // chi con trong du lieu de xem lai ket qua, khong liet ke o day).
   const examList = (S.exams || []).filter(e => !S.me || S.me.role === 'teacher' || !e.levelId || e.levelId === S.me.levelId);
@@ -2177,7 +3070,7 @@ function viewExams(v) {
     const mine = S.mine.filter(a => a.examId === e.id);
     const last = mine[0];
     const lv = S.levels.find(x => x.id === e.levelId);
-    return `<div class="card exam-card"><h3>${esc(e.title)}</h3>
+    return `<div class="card exam-card"><h3>${esc(e.title)}${studentSide && isNewExam(e) ? '<span class="exam-new-badge">MỚI</span>' : ''}</h3>
       <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${examUnitTotal(e)} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
       ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
       <div class="exam-go"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
@@ -3595,8 +4488,8 @@ async function delLevelFromPopup() { const id = S.lvPopup; if (!id) return; awai
 
 async function addLevel() { const t = await uiPrompt('Thêm cấp độ mới', ''); if (t === null) return; const title = String(t).trim(); if (!title) return uiAlert('Nhập tên cấp độ'); await apiJSON('/api/levels', 'POST', { title }); await loadData(); renderView(); }
 async function delLevel(id) { if (!(await uiConfirm('Xóa cấp độ', 'Xóa cấp độ này? Các bài học thuộc cấp độ sẽ không còn nhóm.', 'Xóa', true))) return; await api('/api/levels/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
-function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order: 99, published: true, intro: '', vocab: [], dialogue: [], grammar: [], files: [] }; renderView(); }
-function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); if (!Array.isArray(S.editLesson.grammar)) S.editLesson.grammar = []; S.editLesson.grammar.forEach(p => { if (!Array.isArray(p.examples)) p.examples = []; }); renderView(); }
+function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order: 99, published: true, intro: '', vocab: [], dialogue: [], grammar: [], examples: [], hanzi: [], files: [] }; renderView(); }
+function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); if (!Array.isArray(S.editLesson.grammar)) S.editLesson.grammar = []; S.editLesson.grammar.forEach(p => { if (!Array.isArray(p.examples)) p.examples = []; }); if (!Array.isArray(S.editLesson.examples)) S.editLesson.examples = []; if (!Array.isArray(S.editLesson.hanzi)) S.editLesson.hanzi = []; S.editLesson.hanzi.forEach(c => { if (!Array.isArray(c.examples)) c.examples = []; }); renderView(); }
 async function delLesson(id) { if (!(await uiConfirm('Xóa bài học', 'Xóa bài học này và các file đính kèm?', 'Xóa', true))) return; await api('/api/lessons/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 function viewLessonEditor(v) {
   setBackFab('‹ Quay lại', () => { S.editLesson = null; renderView(); });
@@ -3606,7 +4499,7 @@ function viewLessonEditor(v) {
   const grow = (g, gi) => `<div class="grm-block">
     <div class="row" style="margin-bottom:6px"><input style="flex:1" data-g="pattern" value="${esc(g.pattern)}" placeholder="Cấu trúc / mẫu câu — vd: 了 (đã hoàn thành)"><button class="btn small ghost" onclick="delGrammar(${gi})">✕</button></div>
     <textarea data-g="explanation" placeholder="Giải thích bằng tiếng Việt (nhiều dòng)" style="margin-bottom:6px">${esc(g.explanation)}</textarea>
-    <div>${(g.examples || []).map((e, ei) => `<div class="row" style="margin-bottom:6px"><input style="flex:1.4" data-e="zh" value="${esc(e.zh)}" placeholder="Câu ví dụ (tiếng Trung)"><input style="flex:1.1" data-e="pinyin" value="${esc(e.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-e="vi" value="${esc(e.vi)}" placeholder="Nghĩa tiếng Việt"><button class="btn small ghost" onclick="delGrmExample(${gi},${ei})">✕</button></div>`).join('')}</div>
+    <div>${(g.examples || []).map((e, ei) => `<div class="row" style="margin-bottom:6px;flex-wrap:wrap"><input style="flex:1.4" data-e="zh" value="${esc(e.zh)}" placeholder="Câu ví dụ (tiếng Trung)"><input style="flex:1.1" data-e="pinyin" value="${esc(e.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-e="vi" value="${esc(e.vi)}" placeholder="Nghĩa tiếng Việt"><button class="btn small ghost" onclick="delGrmExample(${gi},${ei})">✕</button><input type="hidden" data-e="img" value="${esc(e.img || '')}"><span style="display:inline-flex;align-items:center;gap:6px">${e.img ? `<img class="ex-thumb" src="/uploads/${esc(e.img)}" alt=""><button class="btn small ghost" onclick="exImgRemove('grm',${gi},${ei})">✕ ảnh</button>` : ''}<label class="btn small ghost" style="cursor:pointer;margin:0">🖼 ${e.img ? 'Đổi ảnh' : 'Thêm ảnh'}<input type="file" accept="image/*" style="display:none" onchange="exImgUpload('grm',${gi},${ei},this)"></label></span></div>`).join('')}</div>
     <button class="btn small ghost" onclick="addGrmExample(${gi})">+ Thêm ví dụ</button>
   </div>`;
   v.innerHTML = `<button class="btn small ghost" onclick="S.editLesson=null;renderView()">‹ Quay lại</button>
@@ -3621,6 +4514,13 @@ function viewLessonEditor(v) {
     <button class="btn small ghost" onclick="addDlg()">+ Thêm câu</button>
     <label class="lb">Ngữ pháp</label><div id="le-grammar">${(l.grammar || []).map(grow).join('')}</div>
     <button class="btn small ghost" onclick="addGrammar()">+ Thêm điểm ngữ pháp</button>
+    <label class="lb">Ví dụ của bài (câu ví dụ chung)</label><div id="le-examples">${(l.examples || []).map((e, i) => `<div class="row" style="margin-bottom:6px;flex-wrap:wrap"><input style="flex:1.4" data-x="zh" data-i="${i}" value="${esc(e.zh)}" placeholder="Câu ví dụ (tiếng Trung)"><input style="flex:1.1" data-x="pinyin" data-i="${i}" value="${esc(e.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-x="vi" data-i="${i}" value="${esc(e.vi)}" placeholder="Nghĩa tiếng Việt"><button class="btn small ghost" onclick="delExample(${i})">✕</button><input type="hidden" data-x="img" data-i="${i}" value="${esc(e.img || '')}"><span style="display:inline-flex;align-items:center;gap:6px">${e.img ? `<img class="ex-thumb" src="/uploads/${esc(e.img)}" alt=""><button class="btn small ghost" onclick="exImgRemove('lesson',${i})">✕ ảnh</button>` : ''}<label class="btn small ghost" style="cursor:pointer;margin:0">🖼 ${e.img ? 'Đổi ảnh' : 'Thêm ảnh'}<input type="file" accept="image/*" style="display:none" onchange="exImgUpload('lesson',${i},0,this)"></label></span></div>`).join('')}</div>
+    <button class="btn small ghost" onclick="addExample()">+ Thêm ví dụ</button>
+    <label class="lb">Hán tự</label><div id="le-hanzi">${(l.hanzi || []).map((c, i) => `<div class="hz-block" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
+      <div class="row" style="margin-bottom:6px"><input style="flex:.5" data-hz="han" value="${esc(c.han)}" placeholder="Chữ Hán"><input style="flex:1" data-hz="pinyin" value="${esc(c.pinyin)}" placeholder="Pinyin"><input style="flex:1" data-hz="radical" value="${esc(c.radical)}" placeholder="Bộ thủ (vd: 亻)"><input style="flex:.6" data-hz="strokes" type="number" min="0" max="64" value="${c.strokes || ''}" placeholder="Số nét"><input style="flex:1.4" data-hz="mean" value="${esc(c.mean)}" placeholder="Nghĩa tiếng Việt"><button class="btn small ghost" onclick="delHanzi(${i})">✕</button></div>
+      <textarea data-hz="examples" placeholder="Từ ghép / câu ví dụ — mỗi mục một dòng">${esc((c.examples || []).join('\n'))}</textarea>
+    </div>`).join('')}</div>
+    <button class="btn small ghost" onclick="addHanzi()">+ Thêm chữ Hán tự</button>
     <div style="margin-top:16px"><button class="btn" onclick="saveLesson()">Lưu bài học</button></div>
   </div>
   ${l.id ? `<div class="card"><h3>File trình chiếu & video bài giảng</h3>
@@ -3628,6 +4528,11 @@ function viewLessonEditor(v) {
     <label class="lb">Tải file lên (PowerPoint, PDF, video…)</label>
     <div class="row"><input type="file" id="le-file" style="display:none" onchange="doUpload()"><button class="btn teal" style="flex:1" onclick="pickFileById('le-file', 1)">Tải lên</button></div>
     <p class="mut" style="margin-top:6px">PDF và video xem/chạy ngay trong bài; file PowerPoint sẽ hiện nút tải về để mở bằng ứng dụng trình chiếu.</p>
+  </div>
+  <div class="card"><h3>Bài giảng slide (soạn trực tiếp trên web)</h3>
+    ${(S.decks || []).filter(d => d.lessonId === l.id).map(d => deckRowHTML(d, true)).join('') || '<div class="notice mini">Chưa có bài giảng slide nào.</div>'}
+    <button class="btn teal" onclick="createDeck('${l.id}')">+ Tạo bài giảng</button>
+    <p class="mut" style="margin-top:6px">Soạn slide kéo-thả như PowerPoint ngay trên web và trình chiếu cho học viên, kể cả phát trực tiếp để học viên xem theo.</p>
   </div>` : '<p class="mut" style="margin-top:10px">Lưu bài học trước, rồi quay lại để tải file trình chiếu/video lên.</p>'}`;
 }
 function collectLesson() {
@@ -3638,8 +4543,17 @@ function collectLesson() {
   l.grammar = $$('#le-grammar .grm-block').map(block => ({
     pattern: block.querySelector('[data-g="pattern"]').value,
     explanation: block.querySelector('[data-g="explanation"]').value,
-    examples: $$('[data-e="zh"]', block).map((inp, i) => ({ zh: inp.value, pinyin: $$('[data-e="pinyin"]', block)[i].value, vi: $$('[data-e="vi"]', block)[i].value }))
+    examples: $$('[data-e="zh"]', block).map((inp, i) => ({ zh: inp.value, pinyin: $$('[data-e="pinyin"]', block)[i].value, vi: $$('[data-e="vi"]', block)[i].value, img: ($$('[data-e="img"]', block)[i] || {}).value || '' }))
   }));
+  l.examples = $$('#le-examples [data-x="zh"]').map((inp, i) => ({ zh: inp.value, pinyin: $$('#le-examples [data-x="pinyin"]')[i].value, vi: $$('#le-examples [data-x="vi"]')[i].value, img: ($$('#le-examples [data-x="img"]')[i] || {}).value || '' })).filter(e => e.zh.trim());
+  l.hanzi = $$('#le-hanzi .hz-block').map(block => ({
+    han: block.querySelector('[data-hz="han"]').value,
+    pinyin: block.querySelector('[data-hz="pinyin"]').value,
+    radical: block.querySelector('[data-hz="radical"]').value,
+    strokes: Number(block.querySelector('[data-hz="strokes"]').value) || 0,
+    mean: block.querySelector('[data-hz="mean"]').value,
+    examples: block.querySelector('[data-hz="examples"]').value.split('\n').map(s => s.trim()).filter(Boolean)
+  })).filter(c => c.han.trim());
 }
 function addVocab() { collectLesson(); S.editLesson.vocab.push({ han: '', pinyin: '', mean: '' }); renderView(); }
 function delVocab(i) { collectLesson(); S.editLesson.vocab.splice(i, 1); renderView(); }
@@ -3649,10 +4563,41 @@ function addGrammar() { collectLesson(); if (!Array.isArray(S.editLesson.grammar
 function delGrammar(i) { collectLesson(); S.editLesson.grammar.splice(i, 1); renderView(); }
 function addGrmExample(gi) { collectLesson(); S.editLesson.grammar[gi].examples.push({ zh: '', pinyin: '', vi: '' }); renderView(); }
 function delGrmExample(gi, ei) { collectLesson(); S.editLesson.grammar[gi].examples.splice(ei, 1); renderView(); }
+function addExample() { collectLesson(); if (!Array.isArray(S.editLesson.examples)) S.editLesson.examples = []; S.editLesson.examples.push({ zh: '', pinyin: '', vi: '' }); renderView(); }
+function delExample(i) { collectLesson(); S.editLesson.examples.splice(i, 1); renderView(); }
+/* Anh minh hoa cho vi du: tai qua /api/uploads (co che san co), luu ten file
+   vao truong img cua vi du; khong co anh thi vi du hien nhu cu. */
+async function uploadStoredFile(file) {
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch('/api/uploads', { method: 'POST', body: fd, credentials: 'same-origin' });
+  if (!r.ok) throw new Error('upload fail');
+  return r.json();
+}
+async function exImgUpload(kind, a, b, input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  collectLesson();
+  try {
+    const r = await uploadStoredFile(file);
+    if (!r.stored) throw new Error('no stored');
+    if (kind === 'lesson') { if (S.editLesson.examples[a]) S.editLesson.examples[a].img = r.stored; }
+    else { const g = S.editLesson.grammar[a]; if (g && g.examples[b]) g.examples[b].img = r.stored; }
+  } catch (e) { uiAlert('Chưa tải được ảnh lên, thử lại giúp mình nhé.'); }
+  renderView();
+}
+function exImgRemove(kind, a, b) {
+  collectLesson();
+  if (kind === 'lesson') { if (S.editLesson.examples[a]) S.editLesson.examples[a].img = ''; }
+  else { const g = S.editLesson.grammar[a]; if (g && g.examples[b]) g.examples[b].img = ''; }
+  renderView();
+}
+function addHanzi() { collectLesson(); if (!Array.isArray(S.editLesson.hanzi)) S.editLesson.hanzi = []; S.editLesson.hanzi.push({ han: '', pinyin: '', radical: '', strokes: 0, mean: '', examples: [] }); renderView(); }
+function delHanzi(i) { collectLesson(); S.editLesson.hanzi.splice(i, 1); renderView(); }
 async function saveLesson() {
   collectLesson();
   const l = S.editLesson;
-  const body = { levelId: l.levelId, title: l.title, order: l.order, published: l.published, intro: l.intro, vocab: l.vocab, dialogue: l.dialogue, grammar: l.grammar };
+  const body = { levelId: l.levelId, title: l.title, order: l.order, published: l.published, intro: l.intro, vocab: l.vocab, dialogue: l.dialogue, grammar: l.grammar, examples: l.examples || [], hanzi: l.hanzi || [] };
   const saved = l.id ? await apiJSON('/api/lessons/' + l.id, 'PUT', body) : await apiJSON('/api/lessons', 'POST', body);
   await loadData(); S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(x => x.id === saved.id)));
   renderView();
