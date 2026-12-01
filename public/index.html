@@ -474,6 +474,9 @@ input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
 .ed-lt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;font-weight:800;color:var(--red-d);font-size:15px}
 .mi-txt{white-space:pre-line}
 .passage{background:#fffdf4;border:1.5px solid var(--gold);border-radius:14px;padding:16px 18px;margin:8px 0;font-size:19px;line-height:1.9;white-space:pre-wrap}
+.passage-ref{margin:8px 0}
+.pf-mark{display:inline-block;padding:0 8px;border:1.5px solid var(--gold);border-radius:999px;background:#fff;font-weight:700;color:var(--red-d);line-height:1.7;margin:0 2px}
+.pf-mark.done{background:var(--red);border-color:var(--red-d);color:#fff}
 .pf-sent{font-size:19px;line-height:2.15;margin-top:2px}
 .pf-blank{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 3px;line-height:1.2}
 .pf-py{font-size:12.5px;color:var(--red);font-weight:700;letter-spacing:.3px;min-height:15px}
@@ -2149,12 +2152,96 @@ function viewExamRun(v) {
   <div class="ftimer" id="ftimer"><div class="ft-pill"><span class="ft-ringwrap"><svg class="ft-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bgc" cx="15" cy="15" r="12.5" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="15" cy="15" r="12.5" pathLength="100"></circle></svg><svg class="ft-clockic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 8.6V12l2.5 1.7"></path></svg></span><span class="ft-clock" id="ft-clock">--:--</span></div></div></div>`;
   tickTimer();
 }
+/* ===== So GOC (sourceNo) + cum bai doan PHANG — chi sua HIEN THI =====
+   De nhap tu file giu sourceNo (so cau trong file goc) cho tung cau/cau
+   con/cho trong: noi nao co sourceNo thi hien dung so do, khong co thi
+   theo vi tri nhu cu. Voi cac de da nhap PHANG truoc day (nhieu cau doc
+   lap lien tiep mang CUNG mot bai doan), chi cau DAU cum hien bai doan
+   day du; cac cau sau khong lap lai. */
+function startNoOf(qs, i) { let n = 1; for (let k = 0; k < i && k < (qs || []).length; k++) n += qUnitCount(qs[k]); return n; }
+function examQs() { return (S.examRun && S.examRun.exam && S.examRun.exam.questions) || null; }
+function editorStartNo(i) { const qs = (S.editExam && S.editExam.questions) || []; return startNoOf(qs, i); }
+function qNo(q, i, qs) {
+  if (q && q.sourceNo !== undefined && q.sourceNo !== null) return String(q.sourceNo);
+  if (qs) return String(startNoOf(qs, i));
+  return String(i + 1);
+}
+function groupRange(q) {
+  if (!q || (q.type !== 'reading' && q.type !== 'listening' && q.type !== 'passage-fill')) return null;
+  const items = q.type === 'passage-fill' ? (q.blanks || []) : (q.subs || []);
+  if (items.length > 1 && items[0].sourceNo != null && items[items.length - 1].sourceNo != null) return String(items[0].sourceNo) + '–' + String(items[items.length - 1].sourceNo);
+  return null;
+}
+function groupNoCore(q, i, qs) { const r = groupRange(q); if (r) return r; return qNo(q, i, qs); }
+function groupHeadLabel(q, i, qs) {
+  const r = groupRange(q);
+  if (r) return 'Câu ' + r + '.';
+  if (q && (q.type === 'reading' || q.type === 'listening')) return '';
+  return 'Câu ' + qNo(q, i, qs) + '.';
+}
+function subNoLabel(sb, j, startNo) {
+  if (sb && sb.sourceNo !== undefined && sb.sourceNo !== null) return 'Câu ' + sb.sourceNo + '.';
+  if (startNo !== undefined && startNo !== null) return 'Câu ' + (startNo + j) + '.';
+  return (j + 1) + '.';
+}
+function passageIsRepeat(qs, i) {
+  const q = qs && qs[i];
+  if (!q || !q.passage || !String(q.passage).trim()) return false;
+  if (q.type !== 'mc' && q.type !== 'tf' && q.type !== 'fill') return false;
+  const p = qs[i - 1];
+  if (!p || !p.passage) return false;
+  if (p.type !== 'mc' && p.type !== 'tf' && p.type !== 'fill') return false;
+  return p.passage === q.passage;
+}
+function passageBlockHTML(q, repeat) {
+  if (!q.passage) return '';
+  if (!repeat) return `<div class="passage">${esc(q.passage)}</div>`;
+  return `<div class="passage-ref"><button type="button" class="btn small ghost" onclick="togglePassageRef(this)">📖 Xem lại bài đọc</button><div class="passage" hidden>${esc(q.passage)}</div></div>`;
+}
+function togglePassageRef(btn) {
+  const box = btn.closest('.passage-ref'); if (!box) return;
+  const p = box.querySelector('.passage'); if (!p) return;
+  const open = p.hidden;
+  p.hidden = !open;
+  btn.textContent = open ? '📖 Thu gọn bài đọc' : '📖 Xem lại bài đọc';
+}
+/* Cum passage-fill PHANG (de nhap truoc day): cac cau lien tiep, moi cau
+   chi tra loi MOT cho trong (blanks dung 1 phan tu, text chua dung 1 dau
+   ___), CUNG doan van (chuan hoa ___ thanh (so goc cua chinh cau) thi
+   giong het nhau) va CUNG ngan hang dap an (options). */
+function pfFlatKey(q) {
+  if (!q || q.type !== 'passage-fill') return null;
+  if (!Array.isArray(q.blanks) || q.blanks.length !== 1) return null;
+  const t = String(q.text || '');
+  if (t.split('___').length - 1 !== 1) return null;
+  const no = q.sourceNo != null ? String(q.sourceNo) : '?';
+  return t.replace('___', '（' + no + '）') + '\u0001' + JSON.stringify(q.options || []);
+}
+function pfClusterOf(qs, i) {
+  if (!qs || !qs[i]) return null;
+  const key = pfFlatKey(qs[i]);
+  if (key === null) return null;
+  let s = i, e = i;
+  while (s > 0 && pfFlatKey(qs[s - 1]) === key) s--;
+  while (e < qs.length - 1 && pfFlatKey(qs[e + 1]) === key) e++;
+  return (e - s + 1 >= 2) ? { start: s, end: e } : null;
+}
+function pfBlankLabel(qs, cl, k) {
+  const q = qs[k];
+  return q.sourceNo != null ? String(q.sourceNo) : String(k - cl.start + 1);
+}
+function pfAnswerOf(given) {
+  const a = parseArr(given);
+  const v = a[0];
+  return (v === null || v === undefined || v === '' || v === 'null') ? null : Number(v);
+}
 function qHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
-  const pass = q.passage ? `<div class="passage">${esc(q.passage)}</div>` : '';
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
+  const runQs = (S.examRun && S.examRun.exam) ? S.examRun.exam.questions : null;
+  const pass = passageBlockHTML(q, runQs ? passageIsRepeat(runQs, i) : false);
   if (q.type === 'mc') { const ops = q.options || []; return `<div class="q">${head}${pass}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
   if (q.type === 'tf') return `<div class="q">${head}${pass}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`;
-  if (q.type === 'pic-tf') { const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const stmt = q.listen ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.text || '')}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div><div class="mut" style="margin-bottom:6px">Nghe câu vừa đọc và cho biết hình có đúng với câu đó không.</div>` : ''; const headP = q.listen ? `<div class="qt">Câu ${i + 1}. <span class="pts">(${q.points} điểm)</span></div>` : head; return `<div class="q">${headP}${img}${stmt}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`; }
+  if (q.type === 'pic-tf') { const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const stmt = q.listen ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.text || '')}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div><div class="mut" style="margin-bottom:6px">Nghe câu vừa đọc và cho biết hình có đúng với câu đó không.</div>` : ''; const headP = q.listen ? `<div class="qt">Câu ${qNo(q, i, examQs())}. <span class="pts">(${q.points} điểm)</span></div>` : head; return `<div class="q">${headP}${img}${stmt}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`; }
   if (q.type === 'pic-mc') { const ops = q.options || []; const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const au = q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : ''; return `<div class="q">${head}${img}${au}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
   if (q.type === 'pinyin-fill') return pfHTML(q, i, given);
   if (q.type === 'fill') return `<div class="q">${head}${pass}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
@@ -2191,7 +2278,7 @@ function swRender(qid) {
   if (wrap) wrap.innerHTML = qHTML(S.examRun.exam.questions[idx], idx, S.examRun.attempt.answers[qid]);
 }
 function swHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
   const st = swState(q.id);
   const mins = Math.max(1, Number(q.readingMinutes) || 10);
   let zone = '';
@@ -2255,7 +2342,7 @@ async function swRestoreReads() {
   }
 }
 function pfHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. <span class="pts">(${q.points} điểm)</span></div>`;
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. <span class="pts">(${q.points} điểm)</span></div>`;
   const wpx = Math.max(54, (String(q.pinyin || '').length + 1) * 12);
   const blank = `<span class="pf-blank"><span class="pf-py">${esc(q.pinyin || '')}</span><input class="pf-inp" type="text" style="width:${wpx}px" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" autocomplete="off"></span>`;
   const txt = String(q.text || '');
@@ -2274,7 +2361,7 @@ function ordChosenLetters(pool, chosen) {
   });
 }
 function ordHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
   const pool = q.type === 'order-words' ? (q.words || []) : (q.sentences || []);
   const chosen = parseArr(given);
   const usedCount = {};
@@ -2322,7 +2409,7 @@ function saveOrdAnswer(qid, chosen) {
   }
 }
 function lpHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Nghe và chọn hình đúng')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text || 'Nghe và chọn hình đúng')} <span class="pts">(${q.points} điểm)</span></div>`;
   const player = q.audioStored
     ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%;margin:6px 0"></audio>`
     : (q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" onclick="speak('${esc(q.audioText).replace(/'/g, "\\'")}')">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : '');
@@ -2332,7 +2419,7 @@ function lpHTML(q, i, given) {
 const letterOf = k => String.fromCharCode(65 + (Number(k) || 0));
 const optsCols = n => n === 4 ? 2 : (n >= 5 ? 3 : Math.max(1, n || 1));
 function matchHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Chọn câu trong bảng chung ghép đúng với mỗi câu sau')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text || 'Chọn câu trong bảng chung ghép đúng với mỗi câu sau')} <span class="pts">(${q.points} điểm)</span></div>`;
   const chosen = parseArr(given).map(x => (x === null || x === undefined || x === '' ? null : Number(x)));
   return `<div class="q">${head}
   <div class="match-pool">${(q.pool || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>
@@ -2355,7 +2442,7 @@ function matchPick(qid, j, k) {
   }
 }
 function wordFillHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Chọn từ trong ngân hàng từ điền vào chỗ trống')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text || 'Chọn từ trong ngân hàng từ điền vào chỗ trống')} <span class="pts">(${q.points} điểm)</span></div>`;
   const chosen = parseArr(given).map(x => (x === null || x === undefined || x === '' ? null : Number(x)));
   const usedSet = new Set(chosen.filter(c => c !== null));
   const bank = q.bank || [];
@@ -2396,7 +2483,7 @@ function passageWordHTML(q, i, given) {
       body += `<select class="pw-sel" aria-label="Chỗ trống ${pi + 1}" onchange="pwPick('${q.id}', ${pi}, this.value)"><option value="">(${pi + 1})…</option>${(b.options || []).map((op, k) => `<option value="${k}" ${chosen[pi] === k ? 'selected' : ''}>${letterOf(k)}. ${esc(op)}</option>`).join('')}</select>`;
     }
   });
-  return `<div class="q"><div class="qt">Câu ${i + 1}. Chọn từ thích hợp điền vào chỗ trống trong đoạn văn <span class="pts">(${q.points} điểm)</span></div>
+  return `<div class="q"><div class="qt">Câu ${qNo(q, i, examQs())}. Chọn từ thích hợp điền vào chỗ trống trong đoạn văn <span class="pts">(${q.points} điểm)</span></div>
   <div class="pf-passage">${body}</div></div>`;
 }
 function pwPick(qid, bi, val) {
@@ -2425,27 +2512,27 @@ function readingFileHTML(q) {
   // ten file nguon va khong co lien ket tai file doc - doan van da trich san vao cau hoi.
   return '';
 }
-function readingSubHTML(q, sb, j, given) {
-  const subHead = `<div class="qt" style="font-size:16.5px">${j + 1}. ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
+function readingSubHTML(q, sb, j, given, startNo) {
+  const subHead = `<div class="qt" style="font-size:16.5px">${subNoLabel(sb, j, startNo)} ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
   if (sb.type === 'mc') return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div>`;
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div>`;
   return `<div class="reading-sub">${subHead}<input type="text" value="${esc(given || '')}" oninput="readingFillDeb('${q.id}', ${j}, this.value)" placeholder="Nhập đáp án"></div>`;
 }
 function readingHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Đọc đoạn văn và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const gl = groupHeadLabel(q, i, examQs()); const head = `<div class="qt">${gl ? gl + ' ' : ''}${esc(q.text || 'Đọc đoạn văn và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points || (q.subs || []).reduce((s, sb) => s + (Number(sb.points) || 0), 0)} điểm)</span></div>`;
   const answers = parseArr(given);
   return `<div class="q">${head}
   ${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}
   ${readingFileHTML(q)}
-  ${(q.subs || []).map((sb, j) => readingSubHTML(q, sb, j, answers[j])).join('')}
+  ${(q.subs || []).map((sb, j) => readingSubHTML(q, sb, j, answers[j], examQs() ? startNoOf(examQs(), i) : null)).join('')}
   </div>`;
 }
 function lnPicPick(qid, j, val) {
   readingSetAnswer(qid, j, val);
   $$(`input[name="q-${qid}-${j}"]`).forEach(x => { const lab = x.closest('.pic-opt'); if (lab) lab.classList.toggle('sel', x.checked); });
 }
-function listeningSubHTML(q, sb, j, given) {
-  const subHead = `<div class="qt" style="font-size:16.5px">${j + 1}. ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
+function listeningSubHTML(q, sb, j, given, startNo) {
+  const subHead = `<div class="qt" style="font-size:16.5px">${subNoLabel(sb, j, startNo)} ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
   if (sb.type === 'pic') return `<div class="reading-sub">${subHead}<div class="pic-grid">${(sb.images || []).map((im, oi) => `<label class="pic-opt ${String(oi) === String(given) ? 'sel' : ''}"><img src="/uploads/${esc(im)}" alt="Đáp án ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="lnPicPick('${q.id}', ${j}, this.value)"></span></label>`).join('')}</div></div>`;
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div></div>`;
   const sops = sb.options || []; return `<div class="reading-sub">${subHead}<div class="opts-grid c${optsCols(sops.length)}">${sops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`;
@@ -2516,7 +2603,7 @@ function sharedListenHTML(exam) {
   return `<div class="listen-player"><div class="qt" style="margin-bottom:6px">🎧 File nghe chung của đề — nghe và trả lời các câu phần nghe bên dưới</div>${player}</div>`;
 }
 function listeningHTML(q, i, given) {
-  const head = `<div class="qt">Câu ${i + 1}. ${esc(q.text || 'Nghe và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points} điểm)</span></div>`;
+  const gl = groupHeadLabel(q, i, examQs()); const head = `<div class="qt">${gl ? gl + ' ' : ''}${esc(q.text || 'Nghe và trả lời các câu hỏi bên dưới')} <span class="pts">(${q.points} điểm)</span></div>`;
   const answers = parseArr(given);
   let player;
   if (listenOnceMode() && (q.audioStored || q.audioText)) {
@@ -2531,14 +2618,14 @@ function listeningHTML(q, i, given) {
   }
   return `<div class="q">${head}
   <div class="listen-player">${player}</div>
-  ${(q.subs || []).map((sb, j) => listeningSubHTML(q, sb, j, answers[j])).join('')}
+  ${(q.subs || []).map((sb, j) => listeningSubHTML(q, sb, j, answers[j], examQs() ? startNoOf(examQs(), i) : null)).join('')}
   </div>`;
 }
-function listeningReviewHTML(q, r, showKey) {
+function listeningReviewHTML(q, r, showKey, startNo) {
   const subs = (r && r.subs) || [];
   return `${q.audioStored ? `<p class="mut" style="margin:4px 0">🎧 Nhóm nghe — một file nghe cho cả nhóm</p>` : ''}${(q.subs || []).map((sb, j) => { const sbr = subs[j] || {}; const g = sbr.given;
     const picGrid = sb.type === 'pic' ? `<div class="pic-grid" style="margin-top:6px">${(sb.images || []).map((im, oi) => { const isG = String(oi) === String(g); const isK = showKey && String(oi) === String(sb.answer); return `<div class="pic-opt${isG ? ' sel' : ''}${isK ? ' key' : ''}"><img src="/uploads/${esc(im)}" alt="Hình ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span>${isG ? '<span class="pic-tag">đã chọn</span>' : ''}${isK ? '<span class="pic-tag key">đáp án đúng</span>' : ''}</span></div>`; }).join('')}</div>` : '';
-    return `<div style="margin:7px 0"><div>${j + 1}. ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${picGrid}
+    return `<div style="margin:7px 0"><div>${subNoLabel(sb, j, startNo)} ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${picGrid}
     <div class="mut">${showKey ? 'Học viên trả lời' : 'Bạn trả lời'}: <b>${esc(readingSubGivenText(sb, g))}</b>${showKey ? ` • Đáp án đúng: <b>${esc(readingCorrectText(sb))}</b>` : ''}</div>
     <div>${sbr.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${sbr.earned || 0}/${sbr.max !== undefined ? sbr.max : sb.points} điểm)</span></div></div>`; }).join('')}`;
 }
@@ -2679,19 +2766,49 @@ function pfDelOpt(i, oi) {
   renderView();
 }
 function passageFillHTML(q, i, given) {
+  const qs = (S.examRun && S.examRun.exam) ? S.examRun.exam.questions : null;
+  const cl = qs ? pfClusterOf(qs, i) : null;
+  if (cl) {
+    const label = pfBlankLabel(qs, cl, i);
+    const chosen0 = pfAnswerOf(given);
+    const headBlk = (i === cl.start)
+      ? pfSharedPassageHTML(qs, cl) + `<div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>`
+      : `<p class="mut" style="margin:2px 0 6px">Đoạn văn chung ở Câu ${cl.start + 1} phía trên.</p>`;
+    return `<div class="q"><div class="qt">Câu ${qNo(q, i, examQs())}. Điền câu thích hợp vào chỗ trống ${label} trong đoạn văn <span class="pts">(${q.points} điểm)</span></div>
+  ${headBlk}
+  <div style="margin-top:6px">Chỗ trống ${label}: <select class="pf-blank-sel" aria-label="Chỗ trống ${label}" onchange="pfPick('${q.id}', 0, this.value)"><option value="">…</option>${(q.options || []).map((_, k) => `<option value="${k}" ${chosen0 === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select></div></div>`;
+  }
   const chosen = parseArr(given).map(x => (x === null || x === undefined || x === '' || x === 'null' ? null : Number(x)));
   const parts = String(q.text || '').split('___');
   let body = '';
   parts.forEach((part, pi) => {
     body += esc(part);
     if (pi < parts.length - 1) {
-      body += `<select class="pf-blank-sel" aria-label="Chỗ trống ${pi + 1}" onchange="pfPick('${q.id}', ${pi}, this.value)"><option value="">(${pi + 1})…</option>${(q.options || []).map((_, k) => `<option value="${k}" ${chosen[pi] === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select>`;
+      const bNo = ((q.blanks || [])[pi] || {}).sourceNo != null ? ((q.blanks || [])[pi]).sourceNo : (pi + 1);
+      body += `<select class="pf-blank-sel" aria-label="Chỗ trống ${bNo}" onchange="pfPick('${q.id}', ${pi}, this.value)"><option value="">(${bNo})…</option>${(q.options || []).map((_, k) => `<option value="${k}" ${chosen[pi] === k ? 'selected' : ''}>${letterOf(k)}</option>`).join('')}</select>`;
     }
   });
-  return `<div class="q"><div class="qt">Câu ${i + 1}. Điền câu thích hợp vào chỗ trống trong đoạn văn <span class="pts">(${q.points} điểm)</span></div>
+  return `<div class="q"><div class="qt">Câu ${groupNoCore(q, i, examQs())}. Điền câu thích hợp vào chỗ trống trong đoạn văn <span class="pts">(${q.points} điểm)</span></div>
   <div class="pf-passage">${body}</div>
   <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div></div>`;
 }
+function pfSharedPassageHTML(qs, cl) {
+  const marks = {};
+  for (let k = cl.start; k <= cl.end; k++) {
+    const qq = qs[k];
+    marks[pfBlankLabel(qs, cl, k)] = pfAnswerOf(S.examRun ? S.examRun.attempt.answers[qq.id] : null);
+  }
+  const head = qs[cl.start];
+  const headLabel = pfBlankLabel(qs, cl, cl.start);
+  let t = esc(head.text || '');
+  t = t.replace('___', () => pfMarkHTML(headLabel, marks[headLabel]));
+  t = t.replace(/（(\d+)）/g, (m, n) => Object.prototype.hasOwnProperty.call(marks, n) ? pfMarkHTML(n, marks[n]) : m);
+  return `<div class="pf-passage">${t}</div>`;
+}
+function pfMarkHTML(label, ans) {
+  return `<span class="pf-mark${ans !== null && ans !== undefined ? ' done' : ''}">${esc(label)}${ans !== null && ans !== undefined ? '·' + letterOf(ans) : ''}</span>`;
+}
+
 function pfPick(qid, bi, val) {
   if (!S.examRun) return;
   const q = S.examRun.exam.questions.find(x => x.id === qid);
@@ -2705,6 +2822,14 @@ function pfPick(qid, bi, val) {
   if (wrap && S.examRun) {
     const idx = S.examRun.exam.questions.findIndex(x => x.id === qid);
     wrap.innerHTML = qHTML(S.examRun.exam.questions[idx], idx, S.examRun.attempt.answers[qid]);
+    // Cum passage-fill PHANG: cap nhat lai cau dau cum de dau cho trong
+    // trong doan van chung phan anh dap an vua chon.
+    const cl = pfClusterOf(S.examRun.exam.questions, idx);
+    if (cl && cl.start !== idx) {
+      const hq = S.examRun.exam.questions[cl.start];
+      const hw = document.getElementById('qwrap-' + hq.id);
+      if (hw) hw.innerHTML = qHTML(hq, cl.start, S.examRun.attempt.answers[hq.id]);
+    }
   }
 }
 function passageFillReviewHTML(q, r, showKey) {
@@ -2779,12 +2904,12 @@ function readingCorrectText(sb) {
   if (sb.type === 'pic') return 'Hình ' + letterOf(sb.answer);
   return String(sb.answer || '');
 }
-function readingReviewHTML(q, r, showKey) {
+function readingReviewHTML(q, r, showKey, startNo) {
   const subs = (r && r.subs) || [];
   return `${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}
   ${q.fileStored ? `<p class="mut" style="margin:4px 0">📎 Tài liệu đọc kèm theo: ${esc(q.fileName || q.fileStored)}</p>` : ''}
   ${(q.subs || []).map((sb, j) => { const sbr = subs[j] || {}; const g = sbr.given;
-    return `<div style="margin:7px 0"><div>${j + 1}. ${esc(sb.text)}</div>
+    return `<div style="margin:7px 0"><div>${subNoLabel(sb, j, startNo)} ${esc(sb.text)}</div>
     <div class="mut">${showKey ? 'Học viên trả lời' : 'Bạn trả lời'}: <b>${esc(readingSubGivenText(sb, g))}</b>${showKey ? ` • Đáp án đúng: <b>${esc(readingCorrectText(sb))}</b>` : ''}</div>
     <div>${sbr.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${sbr.earned || 0}/${sbr.max !== undefined ? sbr.max : sb.points} điểm)</span></div></div>`; }).join('')}`;
 }
@@ -3095,12 +3220,53 @@ function rvPassageHTML(q, r) {
   return `<div class="pf-passage">${body}</div>
   <div class="match-pool">${(q.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>`;
 }
+/* Xem lai passage-fill: cum PHANG chi hien doan van MOT lan o cau dau
+   cum (moi cho trong hien cau da chon cua cau tuong ung); cac cau sau
+   chi hien dong ket qua cho trong cua minh. Khong phai cum thi giu
+   nguyen ham xem lai cu (rvPassageHTML / passageFillReviewHTML). */
+function pfReviewHTML(qs, i, at, showKey) {
+  const q = qs[i];
+  const r = (at.perQ || {})[q.id] || {};
+  const cl = pfClusterOf(qs, i);
+  if (!cl) return showKey ? passageFillReviewHTML(q, r, true) : rvPassageHTML(q, r);
+  if (i === cl.start) return pfSharedReviewHTML(qs, cl, at);
+  return pfReviewLineHTML(qs, cl, i, at);
+}
+function pfReviewFillSpan(q, r) {
+  const sb = ((r && r.subs) || [])[0] || {};
+  const g = sb.given;
+  const gTxt = (g === null || g === undefined) ? '— chưa chọn' : letterOf(g) + '. ' + esc((q.options || [])[g] || '');
+  let key = '';
+  if (!sb.correct) {
+    let ca = (sb.key !== undefined && sb.key !== null) ? Number(sb.key) : null;
+    if (ca === null || Number.isNaN(ca)) { const b = (q.blanks || [])[0] || {}; if (b.answer !== '' && b.answer !== undefined && b.answer !== null) ca = Number(b.answer); }
+    if (ca !== null && !Number.isNaN(ca)) key = ` <span class="mut">(đáp án đúng: <b>${letterOf(ca)}. ${esc((q.options || [])[ca] || '')}</b>)</span>`;
+  }
+  return `<span class="pf-fill ${sb.correct ? 'ok' : 'bad'}">${gTxt}</span>${key}`;
+}
+function pfSharedReviewHTML(qs, cl, at) {
+  const spans = {};
+  for (let k = cl.start; k <= cl.end; k++) spans[pfBlankLabel(qs, cl, k)] = pfReviewFillSpan(qs[k], (at.perQ || {})[qs[k].id] || {});
+  const head = qs[cl.start];
+  const headLabel = pfBlankLabel(qs, cl, cl.start);
+  let t = esc(head.text || '');
+  t = t.replace('___', () => spans[headLabel]);
+  t = t.replace(/（(\d+)）/g, (m, n) => Object.prototype.hasOwnProperty.call(spans, n) ? spans[n] : m);
+  return `<div class="pf-passage">${t}</div>
+  <div class="match-pool">${(head.options || []).map((s2, k) => `<div class="mi"><b>${letterOf(k)}</b><span>${esc(s2)}</span></div>`).join('')}</div>`;
+}
+function pfReviewLineHTML(qs, cl, i, at) {
+  const q = qs[i];
+  const r = (at.perQ || {})[q.id] || {};
+  const sb = ((r && r.subs) || [])[0] || {};
+  return `<div style="margin:5px 0">Chỗ trống ${pfBlankLabel(qs, cl, i)}: ${pfReviewFillSpan(q, r)} <span class="mut">(${sb.earned || 0}/${sb.max !== undefined ? sb.max : q.points} điểm)</span></div>`;
+}
 function rvPicHTML(sb, g, key) {
   const imgs = sb.images || [];
   if (!imgs.length) return '<div class="mut">(câu chọn hình — chưa có hình)</div>';
   return `<div class="pic-grid" style="margin-top:6px">${imgs.map((im, oi) => { const isG = String(oi) === String(g); const isK = key !== undefined && key !== null && key !== '' && String(oi) === String(key); return `<div class="pic-opt${isG ? ' sel' : ''}${isK ? ' key' : ''}"><img src="/uploads/${esc(im)}" alt="Hình ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span>${isG ? '<span class="pic-tag">đã chọn</span>' : ''}${isK ? '<span class="pic-tag key">đáp án đúng</span>' : ''}</span></div>`; }).join('')}</div>`;
 }
-function rvReadingHTML(q, r, isListen) {
+function rvReadingHTML(q, r, isListen, startNo) {
   const subs = (r && r.subs) || [];
   const head = isListen
     ? (q.audioStored ? `<p class="mut" style="margin:4px 0">🎧 Nhóm nghe — một file nghe cho cả nhóm</p>` : '')
@@ -3111,7 +3277,7 @@ function rvReadingHTML(q, r, isListen) {
     else if (sb.type === 'tf') inner = rvTfHTML(g === undefined || g === null ? '' : String(g), sbr.key === undefined || sbr.key === null ? '' : String(sbr.key), !!isListen);
     else if (sb.type === 'pic') inner = rvPicHTML(sb, g, sbr.key);
     else inner = rvFillLines(g, sbr.key, sbr.correct);
-    return `<div style="margin:7px 0"><div>${j + 1}. ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${inner}${rvStatusLine(sbr, sb.points)}</div>`; }).join('');
+    return `<div style="margin:7px 0"><div>${subNoLabel(sb, j, startNo)} ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${inner}${rvStatusLine(sbr, sb.points)}</div>`; }).join('');
 }
 /* Bac binh luan theo ti le diem cua mot bai lam DA CHAM XONG (khong con cau
    cho giao vien cham, khong con dang lam, diem toi da > 0). fx = so dot mua
@@ -3215,26 +3381,26 @@ function viewReview(v, at) {
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
     ${violStudentHTML(at)}
     ${scoreCommentHTML(at)}
-    ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given);
-      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
-      if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvWordFillHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
-      if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Chọn từ thích hợp điền vào chỗ trống trong đoạn văn</div>${rvPassageWordHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
-      if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> Điền câu vào đoạn văn</div>${rvPassageHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
-      if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${rvReadingHTML(q, r, q.type === 'listening')}${rvFracHTML(q, r, at)}</div>`;
-      if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+    ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given, startNoOf(qs, i)); const passBlk = passageBlockHTML(q, passageIsRepeat(qs, i));
+      if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${rvWordFillHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> Chọn từ thích hợp điền vào chỗ trống trong đoạn văn</div>${rvPassageWordHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${groupNoCore(q, i, qs)}.</b> Điền câu vào đoạn văn</div>${pfReviewHTML(qs, i, at, false)}${rvFracHTML(q, r, at)}</div>`;
+      if (q.type === 'reading' || q.type === 'listening') { const gl = groupHeadLabel(q, i, qs); return `<div class="review-q"><div>${gl ? '<b>' + gl + '</b> ' : ''}${esc(q.text)}</div>${rvReadingHTML(q, r, q.type === 'listening', startNoOf(qs, i))}${rvFracHTML(q, r, at)}</div>`; }
+      if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
       const isHand = HAND_TYPES_C.includes(q.type);
-      if (!isHand && q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'pic-tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${q.listen ? ' <span class="mut">(câu nghe)</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div>${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">${(r.key === '' || r.key === undefined || r.key === null) ? '—' : letterOf(r.key)}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
-      if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`; }
-      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${i + 1}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${(q.type === 'essay' || q.type === 'summary-write') && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
+      if (!isHand && q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'pic-tf') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}${q.listen ? ' <span class="mut">(câu nghe)</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'mc') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${passBlk}${rvOptsHTML(q.options, r.given, r.key)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'tf') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${passBlk}${rvTfHTML(r.given === undefined || r.given === null ? '' : String(r.given), r.key === undefined || r.key === null ? '' : String(r.key))}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'fill') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${passBlk}${rvFillLines(r.given, r.key, r.correct)}${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && q.type === 'listen-picture') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>Đáp án đúng: <span class="rv-key">${(r.key === '' || r.key === undefined || r.key === null) ? '—' : letterOf(r.key)}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`;
+      if (!isHand && (q.type === 'order-words' || q.type === 'order-sentences')) { const gArr = parseArr(r.given); const kArr = Array.isArray(r.key) ? r.key : []; const sep = q.type === 'order-words' ? ' ' : ' → '; return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div><div class="mut">Bạn trả lời: ${gArr.length ? `<span class="${r.correct ? 'rv-key' : 'rv-given-bad'}">${esc(gArr.join(sep))}</span>` : '(chưa trả lời)'}</div><div>Đáp án đúng: <span class="rv-key">${esc(kArr.join(sep))}</span></div>${rvStatusLine(r, q.points)}${rvFracHTML(q, r, at)}</div>`; }
+      return `<div class="review-q${isHand ? ' hand-q' : ''}"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}${isHand ? '<span class="hand-chip">✍ Giáo viên chấm</span>' : ''}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${(q.type === 'essay' || q.type === 'summary-write') && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}<div class="mut">Bạn trả lời: ${esc(givenTxt)}</div><div>${r.correct === null ? '<span class="wait">⏳ Chờ giáo viên chấm</span>' : r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div>${rvFracHTML(q, r, at)}</div>`; }).join('')}
   </div>`;
   const _tierFx = scoreTierOf(at); if (_tierFx && _tierFx.fx > 0) celebrateScoreFx(_tierFx);
 }
-function givenTextOf(q, given) {
+function givenTextOf(q, given, startNo) {
   if (given === undefined || given === null || given === '') return '(chưa trả lời)';
   if (q.type === 'mc') return (q.options && q.options[Number(given)] !== undefined) ? letterOf(given) + '. ' + q.options[Number(given)] : '(chưa trả lời)';
   if (q.type === 'tf') return given === 'true' ? 'Đúng' : given === 'false' ? 'Sai' : '(chưa trả lời)';
@@ -3245,7 +3411,7 @@ function givenTextOf(q, given) {
   if (q.type === 'word-fill') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.items || []).map((it, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]) + '. ' + ((q.bank || [])[a[j]] || ''))).join(', '); }
   if (q.type === 'passage-word') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.blanks || []).map((b, j) => (j + 1) + '→' + (a[j] === null || a[j] === undefined || a[j] === '' ? '—' : letterOf(a[j]) + '. ' + ((b.options || [])[a[j]] || ''))).join(', '); }
   if (q.type === 'passage-fill') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.blanks || []).map((b, j) => (j + 1) + '→' + (a[j] === undefined || a[j] === '' || a[j] === 'null' ? '—' : letterOf(a[j]))).join(', '); }
-  if (q.type === 'reading' || q.type === 'listening') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.subs || []).map((sb, j) => (j + 1) + '. ' + readingSubGivenText(sb, a[j])).join('; '); }
+  if (q.type === 'reading' || q.type === 'listening') { const a = parseArr(given); if (!a.length) return '(chưa trả lời)'; return (q.subs || []).map((sb, j) => subNoLabel(sb, j, startNo) + ' ' + readingSubGivenText(sb, a[j])).join('; '); }
   if (q.type === 'order-words') { const a = parseArr(given); return a.length ? a.join(' ') : '(chưa trả lời)'; }
   if (q.type === 'order-sentences') { const a = parseArr(given); return a.length ? a.join(' → ') : '(chưa trả lời)'; }
   return String(given);
@@ -4865,7 +5031,7 @@ function viewExamEditor(v) {
   setSaveFab();
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
-    <div class="row"><span class="qnum">Câu ${i + 1}</span><select data-q="type" class="qtype-native" onchange="chgQType(${i}, this.value)" aria-hidden="true" tabindex="-1">${qTypeOptionsHTML(q.type)}</select>
+    <div class="row"><span class="qnum">${q.type === 'reading' ? '📖 Bài đọc' : q.type === 'listening' ? '🎧 Phần nghe' : 'Câu ' + editorStartNo(i)}</span><select data-q="type" class="qtype-native" onchange="chgQType(${i}, this.value)" aria-hidden="true" tabindex="-1">${qTypeOptionsHTML(q.type)}</select>
       ${qddHTML(q, i)}
       <input data-q="points" type="number" min="0" step="0.5" value="${q.points}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button class="btn small ghost" onclick="delQ(${i})">Xóa câu</button></div>
@@ -5352,11 +5518,11 @@ function rdSubRowHTML(q, i, sb, j) {
   else if (t === 'tf') ans = `<div class="row"><span class="mut">Đáp án đúng:</span><select data-rs-answer style="flex:1"><option value="true" ${sb.answer === 'true' ? 'selected' : ''}>Đúng</option><option value="false" ${sb.answer === 'false' ? 'selected' : ''}>Sai</option></select></div>`;
   else ans = `<input data-rs-answer value="${esc(sb.answer || '')}" placeholder="Đáp án đúng — nhiều đáp án cách nhau bằng dấu |">`;
   return `<div class="subedit" data-rs="${j}">
-    <div class="row"><span class="qnum" style="padding:5px 12px;font-size:13.5px">Câu con ${j + 1}</span>
+    <div class="row"><span class="qnum" style="padding:5px 12px;font-size:13.5px">Câu ${editorStartNo(i) + j}</span>
       <select data-rs-type style="flex:1" onchange="rdChgSubType(${i}, ${j}, this.value)">${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['fill', 'Điền từ']].map(([val, lab]) => `<option value="${val}" ${t === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
       <input data-rs-points type="number" min="0" step="0.5" value="${sb.points !== undefined ? sb.points : 1}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button type="button" class="btn small ghost" onclick="rdDelSub(${i}, ${j})">✕</button></div>
-    <input data-rs-text value="${esc(sb.text || '')}" placeholder="Nội dung câu hỏi con ${j + 1}" style="margin-top:6px">
+    <input data-rs-text value="${esc(sb.text || '')}" placeholder="Nội dung câu hỏi ${editorStartNo(i) + j}" style="margin-top:6px">
     <div style="margin-top:6px">${ans}</div>
   </div>`;
 }
@@ -5425,11 +5591,11 @@ function lnSubRowHTML(q, i, sb, j) {
   else if (t === 'pic') ans = lnPicRowsHTML(q, i, sb, j);
   else ans = lnOptRows(i, sb, j);
   return `<div class="subedit" data-ls="${j}">
-    <div class="row"><span class="qnum" style="padding:5px 12px;font-size:13.5px">Câu con ${j + 1}</span>
+    <div class="row"><span class="qnum" style="padding:5px 12px;font-size:13.5px">Câu ${editorStartNo(i) + j}</span>
       <select data-ls-type style="flex:1" onchange="lnChgSubType(${i}, ${j}, this.value)">${[['mc', 'Trắc nghiệm'], ['tf', 'Đúng / Sai'], ['pic', 'Chọn hình ảnh']].map(([val, lab]) => `<option value="${val}" ${t === val ? 'selected' : ''}>${lab}</option>`).join('')}</select>
       <input data-ls-points type="number" min="0" step="0.5" value="${sb.points !== undefined ? sb.points : 1}" style="flex:.6" placeholder="Điểm" oninput="updateExamSum()">
       <button type="button" class="btn small ghost" onclick="lnDelSub(${i}, ${j})">✕</button></div>
-    <input data-ls-text value="${esc(sb.text || '')}" placeholder="Nội dung câu hỏi con ${j + 1} (để trống nếu câu hỏi nằm trong file nghe)" style="margin-top:6px">
+    <input data-ls-text value="${esc(sb.text || '')}" placeholder="Nội dung câu hỏi ${editorStartNo(i) + j} (để trống nếu câu hỏi nằm trong file nghe)" style="margin-top:6px">
     <div style="margin-top:6px">${ans}</div>
   </div>`;
 }
@@ -6258,8 +6424,8 @@ function viewResultDetail(v, at) {
     <div class="score-box"><div class="score-box-lb">Tổng điểm</div><div class="score-box-num">${at.score}/${at.maxScore}</div><div class="score-box-st">${(at.finishReason === 'screenshot' || at.finishReason === 'violations' || (Array.isArray(at.violations) && at.violations.length)) ? 'Bài vi phạm — điểm 0 theo quy định' : (at.pendingEssay ? 'Chờ giáo viên chấm (chưa gồm các câu chấm tay)' : 'Đã chấm')}</div></div>
   </div>
   ${violHTML(at)}
-  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}</div>`; if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${wordFillReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Chọn từ điền vào đoạn văn</div>${passageWordReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Điền câu thích hợp vào chỗ trống trong đoạn văn</div>${passageFillReviewHTML(q, r, true)}</div>`; if (q.type === 'reading' || q.type === 'listening') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true) : readingReviewHTML(q, r, true)}</div>`; if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; if (q.type === 'pic-tf' || q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(givenTextOf(q, r.key))}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
-  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${no} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${(q.type === 'essay' || q.type === 'summary-write') && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
+  ${objQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${matchReviewHTML(q, r, true)}</div>`; if (q.type === 'word-fill') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${wordFillReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-word') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> Chọn từ điền vào đoạn văn</div>${passageWordReviewHTML(q, r, true)}</div>`; if (q.type === 'passage-fill') return `<div class="review-q"><div><b>Câu ${groupNoCore(q, no - 1, qs)} — ${esc(QTYPE_LABEL[q.type])}:</b> Điền câu thích hợp vào chỗ trống trong đoạn văn</div>${pfReviewHTML(qs, no - 1, at, true)}</div>`; if (q.type === 'reading' || q.type === 'listening') { const gl = groupHeadLabel(q, no - 1, qs); return `<div class="review-q"><div>${gl ? '<b>' + gl + ' — ' + esc(QTYPE_LABEL[q.type]) + ':</b> ' : '<b>' + esc(QTYPE_LABEL[q.type]) + ':</b> '}${esc(q.text)}</div>${q.type === 'listening' ? listeningReviewHTML(q, r, true, startNoOf(qs, no - 1)) : readingReviewHTML(q, r, true, startNoOf(qs, no - 1))}</div>`; } if (q.type === 'pinyin-fill') return `<div class="review-q"><div><b>Câu ${no} — Điền chữ theo pinyin:</b> ${esc(q.text)}</div>${q.pinyin ? `<div class="mut">Pinyin gợi ý: <b>${esc(q.pinyin)}</b></div>` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(q.answer || '')}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; if (q.type === 'pic-tf' || q.type === 'pic-mc') return `<div class="review-q"><div><b>Câu ${no} — ${esc(QTYPE_LABEL[q.type])}:</b> ${esc(q.text)}</div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''}<div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))} • Đáp án đúng: <b>${esc(givenTextOf(q, r.key))}</b></div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; return `<div class="review-q"><div><b>Câu ${qNo(q, no - 1, qs)} — ${esc(QTYPE_LABEL[q.type] || q.type)}:</b> ${esc(q.text)}</div><div class="mut">Học viên trả lời: ${esc(givenTextOf(q, r.given))}</div><div>${r.correct ? '<span class="ok">✓ Đúng</span>' : '<span class="bad">✗ Sai</span>'} <span class="mut">(${r.earned || 0}/${r.max !== undefined ? r.max : q.points} điểm)</span></div></div>`; }).join('')}
+  ${handQs.map(q => { const r = (at.perQ || {})[q.id] || {}; const no = qs.indexOf(q) + 1; return `<div class="review-q hand-q"><div><b>Câu ${qNo(q, no - 1, qs)} — ${esc(HAND_LABEL[q.type] || 'Chấm tay')}:</b> ${esc(q.text)}<span class="hand-chip">✍ Giáo viên chấm</span></div>${q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="Ảnh gợi ý">` : ''}${(q.type === 'essay' || q.type === 'summary-write') && q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}${q.type === 'write-para' && q.givenWords ? `<div class="given-words">${splitGivenWords(q.givenWords).map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0">${esc(r.given || '(không làm)')}</div><div class="row"><span class="mut">Điểm (tối đa ${q.points}):</span><input type="number" id="grade-${q.id}" min="0" max="${q.points}" step="0.5" value="${(at.essayScores || {})[q.id] !== undefined ? at.essayScores[q.id] : ''}" style="width:100px"><button class="btn small" onclick="gradeEssay('${at.id}', '${q.id}')">Lưu điểm</button></div></div>`; }).join('')}
   </div>`;
 }
 async function delAttempt(id) {
