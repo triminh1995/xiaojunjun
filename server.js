@@ -1435,6 +1435,26 @@ function parseExamTextCore(text) {
     }
     if (b.options.length >= 2) {
       if (b.options.length > 6) return { skip: label + ': có ' + b.options.length + ' lựa chọn — trình soạn chỉ hỗ trợ tối đa 6 lựa chọn, hãy nhập tay câu này' };
+      // Dang DIEN TU VAO DOAN (选词填空) viet theo dong: than co >= 2 cho
+      // trong va MOI lua chon la mot NHOM TU — tach theo khoang trang duoc
+      // dung so tu bang so cho trong (tu thu i cua nhom la ung vien cho cho
+      // trong thu i). Khop chat -> chuyen thanh passage-word: chuyen vi cac
+      // nhom thanh bo lua chon RIENG tung cho trong; khoa mot chu cai cua ca
+      // cau ap cho moi cho trong (chi so nhom dung). Khong khop -> mc nhu cu.
+      const pwStem = stem.replace(/……/g, '___');
+      const pwNB = (pwStem.match(/___/g) || []).length;
+      if (pwNB >= 2) {
+        const pwToks = b.options.map(o => String(o).split(/\s+/).map(x => x.trim()).filter(Boolean));
+        if (pwToks.every(tk => tk.length === pwNB)) {
+          const li = (ans != null && /^[A-Fa-f]$/.test(ans)) ? ans.toUpperCase().charCodeAt(0) - 65 : -1;
+          const wq = { ...base, type: 'passage-word', text: pwStem, options: [] };
+          wq.blanks = [];
+          for (let bi = 0; bi < pwNB; bi++) wq.blanks.push({ options: pwToks.map(tk => tk[bi]), answer: String(li >= 0 && li < b.options.length ? li : 0), points: 1 });
+          wq.points = pwNB;
+          if (li < 0 || li >= b.options.length) { tempAnsCount++; warnings.push(label + ': câu điền từ vào đoạn chưa có đáp án trong file — đã để tạm đáp án A cho mỗi chỗ trống, hãy chọn lại đáp án đúng trong trình soạn'); }
+          return { q: wq };
+        }
+      }
       const q = { ...base, type: 'mc', options: b.options.slice() };
       if (b.options.some(o => !o)) warnings.push(label + ': có lựa chọn đang trống — hãy điền trong trình soạn');
       if (ans != null && /^[A-Fa-f]$/.test(ans)) {
@@ -1782,7 +1802,9 @@ function hskCoreMc(segText) {
 }
 // Phan doc 2 (选词填空): moi cau la mot doan van co NHIEU cho trong (dong
 // trang trong trich xuat) + luoi dap an 4 hang A-D, moi HANG la mot to hop
-// tu (moi tu cho mot cho trong) -> cau mc voi options la cac to hop tu.
+// tu (moi tu cho mot cho trong) -> cau passage-word (dien tu vao doan):
+// chuyen vi cac to hop thanh bo lua chon RIENG cho tung cho trong; chi khi
+// cau truc khong khop chat moi lui ve cau mc to hop tu nhu cu.
 function hskParseCloze(segText) {
   const lines = String(segText || '').split('\n');
   const starts = [];
@@ -1793,14 +1815,14 @@ function hskParseCloze(segText) {
     const oi = body.findIndex(l => /^([A-D])[.．、:：]\s*\S/.test(l.trim()));
     if (oi < 0) continue;
     const parts = [];
+    const partBlankW = []; // song song voi parts: null = doan chu; so = do dai dong trang tao ra ___ do
     for (const l of body.slice(0, oi)) {
       const t = l.trim();
-      if (!t) { if (l.length > 0) parts.push('___'); continue; }
-      parts.push(t);
+      if (!t) { if (l.length > 0) { parts.push('___'); partBlankW.push(l.length); } continue; }
+      parts.push(t); partBlankW.push(null);
     }
-    while (parts.length && parts[0] === '___') parts.shift();
-    while (parts.length && parts[parts.length - 1] === '___') parts.pop();
-    const passage = hskCleanJoined(parts.join(' '));
+    while (parts.length && parts[0] === '___') { parts.shift(); partBlankW.shift(); }
+    while (parts.length && parts[parts.length - 1] === '___') { parts.pop(); partBlankW.pop(); }
     const options = []; let cur = -1;
     for (const l of body.slice(oi)) {
       const t = l.trim(); if (!t) continue;
@@ -1808,7 +1830,56 @@ function hskParseCloze(segText) {
       if (m && m[1].charCodeAt(0) - 65 === cur + 1) { options.push((m[2] || '').trim()); cur++; }
       else if (cur >= 0) options[cur] = (options[cur] + ' ' + t).trim();
     }
-    if (options.length < 2 || !passage) continue;
+    if (options.length < 2) continue;
+    // NHAN DANG DANG DIEN TU VAO DOAN (passage-word): moi nhom lua chon la
+    // mot TO HOP TU — tu thu i cua nhom la ung vien cho cho trong thu i.
+    // Dieu kien chat: doan co >= 2 cho trong va (sau hai sua chua trich xuat
+    // duoi day) MOI nhom tach theo khoang trang duoc dung so tu bang so cho
+    // trong. Khong khop thi giu dang mc to hop nhu cu (khong ep).
+    const optToks = options.map(o => String(o).split(/\s+/).map(x => x.trim()).filter(Boolean));
+    let N = 0;
+    { const cnt = {}; for (const tk of optToks) cnt[tk.length] = (cnt[tk.length] || 0) + 1; for (const k in cnt) if (!N || cnt[k] > cnt[N]) N = Number(k); }
+    // Sua chua 1: mot tu bi trich xuat tach doi dong (vd "激"/"发" trong cau
+    // 66) lam nhom thua dung 1 tu — gop cap ky tu don DUY NHAT ke nhau.
+    if (N >= 2) for (let oi2 = 0; oi2 < optToks.length; oi2++) {
+      const tk = optToks[oi2];
+      if (tk.length === N + 1) {
+        const cand = [];
+        for (let k = 0; k + 1 < tk.length; k++) if (tk[k].length === 1 && tk[k + 1].length === 1) cand.push(k);
+        if (cand.length === 1) { const k = cand[0]; optToks[oi2] = [...tk.slice(0, k), tk[k] + tk[k + 1], ...tk.slice(k + 2)]; }
+      }
+    }
+    // Sua chua 2: doan thua dung 1 cho trong "ma" — dong trang HEP chen giua
+    // cau do xuat trang (vd dong 1 khoang trang truoc dau mo ngoac kep o cau
+    // 70, trong khi cho trong that la dong trang rong cua o trong in trong
+    // de) -> bo cho trong hep duy nhat do.
+    let useParts = parts;
+    const nBlanks = partBlankW.filter(w => w !== null).length;
+    if (N >= 2 && nBlanks === N + 1) {
+      const widths = partBlankW.filter(w => w !== null);
+      const minW = Math.min(...widths);
+      const narrowAt = [];
+      partBlankW.forEach((w, pi) => { if (w !== null && w === minW) narrowAt.push(pi); });
+      if (narrowAt.length === 1 && widths.every(w => w === minW || w > minW) && widths.filter(w => w > minW).length === widths.length - 1) {
+        useParts = parts.filter((_, pi) => pi !== narrowAt[0]);
+      }
+    }
+    const passage = hskCleanJoined(useParts.join(' '));
+    if (!passage) continue;
+    const nB2 = (passage.match(/___/g) || []).length;
+    if (N >= 2 && nB2 === N && optToks.every(tk => tk.length === N)) {
+      // Chuyen vi cac nhom tu: cho trong i nhan tu thu i cua tung nhom theo
+      // dung thu tu nhom A, B, C, D — nen khoa mot chu cai cua ca cau ap
+      // thang cho moi cho trong (chi so nhom dung = chi so dap an dung cua
+      // tung cho). Diem cham theo tung cho trong (moi cho 1 diem) nhu co
+      // che passage-word san co.
+      const q = hskBase('passage-word', starts[s].no, passage);
+      q.blanks = [];
+      for (let bi = 0; bi < N; bi++) q.blanks.push({ options: optToks.map(tk => tk[bi]), answer: '0', points: 1 });
+      q.points = N;
+      qs.push(q);
+      continue;
+    }
     const q = hskBase('mc', starts[s].no, passage);
     q.options = options; q.answer = '0';
     qs.push(q);
@@ -1964,6 +2035,15 @@ function detectHSKPaper(rawText) {
   for (const q of questions) {
     if (q.type === 'mc') applyOne(q, q.options);
     else if (q.type === 'passage-fill') for (const b of (q.blanks || [])) applyOne(b, q.options);
+    else if (q.type === 'passage-word') {
+      // Khoa cua ca cau la MOT chu cai = nhom tu dung cho MOI cho trong;
+      // lua chon tung cho da chuyen vi theo dung thu tu nhom A, B, C, D nen
+      // chi so dung cua moi cho trong deu bang chi so cua chu cai khoa.
+      // Dem 1 lan cho ca cau (nhu 1 cau mc) trong tong ap khoa.
+      mcTotal++;
+      const li = keyMap.get(q.sourceNo);
+      if (li !== undefined && (q.blanks || []).length && li < (((q.blanks[0] || {}).options) || []).length) { for (const b of q.blanks) b.answer = String(li); applied++; }
+    }
     else if (q.type === 'reading' || q.type === 'listening') for (const sb of (q.subs || [])) if (sb.type === 'mc') applyOne(sb, sb.options);
   }
   const warnings = [];
