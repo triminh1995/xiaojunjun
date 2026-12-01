@@ -533,10 +533,11 @@ function stripQ(q, pools, at) {
   if (q.type === 'order-sentences') return { ...rest, sentences: (pools && pools[q.id]) || shuffleArr(q.sentences || []) };
   // Kieu match: dap an dung nam trong tung cau con (items[].answer) -> phai bo het.
   if (q.type === 'match' || q.type === 'word-fill') return { ...rest, items: (q.items || []).map(it => { const { answer, ...ir } = it || {}; return ir; }) };
-  // Kieu passage-fill: dap an dung nam trong blanks[].answer -> bo het, chi giu diem tung cho.
-  if (q.type === 'passage-fill') return { ...rest, blanks: (q.blanks || []).map(b => ({ points: b.points })) };
+  // Kieu passage-fill: dap an dung nam trong blanks[].answer -> bo het, chi giu diem
+  // tung cho + sourceNo (so cho trong in trong de goc, can cho hien thi so goc).
+  if (q.type === 'passage-fill') return { ...rest, blanks: (q.blanks || []).map(b => ({ ...(b.sourceNo !== undefined && b.sourceNo !== null ? { sourceNo: b.sourceNo } : {}), points: b.points })) };
   // Kieu passage-word: moi cho trong co bo lua chon RIENG -> gui options + diem, bo dap an.
-  if (q.type === 'passage-word') return { ...rest, blanks: (q.blanks || []).map(b => ({ options: b.options || [], points: b.points })) };
+  if (q.type === 'passage-word') return { ...rest, blanks: (q.blanks || []).map(b => ({ ...(b.sourceNo !== undefined && b.sourceNo !== null ? { sourceNo: b.sourceNo } : {}), options: b.options || [], points: b.points })) };
   // Kieu reading: dap an dung nam trong tung cau hoi con (subs[].answer) -> phai bo het;
   // giu nguyen doan van (passage) va file doc (fileStored/fileName/fileKind).
   if (q.type === 'reading' || q.type === 'listening') return { ...rest, subs: (q.subs || []).map((sb, j) => { const { answer, ...sr } = sb || {}; if (sb && sb.type === 'mc' && om && Array.isArray(om[j])) sr.options = om[j].map(oi => (sb.options || [])[oi]); return sr; }) };
@@ -2791,10 +2792,11 @@ async function api(req, res, url) {
 // NGUYEN TAC PHANG cho luong NHAP TOAN DE tu file (giao vien yeu cau): moi
 // muc danh so trong file goc thanh MOT CAU DOC LAP — khong gom cau cha/con.
 // Nhom nghe -> cac cau doc lap + file nghe CHUNG o cap de (listenStored /
-// listenText tra kem ket qua nhap); nhom doc -> moi cau con thanh cau doc
-// lap mang theo bai doc (passage) va file tai lieu neu co; cau dien-cau-vao-
-// doan nhieu cho trong -> moi cho trong thanh mot cau doc lap, cac cho
-// trong con lai hien thanh vi tri danh dau (N) chu khong phai tra loi.
+// listenText tra kem ket qua nhap). Nhom DOC va cau DIEN-CAU nhieu cho
+// trong thi GOM NHOM (Tri chot 01/12): giu nguyen cau nhom (1 bai doan +
+// cac cau con / cho trong mang sourceNo goc) de bai doan chi hien MOT lan
+// khi lam bai; chi nhom doc co cau con khac loai (vd chon hinh) moi tach
+// phang nhu truoc.
 // Cac luong giao vien chu dong gom nhom (tai file noi dung vao MOT cau
 // nghe/doc dang soan) KHONG di qua ham nay — giu nguyen co che nhom.
 function flattenImported(parsed) {
@@ -2821,19 +2823,17 @@ function flattenImported(parsed) {
       if (!listenText && q.audioText) listenText = q.audioText;
       (q.subs || []).forEach(sb => flatSub(q, sb));
     } else if (q.type === 'reading') {
-      (q.subs || []).forEach(sb => flatSub(q, sb));
+      // GOM NHOM BAI DOC: cac cau con deu la dang nhom doc ho tro (mc/tf/
+      // fill) -> giu nguyen cau doc nhom; nhom co cau con khac loai (vd
+      // chon hinh) hoac chi 1 cau con van tach phang nhu cu.
+      const subs = q.subs || [];
+      const groupable = subs.length > 1 && subs.every(sb => sb.type === 'mc' || sb.type === 'tf' || sb.type === 'fill');
+      if (groupable) out.push(q);
+      else subs.forEach(sb => flatSub(q, sb));
     } else if (q.type === 'passage-fill' && Array.isArray(q.blanks) && q.blanks.length > 1) {
-      const parts = String(q.text || '').split('___');
-      if (parts.length - 1 === q.blanks.length) {
-        q.blanks.forEach((b, bi) => {
-          let t = parts[0] || '';
-          for (let g = 0; g < q.blanks.length; g++) t += (g === bi ? '___' : '（' + (q.blanks[g].sourceNo != null ? q.blanks[g].sourceNo : (g + 1)) + '）') + (parts[g + 1] || '');
-          const nq = { type: 'passage-fill', text: t, options: q.options || [], blanks: [{ answer: b.answer, points: b.points != null ? b.points : 1 }] };
-          if (b.sourceNo != null) { nq.sourceNo = b.sourceNo; nq.blanks[0].sourceNo = b.sourceNo; }
-          if (q.passage) nq.passage = q.passage;
-          out.push(nq);
-        });
-      } else out.push(q);
+      // GOM NHOM DIEN CAU: giu nguyen mot cau passage-fill nhom (doan van +
+      // ngan hang chung + cac cho trong), khong tach thanh cau doc lap.
+      out.push(q);
     } else out.push(q);
   }
   return { questions: out, listenStored, listenText };
