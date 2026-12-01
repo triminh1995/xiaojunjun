@@ -1,6 +1,7 @@
 // Lop Hoc Tieng Trung - may chu Node thuan (0 phu thuoc)
 // Dang nhap Google OAuth that; giao vien dua giao trinh + de len; hoc vien lam bai tinh gio, tu cham.
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -107,7 +108,7 @@ function cleanGrammar(g) {
 function loadDB() {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch (e) { db = seed(); saveDB(); }
-  for (const k of ['users', 'levels', 'lessons', 'exams', 'attempts', 'sessions']) if (!db[k]) db[k] = k === 'users' || k === 'sessions' ? {} : [];
+  for (const k of ['users', 'levels', 'lessons', 'exams', 'attempts', 'sessions', 'pushSubs']) if (!db[k]) db[k] = k === 'users' || k === 'sessions' || k === 'pushSubs' ? {} : [];
   // Doi ten cac cap MAC DINH cu sang HSK: cap nao con mang dung ten mac dinh cu theo
   // dung thu tu cua no thi doi ten sang HSK tuong ung — CHI doi ten, giu nguyen id nen
   // hoc vien da xep cap / bai hoc / de / tai lieu gan voi cap deu nguyen ven.
@@ -489,7 +490,94 @@ function notifyAttemptDone(at) {
     status: at.status, read: false, ack: false
   });
   if (db.notifications.length > 100) db.notifications.length = 100;
+  // WEB PUSH (B): bao moi giao vien co BAI NOP MOI ra man hinh dien thoai.
+  // notifyAttemptDone la diem nghen duy nhat khi bai ket thuc (nop / het gio /
+  // dung giua chung) nen push gan o day la bao du moi duong ket thuc, khong trung.
+  pushToTeachers({ title: 'Bài nộp mới', body: (at.name || at.email) + ' — ' + (exam ? exam.title : 'Đề đã xóa'), url: '/', tag: 'nop-' + at.id });
 }
+
+// ---------- WEB PUSH (0 dependency — tu cai VAPID + ma hoa RFC 8291 bang crypto cua Node) ----------
+// Khoa VAPID sinh MOT LAN khi server chay lan dau, luu o data/vapid.json (KHONG
+// nam trong code/zip; zip khong chua data/ nen moi moi truong tu sinh khoa rieng).
+// Dang ky cua tung tai khoan luu o db.pushSubs[email] = [{ endpoint, keys:{p256dh, auth}, at }].
+const VAPID_FILE = path.join(DATA, 'vapid.json');
+let _vapid = null;
+function vapidKeys() {
+  if (_vapid) return _vapid;
+  try { const j = JSON.parse(fs.readFileSync(VAPID_FILE, 'utf8')); if (j && j.publicKey && j.privateKey) { _vapid = j; return _vapid; } } catch (e) {}
+  const ecdh = crypto.createECDH('prime256v1'); ecdh.generateKeys();
+  const pub = ecdh.getPublicKey(null, 'uncompressed'); // 65 byte: 0x04 || X || Y
+  const privKey = crypto.createPrivateKey({ key: { kty: 'EC', crv: 'P-256', x: pub.subarray(1, 33).toString('base64url'), y: pub.subarray(33, 65).toString('base64url'), d: ecdh.getPrivateKey().toString('base64url') }, format: 'jwk' });
+  _vapid = { publicKey: pub.toString('base64url'), privateKey: privKey.export({ format: 'der', type: 'pkcs8' }).toString('base64') };
+  try { fs.writeFileSync(VAPID_FILE, JSON.stringify(_vapid), { mode: 0o600 }); } catch (e) { console.error('[push] khong luu duoc khoa VAPID:', e.message); }
+  return _vapid;
+}
+const b64urlBuf = b => Buffer.from(b).toString('base64url');
+function vapidJWT(endpoint) {
+  const v = vapidKeys();
+  const aud = new URL(endpoint).origin;
+  const head = b64urlBuf(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
+  const payload = b64urlBuf(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: BASE_URL ? BASE_URL : 'mailto:jun-jun@localhost' }));
+  const data = head + '.' + payload;
+  const key = crypto.createPrivateKey({ key: Buffer.from(v.privateKey, 'base64'), format: 'der', type: 'pkcs8' });
+  const sig = crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' });
+  return data + '.' + b64urlBuf(sig);
+}
+const hkdfSha256 = (ikm, salt, info, len) => Buffer.from(crypto.hkdfSync('sha256', ikm, salt, info, len));
+// Ma hoa payload theo RFC 8291 (aes128gcm) cho mot subscription.
+function pushEncrypt(sub, payloadStr) {
+  const uaPub = Buffer.from(sub.keys.p256dh, 'base64url');
+  const auth = Buffer.from(sub.keys.auth, 'base64url');
+  const ecdh = crypto.createECDH('prime256v1'); ecdh.generateKeys();
+  const asPub = ecdh.getPublicKey(null, 'uncompressed');
+  const secret = ecdh.computeSecret(uaPub);
+  const ikm = hkdfSha256(secret, auth, Buffer.concat([Buffer.from('WebPush: info\0', 'utf8'), uaPub, asPub]), 32);
+  const salt = crypto.randomBytes(16);
+  const cek = hkdfSha256(ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0', 'utf8'), 16);
+  const nonce = hkdfSha256(ikm, salt, Buffer.from('Content-Encoding: nonce\0', 'utf8'), 12);
+  const plain = Buffer.concat([Buffer.from(payloadStr, 'utf8'), Buffer.from([2])]); // ban ghi cuoi: hau to 0x02, khong dem them
+  const cipher = crypto.createCipheriv('aes-128-gcm', cek, nonce);
+  const ct = Buffer.concat([cipher.update(plain), cipher.final(), cipher.getAuthTag()]);
+  const rs = Buffer.alloc(4); rs.writeUInt32BE(4096, 0);
+  return Buffer.concat([salt, rs, Buffer.from([asPub.length]), asPub, ct]);
+}
+function pushSendOnce(sub, body, jwt) {
+  return new Promise(resolve => {
+    let u; try { u = new URL(sub.endpoint); } catch (e) { return resolve({ ok: false, status: 0, err: 'bad endpoint' }); }
+    const lib = u.protocol === 'http:' ? http : https;
+    try {
+      const req = lib.request({ method: 'POST', hostname: u.hostname, port: u.port || (u.protocol === 'http:' ? 80 : 443), path: u.pathname + u.search, headers: { 'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm', 'Content-Length': body.length, TTL: '86400', Authorization: 'vapid t=' + jwt + ', k=' + vapidKeys().publicKey } }, resp => { resp.resume(); resp.on('end', () => resolve({ ok: resp.statusCode >= 200 && resp.statusCode < 300, status: resp.statusCode })); });
+      req.on('error', e => resolve({ ok: false, status: 0, err: e.message }));
+      req.setTimeout(10000, () => { try { req.destroy(); } catch (e) {} resolve({ ok: false, status: 0, err: 'timeout' }); });
+      req.end(body);
+    } catch (e) { resolve({ ok: false, status: 0, err: e.message }); }
+  });
+}
+// Gui thong bao day toi MOI thiet bi da dang ky cua mot tai khoan. Phu tro tuyet
+// doi: moi loi deu chi ghi log, khong nem ra ngoai. Endpoint chet (404/410) thi
+// don dang ky do khoi db ngay.
+async function pushToEmail(email, payloadObj) {
+  try {
+    if (!db || !db.pushSubs) return;
+    const subs = db.pushSubs[email];
+    if (!Array.isArray(subs) || !subs.length) return;
+    const payloadStr = JSON.stringify(payloadObj);
+    let changed = false;
+    for (const sub of [...subs]) {
+      try {
+        const r = await pushSendOnce(sub, pushEncrypt(sub, payloadStr), vapidJWT(sub.endpoint));
+        if (r.status === 404 || r.status === 410) { const i = subs.indexOf(sub); if (i >= 0) { subs.splice(i, 1); changed = true; } console.log('[push] dang ky da chet (' + r.status + '), da don cho ' + email); }
+        else if (!r.ok) console.log('[push] gui that bai cho ' + email + ': status ' + r.status + (r.err ? ' ' + r.err : ''));
+      } catch (e) { console.log('[push] loi gui cho ' + email + ': ' + e.message); }
+    }
+    if (!subs.length && db.pushSubs[email] === subs) delete db.pushSubs[email];
+    if (changed) saveDB();
+  } catch (e) { console.log('[push] loi tong: ' + e.message); }
+}
+function pushToTeachers(payloadObj) {
+  try { for (const usr of Object.values(db.users || {})) if (usr.role === 'teacher') pushToEmail(usr.email, payloadObj).catch(() => {}); } catch (e) {}
+}
+
 function finalize(at, status) {
   if (at.status !== 'running') return;
   at.status = status; at.finishedAt = now();
@@ -3553,9 +3641,44 @@ function flattenImported(parsed) {
         status: at.status, read: false
       });
       if (db.notifications.length > 100) db.notifications.length = 100;
+      // WEB PUSH (A): hoc vien nhan thong bao "da co ket qua" ra man hinh dien
+      // thoai dung tai thoi diem bai chuyen cho->xong (cham lai sau do khong gui lai).
+      pushToEmail(at.email, { title: 'Đã có kết quả', body: 'Bài ' + (exam ? exam.title : 'Đề đã xóa') + ' đã có kết quả: ' + at.score + '/' + at.maxScore, url: '/', tag: 'kq-' + at.id }).catch(() => {});
     }
     saveDB();
     return sendJSON(res, 200, publicAttempt(at));
+  }
+
+  // ----- thong bao day (Web Push) -----
+  if (p === '/api/push/key' && method === 'GET') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    return sendJSON(res, 200, { publicKey: vapidKeys().publicKey });
+  }
+  if (p === '/api/push/subscribe' && method === 'POST') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    const b = await readJSON(req);
+    const endpoint = String(b.endpoint || '');
+    const keys = b.keys || {};
+    if (!/^https?:\/\//.test(endpoint) || !keys.p256dh || !keys.auth) return sendJSON(res, 400, { error: 'bad subscription' });
+    if (!db.pushSubs) db.pushSubs = {};
+    const arr = db.pushSubs[reqUser.email] || (db.pushSubs[reqUser.email] = []);
+    const rec = { endpoint, keys: { p256dh: String(keys.p256dh), auth: String(keys.auth) }, at: now() };
+    const ex = arr.find(x => x.endpoint === endpoint);
+    if (ex) Object.assign(ex, rec); else arr.push(rec);
+    if (arr.length > 10) arr.splice(0, arr.length - 10);
+    saveDB();
+    return sendJSON(res, 200, { ok: true, count: arr.length });
+  }
+  if (p === '/api/push/unsubscribe' && method === 'POST') {
+    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
+    const b = await readJSON(req).catch(() => ({}));
+    const endpoint = String((b && b.endpoint) || '');
+    if (db.pushSubs && Array.isArray(db.pushSubs[reqUser.email])) {
+      db.pushSubs[reqUser.email] = db.pushSubs[reqUser.email].filter(x => x.endpoint !== endpoint);
+      if (!db.pushSubs[reqUser.email].length) delete db.pushSubs[reqUser.email];
+      saveDB();
+    }
+    return sendJSON(res, 200, { ok: true });
   }
 
   // ----- tai lieu tham khao -----
