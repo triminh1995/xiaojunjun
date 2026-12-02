@@ -917,6 +917,13 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .lv-head h3{flex:1;margin:0;min-width:0}
 .lv-body{overflow-y:auto;min-height:0}
 .lv-actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex:none;flex-wrap:wrap}
+/* Hang bai hoc trong popup cap do: co them nut PHAT SLIDE nen cum nut tu boc
+   xuong hang duoi khi man hep — tieu de khong bi bop, khong tran ngang */
+.lv-lrow{flex-wrap:wrap;row-gap:8px}
+.lv-lrow .nm{flex:1 1 150px}
+.lv-acts{display:flex;gap:8px;flex:0 1 auto;min-width:0;margin-left:auto;flex-wrap:wrap}
+@media(max-width:480px){.lv-acts{gap:6px}.lv-acts .btn.small{padding:8px 12px}}
+#dp-modal{z-index:1000}
 /* The tai khoan (muc Tai khoan cua giao vien) */
 .acct-list{display:flex;flex-direction:column;gap:12px}
 .acct-card{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;flex-wrap:wrap}
@@ -1008,6 +1015,8 @@ body{overflow-wrap:break-word}
 .dslide{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#fff;border-radius:6px;flex:none}
 .dslide .del{position:absolute;box-sizing:border-box}
 .dslide .del-text{white-space:pre-wrap;word-break:break-word;line-height:1.25;padding:.004em .01em;overflow:hidden}
+.dslide .del-icon{border-radius:50%;background:#f8eed9;border:.004em solid #ecd9ae;box-shadow:0 .004em .012em rgba(160,120,40,.18);display:flex;align-items:center;justify-content:center}
+.dslide .del-icon svg{width:64%;height:64%;display:block}
 .dslide .del-img{width:100%;height:100%;object-fit:fill;display:block}
 .deck-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fffef9;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .deck-row .deck-ic{flex:none}
@@ -1017,6 +1026,20 @@ body{overflow-wrap:break-word}
 .sec-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f8eed9;border:1.5px solid #ecd9ae;box-shadow:0 2px 5px rgba(160,120,40,.15);margin-right:0;flex:none}
 .sec-ic svg{width:62%;height:62%}
 .de-tpl-item .sec-ic{width:23px;height:23px}
+/* Icon khu vuc BAI GIANG phong cach C: glyph ve day hai tong do + vang dong
+   trong chip tron kem vien vang, dong bo voi .sec-ic cua tieu de muc. */
+.de-ic{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f8eed9;border:1.5px solid #ecd9ae;box-shadow:0 1px 3px rgba(160,120,40,.18);flex:none}
+.de-ic svg{width:15px;height:15px;display:block}
+.de-ic.sm{width:20px;height:20px}
+.de-ic.sm svg{width:12.5px;height:12.5px}
+#de-minitool .de-ic{width:23px;height:23px}
+#de-minitool .de-ic svg{width:14px;height:14px}
+.de-thumb-ops button{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:26px}
+.de-tpl-x{display:inline-flex;align-items:center;justify-content:center}
+.dshow-live-tag{display:inline-flex;align-items:center;gap:7px}
+.dshow-dot{width:9px;height:9px;border-radius:50%;background:#fff;flex:none;animation:livepulse 1.2s infinite}
+.del-ill-empty .ill-ic{display:block;width:.055em;height:.055em;margin:0 auto .005em}
+.del-ill-empty .ill-ic svg{width:100%;height:100%;display:block}
 .deck-row{flex-wrap:wrap}
 .deck-row .deck-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#f8eed9;border:1.5px solid #ecd9ae;box-shadow:0 2px 5px rgba(160,120,40,.15)}
 .deck-row .deck-ic svg{width:62%;height:62%}
@@ -1185,6 +1208,13 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
       <span class="grow"></span>
       <button type="button" class="btn ghost" onclick="delLevelFromPopup()">Xóa cấp độ</button>
     </div>
+  </div>
+</div>
+<div class="ui-modal" id="dp-modal" onclick="if(event.target===this)closeDeckPicker()">
+  <div class="ui-card lv-card" role="dialog" aria-modal="true" aria-labelledby="dp-title">
+    <button type="button" class="pop-x" onclick="closeDeckPicker()" aria-label="Đóng" title="Đóng">✕</button>
+    <div class="lv-head"><h3 id="dp-title"></h3></div>
+    <div class="lv-body" id="dp-list"></div>
   </div>
 </div>
 <div class="ui-modal" id="ex-modal">
@@ -1718,6 +1748,7 @@ async function changeMyLevel(levelId) {
 async function loadData() {
   const c = await api('/api/curriculum');
   S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || []; S.decks = c.decks || [];
+  (S.decks || []).forEach(d => (d.slides || []).forEach(deEnsureSlideIcon));
   S.exams = await api('/api/exams');
   const mt = await api('/api/materials');
   S.matcats = mt.categories; S.materials = mt.materials; S.matLevels = mt.levels || [];
@@ -1745,6 +1776,7 @@ async function syncFetchJSON(path) {
 async function syncLoadData() {
   const c = await syncFetchJSON('/api/curriculum'); if (!c) return false;
   S.levels = c.levels; S.lessons = c.lessons; S.typeWords = c.typeWords || []; S.listenItems = c.listenItems || []; S.decks = c.decks || [];
+  (S.decks || []).forEach(d => (d.slides || []).forEach(deEnsureSlideIcon));
   const ex = await syncFetchJSON('/api/exams'); if (!ex) return false;
   S.exams = ex;
   const mt = await syncFetchJSON('/api/materials'); if (!mt) return false;
@@ -1992,6 +2024,36 @@ const SEC_ICONS = {
   folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path fill="#c9a227" d="M2 12.8h20V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>'
 };
 function secIc(k) { return '<span class="sec-ic">' + (SEC_ICONS[k] || '') + '</span>'; }
+/* Bo icon khu vuc BAI GIANG phong cach C: glyph ve DAY hai tong do #b3352b +
+   vang dong #c9a227, chi tiet kem #f8eed9; ham deIc boc glyph trong chip
+   tron kem vien vang (.de-ic) giong vong tron .sec-ic cua tieu de muc. */
+const DE_ICONS = {
+  alignL: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="3.5" y="3.8" width="17" height="2.7" rx="1.35"/><rect fill="#c9a227" x="3.5" y="8.6" width="10" height="2.7" rx="1.35"/><rect fill="#b3352b" x="3.5" y="13.4" width="17" height="2.7" rx="1.35"/><rect fill="#c9a227" x="3.5" y="18.2" width="10" height="2.7" rx="1.35"/></svg>',
+  alignC: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="3.5" y="3.8" width="17" height="2.7" rx="1.35"/><rect fill="#c9a227" x="7" y="8.6" width="10" height="2.7" rx="1.35"/><rect fill="#b3352b" x="3.5" y="13.4" width="17" height="2.7" rx="1.35"/><rect fill="#c9a227" x="7" y="18.2" width="10" height="2.7" rx="1.35"/></svg>',
+  alignR: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="3.5" y="3.8" width="17" height="2.7" rx="1.35"/><rect fill="#c9a227" x="10.5" y="8.6" width="10" height="2.7" rx="1.35"/><rect fill="#b3352b" x="3.5" y="13.4" width="17" height="2.7" rx="1.35"/><rect fill="#c9a227" x="10.5" y="18.2" width="10" height="2.7" rx="1.35"/></svg>',
+  layerUp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" d="M12 2.6l6.2 6.2-2.4 2.4L12 7.4l-3.8 3.8-2.4-2.4z"/><path fill="#b3352b" d="M12 13.2l8.2 4.1L12 21.4l-8.2-4.1z"/></svg>',
+  layerDown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M12 2.6l8.2 4.1L12 10.8 3.8 6.7z"/><path fill="#c9a227" d="M12 21.4L5.8 15.2l2.4-2.4 3.8 3.8 3.8-3.8 2.4 2.4z"/></svg>',
+  dup: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#c9a227" x="8.2" y="3.2" width="12.6" height="12.6" rx="2.4" transform="rotate(6 14.5 9.5)"/><rect fill="#b3352b" x="3.2" y="8.2" width="12.6" height="12.6" rx="2.4"/><path stroke="#f8eed9" stroke-width="2.1" stroke-linecap="round" d="M9.5 11.2v6.6M6.2 14.5h6.6"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#c9a227" x="8.8" y="3.2" width="6.4" height="2.1" rx="1.05"/><path fill="#c9a227" d="M3.8 5.9h16.4v2.3H3.8z"/><path fill="#b3352b" d="M5.6 9.3h12.8l-1.1 10.1a2.1 2.1 0 0 1-2.1 1.9H8.8a2.1 2.1 0 0 1-2.1-1.9z"/><rect fill="#f8eed9" x="9.2" y="11.8" width="1.9" height="6.2" rx="0.95"/><rect fill="#f8eed9" x="12.9" y="11.8" width="1.9" height="6.2" rx="0.95"/></svg>',
+  img: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="2.8" y="4.4" width="18.4" height="15.2" rx="2.2"/><rect fill="#f8eed9" x="5.1" y="6.7" width="13.8" height="10.6" rx="1.1"/><circle fill="#c9a227" cx="9.1" cy="10.2" r="1.75"/><path fill="#b3352b" d="M5.1 16l4.4-4.1 3.1 2.7 2.5-2.1 3.8 3.5v1.3H5.1z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="9" y="2.6" width="6" height="11.2" rx="3"/><rect fill="#f8eed9" x="10.9" y="5" width="2.2" height="1.6" rx="0.8"/><path stroke="#c9a227" stroke-width="2.1" fill="none" stroke-linecap="round" d="M6.2 11.4a5.8 5.8 0 0 0 11.6 0"/><path stroke="#b3352b" stroke-width="2.1" stroke-linecap="round" d="M12 17.5v3.1M8.7 20.9h6.6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M12 5.1c4.9 0 8.7 3.5 9.9 6.9-1.2 3.4-5 6.9-9.9 6.9S3.3 15.4 2.1 12C3.3 8.6 7.1 5.1 12 5.1z"/><circle fill="#c9a227" cx="12" cy="12" r="3.5"/><circle fill="#f8eed9" cx="12" cy="12" r="1.55"/></svg>',
+  spk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M3.8 9.4v5.2h3.5L12 18.8V5.2L7.3 9.4z"/><path stroke="#c9a227" stroke-width="2.05" fill="none" stroke-linecap="round" d="M15.1 9.5a3.7 3.7 0 0 1 0 5M17.6 7.2a7.2 7.2 0 0 1 0 9.6"/></svg>',
+  spkOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M3.8 9.4v5.2h3.5L12 18.8V5.2L7.3 9.4z"/><path stroke="#c9a227" stroke-width="2.3" stroke-linecap="round" d="M15.4 9.7l4.9 4.9M20.3 9.7l-4.9 4.9"/></svg>',
+  chevL: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" transform="translate(2.4 0)" d="M14.6 3.8L6.8 12l7.8 8.2 2.4-2.4L11.7 12l5.3-5.8z"/><path fill="#b3352b" d="M14.6 3.8L6.8 12l7.8 8.2 2.4-2.4L11.7 12l5.3-5.8z"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" transform="translate(-2.4 0)" d="M9.4 3.8L17.2 12l-7.8 8.2L7 17.8 12.3 12 7 6.2z"/><path fill="#b3352b" d="M9.4 3.8L17.2 12l-7.8 8.2L7 17.8 12.3 12 7 6.2z"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" transform="translate(0 2.4)" d="M3.8 14.6L12 6.8l8.2 7.8-2.4 2.4L12 11.7l-5.8 5.3z"/><path fill="#b3352b" d="M3.8 14.6L12 6.8l8.2 7.8-2.4 2.4L12 11.7l-5.8 5.3z"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" transform="translate(0 -2.4)" d="M3.8 9.4L12 17.2l8.2-7.8-2.4-2.4L12 12.3 6.2 7z"/><path fill="#b3352b" d="M3.8 9.4L12 17.2l8.2-7.8-2.4-2.4L12 12.3 6.2 7z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#b3352b" stroke-width="3.3" stroke-linecap="round" d="M6.2 6.2l11.6 11.6"/><path stroke="#c9a227" stroke-width="3.3" stroke-linecap="round" d="M17.8 6.2L6.2 17.8"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" d="M8 10.6V7.9a4 4 0 0 1 8 0v2.7h-2.3V7.9a1.7 1.7 0 0 0-3.4 0v2.7z"/><rect fill="#b3352b" x="5.4" y="10.6" width="13.2" height="9.6" rx="2.1"/><circle fill="#f8eed9" cx="12" cy="14.3" r="1.7"/><rect fill="#f8eed9" x="11.05" y="14.9" width="1.9" height="2.7" rx="0.95"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="10.85" y="3" width="2.3" height="8.8"/><path fill="#c9a227" d="M5.7 10.4h12.6L12 17.6z"/><rect fill="#b3352b" x="4.3" y="18.9" width="15.4" height="2.1" rx="1.05"/></svg>',
+  save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M4.8 3.6h10.9l3.7 3.7v13.1H4.8z"/><rect fill="#f8eed9" x="7.6" y="3.6" width="8.8" height="5.4"/><rect fill="#c9a227" x="13.3" y="4.7" width="1.9" height="3.2"/><rect fill="#f8eed9" x="7.4" y="12.4" width="9.2" height="8"/><rect fill="#c9a227" x="9.3" y="14.6" width="5.4" height="1.35" rx="0.65"/><rect fill="#b3352b" x="9.3" y="17.2" width="5.4" height="1.35" rx="0.65"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle fill="#b3352b" cx="12" cy="12" r="8.8"/><circle fill="none" stroke="#c9a227" stroke-width="1.5" cx="12" cy="12" r="6.8"/><path fill="#f8eed9" d="M10.1 8.2l5.6 3.8-5.6 3.8z"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c9a227" d="M11 2.8l1.8 5.6 5.6 1.8-5.6 1.8L11 17.6l-1.8-5.6L3.6 10.2l5.6-1.8z"/><path fill="#b3352b" d="M18.4 14.9l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M12 3.6c-4.7 0-8.4 3.7-8.4 8.3 0 4.5 3.5 8.1 7.9 8.1 1 0 1.8-.7 1.8-1.7 0-.5-.3-.9-.3-1.3 0-.8.6-1.3 1.4-1.3h1.6c2.1 0 3.7-1.6 3.7-3.7C19.7 7.3 16.3 3.6 12 3.6z"/><circle fill="#f8eed9" cx="7.9" cy="9.6" r="1.5"/><circle fill="#c9a227" cx="12" cy="7.5" r="1.5"/><circle fill="#f8eed9" cx="16.1" cy="9.6" r="1.5"/><circle fill="#c9a227" cx="7.5" cy="14.1" r="1.5"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M16.7 3.9l3.4 3.4L9.4 18l-4.5 1.2 1.2-4.5z"/><path fill="#c9a227" d="M16.7 3.9l3.4 3.4-1.9 1.9-3.4-3.4z"/><path fill="#f8eed9" d="M9.4 18l-4.5 1.2 1.2-4.5z"/></svg>'
+};
+function deIc(k, cls) { return '<span class="de-ic' + (cls ? ' ' + cls : '') + '">' + (DE_ICONS[k] || '') + '</span>'; }
 
 /* ---------- nut QUAY LAI NOI (chi o cac man chi tiet) ---------- */
 // Vien thuoc noi khop nut quay lai o dau trang cua tung man chi tiet: nhan + hanh
@@ -2227,7 +2289,7 @@ function viewLessonDetail(v, l) {
 function deckRowHTML(d, isT) {
   const n = d.slideCount != null ? d.slideCount : (d.slides || []).length;
   return `<div class="deck-row"><span class="deck-ic">${SEC_ICONS.monitor}</span><span class="deck-info"><span class="deck-nm">${esc(d.title)}</span><br><span class="deck-sub">${n} slide${isT ? ` · Tải về: ${d.allowDownload ? 'Đang bật' : 'Đang tắt'}` : ''}</span></span>
-  ${isT ? `<span class="deck-acts"><button class="btn small ghost" onclick="toggleDeckDownload('${d.id}')">${d.allowDownload ? 'Tắt tải về' : 'Bật tải về'}</button><button class="btn small ghost" onclick="openDeckEditor('${d.id}')">Soạn</button><button class="btn small ghost" onclick="openDeckShow('${d.id}','preview')">Xem trước</button><button class="btn small teal" onclick="openDeckShow('${d.id}','present')">Trình chiếu</button><button class="btn small ghost" onclick="delDeck('${d.id}')">Xóa</button></span>` : `<span class="deck-acts"><span class="deck-sub" style="font-weight:700">🔒 Chỉ xem được khi giáo viên trình chiếu</span>${d.allowDownload ? `<a class="btn small ghost" href="/api/decks/${d.id}/download" download>⬇ Tải về</a>` : ''}</span>`}
+  ${isT ? `<span class="deck-acts"><button class="btn small ghost" onclick="toggleDeckDownload('${d.id}')">${d.allowDownload ? 'Tắt tải về' : 'Bật tải về'}</button><button class="btn small ghost" onclick="openDeckEditor('${d.id}')">Soạn</button><button class="btn small ghost" onclick="openDeckShow('${d.id}','preview')">Xem trước</button><button class="btn small teal" onclick="openDeckShow('${d.id}','present')">Trình chiếu</button><button class="btn small ghost" onclick="delDeck('${d.id}')">Xóa</button></span>` : `<span class="deck-acts"><span class="deck-sub" style="font-weight:700;display:inline-flex;align-items:center;gap:7px">${deIc('lock','sm')}Chỉ xem được khi giáo viên trình chiếu</span>${d.allowDownload ? `<a class="btn small ghost" href="/api/decks/${d.id}/download" download>${deIc('dl','sm')} Tải về</a>` : ''}</span>`}
   </div>`;
 }
 /* The ghi nho dang LUOI: moi the tu lat doc lap bang class .flipped (CSS transition 3D),
@@ -2459,7 +2521,7 @@ function startLessonLivePoll(lessonId) {
       if (lv && d) {
         if (zone.dataset.deck !== lv.deckId) {
           zone.dataset.deck = lv.deckId;
-          zone.innerHTML = `<div class="live-banner"><span class="live-dot"></span><span class="grow">🔴 Giáo viên đang dạy trực tiếp: ${esc(d.title)}</span><button type="button" onclick="openDeckLive('${lv.deckId}')">Vào xem trực tiếp</button></div>`;
+          zone.innerHTML = `<div class="live-banner"><span class="live-dot"></span><span class="grow">Giáo viên đang dạy trực tiếp: ${esc(d.title)}</span><button type="button" onclick="openDeckLive('${lv.deckId}')">Vào xem trực tiếp</button></div>`;
         }
       } else if (zone.dataset.deck) { zone.dataset.deck = ''; zone.innerHTML = ''; }
     } catch (e) {}
@@ -2514,8 +2576,11 @@ function deckElHTML(el, sel) {
   }).join('') : '';
   const cls = 'del' + (sel ? ' sel' : '');
   if (el.type === 'image') {
-    if (el.ill && !el.stored) return `<div class="${cls} del-ill-empty" data-el="${el.id}" style="${st}"><span>🖼 Ảnh minh họa<br>Bấm để thêm ảnh</span>${hdls}</div>`;
+    if (el.ill && !el.stored) return `<div class="${cls} del-ill-empty" data-el="${el.id}" style="${st}"><span><span class="ill-ic">${DE_ICONS.img}</span>Ảnh minh họa<br>Bấm để thêm ảnh</span>${hdls}</div>`;
     return `<div class="${cls}" data-el="${el.id}" style="${st}"><img class="del-img"${el.ill ? ' style="object-fit:cover"' : ''} src="/uploads/${esc(el.stored)}" alt="" draggable="false">${hdls}</div>`;
+  }
+  if (el.type === 'icon') {
+    return `<div class="${cls} del-icon" data-el="${el.id}" style="${st}">${SEC_ICONS[el.ic] || ''}${hdls}</div>`;
   }
   if (el.type === 'shape') {
     let extra = '';
@@ -2540,6 +2605,8 @@ function deckShowCleanup() {
   if (viewersTimer) { clearInterval(viewersTimer); viewersTimer = null; viewersTickFn = null; }
   if (sh) {
     if (sh.timer) { clearInterval(sh.timer); sh.timer = null; }
+    if (sh.viewTimer) { clearInterval(sh.viewTimer); sh.viewTimer = null; }
+    if (sh._waitAbort) { try { sh._waitAbort.abort(); } catch (e) {} sh._waitAbort = null; }
     sh._closing = true;
     if (sh._fx) { try { sh._fx.finish(); } catch (e) {} sh._fx = null; }
     if (sh.mode === 'present') { stopTeacherVoice(); stopLiveSession(); }
@@ -2577,14 +2644,50 @@ function openDeckLive(deckId) {
   $('#dshow').classList.add('open');
   document.addEventListener('keydown', deckShowKey, true);
   renderDeckShow();
-  liveViewTick();
-  S.deckShow.timer = setInterval(liveViewTick, 2000);
+  const sh0 = S.deckShow;
+  liveViewTick().then(() => { if (S.deckShow === sh0 && sh0.mode === 'live' && !sh0.ended) liveWaitLoop(); });
 }
-async function liveViewTick() {
+/* Nhip tim "dang xem" cua hoc vien (server tu quen sau 15s) — tach khoi
+   vong dong bo slide: cu 5s gui mot lan chung nao man xem con mo. */
+function liveViewHeartbeat(d) {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'live') return;
+  const beat = () => { if (S.deckShow === sh && sh.mode === 'live' && !sh.ended) apiJSON('/api/live/view', 'POST', { lessonId: d.lessonId }).catch(() => {}); };
+  beat();
+  sh.viewTimer = setInterval(beat, 5000);
+}
+/* Vong LONG-POLL dong bo slide: gui kem idx/deckId/voice dang xem, server
+   GIU yeu cau va tra loi NGAY khi giao vien chuyen slide (thay cho tham do
+   2s/lan truoc day bi tre toi ~2s). Server giu du lau ma khong doi thi tra
+   { timeout: true } -> noi lai ngay. Long-poll loi (server cu / mang chap)
+   thi quay ve tham do 2s nhu cu mot nhip roi thu long-poll lai. */
+async function liveWaitLoop() {
+  const sh = S.deckShow; if (!sh || sh.mode !== 'live') return;
+  const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
+  liveViewHeartbeat(d);
+  while (S.deckShow === sh && sh.mode === 'live' && !sh._closing && !sh.ended) {
+    let r = null, failed = false;
+    sh._waitAbort = ('AbortController' in window) ? new AbortController() : null;
+    try {
+      r = await api('/api/live/wait?lessonId=' + encodeURIComponent(d.lessonId) + '&idx=' + sh.idx + '&deckId=' + encodeURIComponent(sh.deckId) + '&voice=' + (sh.voiceOn ? 1 : 0), sh._waitAbort ? { signal: sh._waitAbort.signal } : undefined);
+    } catch (e) { failed = true; }
+    sh._waitAbort = null;
+    if (S.deckShow !== sh || sh.mode !== 'live' || sh._closing) return;
+    if (failed || !r) {
+      try { await liveViewTick(); } catch (e) {}
+      if (S.deckShow !== sh || sh.mode !== 'live') return;
+      await new Promise(res => setTimeout(res, 2000));
+      continue;
+    }
+    if (r.timeout) continue;
+    await liveViewTick(r);
+    if (sh.ended) return;
+  }
+}
+async function liveViewTick(prefetched) {
   const sh = S.deckShow; if (!sh || sh.mode !== 'live') return;
   const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
   try {
-    const r = await api('/api/live?lessonId=' + encodeURIComponent(d.lessonId));
+    const r = prefetched || await api('/api/live?lessonId=' + encodeURIComponent(d.lessonId));
     if (!S.deckShow || S.deckShow.mode !== 'live') return;
     if (!r.live || r.live.deckId !== sh.deckId) { endLiveView(); return; }
     /* Noi dung slide hien tai chi den qua kenh phien live nay. */
@@ -2615,10 +2718,11 @@ function endLiveView() {
   const sh = S.deckShow; if (!sh) return;
   studentVoiceStop();
   if (sh.timer) { clearInterval(sh.timer); sh.timer = null; }
+  if (sh.viewTimer) { clearInterval(sh.viewTimer); sh.viewTimer = null; }
   sh.ended = true;
   sh._layer = null; sh._node = null;
   $('#dshow-stage').innerHTML = '<div class="dshow-ended">Buổi dạy trực tiếp đã kết thúc.</div>';
-  $('#dshow-bar').innerHTML = `<span style="flex:1"></span><button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>`;
+  $('#dshow-bar').innerHTML = `<span style="flex:1"></span><button type="button" class="btn small" onclick="closeDeckShow()">${deIc('x','sm')} Thoát</button>`;
 }
 function sizeDeckShowStage() {
   const stage = $('#dshow-stage'); if (!stage) return;
@@ -2782,7 +2886,7 @@ function renderDeckShow(animDir) {
   const d = (S.decks || []).find(x => x.id === sh.deckId);
   const stage = $('#dshow-stage'), bar = $('#dshow-bar');
   const isLive = sh.mode === 'live';
-  if (!d && !isLive) { stage.innerHTML = '<div class="dshow-ended">Bài giảng không còn tồn tại.</div>'; sh._layer = null; sh._node = null; bar.innerHTML = '<span style="flex:1"></span><button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>'; return; }
+  if (!d && !isLive) { stage.innerHTML = '<div class="dshow-ended">Bài giảng không còn tồn tại.</div>'; sh._layer = null; sh._node = null; bar.innerHTML = '<span style="flex:1"></span><button type="button" class="btn small" onclick="closeDeckShow()">' + deIc('x', 'sm') + ' Thoát</button>'; return; }
   /* Che do TRUC TIEP: slide hien tai lay tu sh.liveSlide (liveViewTick nap tu
      GET /api/live) — payload curriculum cua hoc vien khong chua noi dung
      slide nua nen khong doc tu d.slides o che do nay. */
@@ -2795,7 +2899,7 @@ function renderDeckShow(animDir) {
   if (!curSlideObj) {
     stage.innerHTML = '<div class="dshow-ended">Đang chờ slide từ giáo viên…</div>';
     sh._layer = null; sh._node = null;
-    bar.innerHTML = `<span class="dshow-live-tag">🔴 TRỰC TIẾP</span><button type="button" class="btn ghost small" id="spk-btn" onclick="toggleSpeaker()">🔊 Tắt tiếng</button><span style="flex:1"></span><span style="font-weight:700">${esc(showTitle)}</span><button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>`;
+    bar.innerHTML = `<span class="dshow-live-tag"><span class="dshow-dot"></span>TRỰC TIẾP</span><button type="button" class="btn ghost small" id="spk-btn" onclick="toggleSpeaker()">${deIc('spk','sm')} Tắt tiếng</button><span style="flex:1"></span><span style="font-weight:700">${esc(showTitle)}</span><button type="button" class="btn small" onclick="closeDeckShow()">${deIc('x','sm')} Thoát</button>`;
     voiceStudentUI();
     return;
   }
@@ -2817,18 +2921,18 @@ function renderDeckShow(animDir) {
   sh._shownSig = entry.sig;
   const ctl = sh.mode !== 'live';
   bar.innerHTML = `
-    ${sh.mode === 'live' ? '<span class="dshow-live-tag">🔴 TRỰC TIẾP</span>' : ''}
-    ${sh.mode === 'present' ? '<span class="dshow-live-tag">🔴 Đang phát trực tiếp</span>' : ''}
-    ${sh.mode === 'preview' ? '<span class="dshow-live-tag" style="background:#274b73">👁 XEM TRƯỚC</span>' : ''}
-    ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="mic-btn" onclick="toggleMic()">${voiceT && voiceT.on ? '🔴 Tắt micro' : '🎤 Bật micro'}</button><span class="dshow-voice" id="mic-state"></span>` : ''}
-    ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="viewers-chip" onclick="toggleViewersPanel()">👁 Đang xem (${lastViewers.length})</button>` : ''}
-    ${sh.mode === 'live' ? `<button type="button" class="btn ghost small" id="spk-btn" onclick="toggleSpeaker()">🔊 Tắt tiếng</button>` : ''}
-    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(-1)" ${sh.idx === 0 ? 'disabled' : ''}>‹ Trước</button>` : ''}
+    ${sh.mode === 'live' ? '<span class="dshow-live-tag"><span class="dshow-dot"></span>TRỰC TIẾP</span>' : ''}
+    ${sh.mode === 'present' ? '<span class="dshow-live-tag"><span class="dshow-dot"></span>Đang phát trực tiếp</span>' : ''}
+    ${sh.mode === 'preview' ? '<span class="dshow-live-tag" style="background:#274b73">' + deIc('eye', 'sm') + ' XEM TRƯỚC</span>' : ''}
+    ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="mic-btn" onclick="toggleMic()">${voiceT && voiceT.on ? deIc('mic', 'sm') + ' Tắt micro' : deIc('mic', 'sm') + ' Bật micro'}</button><span class="dshow-voice" id="mic-state"></span>` : ''}
+    ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="viewers-chip" onclick="toggleViewersPanel()">${deIc('eye','sm')} Đang xem (${lastViewers.length})</button>` : ''}
+    ${sh.mode === 'live' ? `<button type="button" class="btn ghost small" id="spk-btn" onclick="toggleSpeaker()">${deIc('spk','sm')} Tắt tiếng</button>` : ''}
+    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(-1)" ${sh.idx === 0 ? 'disabled' : ''}>${deIc('chevL','sm')} Trước</button>` : ''}
     <span class="dshow-count">${sh.idx + 1} / ${n}</span>
-    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(1)" ${sh.idx === n - 1 ? 'disabled' : ''}>Tiếp ›</button>` : ''}
+    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(1)" ${sh.idx === n - 1 ? 'disabled' : ''}>Tiếp ${deIc('chevR','sm')}</button>` : ''}
     <span style="flex:1"></span>
     <span style="font-weight:700">${esc(showTitle)}</span>
-    <button type="button" class="btn small" onclick="closeDeckShow()">Thoát ✕</button>`;
+    <button type="button" class="btn small" onclick="closeDeckShow()">${deIc('x','sm')} Thoát</button>`;
   if (!animate) requestAnimationFrame(sizeDeckShowStage);
   if (sh.mode === 'present') voiceTeacherUI();
   if (sh.mode === 'live') voiceStudentUI();
@@ -2876,10 +2980,10 @@ function voiceTeacherUI() {
   const btn = document.getElementById('mic-btn'), st = document.getElementById('mic-state');
   if (!btn) return;
   if (voiceT && voiceT.on) {
-    btn.textContent = '🔴 Tắt micro';
-    if (st) st.textContent = '🎤 Đang phát tiếng · ' + Object.keys(voiceT.pcs).length + ' học viên đang nghe';
+    btn.innerHTML = deIc('mic', 'sm') + ' Tắt micro';
+    if (st) st.innerHTML = deIc('mic', 'sm') + ' Đang phát tiếng · ' + Object.keys(voiceT.pcs).length + ' học viên đang nghe';
   } else {
-    btn.textContent = '🎤 Bật micro';
+    btn.innerHTML = deIc('mic', 'sm') + ' Bật micro';
     if (st) st.textContent = '';
   }
 }
@@ -2955,7 +3059,7 @@ function voiceStudentUI() {
   const btn = document.getElementById('spk-btn');
   if (!btn) return;
   if (!sh.voiceOn) { btn.style.display = 'none'; return; }
-  btn.style.display = ''; btn.textContent = (voiceS && voiceS.muted) ? '🔇 Bật tiếng' : '🔊 Tắt tiếng';
+  btn.style.display = ''; btn.innerHTML = (voiceS && voiceS.muted) ? deIc('spkOff', 'sm') + ' Bật tiếng' : deIc('spk', 'sm') + ' Tắt tiếng';
 }
 async function studentVoiceStart(lessonId) {
   if (voiceS) return;
@@ -3058,7 +3162,7 @@ function renderViewers(names) {
   lastViewers = Array.isArray(names) ? names : [];
   const chip = document.getElementById('viewers-chip');
   if (chip) {
-    chip.textContent = '👁 Đang xem (' + lastViewers.length + ')';
+    chip.innerHTML = deIc('eye', 'sm') + ' Đang xem (' + lastViewers.length + ')';
     chip.title = lastViewers.length ? lastViewers.join(', ') : 'Chưa có học viên nào đang xem';
   }
   const panel = document.getElementById('viewers-panel');
@@ -3118,6 +3222,7 @@ function openDeckEditor(id) {
   collectLessonIfForm();
   const d = (S.decks || []).find(x => x.id === id); if (!d) return;
   S.deckEdit = { id: d.id, lessonId: d.lessonId, title: d.title, slides: JSON.parse(JSON.stringify(d.slides)), allowDownload: !!d.allowDownload, transition: d.transition || 'fade', theme: d.theme || 'do-son', cur: 0, sel: null };
+  (S.deckEdit.slides || []).forEach(deEnsureSlideIcon);
   renderView(); window.scrollTo(0, 0);
 }
 function exitDeckEditor() { S.deckEdit = null; renderView(); }
@@ -3172,11 +3277,11 @@ function viewDeckEditor(v) {
   <div class="card de-wrap" style="margin-top:12px">
     <div class="de-top">
       <input class="de-title" id="de-title" value="${esc(ed.title)}" placeholder="Tên bài giảng">
-      <button class="btn" onclick="saveDeck()">💾 Lưu bài giảng</button>
-      <button class="btn teal" onclick="presentFromEditor()">▶ Trình chiếu</button>
-      <button class="btn ghost" onclick="previewFromEditor()">👁 Xem trước</button>
-      <button class="btn ghost" onclick="deGenFromLesson()">✨ Tạo bộ slide theo bài học</button>
-      <button class="btn ghost" onclick="deOpenThemePicker()">🎨 Chủ đề: ${esc(deThemeOf(ed.theme).name)}</button>
+      <button class="btn" onclick="saveDeck()">${deIc('save')} Lưu bài giảng</button>
+      <button class="btn teal" onclick="presentFromEditor()">${deIc('play')} Trình chiếu</button>
+      <button class="btn ghost" onclick="previewFromEditor()">${deIc('eye')} Xem trước</button>
+      <button class="btn ghost" onclick="deGenFromLesson()">${deIc('sparkle')} Tạo bộ slide theo bài học</button>
+      <button class="btn ghost" onclick="deOpenThemePicker()">${deIc('palette')} Chủ đề: ${esc(deThemeOf(ed.theme).name)}</button>
       <label style="font-weight:700"><input type="checkbox" id="de-dl" style="width:auto" ${ed.allowDownload ? 'checked' : ''} onchange="S.deckEdit.allowDownload=this.checked"> Cho phép học viên tải về</label>
       <label style="font-weight:700">Hiệu ứng chuyển slide:
         <select id="de-fx" style="width:auto;display:inline-block" onchange="S.deckEdit.transition=this.value">
@@ -3192,7 +3297,7 @@ function viewDeckEditor(v) {
       <div class="de-slides">
         ${ed.slides.map((s, i) => `<div class="de-thumbwrap">
           <div class="de-thumb ${i === ed.cur ? 'on' : ''}" onclick="deGoSlide(${i})">${deckSlideHTML(s)}<span class="de-th-num">${i + 1}</span></div>
-          <div class="de-thumb-ops"><button type="button" title="Nhân bản slide" onclick="deDupSlide(${i})">⧉</button><button type="button" title="Lên" onclick="deMoveSlide(${i},-1)">↑</button><button type="button" title="Xuống" onclick="deMoveSlide(${i},1)">↓</button><button type="button" title="Xoá slide" onclick="deDelSlide(${i})">✕</button></div>
+          <div class="de-thumb-ops"><button type="button" title="Nhân bản slide" onclick="deDupSlide(${i})">${deIc('dup','sm')}</button><button type="button" title="Lên" onclick="deMoveSlide(${i},-1)">${deIc('up','sm')}</button><button type="button" title="Xuống" onclick="deMoveSlide(${i},1)">${deIc('down','sm')}</button><button type="button" title="Xoá slide" onclick="deDelSlide(${i})">${deIc('x','sm')}</button></div>
         </div>`).join('')}
         <button class="btn small ghost" onclick="deOpenTplPicker()">+ Thêm slide</button>
       </div>
@@ -3319,16 +3424,16 @@ function deRenderMinitool() {
   if (!ed || !el) { mt.style.display = 'none'; mt.innerHTML = ''; return; }
   let h = '';
   if (el.type === 'text') {
-    h = `<button type="button" title="Giảm cỡ chữ" onmousedown="event.preventDefault()" onclick="deFmtFs(-1)">A−</button><span class="mt-fs">${Math.round(el.fs * 100)}%</span><button type="button" title="Tăng cỡ chữ" onmousedown="event.preventDefault()" onclick="deFmtFs(1)">A+</button><button type="button" class="${el.bold ? 'on' : ''}" title="Đậm" onmousedown="event.preventDefault()" onclick="deSetProp('bold', ${!el.bold})"><b>B</b></button><input type="color" value="${el.color}" title="Màu chữ" onchange="deSetProp('color', this.value)"><button type="button" class="${el.align === 'left' ? 'on' : ''}" title="Căn trái" onmousedown="event.preventDefault()" onclick="deSetProp('align','left')">⬅</button><button type="button" class="${el.align === 'center' ? 'on' : ''}" title="Căn giữa" onmousedown="event.preventDefault()" onclick="deSetProp('align','center')">⬌</button><button type="button" class="${el.align === 'right' ? 'on' : ''}" title="Căn phải" onmousedown="event.preventDefault()" onclick="deSetProp('align','right')">➡</button>`;
+    h = `<button type="button" title="Giảm cỡ chữ" onmousedown="event.preventDefault()" onclick="deFmtFs(-1)">A−</button><span class="mt-fs">${Math.round(el.fs * 100)}%</span><button type="button" title="Tăng cỡ chữ" onmousedown="event.preventDefault()" onclick="deFmtFs(1)">A+</button><button type="button" class="${el.bold ? 'on' : ''}" title="Đậm" onmousedown="event.preventDefault()" onclick="deSetProp('bold', ${!el.bold})"><b>B</b></button><input type="color" value="${el.color}" title="Màu chữ" onchange="deSetProp('color', this.value)"><button type="button" class="${el.align === 'left' ? 'on' : ''}" title="Căn trái" onmousedown="event.preventDefault()" onclick="deSetProp('align','left')">${deIc('alignL','sm')}</button><button type="button" class="${el.align === 'center' ? 'on' : ''}" title="Căn giữa" onmousedown="event.preventDefault()" onclick="deSetProp('align','center')">${deIc('alignC','sm')}</button><button type="button" class="${el.align === 'right' ? 'on' : ''}" title="Căn phải" onmousedown="event.preventDefault()" onclick="deSetProp('align','right')">${deIc('alignR','sm')}</button>`;
   } else if (el.type === 'shape') {
     h = `<span class="mt-lb">Màu:</span><input type="color" value="${el.fill && el.fill !== 'transparent' ? el.fill : '#d9a441'}" title="Màu nền / màu đường" onchange="deSetProp('fill', this.value)">`;
   } else if (el.type === 'image') {
-    if (el.ill && !el.stored) h = `<button type="button" onclick="pickFileById('de-reimg2',1)">🖼 Thêm ảnh minh họa</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)">`;
-    else if (el.ill) h = `<button type="button" onclick="pickFileById('de-reimg2',1)">Đổi ảnh</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)"><button type="button" onclick="deClearImage()">✕ Gỡ ảnh</button>`;
+    if (el.ill && !el.stored) h = `<button type="button" onclick="pickFileById('de-reimg2',1)">${deIc('img','sm')} Thêm ảnh minh họa</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)">`;
+    else if (el.ill) h = `<button type="button" onclick="pickFileById('de-reimg2',1)">Đổi ảnh</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)"><button type="button" onclick="deClearImage()">${deIc('x','sm')} Gỡ ảnh</button>`;
     else h = `<button type="button" onclick="pickFileById('de-reimg2',1)">Đổi ảnh</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)">`;
   }
   if (el.grp) h += `<span class="mt-sep"></span><button type="button" title="Xoá cả mục này" onclick="deDelItem()">✕ mục</button>`;
-  h += `<span class="mt-sep"></span><button type="button" title="Lên trên một lớp" onmousedown="event.preventDefault()" onclick="deLayer(1)">⇑</button><button type="button" title="Xuống dưới một lớp" onmousedown="event.preventDefault()" onclick="deLayer(-1)">⇓</button><button type="button" title="Nhân bản" onmousedown="event.preventDefault()" onclick="deDupEl()">⧉</button><button type="button" title="Xoá phần tử" onmousedown="event.preventDefault()" onclick="deDelEl()">🗑</button>`;
+  h += `<span class="mt-sep"></span><button type="button" title="Lên trên một lớp" onmousedown="event.preventDefault()" onclick="deLayer(1)">${deIc('layerUp','sm')}</button><button type="button" title="Xuống dưới một lớp" onmousedown="event.preventDefault()" onclick="deLayer(-1)">${deIc('layerDown','sm')}</button><button type="button" title="Nhân bản" onmousedown="event.preventDefault()" onclick="deDupEl()">${deIc('dup','sm')}</button><button type="button" title="Xoá phần tử" onmousedown="event.preventDefault()" onclick="deDelEl()">${deIc('trash','sm')}</button>`;
   mt.innerHTML = h;
   mt.style.display = 'flex';
   mt.style.visibility = 'visible';
@@ -3397,7 +3502,7 @@ function deOpenThemePicker() {
   const ov = document.createElement('div');
   ov.className = 'de-tpl-ov'; ov.id = 'de-theme-ov';
   ov.innerHTML = `<div class="de-tpl-card-wrap">
-    <div class="de-tpl-head"><b>Chọn chủ đề cho bài giảng — áp dụng cho toàn bộ slide</b><button type="button" class="de-tpl-x" onclick="deCloseThemePicker()">✕</button></div>
+    <div class="de-tpl-head"><b>Chọn chủ đề cho bài giảng — áp dụng cho toàn bộ slide</b><button type="button" class="de-tpl-x" onclick="deCloseThemePicker()">${deIc('x','sm')}</button></div>
     <div class="de-tpl-grid">${DECK_THEMES.map(t => `<button type="button" class="de-tpl-item" onclick="deSetTheme('${t.key}')">${deckSlideHTML(tplGrammarSlide({ pattern: '……是……', explanation: 'Slide mẫu — chủ đề ' + t.name + '.', examples: [{ zh: '我是学生。', pinyin: 'Wǒ shì xuésheng.', vi: 'Tôi là học sinh.' }] }, t))}<span>${t.name}${ed.theme === t.key ? ' ✓' : ''}</span></button>`).join('')}</div>
     <p class="mut" style="margin-top:10px">Chọn một chủ đề là MỌI slide trong bài giảng (cả slide đã có) đổi sang tông đó: nền, màu tiêu đề, màu chữ và điểm nhấn đồng nhất cả bộ.</p>
   </div>`;
@@ -3440,12 +3545,38 @@ function deSlideOf(elements, bg, bgk, tpl, T) {
   if (T) s.pat = T.key;
   return s;
 }
-function deHead(els, label, T, glyph) {
-  // Huy hieu ve bang phan tu slide (hinh bo goc mau nhan + chu Han trang)
-  // thay emoji: nhat quan moi chu de, song sot qua luu/tai/xuat file.
-  if (glyph) {
-    els.push(deSh('round', 0.05, 0.042, 0.046, 0.082, { fill: T.accent, role: 'line' }));
-    els.push(deT(glyph, 0.05, 0.044, 0.046, 0.078, { fs: 0.042, bold: true, color: '#ffffff', align: 'center' }));
+/* Icon PHONG CACH C truoc TIEU DE slide mau: phan tu type 'icon' la mot
+   phan cua slide that (luu / tai lai / trinh chieu / xem truc tiep / xuat
+   file deu thay), glyph dung bo SEC_ICONS cua tieu de muc trong app. */
+const DE_HEAD_ICONS = { cover: 'monitor', dialogue: 'chat', vocab: 'vocab', grammar: 'grammar', examples: 'bulb', hanzi: 'hanzi', practice: 'pencil' };
+function deIconEl(ic, x, y, w, h, fg) {
+  const el = { id: deUid(), type: 'icon', ic, x, y, w, h };
+  if (fg) el.fg = fg;
+  return el;
+}
+function deHeadIconEl(tpl) {
+  if (tpl === 'cover') return deIconEl('monitor', 0.3283, 0.036, 0.0534, 0.095, { x: 0.4733 });
+  return deIconEl(DE_HEAD_ICONS[tpl] || 'monitor', 0.05, 0.040, 0.046, 0.082);
+}
+const DE_HEAD_GLYPHS = ['课', '词', '法', '例', '字', '练'];
+function deIsBadgeShape(el) { return el.type === 'shape' && el.shape === 'round' && !el.grp && Math.abs(el.x - 0.05) < 0.012 && Math.abs(el.y - 0.042) < 0.012 && Math.abs(el.w - 0.046) < 0.012; }
+function deIsBadgeGlyph(el) { return el.type === 'text' && !el.grp && DE_HEAD_GLYPHS.indexOf(String(el.text || '').trim()) >= 0 && Math.abs(el.x - 0.05) < 0.012 && Math.abs(el.y - 0.044) < 0.012 && Math.abs(el.w - 0.046) < 0.012; }
+/* Slide mau da luu tu truoc (con huy hieu chu Han, chua co icon): bo huy
+   hieu cu + chen icon phong cach C. Idempotent: chay bao nhieu lan cung
+   chi co DUNG MOT icon, khong dung cac phan tu khac cua giao vien. */
+function deEnsureSlideIcon(slide) {
+  if (!slide || !DE_HEAD_ICONS[slide.tpl]) return slide;
+  let els = slide.elements || (slide.elements = []);
+  if (els.some(deIsBadgeShape) || els.some(deIsBadgeGlyph)) {
+    slide.elements = els = els.filter(e => !deIsBadgeShape(e) && !deIsBadgeGlyph(e));
+  }
+  if (!els.some(e => e.type === 'icon')) els.unshift(deHeadIconEl(slide.tpl));
+  return slide;
+}
+function deHead(els, label, T, tplKey) {
+  const ic = DE_HEAD_ICONS[tplKey];
+  if (ic) {
+    els.push(deHeadIconEl(tplKey));
     els.push(deT(label, 0.112, 0.045, 0.64, 0.075, { fs: 0.05, bold: true, color: T.title, role: 'h' }));
   } else {
     els.push(deT(label, 0.05, 0.045, 0.7, 0.075, { fs: 0.05, bold: true, color: T.title, role: 'h' }));
@@ -3562,6 +3693,7 @@ function deRelayoutSlide(slide) {
 function tplCoverSlide(title, levelTitle, intro, T) {
   T = T || DECK_THEMES[0];
   const els = [];
+  els.push(deHeadIconEl('cover'));
   els.push(deSh('line', 0.155, 0.15, 0.4, 0.008, { fill: T.accent, role: 'line', fg: { x: .30, w: .40 } }));
   els.push(deT(levelTitle || 'Học tiếng Trung', 0.06, 0.21, 0.58, 0.08, { fs: 0.042, bold: true, color: T.accent, align: 'center', role: 'a', fg: { x: .15, w: .70 } }));
   els.push(deT(title || 'Tên bài học', 0.045, 0.32, 0.62, 0.27, { fs: 0.105, bold: true, color: T.title, align: 'center', role: 'h', fg: { x: .08, w: .84 } }));
@@ -3574,7 +3706,7 @@ function tplCoverSlide(title, levelTitle, intro, T) {
 function tplDialogueSlide(lines, T) {
   T = T || DECK_THEMES[0];
   const els = [];
-  deHead(els, 'BÀI KHÓA', T, '课');
+  deHead(els, 'BÀI KHÓA', T, 'dialogue');
   (lines || []).slice(0, 8).forEach(d => {
     const g = deUid();
     els.push(deT((d.who ? d.who + '：' : '') + (d.han || ''), 0, 0, .1, .1, { fs: 0.042, color: T.body, role: 'b', grp: g, part: 'main' }));
@@ -3587,7 +3719,7 @@ function tplDialogueSlide(lines, T) {
 function tplVocabSlide(words, T) {
   T = T || DECK_THEMES[0];
   const els = [];
-  deHead(els, 'TỪ VỰNG', T, '词');
+  deHead(els, 'TỪ VỰNG', T, 'vocab');
   (words || []).slice(0, 12).forEach(w => {
     const g = deUid();
     els.push(deSh('round', 0, 0, .1, .1, { fill: T.cell, stroke: T.cellLine, sw: 3, role: 'cell', grp: g, part: 'cell' }));
@@ -3602,7 +3734,7 @@ function tplGrammarSlide(g, T) {
   T = T || DECK_THEMES[0];
   g = g || {};
   const els = [];
-  deHead(els, 'NGỮ PHÁP', T, '法');
+  deHead(els, 'NGỮ PHÁP', T, 'grammar');
   els.push(deSh('round', 0.06, 0.175, 0.88, 0.125, { fill: T.soft, role: 'box' }));
   els.push(deT(g.pattern || '', 0.09, 0.205, 0.82, 0.075, { fs: 0.048, bold: true, color: T.title, align: 'center', role: 'h' }));
   els.push(deT(g.explanation || '', 0.06, 0.325, 0.63, 0.17, { fs: 0.031, color: T.body, role: 'b', fg: { x: .06, w: .88 } }));
@@ -3623,7 +3755,7 @@ function tplGrammarSlide(g, T) {
 function tplExamplesSlide(exs, T) {
   T = T || DECK_THEMES[0];
   const els = [];
-  deHead(els, 'VÍ DỤ', T, '例');
+  deHead(els, 'VÍ DỤ', T, 'examples');
   (exs || []).slice(0, 6).forEach(e => {
     const g = deUid();
     els.push(deSh('round', 0, 0, .1, .1, { fill: T.cell, stroke: T.cellLine, sw: 2, role: 'cell', grp: g, part: 'box' }));
@@ -3640,7 +3772,7 @@ function tplHanziSlide(c, T) {
   T = T || DECK_THEMES[0];
   c = c || {};
   const els = [];
-  deHead(els, 'HÁN TỰ', T, '字');
+  deHead(els, 'HÁN TỰ', T, 'hanzi');
   els.push(deSh('round', 0.05, 0.185, 0.26, 0.63, { fill: T.cell, stroke: T.cellLine, sw: 3, role: 'cell', fg: { x: .05, w: .32 } }));
   els.push(deT(c.han || '', 0.05, 0.30, 0.26, 0.42, { fs: 0.30, bold: true, color: T.title, align: 'center', role: 'h', fg: { x: .05, w: .32 } }));
   els.push(deT(c.pinyin || '', 0.35, 0.20, 0.335, 0.10, { fs: 0.055, bold: true, color: T.accent, role: 'a', fg: { x: .43, w: .52 } }));
@@ -3658,7 +3790,7 @@ function tplHanziSlide(c, T) {
 function tplPracticeSlide(T) {
   T = T || DECK_THEMES[0];
   const els = [];
-  deHead(els, 'LUYỆN TẬP', T, '练');
+  deHead(els, 'LUYỆN TẬP', T, 'practice');
   ['Câu 1: …', 'Câu 2: …', 'Câu 3: …', 'Câu 4: …'].forEach(q => {
     const g = deUid();
     els.push(deT(q, 0, 0, .1, .1, { fs: 0.037, color: T.body, role: 'b', grp: g, part: 'q' }));
@@ -3691,7 +3823,7 @@ function deOpenTplPicker() {
   const ov = document.createElement('div');
   ov.className = 'de-tpl-ov'; ov.id = 'de-tpl-ov';
   ov.innerHTML = `<div class="de-tpl-card-wrap">
-    <div class="de-tpl-head"><b>Thêm slide — chọn mẫu theo cấu trúc bài học HSK</b><button type="button" class="de-tpl-x" onclick="deCloseTplPicker()">✕</button></div>
+    <div class="de-tpl-head"><b>Thêm slide — chọn mẫu theo cấu trúc bài học HSK</b><button type="button" class="de-tpl-x" onclick="deCloseTplPicker()">${deIc('x','sm')}</button></div>
     <div class="de-tpl-grid">${DE_TPLS.map((t, i) => `<button type="button" class="de-tpl-item" onclick="deAddSlideTpl(${i})">${deckSlideHTML(t.make(T))}<span>${t.label}</span></button>`).join('')}</div>
     <p class="mut" style="margin-top:10px">Mẫu đã bố cục sẵn theo chủ đề "${esc(T.name)}" của bài giảng — chèn vào rồi bấm vào từng chữ để sửa trực tiếp.</p>
   </div>`;
@@ -3808,7 +3940,7 @@ function deOpenVocabForm(grp) {
   const ov = document.createElement('div');
   ov.className = 'de-tpl-ov'; ov.id = 'de-vocab-ov';
   ov.innerHTML = `<div class="de-tpl-card-wrap" style="max-width:520px">
-    <div class="de-tpl-head"><b>✏️ Sửa ô từ vựng</b><button type="button" class="de-tpl-x" onclick="deCloseVocabForm()">✕</button></div>
+    <div class="de-tpl-head"><b style="display:inline-flex;align-items:center;gap:8px">${deIc('pencil')}Sửa ô từ vựng</b><button type="button" class="de-tpl-x" onclick="deCloseVocabForm()">${deIc('x','sm')}</button></div>
     <label class="lb">Hán tự</label>
     <input id="dv-h" type="text" value="${esc(hanEl ? hanEl.text : '')}" autocomplete="off" oninput="deVocabSuggest(this.value)">
     <div id="dv-sug"></div>
@@ -5374,11 +5506,29 @@ function renderLevelPopup() {
   if (!lv) { closeLevelPopup(); return; }
   const ls = S.lessons.filter(l => l.levelId === lv.id);
   $('#lv-title').textContent = lv.title + ' — ' + ls.length + ' bài học';
-  $('#lv-list').innerHTML = ls.map(l => `<div class="file-row"><span class="nm">${esc(l.title)} ${l.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'}</span><button class="btn small ghost" onclick="editLessonFromPopup('${l.id}')">Sửa</button><button class="btn small ghost" onclick="delLessonFromPopup('${l.id}')">Xóa</button></div>`).join('') || '<div class="notice mini">Cấp này chưa có bài học nào.</div>';
+  $('#lv-list').innerHTML = ls.map(l => { const nd = (S.decks || []).filter(d => d.lessonId === l.id).length; return `<div class="file-row lv-lrow"><span class="nm">${esc(l.title)} ${l.published ? '' : '<span class="pill gray">Chưa xuất bản</span>'}</span><span class="lv-acts">${nd ? `<button class="btn small teal" onclick="playSlidesFromPopup('${l.id}')">${deIc('play', 'sm')} Phát slide</button>` : ''}<button class="btn small ghost" onclick="editLessonFromPopup('${l.id}')">Sửa</button><button class="btn small ghost" onclick="delLessonFromPopup('${l.id}')">Xóa</button></span></div>`; }).join('') || '<div class="notice mini">Cấp này chưa có bài học nào.</div>';
 }
 function editLessonFromPopup(id) { closeLevelPopup(); editLesson(id); }
 function newLessonFromPopup() { const id = S.lvPopup; closeLevelPopup(); if (id) newLesson(id); }
 async function delLessonFromPopup(id) { await delLesson(id); if (S.lvPopup) renderLevelPopup(); }
+/* Nut PHAT SLIDE ngay tren hang bai hoc trong popup cap do: bai co 1 bai giang
+   thi phat thang deck do (mo trinh chieu + dang ky phien truc tiep nhu nut
+   Trinh chieu trong trinh soan); nhieu bai giang thi mo popup chon deck. */
+function playSlidesFromPopup(lessonId) {
+  const decks = (S.decks || []).filter(d => d.lessonId === lessonId);
+  if (!decks.length) return;
+  if (decks.length === 1) { closeLevelPopup(); openDeckShow(decks[0].id, 'present'); return; }
+  openDeckPicker(lessonId);
+}
+function openDeckPicker(lessonId) {
+  const lesson = (S.lessons || []).find(l => l.id === lessonId);
+  const decks = (S.decks || []).filter(d => d.lessonId === lessonId);
+  $('#dp-title').textContent = 'Chọn bài giảng — ' + (lesson ? lesson.title : '');
+  $('#dp-list').innerHTML = decks.map(d => { const n = d.slideCount != null ? d.slideCount : (d.slides || []).length; return `<div class="file-row lv-lrow"><span class="nm">${esc(d.title)}<br><span class="mut" style="font-size:13.5px;font-weight:600">${n} slide</span></span><span class="lv-acts"><button class="btn small teal" onclick="playDeckFromPicker('${d.id}')">${deIc('play', 'sm')} Phát</button></span></div>`; }).join('') || '<div class="notice mini">Bài học này chưa có bài giảng nào.</div>';
+  $('#dp-modal').classList.add('open');
+}
+function closeDeckPicker() { const m = $('#dp-modal'); if (m) m.classList.remove('open'); }
+function playDeckFromPicker(deckId) { closeDeckPicker(); closeLevelPopup(); openDeckShow(deckId, 'present'); }
 async function delLevelFromPopup() { const id = S.lvPopup; if (!id) return; await delLevel(id); if (!(S.levels || []).some(l => l.id === id)) closeLevelPopup(); else renderLevelPopup(); }
 
 async function addLevel() { const t = await uiPrompt('Thêm cấp độ mới', ''); if (t === null) return; const title = String(t).trim(); if (!title) return uiAlert('Nhập tên cấp độ'); await apiJSON('/api/levels', 'POST', { title }); await loadData(); renderView(); }
