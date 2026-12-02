@@ -4,16 +4,22 @@
 // nen co che tu cap nhat ban moi qua /api/app-version khong bi anh huong.
 self.addEventListener('push', function (event) {
   var d = {};
-  try { d = event.data ? event.data.json() : {}; } catch (e) {}
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
+  if (!d || typeof d !== 'object') d = {};
   var title = d.title || 'Jun Jun — Lớp tiếng Trung';
-  var opts = {
-    body: d.body || '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/favicon-32.png',
-    data: { url: d.url || '/' }
-  };
+  var body = d.body || 'Bạn có thông báo mới từ lớp tiếng Trung.';
+  // Chi dung cac truong CO BAN an toan cho iOS PWA: title, body, icon,
+  // data, tag. Bo badge/vibrate/actions — cac truong do co the khien
+  // thong bao khong hien tren iOS.
+  var opts = { body: body, icon: '/icons/icon-192.png', data: { url: d.url || '/' } };
   if (d.tag) opts.tag = d.tag;
-  event.waitUntil(self.registration.showNotification(title, opts));
+  event.waitUntil(
+    self.registration.showNotification(title, opts).catch(function () {
+      // Payload hong hoac tuy chon co van de: van phai hien mot thong bao
+      // mac dinh, tuyet doi khong im lang.
+      return self.registration.showNotification('Jun Jun — Lớp tiếng Trung', { body: body });
+    })
+  );
 });
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
