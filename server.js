@@ -3593,15 +3593,16 @@ function flattenImported(parsed) {
 // ----- Noi dung doc tinh SUY RA TU SLIDE cua bai hoc -----
 // Khi phat curriculum, server trich noi dung chu tu cac deck DA LUU cua bai
 // hoc va chia vao dung cac phan san co (Hoi thoai / Tu vung / Ngu phap /
-// Vi du / Han tu) theo loai slide mau (truong tpl), gan vao lesson.fromSlides
+// Vi du / Han tu / Luyen tap) theo loai slide mau (truong tpl), gan vao
+// lesson.fromSlides
 // de client hoa vao sau noi dung giao vien nhap truc tiep. Vi suy ra tai thoi
 // diem phat tu du lieu deck da luu nen luon khop ban luu moi nhat: giao vien
 // sua slide + luu la hoc vien thay ngay; xoa deck la noi dung bien mat.
-// Slide khong thuoc phan nao (bia bai, luyen tap, slide trang/tu do) thi bo
-// qua, khong ep chia. KHU TRUNG voi noi dung bai hoc san co (deck von sinh
+// Slide khong thuoc phan nao (bia bai, slide trang/tu do) thi bo qua,
+// khong ep chia. KHU TRUNG voi noi dung bai hoc san co (deck von sinh
 // tu du lieu bai hoc nen chia nguoc ve se nhan doi neu khong khu): hoi thoai
 // theo cau chu, tu vung theo chu Han + pinyin, ngu phap theo tieu de mau,
-// vi du theo cau chu, Han tu theo chu.
+// vi du theo cau chu, Han tu theo chu, luyen tap theo tung dong bai tap.
 function slideHeadEl(els) {
   return els.find(e => e && e.type === 'text' && !e.grp && e.role === 'h' && typeof e.x === 'number' && Math.abs(e.x - 0.112) < 0.03 && typeof e.y === 'number' && Math.abs(e.y - 0.045) < 0.03) || null;
 }
@@ -3621,8 +3622,8 @@ function slideSplitPair(t, sep) {
   return [s.slice(0, i).trim(), s.slice(i + sep.length).trim()];
 }
 function deriveLessonSlides(lesson, decks) {
-  const out = { dialogue: [], vocab: [], grammar: [], examples: [], hanzi: [] };
-  const seen = { dialogue: new Set(), vocab: new Set(), grammar: new Set(), examples: new Set(), hanzi: new Set() };
+  const out = { dialogue: [], vocab: [], grammar: [], examples: [], hanzi: [], practice: [] };
+  const seen = { dialogue: new Set(), vocab: new Set(), grammar: new Set(), examples: new Set(), hanzi: new Set(), practice: new Set() };
   const norm = s => String(s || '').trim();
   for (const d of (lesson.dialogue || [])) seen.dialogue.add(norm(d.han));
   for (const w of (lesson.vocab || [])) seen.vocab.add(norm(w.han) + '|' + norm(w.pinyin));
@@ -3716,8 +3717,25 @@ function deriveLessonSlides(lesson, decks) {
         }
         seen.hanzi.add(han);
         out.hanzi.push(c);
+      } else if (sl.tpl === 'practice') {
+        // Moi muc luyen tap la mot nhom co phan tu part 'q' (dong bai tap).
+        // Tieu de slide (khong grp, khong part 'q') va phan tu trang tri bi
+        // bo qua; dong mau chua sua (sau nhan "Cau N:" khong con noi dung
+        // that) cung bo qua nhu quy uoc placeholder cua cac phan khac.
+        const qs = [];
+        for (const g of slideGrpItems(els)) {
+          const q = g.find(e => e.part === 'q'); if (q) qs.push(q);
+        }
+        for (const e of els) if (!e.grp && e.part === 'q') qs.push(e);
+        for (const q of qs) {
+          const t = norm(q.text);
+          const body = t.replace(/^Câu\s*\d+\s*[:：.]\s*/i, '');
+          if (junk(t) || (!/[\p{L}\p{N}]/u.test(body) && !/_{2,}/.test(body)) || seen.practice.has(t)) continue;
+          seen.practice.add(t);
+          out.practice.push(t);
+        }
       }
-      // cover / practice / slide trang / slide tu do (tpl khac): bo qua.
+      // cover / slide trang / slide tu do (tpl khac): bo qua.
     }
   }
   return out;
