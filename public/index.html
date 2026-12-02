@@ -2472,6 +2472,7 @@ function viewLessonDetail(v, l) {
   const grmAll = [...(l.grammar || []), ...(fs.grammar || [])];
   const exAll = [...(l.examples || []), ...(fs.examples || [])];
   const hzAll = [...(l.hanzi || []), ...(fs.hanzi || [])];
+  const prAll = fs.practice || [];
   S._lv = { vocab: vocabAll, hanzi: hzAll };
   v.innerHTML = `
   <button class="btn small ghost" onclick="S.openLesson=null;renderView()">‹ Tất cả bài học</button>
@@ -2487,6 +2488,7 @@ function viewLessonDetail(v, l) {
       ${grmAll.length ? `<h2 class="sec">${secIc('grammar')}Ngữ pháp</h2>` + grmAll.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(exLineHTML).join('')}</div>`).join('') : ''}
       ${exAll.length ? `<h2 class="sec">${secIc('bulb')}Ví dụ</h2><div class="grm">` + exAll.map(exLineHTML).join('') + `</div>` : ''}
       ${hzAll.length ? `<h2 class="sec">${secIc('hanzi')}Hán tự</h2><div class="hanzi-grid">` + hzAll.map((c, ci) => `<button type="button" class="hanzi-cell" onclick="openHanziChar(${ci})"><div class="hz-han">${esc(c.han)}</div><div class="hz-py">${esc(c.pinyin)}</div><div class="hz-mn">${esc(c.mean)}</div></button>`).join('') + `</div>` : ''}
+      ${prAll.length ? `<h2 class="sec">${secIc('pencil')}Luyện tập</h2><div class="grm">` + prAll.map(q => `<div class="ex"><span style="white-space:pre-wrap">${esc(q)}</span></div>`).join('') + `</div>` : ''}
     </div>
     ${isT && decks.length ? `<div class="card"><h3>${secIc('monitor')}Bài giảng</h3>${decks.map(d => deckRowHTML(d, true)).join('')}</div>` : ''}
     <div class="nosc">${lessonFilesHTML(l)}</div>
@@ -3642,22 +3644,18 @@ async function createDeck(lessonId) {
     openDeckEditor(d.id);
   } catch (e) { uiAlert('Chưa tạo được bài giảng: ' + e.message); }
 }
-/* Nut "+ Them bai giang" NGAY TRONG form soan bai hoc: bai moi chua luu
-   (chua co id) thi TU LUU bai hoc truoc bang du lieu dang co trong form roi
-   mo thang trinh soan slide cho deck moi — giao vien khong phai tu luu tay. */
+/* Nut "+ Them bai giang" NGAY TRONG form soan bai hoc: KHONG hoi ten deck
+   nua — ten deck lay luon tu tieu de bai hoc dang dien trong form (o tieu de
+   dang trong thi dung "Bài giảng mới"). Bai moi chua luu (chua co id) thi TU
+   LUU bai hoc truoc bang du lieu dang co trong form roi mo thang trinh soan
+   slide cho deck moi — giao vien khong phai tu luu tay. */
 async function addDeckFromLessonForm() {
   if (!S.editLesson || !$('#le-title')) return;
   collectLesson();
   const l = S.editLesson;
-  if (!l.id && !String(l.title || '').trim()) {
-    uiAlert('Điền tiêu đề bài học trước đã nhé — bài học cần có tiêu đề để lưu trước khi thêm bài giảng.');
-    const ti = $('#le-title'); if (ti) { ti.focus(); try { ti.scrollIntoView({ block: 'center' }); } catch (e) {} }
-    return;
-  }
-  const t = await uiPrompt('Tạo bài giảng mới', 'Bài giảng mới'); if (t === null) return;
-  const title = String(t).trim(); if (!title) return;
+  const title = String(l.title || '').trim() || 'Bài giảng mới';
   try {
-    if (!S.editLesson.id) await saveLesson();
+    if (!S.editLesson.id) { const ok = await saveLesson(); if (!ok) return; }
     const d = await apiJSON('/api/decks', 'POST', { lessonId: S.editLesson.id, title });
     await loadData();
     openDeckEditor(d.id);
@@ -6373,7 +6371,7 @@ function viewLessonEditor(v) {
     <button class="btn small ghost" onclick="addHanzi()">+ Thêm chữ Hán tự</button>
     <label class="lb">Bài giảng (slide trình chiếu)</label><div id="le-decks">${l.id ? ((S.decks || []).filter(d => d.lessonId === l.id).map(d => deckRowHTML(d, true)).join('') || '<div class="notice mini">Chưa có bài giảng slide nào.</div>') : '<div class="notice mini">Bài học chưa lưu — bấm "+ Thêm bài giảng", hệ thống sẽ tự lưu bài học rồi mở trình soạn slide.</div>'}</div>
     <button class="btn small ghost" onclick="addDeckFromLessonForm()">+ Thêm bài giảng</button>
-    <div style="margin-top:16px"><button class="btn" onclick="saveLesson()">Lưu bài học</button></div>
+    <div style="margin-top:16px"><button class="btn" id="le-save-btn" onclick="saveLesson()">Lưu bài học</button></div>
   </div>
   ${l.id ? `<div class="card"><h3>File trình chiếu & video bài giảng</h3>
     <div id="le-files">${(l.files || []).map(f => `<div class="file-row"><span>${f.kind === 'video' ? '🎬' : f.kind === 'pdf' ? '📑' : '📊'}</span><span class="nm">${esc(f.name)} <span class="mut">(${(f.size / 1048576).toFixed(1)} MB)</span></span><button class="btn small ghost" onclick="delFile('${f.id}')">Xóa</button></div>`).join('') || '<div class="notice mini">Chưa có file nào.</div>'}</div>
@@ -6441,13 +6439,32 @@ function exImgRemove(kind, a, b) {
 }
 function addHanzi() { collectLesson(); if (!Array.isArray(S.editLesson.hanzi)) S.editLesson.hanzi = []; S.editLesson.hanzi.push({ han: '', pinyin: '', radical: '', strokes: 0, mean: '', examples: [] }); renderView(); }
 function delHanzi(i) { collectLesson(); S.editLesson.hanzi.splice(i, 1); renderView(); }
+let leSaveFlashTimer = null;
+/* Giong nut Luu bai giang: luu bai hoc xong nut doi chu "✓ Đã lưu" vai giay
+   roi tra lai "Lưu bài học"; luu that bai thi uiAlert bao loi ro, khong im
+   lang va KHONG tao thong bao trong chuong. */
+function leFlashSavedBtn() {
+  const btn = $('#le-save-btn'); if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '✓ Đã lưu';
+  if (leSaveFlashTimer) clearTimeout(leSaveFlashTimer);
+  leSaveFlashTimer = setTimeout(() => { const b = $('#le-save-btn'); if (b) b.innerHTML = orig; }, 2600);
+}
 async function saveLesson() {
   collectLesson();
   const l = S.editLesson;
   const body = { levelId: l.levelId, title: l.title, order: l.order, published: l.published, intro: l.intro, vocab: l.vocab, dialogue: l.dialogue, grammar: l.grammar, examples: l.examples || [], hanzi: l.hanzi || [] };
-  const saved = l.id ? await apiJSON('/api/lessons/' + l.id, 'PUT', body) : await apiJSON('/api/lessons', 'POST', body);
+  let saved;
+  try {
+    saved = l.id ? await apiJSON('/api/lessons/' + l.id, 'PUT', body) : await apiJSON('/api/lessons', 'POST', body);
+  } catch (e) {
+    uiAlert('Chưa lưu được bài học: ' + (e && e.message ? e.message : e));
+    return false;
+  }
   await loadData(); S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(x => x.id === saved.id)));
   renderView();
+  leFlashSavedBtn();
+  return true;
 }
 async function doUpload() {
   const inp = $('#le-file'); if (!inp.files[0]) return uiAlert('Chọn file trước đã');
