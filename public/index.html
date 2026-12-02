@@ -1142,6 +1142,8 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 .dshow-stage.fx-run{overflow:hidden}
 .dslide-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;pointer-events:none}
 .dslide-layer .dslide{pointer-events:auto}
+.de-fxpv{position:absolute;overflow:hidden;border-radius:8px;z-index:30;pointer-events:none}
+.de-fxpv .dslide-layer{padding:0}
 /* Perspective cho hieu ung chuyen slide kieu Lat (rotateY) */
 .dshow-stage{perspective:1400px}
 /* ----- Hieu ung HIEN tung muc noi dung (entrance theo tung phan tu) -----
@@ -2624,7 +2626,29 @@ function deckSlideForShow(slide) {
     return n;
   }) };
 }
-function deckElHTML(el, sel) {
+/* Icon tren slide DOI MAU THEO CHU DE cua deck — xu ly o TANG HIEN THI
+   (khong sua du lieu da luu): glyph phong cach C goc dung 3 mau co dinh
+   do #b3352b / vang dong #c9a227 / kem #f8eed9; ban theo chu de thay:
+   chinh = mau TIEU DE cua chu de, phu = mau DIEM NHAN, chi tiet = mau
+   O MEM (trung mau nen vong tron nen doc nhu khoet, nhu ban goc);
+   vong tron: nen O MEM + vien mau DUONG KE O cua chu de. */
+function deIconPal(T) {
+  T = T || DECK_THEMES[0];
+  return { p: T.title, a: T.accent, d: T.soft, c: T.soft, b: T.cellLine };
+}
+const deIconCache = {};
+function deIconSVG(ic, T) {
+  const g = SEC_ICONS[ic] || '';
+  if (!g) return '';
+  const key = (T ? T.key : 'do-son') + ':' + ic;
+  if (deIconCache[key]) return deIconCache[key];
+  const P = deIconPal(T);
+  const out = g.split('#b3352b').join('\u0001').split('#c9a227').join('\u0002').split('#f8eed9').join('\u0003')
+    .split('\u0001').join(P.p).split('\u0002').join(P.a).split('\u0003').join(P.d);
+  deIconCache[key] = out;
+  return out;
+}
+function deckElHTML(el, sel, T) {
   const st = `left:${el.x * 100}%;top:${el.y * 100}%;width:${el.w * 100}%;height:${el.h * 100}%`;
   const hdls = sel ? ['nw', 'ne', 'sw', 'se'].map(c => {
     const pos = { nw: 'left:-7px;top:-7px;cursor:nwse-resize', ne: 'right:-7px;top:-7px;cursor:nesw-resize', sw: 'left:-7px;bottom:-7px;cursor:nesw-resize', se: 'right:-7px;bottom:-7px;cursor:nwse-resize' }[c];
@@ -2636,7 +2660,8 @@ function deckElHTML(el, sel) {
     return `<div class="${cls}" data-el="${el.id}" style="${st}"><img class="del-img"${el.ill ? ' style="object-fit:cover"' : ''} src="/uploads/${esc(el.stored)}" alt="" draggable="false">${hdls}</div>`;
   }
   if (el.type === 'icon') {
-    return `<div class="${cls} del-icon" data-el="${el.id}" style="${st}">${SEC_ICONS[el.ic] || ''}${hdls}</div>`;
+    const P = deIconPal(T);
+    return `<div class="${cls} del-icon" data-el="${el.id}" style="${st};background:${P.c};border-color:${P.b}">${deIconSVG(el.ic, T)}${hdls}</div>`;
   }
   if (el.type === 'shape') {
     let extra = '';
@@ -2648,7 +2673,8 @@ function deckElHTML(el, sel) {
   return `<div class="${cls} del-text" data-el="${el.id}" style="${st};font-size:${el.fs}em;color:${esc(el.color)};font-weight:${el.bold ? 800 : 400};text-align:${el.align}">${esc(el.text)}${hdls}</div>`;
 }
 function deckSlideHTML(slide, selId) {
-  return `<div class="dslide" style="${deckSlideBg(slide)}">${(slide.elements || []).map(el => deckElHTML(el, selId && el.id === selId)).join('')}</div>`;
+  const T = deThemeOf(slide && slide.pat);
+  return `<div class="dslide" style="${deckSlideBg(slide)}">${(slide.elements || []).map(el => deckElHTML(el, selId && el.id === selId, T)).join('')}</div>`;
 }
 function fitDeckStages(root) {
   $$('.dslide', root || document).forEach(s => { s.style.fontSize = s.clientHeight + 'px'; });
@@ -3443,7 +3469,7 @@ function viewDeckEditor(v) {
       <button class="btn ghost" onclick="deOpenThemePicker()">${deIc('palette')} Chủ đề: ${esc(deThemeOf(ed.theme).name)}</button>
       <label style="font-weight:700"><input type="checkbox" id="de-dl" style="width:auto" ${ed.allowDownload ? 'checked' : ''} onchange="S.deckEdit.allowDownload=this.checked"> Cho phép học viên tải về</label>
       <label style="font-weight:700">Hiệu ứng chuyển slide:
-        <select id="de-fx" style="width:auto;display:inline-block" onchange="S.deckEdit.transition=this.value">
+        <select id="de-fx" style="width:auto;display:inline-block" onchange="deSetTransition(this.value)">
           <option value="none" ${ed.transition === 'none' ? 'selected' : ''}>Không hiệu ứng</option>
           <option value="fade" ${ed.transition === 'fade' ? 'selected' : ''}>Mờ dần</option>
           <option value="slide" ${ed.transition === 'slide' ? 'selected' : ''}>Trượt ngang</option>
@@ -3631,7 +3657,103 @@ function deSetElFx(fx) {
   targets.forEach(x => { if (fx) x.fx = fx; else delete x.fx; });
   deCloseFxPop();
   renderView();
+  dePreviewElFx(fx);
 }
+/* ----- Xem truoc hieu ung NGAY TAI CHO trong trinh soan (Tri yeu cau):
+   chon hieu ung chuyen slide -> hieu ung chay ngay tren san khau soan;
+   chon hieu ung hien cho mot muc -> muc do chay ngay hieu ung vua chon
+   mot lan. Ca hai chi la lop phu tam thoi / chay lai hoat anh tren node
+   san co: KHONG doi du lieu, KHONG doi slide dang soan va muc dang chon. */
+function dePreviewElFx(fx) {
+  if (!fx || dshowReducedMotion()) return;
+  const ed = S.deckEdit; const el = deSelEl(); if (!ed || !el) return;
+  const sl = deCur();
+  const ids = el.grp ? sl.elements.filter(x => x.grp === el.grp).map(x => x.id) : [el.id];
+  requestAnimationFrame(() => {
+    ids.forEach(id => {
+      const node = document.querySelector('#de-stage .del[data-el="' + id + '"]');
+      if (!node) return;
+      DE_ANIM_CLASSES.forEach(c => node.classList.remove(c));
+      void node.offsetWidth;
+      node.classList.add('del-anim', 'del-anim-' + fx);
+      const clean = () => DE_ANIM_CLASSES.forEach(c => node.classList.remove(c));
+      node.addEventListener('animationend', clean, { once: true });
+      setTimeout(clean, 900);
+    });
+  });
+}
+let deFxPv = null;
+function deSetTransition(v) {
+  const ed = S.deckEdit; if (!ed) return;
+  ed.transition = v;
+  dePreviewTransition();
+}
+/* Chay thu hieu ung chuyen slide NGAY tren san khau soan: phu hai lop
+   (slide hien tai -> slide ke; dang o slide cuoi thi lui ve slide truoc;
+   deck chi co 1 slide thi chuyen sang chinh no) bang dung co che hai lop
+   cua man trinh chieu. Het hieu ung thi go bo lop phu: san khau soan ben
+   duoi NGUYEN VEN, giao vien tiep tuc soan dung cho dang do. */
+function dePreviewTransition() {
+  const ed = S.deckEdit; if (!ed) return;
+  deCommitEdit();
+  const fx = deckFxOf(ed);
+  if (fx === 'none') return;
+  const stageBox = document.getElementById('de-stage'); if (!stageBox) return;
+  const curNode = stageBox.querySelector('.dslide'); if (!curNode) return;
+  if (deFxPv) deFxPv.finish();
+  const n = ed.slides.length;
+  let dir = 1, nbIdx = ed.cur + 1;
+  if (nbIdx >= n) { dir = -1; nbIdx = ed.cur - 1; }
+  if (nbIdx < 0) { nbIdx = ed.cur; dir = 1; }
+  const curSlide = ed.slides[ed.cur], nbSlide = ed.slides[nbIdx];
+  if (!curSlide || !nbSlide) return;
+  const W = curNode.clientWidth, H = curNode.clientHeight;
+  const wrap = document.createElement('div');
+  wrap.className = 'de-fxpv';
+  wrap.style.left = curNode.offsetLeft + 'px';
+  wrap.style.top = curNode.offsetTop + 'px';
+  wrap.style.width = W + 'px';
+  wrap.style.height = H + 'px';
+  const mkLayer = slideObj => {
+    const l = document.createElement('div');
+    l.className = 'dslide-layer';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = deckSlideHTML(deckSlideForShow(slideObj));
+    const node = tmp.firstElementChild;
+    node.style.width = W + 'px';
+    node.style.fontSize = H + 'px';
+    l.appendChild(node);
+    return l;
+  };
+  const st = dshowFxStates(fx, dir);
+  const oldLayer = mkLayer(curSlide), newLayer = mkLayer(nbSlide);
+  dshowApplyState(newLayer, st.nF);
+  dshowApplyState(oldLayer, st.oF);
+  newLayer.style.willChange = 'transform, opacity';
+  oldLayer.style.willChange = 'transform, opacity';
+  wrap.appendChild(oldLayer);
+  wrap.appendChild(newLayer);
+  stageBox.appendChild(wrap);
+  let finished = false;
+  const finish = () => {
+    if (finished) return; finished = true;
+    clearTimeout(timer);
+    if (wrap.parentNode) wrap.remove();
+    if (deFxPv && deFxPv.finish === finish) deFxPv = null;
+  };
+  newLayer.addEventListener('transitionend', e => { if (e.target === newLayer) finish(); });
+  const timer = setTimeout(finish, 700);
+  deFxPv = { finish };
+  requestAnimationFrame(() => { requestAnimationFrame(() => {
+    if (finished) return;
+    const tr = 'transform .45s cubic-bezier(.25,.6,.25,1), opacity .45s cubic-bezier(.25,.6,.25,1)';
+    newLayer.style.transition = tr;
+    oldLayer.style.transition = tr;
+    dshowApplyState(newLayer, st.nT);
+    dshowApplyState(oldLayer, st.oT);
+  }); });
+}
+
 /* ----- Thanh cong cu MINI noi: thay han panel thuoc tinh co dinh. Chi
    hien khi co phan tu dang chon, noi ngay tren phan tu do. ----- */
 function deFmtFs(dir) { const el = deSelEl(); if (!el || el.type !== 'text') return; deSetProp('fs', Math.max(0.015, Math.min(0.4, Math.round((el.fs + dir * 0.005) * 1000) / 1000))); }
@@ -3693,7 +3815,13 @@ const DECK_THEMES = [
   { key: 'truc-xanh', name: 'Trúc Xanh', bg: '#fbfdf6', bgAlt: '#eef6e3', cover: '#e6f2d8', title: '#3d6b1f', body: '#2c3524', sub: '#74836a', accent: '#58832f', soft: '#e8f3da', cell: '#ffffff', cellLine: '#a9c98b', wash: '251,253,246' },
   { key: 'tra-am', name: 'Trà Ấm', bg: '#fffaf2', bgAlt: '#f6ebda', cover: '#f3e3c8', title: '#7a4e2d', body: '#3a2e22', sub: '#8d7a66', accent: '#bc5c26', soft: '#f7e8d2', cell: '#fffdf8', cellLine: '#d9b98c', wash: '255,250,242' },
   { key: 'hong-dao', name: 'Hồng Đào', bg: '#fffafa', bgAlt: '#fdeef0', cover: '#fde3e7', title: '#b23a48', body: '#3d2c2e', sub: '#97777c', accent: '#d9738f', soft: '#fde8ec', cell: '#ffffff', cellLine: '#f0b7c3', wash: '255,250,250' },
-  { key: 'dem-vang', name: 'Đêm Vàng Đồng', bg: '#14161a', bgAlt: '#1a1d23', cover: '#101216', title: '#c9a227', body: '#ece7da', sub: '#a49e8f', accent: '#c9a227', soft: '#23262e', cell: '#1f2228', cellLine: '#8a6d1f', wash: '20,22,26' }
+  { key: 'dem-vang', name: 'Đêm Vàng Đồng', bg: '#14161a', bgAlt: '#1a1d23', cover: '#101216', title: '#c9a227', body: '#ece7da', sub: '#a49e8f', accent: '#c9a227', soft: '#23262e', cell: '#1f2228', cellLine: '#8a6d1f', wash: '20,22,26' },
+  { key: 'son-mai', name: 'Sơn Mài Đỏ Vàng', bg: '#fff8ea', bgAlt: '#f9ecd4', cover: '#f7e3c2', title: '#8f1d22', body: '#33231d', sub: '#8d7466', accent: '#c9962e', soft: '#faecd9', cell: '#fffdf6', cellLine: '#d9a441', wash: '255,248,234' },
+  { key: 'sen-teal', name: 'Sen Vàng Teal Trầm', bg: '#0e2a30', bgAlt: '#11333a', cover: '#0a2126', title: '#e3b94e', body: '#e9f2ec', sub: '#9db8ad', accent: '#d4af37', soft: '#16393f', cell: '#123239', cellLine: '#4a7a6a', wash: '14,42,48' },
+  { key: 'thuy-mac-lam', name: 'Thủy Mặc Lam', bg: '#f4f8fb', bgAlt: '#e8f1f7', cover: '#ddebf4', title: '#1d4e6b', body: '#24333c', sub: '#6d8291', accent: '#2e7ea6', soft: '#e2eef5', cell: '#ffffff', cellLine: '#a8c6d8', wash: '244,248,251' },
+  { key: 'hoa-dao-xuan', name: 'Hoa Đào Xuân', bg: '#fffaf3', bgAlt: '#fdf0e4', cover: '#fce4d4', title: '#c2533a', body: '#3d2f28', sub: '#9a7d6d', accent: '#e2708a', soft: '#fdeee2', cell: '#ffffff', cellLine: '#f0bfae', wash: '255,250,243' },
+  { key: 'truc-vang-nang', name: 'Trúc Vàng Nắng', bg: '#fdfaf0', bgAlt: '#f8efdb', cover: '#f4e5c3', title: '#7a5a10', body: '#38321f', sub: '#8d8266', accent: '#c9962e', soft: '#f8eed3', cell: '#fffef8', cellLine: '#ddc078', wash: '253,250,240' },
+  { key: 'dem-trang', name: 'Đêm Trăng Rằm', bg: '#131a2e', bgAlt: '#182238', cover: '#0d1322', title: '#dfe6f2', body: '#e9edf5', sub: '#9aa7c2', accent: '#b9c4d6', soft: '#1d2947', cell: '#1b2742', cellLine: '#5a6c8f', wash: '19,26,46' }
 ];
 function deThemeOf(key) { return DECK_THEMES.find(t => t.key === key) || DECK_THEMES[0]; }
 /* Thay ao toan bo slide theo chu de: nen (theo bgk) + mau theo VAI TRO. */
