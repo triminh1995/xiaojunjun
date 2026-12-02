@@ -23,11 +23,21 @@ self.addEventListener('notificationclick', function (event) {
       for (var i = 0; i < list.length; i++) {
         var c = list[i];
         if ('focus' in c) {
-          if ('navigate' in c) { try { var pr = c.navigate(target); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+          // App DANG MO: gui dich den vao trong app (client tu dieu huong thang
+          // toi man cham bai / xem lai ket qua, khong tai lai trang), roi focus.
+          try { c.postMessage({ type: 'jj-push-nav', url: target }); } catch (e) {}
           return c.focus();
         }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(target);
+      // App CHUA MO: mo app kem tham so dich (?go=...) — client doc khi khoi dong.
+      // Dung URL TUYET DOI theo scope cua SW: mot so moi truong (dac biet
+      // iOS khi mo PWA tu thong bao) bo qua URL tuong doi -> mat tham so
+      // ?go= va app chi mo o man mac dinh thay vi vao thang man dich.
+      if (self.clients.openWindow) {
+        var abs = target;
+        try { abs = new URL(target, self.registration.scope).href; } catch (e) {}
+        return self.clients.openWindow(abs);
+      }
     })
   );
 });

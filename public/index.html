@@ -439,8 +439,21 @@ a.file-row:active{transform:scale(.995)}
 .opts-grid.c1{grid-template-columns:minmax(0,1fr)}
 .opts-grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opts-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.opts-grid .opt{margin-bottom:0;min-width:0;overflow-wrap:break-word}
+.opts-grid .opt{margin-bottom:0;min-width:0}
 .opts-grid .opt input{flex:none}
+/* Chu dap an nam trong .opt-tx (flex:1 + min-width:0) de nhan du be ngang
+   con lai sau vong tron chon + chu cai; KHONG dung overflow-wrap:break-word
+   nua — dap an dai khong vua mot dong o luoi nhieu cot thi JS fixOptGrids
+   tu ha rieng cau do xuong 1 dap an/hang tren dien thoai, khong ngat giua tu. */
+.opt-tx{flex:1;min-width:0}
+.opt-lt{flex:none}
+.rv-opt>span:first-child{flex:1;min-width:0}
+@media(max-width:560px){
+  .opt{gap:7px;padding:10px 11px;font-size:15.5px;border-radius:12px}
+  .opts-grid{gap:6px}
+  .rv-opt{padding:8px 10px;flex-wrap:wrap}
+  .rv-opt>span:first-child{flex-basis:100%}
+}
 .q input[type=text]{margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
 .chip{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;border:1.5px solid var(--line);background:#fffdf7;border-radius:999px;padding:8px 15px;font-size:17px;cursor:pointer;font-weight:600;transition:all .15s ease;box-shadow:0 1px 3px rgba(124,31,26,.05)}
@@ -531,7 +544,7 @@ input[type="radio"],input[type="checkbox"]{accent-color:#1e7a34}
 .rv-opts{display:grid;gap:6px;margin:8px 0 6px}
 .rv-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rv-opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.rv-opt{min-width:0;overflow-wrap:break-word}
+.rv-opt{min-width:0}
 .rv-opt{border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff;display:flex;gap:8px;align-items:flex-start;text-align:left}
 .rv-opt.ok{background:#e3f4e6;border-color:#1e7a34;color:#14532d;font-weight:700}
 .rv-opt.wrong{background:#fdecec;border-color:#c0392b;color:#8f1d12}
@@ -1129,6 +1142,43 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 .dshow-stage.fx-run{overflow:hidden}
 .dslide-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;pointer-events:none}
 .dslide-layer .dslide{pointer-events:auto}
+/* Perspective cho hieu ung chuyen slide kieu Lat (rotateY) */
+.dshow-stage{perspective:1400px}
+/* ----- Hieu ung HIEN tung muc noi dung (entrance theo tung phan tu) -----
+   Phan tu co fx: luc vao slide bi an bang .del-wait (visibility — giu
+   nguyen bo cuc), moi lan giao vien bam Tiep thi hien them MOT muc kem
+   lop .del-anim-<kieu> chay dung hieu ung da chon cho muc do. */
+.del-wait{visibility:hidden!important}
+@keyframes delIn-fade{from{opacity:0}to{opacity:1}}
+@keyframes delIn-up{from{opacity:0;transform:translateY(28%)}to{opacity:1;transform:none}}
+@keyframes delIn-down{from{opacity:0;transform:translateY(-28%)}to{opacity:1;transform:none}}
+@keyframes delIn-left{from{opacity:0;transform:translateX(-32%)}to{opacity:1;transform:none}}
+@keyframes delIn-right{from{opacity:0;transform:translateX(32%)}to{opacity:1;transform:none}}
+@keyframes delIn-zoom{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes delIn-spin{from{opacity:0;transform:rotate(-16deg) scale(.75)}to{opacity:1;transform:none}}
+@keyframes delIn-bounce{0%{opacity:0;transform:translateY(36%) scale(.94)}55%{opacity:1;transform:translateY(-5%) scale(1.02)}78%{transform:translateY(2.5%) scale(.995)}100%{opacity:1;transform:none}}
+@keyframes delIn-flip{from{opacity:0;transform:perspective(700px) rotateX(68deg)}to{opacity:1;transform:perspective(700px) rotateX(0deg)}}
+@keyframes delIn-fadezoom{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.del-anim{animation-duration:.55s;animation-timing-function:cubic-bezier(.25,.6,.3,1);animation-fill-mode:both}
+.del-anim-fade{animation-name:delIn-fade}
+.del-anim-up{animation-name:delIn-up}
+.del-anim-down{animation-name:delIn-down}
+.del-anim-left{animation-name:delIn-left}
+.del-anim-right{animation-name:delIn-right}
+.del-anim-zoom{animation-name:delIn-zoom}
+.del-anim-spin{animation-name:delIn-spin}
+.del-anim-bounce{animation-name:delIn-bounce}
+.del-anim-flip{animation-name:delIn-flip}
+.del-anim-fadezoom{animation-name:delIn-fadezoom}
+@media (prefers-reduced-motion: reduce){.del-anim{animation:none}}
+/* Popup chon hieu ung hien cho phan tu dang chon (trong thanh mini cua
+   trinh soan): danh sach doc, moi dong cao de de bam tren dien thoai. */
+.de-fx-pop{position:absolute;z-index:65;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(43,35,32,.28);padding:6px;min-width:216px;max-width:92vw}
+.de-fx-pop .fxp-t{font-weight:800;color:var(--red-d);font-size:13.5px;padding:6px 10px 4px}
+.de-fx-pop button{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;text-align:left;background:transparent;border:none;border-radius:9px;padding:9px 10px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.de-fx-pop button:hover{background:#fdf6e3}
+.de-fx-pop button.on{background:var(--teal-soft);color:var(--teal-d);font-weight:800}
+.de-fx-pop button .fxp-ck{margin-left:auto;font-weight:800;color:var(--teal)}
 /* Khung ANH MINH HOA trong (chua gan anh) trong trinh soan: o net dut de giao
    vien bam vao gan anh; khi trinh chieu thi an han (deckSlideForShow xu ly). */
 .del-ill-empty{display:flex;align-items:center;justify-content:center;text-align:center;border:.006em dashed #b3a284;background:rgba(179,150,90,.10);color:#8a7a5f;border-radius:.012em;cursor:pointer}
@@ -1667,6 +1717,11 @@ async function maybeApplyGoDest() {
 }
 function handlePushNavUrl(u) { const dest = destFromUrl(u); if (dest) { stashGoDest(dest); maybeApplyGoDest(); } }
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'jj-push-nav') handlePushNavUrl(e.data.url); }); } catch (e) {} }
+/* Luoi an toan cho duong thong bao day: neu tin nhan tu SW toi luc trang
+   dang o nen / bi dong bang (iOS) nen dich chua ap dung duoc ngay, thi
+   moi lan app quay lai foreground se thu ap dung lai dich dang giu trong
+   sessionStorage (dich chi bi xoa khi da dung hoac dang lam bai). */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { maybeApplyGoDest(); } catch (e) {} } });
 const pushSupported = () => ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
 function urlB64ToU8(str) { const pad = '='.repeat((4 - str.length % 4) % 4); const b = (str + pad).replace(/-/g, '+').replace(/_/g, '/'); const raw = atob(b); const out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
 async function pushIsOn() {
@@ -2181,6 +2236,7 @@ function goTab(k) {
 }
 async function renderView() {
   setTimeout(() => { try { liMiniSync(); } catch (e) {} }, 0);
+  requestAnimationFrame(() => { try { fixOptGrids(); } catch (e) {} });
   const v = $('#view'); if (!v) return;
   hideBackFab();
   hideSaveFab();
@@ -2623,7 +2679,7 @@ function closeDeckShow() {
 function openDeckShow(deckId, mode) {
   const d = (S.decks || []).find(x => x.id === deckId); if (!d) return;
   deckShowCleanup();
-  S.deckShow = { deckId, mode, idx: 0 };
+  S.deckShow = { deckId, mode, idx: 0, step: 0 };
   $('#dshow').classList.add('open');
   document.addEventListener('keydown', deckShowKey, true);
   if (mode === 'present') {
@@ -2640,7 +2696,7 @@ function openDeckShow(deckId, mode) {
 }
 function openDeckLive(deckId) {
   deckShowCleanup();
-  S.deckShow = { deckId, mode: 'live', idx: 0, started: false, timer: null };
+  S.deckShow = { deckId, mode: 'live', idx: 0, step: 0, started: false, timer: null };
   $('#dshow').classList.add('open');
   document.addEventListener('keydown', deckShowKey, true);
   renderDeckShow();
@@ -2668,7 +2724,7 @@ async function liveWaitLoop() {
     let r = null, failed = false;
     sh._waitAbort = ('AbortController' in window) ? new AbortController() : null;
     try {
-      r = await api('/api/live/wait?lessonId=' + encodeURIComponent(d.lessonId) + '&idx=' + sh.idx + '&deckId=' + encodeURIComponent(sh.deckId) + '&voice=' + (sh.voiceOn ? 1 : 0), sh._waitAbort ? { signal: sh._waitAbort.signal } : undefined);
+      r = await api('/api/live/wait?lessonId=' + encodeURIComponent(d.lessonId) + '&idx=' + sh.idx + '&step=' + (sh.step || 0) + '&deckId=' + encodeURIComponent(sh.deckId) + '&voice=' + (sh.voiceOn ? 1 : 0), sh._waitAbort ? { signal: sh._waitAbort.signal } : undefined);
     } catch (e) { failed = true; }
     sh._waitAbort = null;
     if (S.deckShow !== sh || sh.mode !== 'live' || sh._closing) return;
@@ -2704,8 +2760,10 @@ async function liveViewTick(prefetched) {
     if (r.live.slides) sh.liveCount = r.live.slides;
     if (r.live.transition) sh.liveFx = r.live.transition;
     if (r.live.title) sh.liveTitle = r.live.title;
+    const stepIn = r.live.step || 0;
     const needRender = !sh.started || r.live.idx !== sh.idx || (sh._hasSlide && !sh._renderedSlide);
-    if (needRender) { const wasStarted = sh.started; const dir = r.live.idx > sh.idx ? 1 : -1; sh.idx = r.live.idx; sh.started = true; renderDeckShow(wasStarted ? dir : 0); if (sh._hasSlide) sh._renderedSlide = true; }
+    if (needRender) { const wasStarted = sh.started; const dir = r.live.idx > sh.idx ? 1 : -1; sh.idx = r.live.idx; sh.step = stepIn; sh.started = true; renderDeckShow(wasStarted ? dir : 0); if (sh._hasSlide) sh._renderedSlide = true; }
+    else if (stepIn !== (sh.step || 0)) { const inc = stepIn > (sh.step || 0); sh.step = stepIn; dshowApplyCurrentStep(inc); }
     const von = !!r.live.voice;
     sh.voiceOn = von;
     if (von && !voiceS) studentVoiceStart(d.lessonId);
@@ -2735,9 +2793,10 @@ function sizeDeckShowStage() {
 /* Hieu ung chuyen slide HIEU LUC cua mot deck: gia tri giao vien da chon
    (deck.transition: none/fade/slide/zoom; deck cu chua co -> mac dinh 'fade').
    He thong dat "giam chuyen dong" (prefers-reduced-motion) thi tat hieu ung. */
+const DECK_FX_LIST = ['fade', 'slide', 'zoom', 'slideup', 'slidedown', 'zoomin', 'zoomout', 'spin', 'flip', 'push', 'fadezoom'];
 function deckFxOf(d) {
   const t = d && d.transition;
-  let fx = ['fade', 'slide', 'zoom'].includes(t) ? t : (t === 'none' ? 'none' : 'fade');
+  let fx = DECK_FX_LIST.includes(t) ? t : (t === 'none' ? 'none' : 'fade');
   if (fx !== 'none' && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) fx = 'none';
   return fx;
 }
@@ -2825,11 +2884,90 @@ function dshowFxStates(fx, dir) {
   if (fx === 'slide') return fwd
     ? { nF: { transform: 'translateX(103%)' }, nT: { transform: 'translateX(0px)' }, oF: { transform: 'translateX(0px)' }, oT: { transform: 'translateX(-103%)' } }
     : { nF: { transform: 'translateX(-103%)' }, nT: { transform: 'translateX(0px)' }, oF: { transform: 'translateX(0px)' }, oT: { transform: 'translateX(103%)' } };
+  if (fx === 'slideup') return fwd
+    ? { nF: { transform: 'translateY(103%)' }, nT: { transform: 'translateY(0px)' }, oF: { transform: 'translateY(0px)' }, oT: { transform: 'translateY(-103%)' } }
+    : { nF: { transform: 'translateY(-103%)' }, nT: { transform: 'translateY(0px)' }, oF: { transform: 'translateY(0px)' }, oT: { transform: 'translateY(103%)' } };
+  if (fx === 'slidedown') return fwd
+    ? { nF: { transform: 'translateY(-103%)' }, nT: { transform: 'translateY(0px)' }, oF: { transform: 'translateY(0px)' }, oT: { transform: 'translateY(103%)' } }
+    : { nF: { transform: 'translateY(103%)' }, nT: { transform: 'translateY(0px)' }, oF: { transform: 'translateY(0px)' }, oT: { transform: 'translateY(-103%)' } };
+  if (fx === 'zoomin') return { nF: { transform: 'scale(.55)', opacity: '0' }, nT: { transform: 'scale(1)', opacity: '1' }, oF: { transform: 'scale(1)', opacity: '1' }, oT: { transform: 'scale(1.12)', opacity: '0' } };
+  if (fx === 'zoomout') return { nF: { transform: 'scale(1.3)', opacity: '0' }, nT: { transform: 'scale(1)', opacity: '1' }, oF: { transform: 'scale(1)', opacity: '1' }, oT: { transform: 'scale(.9)', opacity: '0' } };
+  if (fx === 'spin') return { nF: { transform: 'rotate(5deg) scale(.93)', opacity: '0' }, nT: { transform: 'rotate(0deg) scale(1)', opacity: '1' }, oF: { transform: 'rotate(0deg)', opacity: '1' }, oT: { transform: 'rotate(-4deg) scale(.97)', opacity: '0' } };
+  if (fx === 'flip') return { nF: { transform: 'rotateY(72deg)', opacity: '0' }, nT: { transform: 'rotateY(0deg)', opacity: '1' }, oF: { transform: 'rotateY(0deg)', opacity: '1' }, oT: { transform: 'rotateY(-52deg)', opacity: '0' } };
+  if (fx === 'push') return fwd
+    ? { nF: { transform: 'translateX(103%)' }, nT: { transform: 'translateX(0px)' }, oF: {}, oT: {} }
+    : { nF: { transform: 'translateX(-103%)' }, nT: { transform: 'translateX(0px)' }, oF: {}, oT: {} };
+  if (fx === 'fadezoom') return { nF: { transform: 'scale(.88)', opacity: '0' }, nT: { transform: 'scale(1)', opacity: '1' }, oF: { transform: 'scale(1)', opacity: '1' }, oT: { transform: 'scale(1.07)', opacity: '0' } };
   return { nF: { transform: 'scale(.92)', opacity: '0' }, nT: { transform: 'scale(1)', opacity: '1' }, oF: { transform: 'scale(1)', opacity: '1' }, oT: { transform: 'scale(1.05)', opacity: '0' } };
 }
 function dshowApplyState(elm, st) {
   if (st.transform !== undefined) elm.style.transform = st.transform;
   if (st.opacity !== undefined) elm.style.opacity = st.opacity;
+}
+/* ----- Hien TUNG MUC noi dung (entrance theo TUNG phan tu) -----
+   Don vi hien = MUC: cac phan tu chung grp la mot muc (hien cung luc),
+   phan tu le khong grp la mot muc rieng. Chi muc co it nhat mot phan tu
+   mang fx moi la "muc cho": luc vao slide bi an, moi lan bam Tiep hien
+   them mot muc kem dung hieu ung da chon cho muc do. Muc khong fx hien
+   ngay khi vao slide (dung y Tri: khong chon hieu ung thi hien ca). */
+const DE_ANIM_CLASSES = ['del-anim', 'del-anim-fade', 'del-anim-up', 'del-anim-down', 'del-anim-left', 'del-anim-right', 'del-anim-zoom', 'del-anim-spin', 'del-anim-bounce', 'del-anim-flip', 'del-anim-fadezoom'];
+function dshowFxUnits(slideObj) {
+  const units = [], seen = {};
+  ((slideObj && slideObj.elements) || []).forEach(el => {
+    const key = el.grp ? 'g:' + el.grp : 'e:' + el.id;
+    if (!seen[key]) { seen[key] = { fx: '', ids: [] }; units.push(seen[key]); }
+    seen[key].ids.push(el.id);
+    if (el.fx && !seen[key].fx) seen[key].fx = el.fx;
+  });
+  return units.filter(u => u.fx);
+}
+function dshowReducedMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+/* Ap trang thai buoc hien len mot NODE slide da dung xong: muc < step ->
+   hien (rieng muc vua moi hien, chi so animUnit, chay hieu ung cua no);
+   muc >= step -> an bang .del-wait. slideObj phai la ban DA QUA
+   deckSlideForShow (khop 1-1 voi DOM cua node). */
+function dshowApplyStep(node, slideObj, step, animUnit) {
+  if (!node || !slideObj) return;
+  const units = dshowFxUnits(slideObj);
+  if (!units.length) return;
+  const fxOf = {};
+  (slideObj.elements || []).forEach(el => { fxOf[el.id] = el.fx || ''; });
+  const byId = {};
+  node.querySelectorAll('.del').forEach(ch => { byId[ch.dataset.el] = ch; });
+  units.forEach((u, ui) => {
+    u.ids.forEach(id => {
+      const ch = byId[id]; if (!ch) return;
+      DE_ANIM_CLASSES.forEach(c => ch.classList.remove(c));
+      if (ui < step) {
+        ch.classList.remove('del-wait');
+        if (ui === animUnit && fxOf[id] && !dshowReducedMotion()) { void ch.offsetWidth; ch.classList.add('del-anim', 'del-anim-' + fxOf[id]); }
+      } else ch.classList.add('del-wait');
+    });
+  });
+}
+/* Slide (ban hien thi) dang o tren san khau theo che do hien tai. */
+function dshowCurSlideObj() {
+  const sh = S.deckShow; if (!sh) return null;
+  if (sh.mode === 'live') return sh.liveSlide ? deckSlideForShow(sh.liveSlide) : null;
+  const d = (S.decks || []).find(x => x.id === sh.deckId);
+  return d && d.slides[sh.idx] ? deckSlideForShow(d.slides[sh.idx]) : null;
+}
+function dshowApplyCurrentStep(animate) {
+  const sh = S.deckShow; if (!sh || !sh._node) return;
+  dshowApplyStep(sh._node, dshowCurSlideObj(), sh.step || 0, animate ? (sh.step || 0) - 1 : -1);
+  dshowBarState();
+}
+/* Nut Truoc/Tiep o thanh dieu khien: tinh ca buoc hien (dang o slide dau
+   nhung con buoc lui thi Truoc van bam duoc; o slide cuoi nhung chua hien
+   het muc thi Tiep van bam duoc). */
+function dshowBarState() {
+  const sh = S.deckShow; if (!sh || sh.mode === 'live') return;
+  const prev = document.getElementById('ds-prev'), next = document.getElementById('ds-next');
+  if (!prev || !next) return;
+  const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
+  const total = dshowFxUnits(dshowCurSlideObj() || {}).length;
+  prev.disabled = sh.idx === 0 && (sh.step || 0) === 0;
+  next.disabled = sh.idx === d.slides.length - 1 && (sh.step || 0) >= total;
 }
 function dshowStartFx(entry, dir, fx, old) {
   const sh = S.deckShow, stage = $('#dshow-stage'); if (!sh || !stage) return;
@@ -2907,6 +3045,9 @@ function renderDeckShow(animDir) {
   const oldLayer = sh._layer, oldNode = sh._node, oldSig = sh._shownSig;
   const animate = !!animDir && fx !== 'none' && !!oldLayer && prevIdx !== undefined && prevIdx !== sh.idx;
   const entry = dshowTake(sh.idx, curSlideObj);
+  /* Buoc hien tung muc cua slide nay: ap TRUOC khi lop slide vao san khau
+     de muc chua toi luot da an san ngay tu khung hinh dau tien. */
+  dshowApplyStep(entry.node, deckSlideForShow(curSlideObj), sh.step || 0, -1);
   if (animate) {
     dshowStartFx(entry, animDir, fx, { layer: oldLayer, node: oldNode, idx: prevIdx, sig: oldSig });
   } else {
@@ -2927,9 +3068,9 @@ function renderDeckShow(animDir) {
     ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="mic-btn" onclick="toggleMic()">${voiceT && voiceT.on ? deIc('mic', 'sm') + ' Tắt micro' : deIc('mic', 'sm') + ' Bật micro'}</button><span class="dshow-voice" id="mic-state"></span>` : ''}
     ${sh.mode === 'present' ? `<button type="button" class="btn ghost small" id="viewers-chip" onclick="toggleViewersPanel()">${deIc('eye','sm')} Đang xem (${lastViewers.length})</button>` : ''}
     ${sh.mode === 'live' ? `<button type="button" class="btn ghost small" id="spk-btn" onclick="toggleSpeaker()">${deIc('spk','sm')} Tắt tiếng</button>` : ''}
-    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(-1)" ${sh.idx === 0 ? 'disabled' : ''}>${deIc('chevL','sm')} Trước</button>` : ''}
+    ${ctl ? `<button type="button" class="btn ghost small" id="ds-prev" onclick="deckShowGo(-1)" ${sh.idx === 0 && (sh.step || 0) === 0 ? 'disabled' : ''}>${deIc('chevL','sm')} Trước</button>` : ''}
     <span class="dshow-count">${sh.idx + 1} / ${n}</span>
-    ${ctl ? `<button type="button" class="btn ghost small" onclick="deckShowGo(1)" ${sh.idx === n - 1 ? 'disabled' : ''}>Tiếp ${deIc('chevR','sm')}</button>` : ''}
+    ${ctl ? `<button type="button" class="btn ghost small" id="ds-next" onclick="deckShowGo(1)" ${sh.idx === n - 1 && (sh.step || 0) >= (curSlideObj ? dshowFxUnits(deckSlideForShow(curSlideObj)).length : 0) ? 'disabled' : ''}>Tiếp ${deIc('chevR','sm')}</button>` : ''}
     <span style="flex:1"></span>
     <span style="font-weight:700">${esc(showTitle)}</span>
     <button type="button" class="btn small" onclick="closeDeckShow()">${deIc('x','sm')} Thoát</button>`;
@@ -2940,11 +3081,29 @@ function renderDeckShow(animDir) {
 function deckShowGo(dir) {
   const sh = S.deckShow; if (!sh || sh.mode === 'live') return;
   const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
+  /* Buoc hien tung muc: Tiep = hien them mot muc (neu con), het muc moi
+     sang slide sau; Lui = an bot mot muc, het muc moi ve slide truoc
+     (va slide truoc hien TRON cac muc cua no). Moi thay doi buoc deu
+     dong bo ngay sang phien truc tiep (idx + step). */
+  const total = dshowFxUnits(deckSlideForShow(d.slides[sh.idx])).length;
+  if (dir > 0 && (sh.step || 0) < total) {
+    sh.step = (sh.step || 0) + 1;
+    dshowApplyCurrentStep(true);
+    if (sh.mode === 'present') apiJSON('/api/live/slide', 'POST', { idx: sh.idx, step: sh.step }).catch(() => {});
+    return;
+  }
+  if (dir < 0 && (sh.step || 0) > 0) {
+    sh.step = (sh.step || 0) - 1;
+    dshowApplyCurrentStep(false);
+    if (sh.mode === 'present') apiJSON('/api/live/slide', 'POST', { idx: sh.idx, step: sh.step }).catch(() => {});
+    return;
+  }
   const ni = Math.max(0, Math.min(d.slides.length - 1, sh.idx + dir));
   if (ni === sh.idx) return;
   sh.idx = ni;
+  sh.step = dir > 0 ? 0 : dshowFxUnits(deckSlideForShow(d.slides[ni])).length;
   renderDeckShow(dir);
-  if (sh.mode === 'present') apiJSON('/api/live/slide', 'POST', { idx: ni }).catch(() => {});
+  if (sh.mode === 'present') apiJSON('/api/live/slide', 'POST', { idx: ni, step: sh.step }).catch(() => {});
 }
 function deckShowKey(e) {
   const sh = S.deckShow; if (!sh) return;
@@ -2954,7 +3113,7 @@ function deckShowKey(e) {
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); deckShowGo(-1); }
 }
 async function startLiveSession(d) {
-  try { await apiJSON('/api/live/start', 'POST', { lessonId: d.lessonId, deckId: d.id, idx: 0 }); } catch (e) {}
+  try { await apiJSON('/api/live/start', 'POST', { lessonId: d.lessonId, deckId: d.id, idx: 0, step: 0 }); } catch (e) {}
   if (liveHbTimer) clearInterval(liveHbTimer);
   liveHbTimer = setInterval(() => { apiJSON('/api/live/ping', 'POST', {}).catch(() => {}); }, 5000);
 }
@@ -3181,7 +3340,7 @@ function liveViewLeave() {
   const d = (S.decks || []).find(x => x.id === sh.deckId); if (!d) return;
   try { fetch('/api/live/view-leave', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lessonId: d.lessonId }), keepalive: true }); } catch (e) {}
 }
-window.addEventListener('resize', () => { fitDeckStages(); if (S.deckShow) sizeDeckShowStage(); if (S.deckEdit) dePlaceMinitool(); });
+window.addEventListener('resize', () => { fitDeckStages(); if (S.deckShow) sizeDeckShowStage(); if (S.deckEdit) dePlaceMinitool(); try { fixOptGrids(); } catch (e) {} });
 
 /* ---------- Trinh soan SLIDE (giao vien): keo-tha tu do nhu PowerPoint ---------- */
 function deUid() { return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
@@ -3288,7 +3447,15 @@ function viewDeckEditor(v) {
           <option value="none" ${ed.transition === 'none' ? 'selected' : ''}>Không hiệu ứng</option>
           <option value="fade" ${ed.transition === 'fade' ? 'selected' : ''}>Mờ dần</option>
           <option value="slide" ${ed.transition === 'slide' ? 'selected' : ''}>Trượt ngang</option>
+          <option value="slideup" ${ed.transition === 'slideup' ? 'selected' : ''}>Trượt lên</option>
+          <option value="slidedown" ${ed.transition === 'slidedown' ? 'selected' : ''}>Trượt xuống</option>
           <option value="zoom" ${ed.transition === 'zoom' ? 'selected' : ''}>Phóng nhẹ</option>
+          <option value="zoomin" ${ed.transition === 'zoomin' ? 'selected' : ''}>Phóng to</option>
+          <option value="zoomout" ${ed.transition === 'zoomout' ? 'selected' : ''}>Thu nhỏ</option>
+          <option value="spin" ${ed.transition === 'spin' ? 'selected' : ''}>Xoay nhẹ</option>
+          <option value="flip" ${ed.transition === 'flip' ? 'selected' : ''}>Lật</option>
+          <option value="push" ${ed.transition === 'push' ? 'selected' : ''}>Đẩy chồng</option>
+          <option value="fadezoom" ${ed.transition === 'fadezoom' ? 'selected' : ''}>Mờ và phóng</option>
         </select>
       </label>
       <span class="mut">${lesson ? esc(lesson.title) : ''} · ${ed.slides.length} slide</span>
@@ -3415,6 +3582,56 @@ function deDragEnd(e) {
     }
   }
 }
+/* ----- Hieu ung HIEN theo TUNG MUC noi dung: giao vien bam chon mot
+   phan tu -> thanh mini co nut "Hieu ung" mo danh sach chon kieu hien
+   cho CHINH muc do (phan tu co grp thi ap cho CA MUC). Khong chon =
+   muc hien ngay khi vao slide nhu cu. ----- */
+const DE_EL_FX = [
+  ['', 'Không hiệu ứng'],
+  ['fade', 'Mờ dần'],
+  ['up', 'Bay lên'],
+  ['down', 'Bay xuống'],
+  ['left', 'Bay từ trái'],
+  ['right', 'Bay từ phải'],
+  ['zoom', 'Phóng to dần'],
+  ['spin', 'Xoay vào'],
+  ['bounce', 'Nảy nhẹ'],
+  ['flip', 'Lật vào'],
+  ['fadezoom', 'Mờ và phóng']
+];
+function deFxLabel(fx) { const f = DE_EL_FX.find(x => x[0] === (fx || '')); return f ? f[1] : 'Không hiệu ứng'; }
+function deCloseFxPop() { const p = document.getElementById('de-fx-pop'); if (p) p.remove(); }
+function deFxPopOutside(e) {
+  const p = document.getElementById('de-fx-pop');
+  if (!p) return;
+  if (!p.contains(e.target)) { p.remove(); return; }
+  setTimeout(() => { document.addEventListener('pointerdown', deFxPopOutside, { once: true }); }, 0);
+}
+function deToggleFxPop(ev) {
+  if (ev) ev.stopPropagation();
+  const ed = S.deckEdit; const el = deSelEl(); if (!ed || !el) return;
+  if (document.getElementById('de-fx-pop')) { deCloseFxPop(); return; }
+  const mt = document.getElementById('de-minitool'); if (!mt || !mt.parentElement) return;
+  const pop = document.createElement('div');
+  pop.className = 'de-fx-pop'; pop.id = 'de-fx-pop';
+  const cur = el.fx || '';
+  pop.innerHTML = `<div class="fxp-t">Hiệu ứng hiện khi trình chiếu${el.grp ? ' — áp cho cả mục' : ''}</div>` + DE_EL_FX.map(([k, label]) => `<button type="button" class="${k === cur ? 'on' : ''}" onclick="deSetElFx('${k}')">${esc(label)}${k === cur ? '<span class="fxp-ck">✓</span>' : ''}</button>`).join('');
+  mt.parentElement.appendChild(pop);
+  const bw = mt.parentElement.clientWidth;
+  let left = mt.offsetLeft + mt.offsetWidth - pop.offsetWidth;
+  left = Math.max(0, Math.min(Math.max(0, bw - pop.offsetWidth), left));
+  pop.style.left = left + 'px';
+  pop.style.top = (mt.offsetTop + mt.offsetHeight + 6) + 'px';
+  setTimeout(() => { document.addEventListener('pointerdown', deFxPopOutside, { once: true }); }, 0);
+}
+function deSetElFx(fx) {
+  const ed = S.deckEdit; const el = deSelEl(); if (!ed || !el) return;
+  const sl = deCur();
+  const targets = el.grp ? sl.elements.filter(x => x.grp === el.grp) : [el];
+  targets.forEach(x => { if (fx) x.fx = fx; else delete x.fx; });
+  deCloseFxPop();
+  renderView();
+}
 /* ----- Thanh cong cu MINI noi: thay han panel thuoc tinh co dinh. Chi
    hien khi co phan tu dang chon, noi ngay tren phan tu do. ----- */
 function deFmtFs(dir) { const el = deSelEl(); if (!el || el.type !== 'text') return; deSetProp('fs', Math.max(0.015, Math.min(0.4, Math.round((el.fs + dir * 0.005) * 1000) / 1000))); }
@@ -3432,6 +3649,7 @@ function deRenderMinitool() {
     else if (el.ill) h = `<button type="button" onclick="pickFileById('de-reimg2',1)">Đổi ảnh</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)"><button type="button" onclick="deClearImage()">${deIc('x','sm')} Gỡ ảnh</button>`;
     else h = `<button type="button" onclick="pickFileById('de-reimg2',1)">Đổi ảnh</button><input type="file" id="de-reimg2" accept="image/*" style="display:none" onchange="deReplaceImage(this)">`;
   }
+  h += `<span class="mt-sep"></span><button type="button" class="${el.fx ? 'on' : ''}" title="Hiệu ứng hiện của mục này khi trình chiếu" onclick="deToggleFxPop(event)">${deIc('sparkle', 'sm')} Hiệu ứng: ${esc(deFxLabel(el.fx))}</button>`;
   if (el.grp) h += `<span class="mt-sep"></span><button type="button" title="Xoá cả mục này" onclick="deDelItem()">✕ mục</button>`;
   h += `<span class="mt-sep"></span><button type="button" title="Lên trên một lớp" onmousedown="event.preventDefault()" onclick="deLayer(1)">${deIc('layerUp','sm')}</button><button type="button" title="Xuống dưới một lớp" onmousedown="event.preventDefault()" onclick="deLayer(-1)">${deIc('layerDown','sm')}</button><button type="button" title="Nhân bản" onmousedown="event.preventDefault()" onclick="deDupEl()">${deIc('dup','sm')}</button><button type="button" title="Xoá phần tử" onmousedown="event.preventDefault()" onclick="deDelEl()">${deIc('trash','sm')}</button>`;
   mt.innerHTML = h;
@@ -4259,10 +4477,10 @@ function qHTML(q, i, given) {
   const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text)} <span class="pts">(${q.points} điểm)</span></div>`;
   const runQs = (S.examRun && S.examRun.exam) ? S.examRun.exam.questions : null;
   const pass = passageBlockHTML(q, runQs ? passageIsRepeat(runQs, i) : false);
-  if (q.type === 'mc') { const ops = q.options || []; return `<div class="q">${head}${pass}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
+  if (q.type === 'mc') { const ops = q.options || []; return `<div class="q">${head}${pass}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div></div>`; }
   if (q.type === 'tf') return `<div class="q">${head}${pass}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`;
   if (q.type === 'pic-tf') { const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const stmt = q.listen ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.text || '')}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div><div class="mut" style="margin-bottom:6px">Nghe câu vừa đọc và cho biết hình có đúng với câu đó không.</div>` : ''; const headP = q.listen ? `<div class="qt">Câu ${qNo(q, i, examQs())}. <span class="pts">(${q.points} điểm)</span></div>` : head; return `<div class="q">${headP}${img}${stmt}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`; }
-  if (q.type === 'pic-mc') { const ops = q.options || []; const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const au = q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : ''; return `<div class="q">${head}${img}${au}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`; }
+  if (q.type === 'pic-mc') { const ops = q.options || []; const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const au = q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : ''; return `<div class="q">${head}${img}${au}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div></div>`; }
   if (q.type === 'pinyin-fill') return pfHTML(q, i, given);
   if (q.type === 'fill') return `<div class="q">${head}${pass}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
   if (q.type === 'order-words' || q.type === 'order-sentences') return ordHTML(q, i, given);
@@ -4440,6 +4658,34 @@ function lpHTML(q, i, given) {
 }
 const letterOf = k => String.fromCharCode(65 + (Number(k) || 0));
 const optsCols = n => n === 4 ? 2 : (n >= 5 ? 3 : Math.max(1, n || 1));
+/* Tren DIEN THOAI (<=720px): neu co dap an nao trong luoi nhieu cot khong
+   vua TRON MOT DONG (do bang cach tam khoa nowrap roi so scrollWidth voi
+   be ngang thuc cua o chu) thi ha RIENG cau do xuong 1 dap an/hang — dap
+   an khong bao gio bi ngat giua tu/cum tu. Desktop giu nguyen bo cuc. */
+/* Chay lai fixOptGrids moi khi #view ve lai noi dung moi (bat bang
+   MutationObserver, chi nghe childList nen viec doi class cua chinh
+   fixOptGrids khong kich lai vong lap) — khong phu thuoc vao thoi diem
+   render xong cua tung man hinh nhu truoc (da tung bo sot o 360px). */
+(function () {
+  let t = null;
+  const run = () => { clearTimeout(t); t = setTimeout(() => { try { fixOptGrids(); } catch (e) {} }, 60); };
+  const hook = () => { const v = document.getElementById('view'); if (v && window.MutationObserver) new MutationObserver(run).observe(v, { childList: true, subtree: true }); else setTimeout(hook, 500); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+function fixOptGrids() {
+  if (window.innerWidth > 720) return;
+  $$('.opts-grid.c2, .opts-grid.c3, .rv-opts.c2, .rv-opts.c3').forEach(g => {
+    let bad = false;
+    $$('.opt-tx', g).forEach(tx => {
+      if (bad) return;
+      const prev = tx.style.whiteSpace;
+      tx.style.whiteSpace = 'nowrap';
+      if (tx.scrollWidth > tx.clientWidth + 1) bad = true;
+      tx.style.whiteSpace = prev;
+    });
+    if (bad) { g.classList.remove('c2', 'c3'); g.classList.add('c1'); }
+  });
+}
 function matchHTML(q, i, given) {
   const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text || 'Chọn câu trong bảng chung ghép đúng với mỗi câu sau')} <span class="pts">(${q.points} điểm)</span></div>`;
   const chosen = parseArr(given).map(x => (x === null || x === undefined || x === '' ? null : Number(x)));
@@ -4536,7 +4782,7 @@ function readingFileHTML(q) {
 }
 function readingSubHTML(q, sb, j, given, startNo) {
   const subHead = `<div class="qt" style="font-size:16.5px">${subNoLabel(sb, j, startNo)} ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
-  if (sb.type === 'mc') return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div>`;
+  if (sb.type === 'mc') return `<div class="reading-sub">${subHead}${(sb.options || []).map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div>`;
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div>`;
   return `<div class="reading-sub">${subHead}<input type="text" value="${esc(given || '')}" oninput="readingFillDeb('${q.id}', ${j}, this.value)" placeholder="Nhập đáp án"></div>`;
 }
@@ -4557,7 +4803,7 @@ function listeningSubHTML(q, sb, j, given, startNo) {
   const subHead = `<div class="qt" style="font-size:16.5px">${subNoLabel(sb, j, startNo)} ${esc(sb.text)} <span class="pts">(${sb.points} điểm)</span></div>`;
   if (sb.type === 'pic') return `<div class="reading-sub">${subHead}<div class="pic-grid">${(sb.images || []).map((im, oi) => `<label class="pic-opt ${String(oi) === String(given) ? 'sel' : ''}"><img src="/uploads/${esc(im)}" alt="Đáp án ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="lnPicPick('${q.id}', ${j}, this.value)"></span></label>`).join('')}</div></div>`;
   if (sb.type === 'tf') return `<div class="reading-sub">${subHead}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${val}" ${val === given ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> ${lab}</label>`).join('')}</div></div>`;
-  const sops = sb.options || []; return `<div class="reading-sub">${subHead}<div class="opts-grid c${optsCols(sops.length)}">${sops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</label>`).join('')}</div></div>`;
+  const sops = sb.options || []; return `<div class="reading-sub">${subHead}<div class="opts-grid c${optsCols(sops.length)}">${sops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}-${j}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="readingPick('${q.id}', ${j}, this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div></div>`;
 }
 /* ===== NGHE 1 LAN trong luc lam bai (Tri chot): ap dung cho file nghe
    CHUNG cua de (key 'exam') va file nghe cua cac cau nghe dang nhom
@@ -5174,7 +5420,7 @@ function rvOptsHTML(options, given, key, grid) {
   const gi = (given === '' || given === null || given === undefined) ? -1 : Number(given);
   const ki = (key === '' || key === null || key === undefined) ? -1 : Number(key);
   const gcls = grid === false ? '' : ` c${optsCols((options || []).length)}`;
-  return `<div class="rv-opts${gcls}">${(options || []).map((op, oi) => { const cls = oi === ki ? 'ok' : (oi === gi ? 'wrong' : 'dim'); return `<div class="rv-opt ${cls}"><span><b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</span>${oi === gi ? '<span class="rv-mine">Bạn chọn</span>' : ''}</div>`; }).join('')}</div>`;
+  return `<div class="rv-opts${gcls}">${(options || []).map((op, oi) => { const cls = oi === ki ? 'ok' : (oi === gi ? 'wrong' : 'dim'); return `<div class="rv-opt ${cls}"><span class="opt-tx"><b class="opt-lt">${letterOf(oi)}.</b> ${esc(op)}</span>${oi === gi ? '<span class="rv-mine">Bạn chọn</span>' : ''}</div>`; }).join('')}</div>`;
 }
 function rvTfHTML(given, key, grid) {
   return `<div class="rv-opts${grid === false ? '' : ' c2'}">${['true', 'false'].map(val => { const isK = key === val; const isG = given === val; const cls = isK ? 'ok' : (isG ? 'wrong' : 'dim'); return `<div class="rv-opt ${cls}"><span>${val === 'true' ? 'Đúng' : 'Sai'}</span>${isG ? '<span class="rv-mine">Bạn chọn</span>' : ''}</div>`; }).join('')}</div>`;
