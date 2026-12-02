@@ -184,7 +184,7 @@ function cleanDeckSlides(slides) {
 const DECK_TRANSITIONS = ['none', 'fade', 'slide', 'zoom', 'slideup', 'slidedown', 'zoomin', 'zoomout', 'spin', 'flip', 'push', 'fadezoom'];
 const cleanDeckTransition = t => DECK_TRANSITIONS.includes(t) ? t : 'fade';
 // Chu de bai giang (bo mau phoi san): khoa hop le co dinh, mac dinh do-son.
-const DECK_THEME_KEYS = ['do-son', 'thanh-hoa', 'muc-tau', 'ngoc-luc', 'truc-xanh', 'tra-am', 'hong-dao', 'dem-vang'];
+const DECK_THEME_KEYS = ['do-son', 'thanh-hoa', 'muc-tau', 'ngoc-luc', 'truc-xanh', 'tra-am', 'hong-dao', 'dem-vang', 'son-mai', 'sen-teal', 'thuy-mac-lam', 'hoa-dao-xuan', 'truc-vang-nang', 'dem-trang'];
 const cleanDeckTheme = t => DECK_THEME_KEYS.includes(t) ? t : 'do-son';
 // Khoa icon phong cach C dat truoc tieu de slide mau (phan tu type 'icon').
 const DE_ICON_KEYS = ['chat', 'vocab', 'grammar', 'bulb', 'hanzi', 'monitor', 'pencil', 'book', 'cards', 'square', 'film', 'file', 'folder', 'clip'];
@@ -210,7 +210,32 @@ function slideHeadIcon(sl) {
 }
 // Mau wash (R,G,B) phu tren HINH NEN chu de khi hien thi/export — giua manh
 // de chu doc ro, nhe dan ra goc. Khop voi truong wash trong DECK_THEMES (client).
-const DECK_THEME_WASH = { 'do-son': '255,252,244', 'thanh-hoa': '255,255,255', 'muc-tau': '247,243,232', 'ngoc-luc': '255,255,255', 'truc-xanh': '251,253,246', 'tra-am': '255,250,242', 'hong-dao': '255,250,250', 'dem-vang': '20,22,26' };
+const DECK_THEME_WASH = { 'do-son': '255,252,244', 'thanh-hoa': '255,255,255', 'muc-tau': '247,243,232', 'ngoc-luc': '255,255,255', 'truc-xanh': '251,253,246', 'tra-am': '255,250,242', 'hong-dao': '255,250,250', 'dem-vang': '20,22,26', 'son-mai': '255,248,234', 'sen-teal': '14,42,48', 'thuy-mac-lam': '244,248,251', 'hoa-dao-xuan': '255,250,243', 'truc-vang-nang': '253,250,240', 'dem-trang': '19,26,46' };
+// Bang mau ICON tren slide theo CHU DE cho FILE XUAT (khop DECK_THEMES phia
+// client): p = mau tieu de (glyph chinh), a = mau diem nhan (glyph phu),
+// d = mau o mem (chi tiet khoet), c = mau o mem (nen vong tron),
+// b = mau duong ke o (vien vong tron). Mac dinh = phong cach C co dinh cu.
+const DECK_THEME_ICON = {
+  'do-son': { p: '#9e2b25', a: '#d9a441', d: '#fdeeec', c: '#fdeeec', b: '#d9a441' },
+  'thanh-hoa': { p: '#274b73', a: '#3f6ea5', d: '#e3edf6', c: '#e3edf6', b: '#9db8d2' },
+  'muc-tau': { p: '#26313b', a: '#40536b', d: '#e9e2cf', c: '#e9e2cf', b: '#b3a684' },
+  'ngoc-luc': { p: '#0e5b3f', a: '#a37f27', d: '#e2efe4', c: '#e2efe4', b: '#9dc3a5' },
+  'truc-xanh': { p: '#3d6b1f', a: '#58832f', d: '#e8f3da', c: '#e8f3da', b: '#a9c98b' },
+  'tra-am': { p: '#7a4e2d', a: '#bc5c26', d: '#f7e8d2', c: '#f7e8d2', b: '#d9b98c' },
+  'hong-dao': { p: '#b23a48', a: '#d9738f', d: '#fde8ec', c: '#fde8ec', b: '#f0b7c3' },
+  'dem-vang': { p: '#c9a227', a: '#c9a227', d: '#23262e', c: '#23262e', b: '#8a6d1f' },
+  'son-mai': { p: '#8f1d22', a: '#c9962e', d: '#faecd9', c: '#faecd9', b: '#d9a441' },
+  'sen-teal': { p: '#e3b94e', a: '#d4af37', d: '#16393f', c: '#16393f', b: '#4a7a6a' },
+  'thuy-mac-lam': { p: '#1d4e6b', a: '#2e7ea6', d: '#e2eef5', c: '#e2eef5', b: '#a8c6d8' },
+  'hoa-dao-xuan': { p: '#c2533a', a: '#e2708a', d: '#fdeee2', c: '#fdeee2', b: '#f0bfae' },
+  'truc-vang-nang': { p: '#7a5a10', a: '#c9962e', d: '#f8eed3', c: '#f8eed3', b: '#ddc078' },
+  'dem-trang': { p: '#dfe6f2', a: '#b9c4d6', d: '#1d2947', c: '#1d2947', b: '#5a6c8f' }
+};
+const DE_ICON_PAL_DEFAULT = { p: '#b3352b', a: '#c9a227', d: '#f8eed9', c: '#f8eed9', b: '#ecd9ae' };
+function deRecolorIcon(svg, P) {
+  return String(svg || '').split('#b3352b').join('\u0001').split('#c9a227').join('\u0002').split('#f8eed9').join('\u0003')
+    .split('\u0001').join(P.p).split('\u0002').join(P.a).split('\u0003').join(P.d);
+}
 // Glyph SVG phong cach C cho phan tu icon trong FILE XUAT (khop bo SEC_ICONS
 // phia client): vong tron kem + glyph hai tong do/vang do CSS .del-ic ve.
 const DE_EXPORT_ICONS = {
@@ -267,6 +292,19 @@ function deckExportHTML(deck) {
       elements: slideForShow(sl).map(el => el.type === 'image' ? { ...el, stored: dataUri(el.stored) } : el).filter(el => el.type !== 'image' || el.stored)
     };
   });
+  // Icon theo CHU DE cho file xuat: moi chu de deck thuc su dung co mot bo
+  // glyph da doi mau san + bang mau vong tron (ICOALL); slide khong co chu
+  // de thi dung bo mac dinh phong cach C.
+  const icoThemes = { default: { icons: DE_EXPORT_ICONS, pal: DE_ICON_PAL_DEFAULT } };
+  for (const sl of deck.slides) {
+    const k = sl.pat;
+    if (k && DECK_THEME_ICON[k] && !icoThemes[k]) {
+      const P = DECK_THEME_ICON[k];
+      const set = {};
+      for (const ic of Object.keys(DE_EXPORT_ICONS)) set[ic] = deRecolorIcon(DE_EXPORT_ICONS[ic], P);
+      icoThemes[k] = { icons: set, pal: P };
+    }
+  }
   const title = String(deck.title || 'Bài giảng');
   const json = JSON.stringify({ title, slides, transition: deck.transition || 'fade' }).replace(/</g, '\\u003c');
   return '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="utf-8">' +
@@ -294,8 +332,8 @@ function deckExportHTML(deck) {
     '.del-anim-fade{animation-name:delIn-fade}.del-anim-up{animation-name:delIn-up}.del-anim-down{animation-name:delIn-down}.del-anim-left{animation-name:delIn-left}.del-anim-right{animation-name:delIn-right}.del-anim-zoom{animation-name:delIn-zoom}.del-anim-spin{animation-name:delIn-spin}.del-anim-bounce{animation-name:delIn-bounce}.del-anim-flip{animation-name:delIn-flip}.del-anim-fadezoom{animation-name:delIn-fadezoom}' +
     '#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}#bar button{font:inherit;font-weight:700;border:1.5px solid #d9a441;background:transparent;color:#ffd98a;border-radius:999px;padding:8px 18px;cursor:pointer}#bar button:disabled{opacity:.35}#cnt{font-weight:800}</style></head><body>' +
     '<div id="stage"></div><div id="bar"><button id="prev" type="button">‹ Trước</button><span id="cnt"></span><button id="next" type="button">Tiếp ›</button><span style="flex:1"></span><span id="ttl"></span></div>' +
-    '<script>var BGI=' + JSON.stringify(themeBg) + ';var BGW=' + JSON.stringify(DECK_THEME_WASH) + ';var D=' + json + ';var ICO=' + JSON.stringify(DE_EXPORT_ICONS).replace(/</g, '\\u003c') + ';' +
-    'var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);' +
+    '<script>var BGI=' + JSON.stringify(themeBg) + ';var BGW=' + JSON.stringify(DECK_THEME_WASH) + ';var D=' + json + ';var ICOALL=' + JSON.stringify(icoThemes).replace(/</g, '\\u003c') + ';' +
+    'var ICO=ICOALL.default.icons;var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);' +
     'var i=0,s=0,cur=null,wrap=null;' +
     'var ANIMCLS=["del-anim","del-anim-fade","del-anim-up","del-anim-down","del-anim-left","del-anim-right","del-anim-zoom","del-anim-spin","del-anim-bounce","del-anim-flip","del-anim-fadezoom"];' +
     'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}' +
@@ -306,7 +344,7 @@ function deckExportHTML(deck) {
     'return "<div class=\\"del del-text\\""+da+" style=\\""+st+";font-size:"+el.fs+"em;color:"+esc(el.color)+";font-weight:"+(el.bold?800:400)+";text-align:"+el.align+"\\">"+esc(el.text)+"</div>";}' +
     'function unitsOf(sl){var units=[],seen={};(sl.elements||[]).forEach(function(el){var key=el.grp?("g:"+el.grp):("e:"+el.id);if(!seen[key]){seen[key]={fx:"",ids:[]};units.push(seen[key]);}seen[key].ids.push(el.id);if(el.fx&&!seen[key].fx)seen[key].fx=el.fx;});return units.filter(function(u){return !!u.fx;});}' +
     'function bgOf(sl){if(sl.bg&&sl.bg.t==="i"&&sl.bg.v)return "background-image:url("+sl.bg.v+");background-size:cover;background-position:center";var bg="background-color:"+((sl.bg&&sl.bg.v)||"#ffffff");var im=sl.pat&&BGI[sl.pat];if(im){var w=BGW[sl.pat]||"255,255,255";var a=sl.bgk==="cover"?0.5:0.78;var ae=Math.max(0.08,Math.round((a-0.42)*100)/100);bg+=";background-image:radial-gradient(115% 92% at 50% 45%, rgba("+w+","+a+") 0%, rgba("+w+","+a+") 52%, rgba("+w+","+ae+") 100%),url("+im+");background-size:cover;background-position:center";}return bg;}' +
-    'function mkSlide(idx){var sl=D.slides[idx];var d=document.createElement("div");d.className="dslide";d.setAttribute("style",bgOf(sl));d.innerHTML=sl.elements.map(elH).join("");d.style.fontSize=(wrap.clientWidth*9/16)+"px";return d;}' +
+    'function mkSlide(idx){var sl=D.slides[idx];var d=document.createElement("div");d.className="dslide";d.setAttribute("style",bgOf(sl));ICO=(ICOALL[sl.pat]||ICOALL.default).icons;d.innerHTML=sl.elements.map(elH).join("");var THP=(ICOALL[sl.pat]||ICOALL.default).pal;d.querySelectorAll(".del-ic").forEach(function(n){n.style.background=THP.c;n.style.borderColor=THP.b;});d.style.fontSize=(wrap.clientWidth*9/16)+"px";return d;}' +
     'function applyStep(node,idx,anim){var sl=D.slides[idx];var us=unitsOf(sl);var fxOf={};(sl.elements||[]).forEach(function(el){fxOf[el.id]=el.fx||"";});var byId={};node.querySelectorAll(".del").forEach(function(ch){byId[ch.getAttribute("data-el")]=ch;});us.forEach(function(u,ui){u.ids.forEach(function(id){var ch=byId[id];if(!ch)return;ANIMCLS.forEach(function(c){ch.classList.remove(c);});if(ui<s){ch.classList.remove("del-wait");if(ui===anim&&!RM&&fxOf[id]){void ch.offsetWidth;ch.classList.add("del-anim","del-anim-"+fxOf[id]);}}else ch.classList.add("del-wait");});});}' +
     'function fxStates(fx,dir){var f=dir>0;switch(fx){' +
     'case "fade":return{nF:{opacity:"0"},nT:{opacity:"1"},oF:{opacity:"1"},oT:{opacity:"0"}};' +
