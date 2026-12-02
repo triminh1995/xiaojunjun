@@ -126,6 +126,10 @@ function cleanExamples(g) {
 // Deck gan vao mot bai hoc; moi slide khung 16:9, nen mau/anh va cac PHAN TU
 // tu do. Toa do/kich thuoc phan tu luu theo TI LE (0..1) so voi khung slide
 // de trinh chieu co gian dung moi man hinh; thu tu mang elements = thu tu lop.
+// Hieu ung HIEN (entrance) theo TUNG PHAN TU: giao vien chon trong thanh mini
+// cua trinh soan; phan tu khong co fx -> hien ngay khi vao slide, co fx ->
+// an luc vao slide va hien dan tung muc moi lan giao vien bam Tiep.
+const DE_EL_FX_S = ['fade', 'up', 'down', 'left', 'right', 'zoom', 'spin', 'bounce', 'flip', 'fadezoom'];
 function cleanDeckSlide(sl) {
   sl = sl || {};
   const num = (x, d) => { const n = Number(x); return isFinite(n) ? n : d; };
@@ -149,7 +153,8 @@ function cleanDeckSlide(sl) {
     const part = ['cell', 'han', 'sub', 'main', 'ex', 'box', 'zh', 'q', 'line', 'xlabel'].includes(el.part) ? el.part : '';
     const fgv = (el.fg && typeof el.fg === 'object') ? el.fg : null;
     const fg = fgv && (fgv.x != null || fgv.w != null) ? { ...(fgv.x != null ? { x: cl(num(fgv.x, base.x), -0.5, 1) } : {}), ...(fgv.w != null ? { w: cl(num(fgv.w, base.w), 0.01, 1.5) } : {}) } : null;
-    const extra = { ...(role ? { role } : {}), ...(grp ? { grp, part } : {}), ...(fg ? { fg } : {}) };
+    const fx = DE_EL_FX_S.includes(el.fx) ? el.fx : '';
+    const extra = { ...(role ? { role } : {}), ...(grp ? { grp, part } : {}), ...(fg ? { fg } : {}), ...(fx ? { fx } : {}) };
     // ill: khung ANH MINH HOA co dinh theo mau slide — duoc giu lai ke ca khi
     // chua gan anh (stored rong); anh thuong khong co stored thi loai bo.
     if (el.type === 'image') return { ...base, type: 'image', stored: s(el.stored, 200), ...(el.ill ? { ill: true } : {}), ...extra };
@@ -176,7 +181,7 @@ function cleanDeckSlides(slides) {
 }
 // Hieu ung chuyen slide cua deck: giao vien chon trong man soan, luu cung deck.
 // Danh sach cho phep co dinh; gia tri la -> mac dinh 'fade' (mo dan).
-const DECK_TRANSITIONS = ['none', 'fade', 'slide', 'zoom'];
+const DECK_TRANSITIONS = ['none', 'fade', 'slide', 'zoom', 'slideup', 'slidedown', 'zoomin', 'zoomout', 'spin', 'flip', 'push', 'fadezoom'];
 const cleanDeckTransition = t => DECK_TRANSITIONS.includes(t) ? t : 'fade';
 // Chu de bai giang (bo mau phoi san): khoa hop le co dinh, mac dinh do-son.
 const DECK_THEME_KEYS = ['do-son', 'thanh-hoa', 'muc-tau', 'ngoc-luc', 'truc-xanh', 'tra-am', 'hong-dao', 'dem-vang'];
@@ -263,36 +268,74 @@ function deckExportHTML(deck) {
     };
   });
   const title = String(deck.title || 'Bài giảng');
-  const json = JSON.stringify({ title, slides }).replace(/</g, '\\u003c');
+  const json = JSON.stringify({ title, slides, transition: deck.transition || 'fade' }).replace(/</g, '\\u003c');
   return '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title>' +
     '<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#111;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}' +
     '#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0}' +
-    '.dslide{position:relative;aspect-ratio:16/9;overflow:hidden;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
+    '.dwrap{position:relative;aspect-ratio:16/9;perspective:1400px}' +
+    '.dslide{position:absolute;inset:0;overflow:hidden;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
     '.del{position:absolute;box-sizing:border-box}.del-text{white-space:pre-wrap;word-break:break-word;line-height:1.25;padding:.004em .01em;overflow:hidden}' +
     '.del-img{width:100%;height:100%;object-fit:fill;display:block}' +
     '.del-ic{border-radius:50%;background:#f8eed9;border:.004em solid #ecd9ae;display:flex;align-items:center;justify-content:center}.del-ic svg{width:64%;height:64%;display:block}' +
+    '.del-wait{visibility:hidden}' +
+    '@keyframes delIn-fade{from{opacity:0}to{opacity:1}}' +
+    '@keyframes delIn-up{from{opacity:0;transform:translateY(28%)}to{opacity:1;transform:none}}' +
+    '@keyframes delIn-down{from{opacity:0;transform:translateY(-28%)}to{opacity:1;transform:none}}' +
+    '@keyframes delIn-left{from{opacity:0;transform:translateX(-32%)}to{opacity:1;transform:none}}' +
+    '@keyframes delIn-right{from{opacity:0;transform:translateX(32%)}to{opacity:1;transform:none}}' +
+    '@keyframes delIn-zoom{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}' +
+    '@keyframes delIn-spin{from{opacity:0;transform:rotate(-16deg) scale(.75)}to{opacity:1;transform:none}}' +
+    '@keyframes delIn-bounce{0%{opacity:0;transform:translateY(36%) scale(.94)}55%{opacity:1;transform:translateY(-5%) scale(1.02)}78%{transform:translateY(2.5%) scale(.995)}100%{opacity:1;transform:none}}' +
+    '@keyframes delIn-flip{from{opacity:0;transform:perspective(700px) rotateX(68deg)}to{opacity:1;transform:perspective(700px) rotateX(0deg)}}' +
+    '@keyframes delIn-fadezoom{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}' +
+    '.del-anim{animation-duration:.55s;animation-timing-function:cubic-bezier(.25,.6,.3,1);animation-fill-mode:both}' +
+    '.del-anim-fade{animation-name:delIn-fade}.del-anim-up{animation-name:delIn-up}.del-anim-down{animation-name:delIn-down}.del-anim-left{animation-name:delIn-left}.del-anim-right{animation-name:delIn-right}.del-anim-zoom{animation-name:delIn-zoom}.del-anim-spin{animation-name:delIn-spin}.del-anim-bounce{animation-name:delIn-bounce}.del-anim-flip{animation-name:delIn-flip}.del-anim-fadezoom{animation-name:delIn-fadezoom}' +
     '#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}#bar button{font:inherit;font-weight:700;border:1.5px solid #d9a441;background:transparent;color:#ffd98a;border-radius:999px;padding:8px 18px;cursor:pointer}#bar button:disabled{opacity:.35}#cnt{font-weight:800}</style></head><body>' +
     '<div id="stage"></div><div id="bar"><button id="prev" type="button">‹ Trước</button><span id="cnt"></span><button id="next" type="button">Tiếp ›</button><span style="flex:1"></span><span id="ttl"></span></div>' +
-    '<script>var BGI=' + JSON.stringify(themeBg) + ';var BGW=' + JSON.stringify(DECK_THEME_WASH) + ';var D=' + json + ';var i=0;var ICO=' + JSON.stringify(DE_EXPORT_ICONS).replace(/</g, '\\u003c') + ';' +
+    '<script>var BGI=' + JSON.stringify(themeBg) + ';var BGW=' + JSON.stringify(DECK_THEME_WASH) + ';var D=' + json + ';var ICO=' + JSON.stringify(DE_EXPORT_ICONS).replace(/</g, '\\u003c') + ';' +
+    'var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);' +
+    'var i=0,s=0,cur=null,wrap=null;' +
+    'var ANIMCLS=["del-anim","del-anim-fade","del-anim-up","del-anim-down","del-anim-left","del-anim-right","del-anim-zoom","del-anim-spin","del-anim-bounce","del-anim-flip","del-anim-fadezoom"];' +
     'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}' +
-    'function elH(el){var st="left:"+(el.x*100)+"%;top:"+(el.y*100)+"%;width:"+(el.w*100)+"%;height:"+(el.h*100)+"%";' +
-    'if(el.type==="image")return "<div class=\\"del\\" style=\\""+st+"\\"><img class=\\"del-img\\" src=\\""+el.stored+"+(el.ill?" style=\\"object-fit:cover\\"":"")+"\\"></div>";' +
-    'if(el.type==="shape"){var ex=el.shape==="ellipse"?"border-radius:50%":el.shape==="round"?"border-radius:.05em":"";var bd=el.sw>0&&el.stroke?"border:"+((el.sw/720))+"em solid "+el.stroke+";":"";return "<div class=\\"del\\" style=\\""+st+";background:"+esc(el.fill||"transparent")+";"+bd+ex+"\\"></div>";}' +
-    'if(el.type==="icon")return "<div class=\\"del del-ic\\" style=\\""+st+"\\">"+(ICO[el.ic]||"")+"</div>";' +
-    'return "<div class=\\"del del-text\\" style=\\""+st+";font-size:"+el.fs+"em;color:"+esc(el.color)+";font-weight:"+(el.bold?800:400)+";text-align:"+el.align+"\\">"+esc(el.text)+"</div>";}' +
-    'function show(){var sl=D.slides[i];var bg;if(sl.bg&&sl.bg.t==="i"&&sl.bg.v){bg="background-image:url("+sl.bg.v+");background-size:cover;background-position:center";}else{bg="background-color:"+((sl.bg&&sl.bg.v)||"#ffffff");var im=sl.pat&&BGI[sl.pat];if(im){var w=BGW[sl.pat]||"255,255,255";var a=sl.bgk==="cover"?0.5:0.78;var ae=Math.max(0.08,Math.round((a-0.42)*100)/100);bg+=";background-image:radial-gradient(115% 92% at 50% 45%, rgba("+w+","+a+") 0%, rgba("+w+","+a+") 52%, rgba("+w+","+ae+") 100%),url("+im+");background-size:cover;background-position:center";}}' +
-    'var st=document.getElementById("stage");st.innerHTML="<div class=\\"dslide\\" style=\\""+bg+"\\">"+sl.elements.map(elH).join("")+"</div>";' +
-    'var el=st.firstElementChild;var aw=st.clientWidth-20,ah=st.clientHeight-20;var w=Math.max(200,Math.min(aw,ah*16/9));el.style.width=w+"px";el.style.fontSize=(w*9/16)+"px";' +
-    'document.getElementById("cnt").textContent=(i+1)+" / "+D.slides.length;' +
-    'document.getElementById("prev").disabled=i===0;document.getElementById("next").disabled=i===D.slides.length-1;}' +
-    'function go(d){i=Math.max(0,Math.min(D.slides.length-1,i+d));show();}' +
+    'function elH(el){var st="left:"+(el.x*100)+"%;top:"+(el.y*100)+"%;width:"+(el.w*100)+"%;height:"+(el.h*100)+"%";var da=" data-el=\\""+el.id+"\\"";' +
+    'if(el.type==="image")return "<div class=\\"del\\""+da+" style=\\""+st+"\\"><img class=\\"del-img\\" src=\\""+el.stored+"\\""+(el.ill?" style=\\"object-fit:cover\\"":"")+"></div>";' +
+    'if(el.type==="shape"){var ex=el.shape==="ellipse"?"border-radius:50%":el.shape==="round"?"border-radius:.05em":"";var bd=el.sw>0&&el.stroke?"border:"+((el.sw/720))+"em solid "+el.stroke+";":"";return "<div class=\\"del\\""+da+" style=\\""+st+";background:"+esc(el.fill||"transparent")+";"+bd+ex+"\\"></div>";}' +
+    'if(el.type==="icon")return "<div class=\\"del del-ic\\""+da+" style=\\""+st+"\\">"+(ICO[el.ic]||"")+"</div>";' +
+    'return "<div class=\\"del del-text\\""+da+" style=\\""+st+";font-size:"+el.fs+"em;color:"+esc(el.color)+";font-weight:"+(el.bold?800:400)+";text-align:"+el.align+"\\">"+esc(el.text)+"</div>";}' +
+    'function unitsOf(sl){var units=[],seen={};(sl.elements||[]).forEach(function(el){var key=el.grp?("g:"+el.grp):("e:"+el.id);if(!seen[key]){seen[key]={fx:"",ids:[]};units.push(seen[key]);}seen[key].ids.push(el.id);if(el.fx&&!seen[key].fx)seen[key].fx=el.fx;});return units.filter(function(u){return !!u.fx;});}' +
+    'function bgOf(sl){if(sl.bg&&sl.bg.t==="i"&&sl.bg.v)return "background-image:url("+sl.bg.v+");background-size:cover;background-position:center";var bg="background-color:"+((sl.bg&&sl.bg.v)||"#ffffff");var im=sl.pat&&BGI[sl.pat];if(im){var w=BGW[sl.pat]||"255,255,255";var a=sl.bgk==="cover"?0.5:0.78;var ae=Math.max(0.08,Math.round((a-0.42)*100)/100);bg+=";background-image:radial-gradient(115% 92% at 50% 45%, rgba("+w+","+a+") 0%, rgba("+w+","+a+") 52%, rgba("+w+","+ae+") 100%),url("+im+");background-size:cover;background-position:center";}return bg;}' +
+    'function mkSlide(idx){var sl=D.slides[idx];var d=document.createElement("div");d.className="dslide";d.setAttribute("style",bgOf(sl));d.innerHTML=sl.elements.map(elH).join("");d.style.fontSize=(wrap.clientWidth*9/16)+"px";return d;}' +
+    'function applyStep(node,idx,anim){var sl=D.slides[idx];var us=unitsOf(sl);var fxOf={};(sl.elements||[]).forEach(function(el){fxOf[el.id]=el.fx||"";});var byId={};node.querySelectorAll(".del").forEach(function(ch){byId[ch.getAttribute("data-el")]=ch;});us.forEach(function(u,ui){u.ids.forEach(function(id){var ch=byId[id];if(!ch)return;ANIMCLS.forEach(function(c){ch.classList.remove(c);});if(ui<s){ch.classList.remove("del-wait");if(ui===anim&&!RM&&fxOf[id]){void ch.offsetWidth;ch.classList.add("del-anim","del-anim-"+fxOf[id]);}}else ch.classList.add("del-wait");});});}' +
+    'function fxStates(fx,dir){var f=dir>0;switch(fx){' +
+    'case "fade":return{nF:{opacity:"0"},nT:{opacity:"1"},oF:{opacity:"1"},oT:{opacity:"0"}};' +
+    'case "slide":return f?{nF:{transform:"translateX(103%)"},nT:{transform:"translateX(0px)"},oF:{transform:"translateX(0px)"},oT:{transform:"translateX(-103%)"}}:{nF:{transform:"translateX(-103%)"},nT:{transform:"translateX(0px)"},oF:{transform:"translateX(0px)"},oT:{transform:"translateX(103%)"}};' +
+    'case "slideup":return f?{nF:{transform:"translateY(103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(-103%)"}}:{nF:{transform:"translateY(-103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(103%)"}};' +
+    'case "slidedown":return f?{nF:{transform:"translateY(-103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(103%)"}}:{nF:{transform:"translateY(103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(-103%)"}};' +
+    'case "zoom":return{nF:{transform:"scale(.92)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(1.05)",opacity:"0"}};' +
+    'case "zoomin":return{nF:{transform:"scale(.55)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(1.12)",opacity:"0"}};' +
+    'case "zoomout":return{nF:{transform:"scale(1.3)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(.9)",opacity:"0"}};' +
+    'case "spin":return{nF:{transform:"rotate(5deg) scale(.93)",opacity:"0"},nT:{transform:"rotate(0deg) scale(1)",opacity:"1"},oF:{transform:"rotate(0deg)",opacity:"1"},oT:{transform:"rotate(-4deg) scale(.97)",opacity:"0"}};' +
+    'case "flip":return{nF:{transform:"rotateY(72deg)",opacity:"0"},nT:{transform:"rotateY(0deg)",opacity:"1"},oF:{transform:"rotateY(0deg)",opacity:"1"},oT:{transform:"rotateY(-52deg)",opacity:"0"}};' +
+    'case "push":return f?{nF:{transform:"translateX(103%)"},nT:{transform:"translateX(0px)"},oF:{},oT:{}}:{nF:{transform:"translateX(-103%)"},nT:{transform:"translateX(0px)"},oF:{},oT:{}};' +
+    'case "fadezoom":return{nF:{transform:"scale(.88)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(1.07)",opacity:"0"}};' +
+    '}return null;}' +
+    'function applySt(elm,st){if(!st)return;if(st.transform!==undefined)elm.style.transform=st.transform;if(st.opacity!==undefined)elm.style.opacity=st.opacity;}' +
+    'function upd(){document.getElementById("cnt").textContent=(i+1)+" / "+D.slides.length;document.getElementById("prev").disabled=(i===0&&s===0);document.getElementById("next").disabled=(i===D.slides.length-1&&s>=unitsOf(D.slides[i]).length);}' +
+    'function show(idx,dir){var old=cur;var node=mkSlide(idx);i=idx;s=dir<0?unitsOf(D.slides[idx]).length:0;applyStep(node,idx,-1);cur=node;' +
+    'var fx=RM?"none":(D.transition||"fade");var st=(old&&dir&&fx!=="none")?fxStates(fx,dir):null;' +
+    'if(st){node.style.zIndex="2";applySt(node,st.nF);applySt(old,st.oF);wrap.appendChild(node);var done=false;var fin=function(){if(done)return;done=true;clearTimeout(tm);if(old.parentNode)old.remove();node.style.transition="";node.style.transform="";node.style.opacity="";node.style.zIndex="";old.style.transition="";old.style.transform="";old.style.opacity="";};node.addEventListener("transitionend",function(e){if(e.target===node)fin();});var tm=setTimeout(fin,640);requestAnimationFrame(function(){requestAnimationFrame(function(){if(done)return;var tr="transform .45s cubic-bezier(.25,.6,.25,1), opacity .45s cubic-bezier(.25,.6,.25,1)";node.style.transition=tr;old.style.transition=tr;applySt(node,st.nT);applySt(old,st.oT);});});}' +
+    'else{if(old)old.remove();wrap.appendChild(node);}' +
+    'upd();}' +
+    'function go(d){var us=unitsOf(D.slides[i]);if(d>0){if(s<us.length){s++;applyStep(cur,i,s-1);upd();return;}if(i>=D.slides.length-1)return;show(i+1,1);}else{if(s>0){s--;applyStep(cur,i,-1);upd();return;}if(i<=0)return;show(i-1,-1);}}' +
+    'function layout(){var st=document.getElementById("stage");if(!wrap){wrap=document.createElement("div");wrap.className="dwrap";st.appendChild(wrap);wrap.addEventListener("click",function(e){var r=wrap.getBoundingClientRect();go(e.clientX-r.left>r.width/2?1:-1);});}var aw=st.clientWidth-20,ah=st.clientHeight-20;var w=Math.max(200,Math.min(aw,ah*16/9));wrap.style.width=w+"px";wrap.querySelectorAll(".dslide").forEach(function(n){n.style.fontSize=(w*9/16)+"px";});}' +
     'document.getElementById("prev").onclick=function(){go(-1)};document.getElementById("next").onclick=function(){go(1)};' +
     'document.getElementById("ttl").textContent=D.title;' +
-    'document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();go(1);}else if(e.key==="ArrowLeft"){e.preventDefault();go(-1);}});' +
-    'window.addEventListener("resize",show);show();</' + 'script></body></html>';
+    'document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();go(1);}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(-1);}});' +
+    'window.addEventListener("resize",layout);layout();show(0,0);</' + 'script></body></html>';
 }
+
 // ----- Phien TRINH CHIEU TRUC TIEP (chi giu trong bo nho, khong luu DB) -----
 // Moi giao vien toi da MOT phien: { email, name, lessonId, deckId, idx, ts }.
 // Client giao vien nhip tim ~5s/lan (ke ca khi chuyen slide); qua LIVE_TTL_MS
@@ -320,7 +363,7 @@ function buildLivePayload(eu, lessonId) {
     const lesson = db.lessons.find(x => x.id === ls.lessonId);
     if (!lesson || !lesson.published || lesson.levelId !== (eu.levelId || '')) return { live: null };
   }
-  return { live: { lessonId: ls.lessonId, deckId: ls.deckId, idx: ls.idx, teacher: ls.name, title: deck ? deck.title : '', transition: deck ? (deck.transition || 'fade') : 'fade', slide: deck ? slideHeadIcon(deck.slides[ls.idx] || null) : null, prev: deck ? slideHeadIcon(deck.slides[ls.idx - 1] || null) : null, next: deck ? slideHeadIcon(deck.slides[ls.idx + 1] || null) : null, slides: deck ? deck.slides.length : 0, voice: !!(ls.voice && ls.voice.on), listeners: voiceListenerCount(ls), viewers: liveViewerNames(ls) } };
+  return { live: { lessonId: ls.lessonId, deckId: ls.deckId, idx: ls.idx, step: ls.step || 0, teacher: ls.name, title: deck ? deck.title : '', transition: deck ? (deck.transition || 'fade') : 'fade', slide: deck ? slideHeadIcon(deck.slides[ls.idx] || null) : null, prev: deck ? slideHeadIcon(deck.slides[ls.idx - 1] || null) : null, next: deck ? slideHeadIcon(deck.slides[ls.idx + 1] || null) : null, slides: deck ? deck.slides.length : 0, voice: !!(ls.voice && ls.voice.on), listeners: voiceListenerCount(ls), viewers: liveViewerNames(ls) } };
 }
 // ----- Long-polling dong bo slide truc tiep cho hoc vien -----
 // Hoc vien gui kem idx/deckId/voice dang xem; server GIU yeu cau va tra loi
@@ -341,7 +384,7 @@ function liveWaiterSettle(w, payload) {
 function liveWaiterCheck(w) {
   if (w.settled) return true;
   const payload = buildLivePayload(w.u, w.lessonId);
-  if (!payload.live || payload.live.idx !== w.idx || payload.live.deckId !== w.deckId || !!payload.live.voice !== w.voice) { liveWaiterSettle(w, payload); return true; }
+  if (!payload.live || payload.live.idx !== w.idx || (payload.live.step || 0) !== w.step || payload.live.deckId !== w.deckId || !!payload.live.voice !== w.voice) { liveWaiterSettle(w, payload); return true; }
   return false;
 }
 function wakeLiveWaiters() { for (const w of Array.from(liveWaiters)) liveWaiterCheck(w); }
@@ -3681,7 +3724,7 @@ function flattenImported(parsed) {
     const deck = db.decks.find(x => x.id === b.deckId && x.lessonId === (lesson || {}).id);
     if (!lesson || !deck) return sendJSON(res, 404, { error: 'Bài học / bài giảng không tồn tại.' });
     // Bat dau phien moi = phien cu cua chinh giao vien nay ket thuc ngay.
-    liveSessions[u.email] = { email: u.email, name: u.displayName || u.name || u.email, lessonId: lesson.id, deckId: deck.id, idx: Math.max(0, Math.min(deck.slides.length - 1, Number(b.idx) || 0)), ts: now(), viewers: {} };
+    liveSessions[u.email] = { email: u.email, name: u.displayName || u.name || u.email, lessonId: lesson.id, deckId: deck.id, idx: Math.max(0, Math.min(deck.slides.length - 1, Number(b.idx) || 0)), step: Math.max(0, Number(b.step) || 0), ts: now(), viewers: {} };
     wakeLiveWaiters();
     return sendJSON(res, 200, { ok: true });
   }
@@ -3693,9 +3736,10 @@ function flattenImported(parsed) {
     const deck = db.decks.find(x => x.id === ls.deckId);
     const n = deck ? deck.slides.length : 1;
     ls.idx = Math.max(0, Math.min(n - 1, Number(b.idx) || 0));
+    ls.step = Math.max(0, Number(b.step) || 0);
     ls.ts = now();
     wakeLiveWaiters();
-    return sendJSON(res, 200, { ok: true, idx: ls.idx });
+    return sendJSON(res, 200, { ok: true, idx: ls.idx, step: ls.step });
   }
   if (p === '/api/live/ping' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -3717,7 +3761,7 @@ function flattenImported(parsed) {
   // xem; server giu yeu cau toi da LIVE_WAIT_MS va tra loi ngay khi phien
   // thay doi (xem wakeLiveWaiters). Het gio khong doi -> { timeout: true }.
   if (p === '/api/live/wait' && method === 'GET') {
-    const w = { u: effOf(u), res, lessonId: String(url.searchParams.get('lessonId') || ''), idx: Number(url.searchParams.get('idx') || 0), deckId: String(url.searchParams.get('deckId') || ''), voice: url.searchParams.get('voice') === '1', settled: false, timer: null };
+    const w = { u: effOf(u), res, lessonId: String(url.searchParams.get('lessonId') || ''), idx: Number(url.searchParams.get('idx') || 0), step: Number(url.searchParams.get('step') || 0), deckId: String(url.searchParams.get('deckId') || ''), voice: url.searchParams.get('voice') === '1', settled: false, timer: null };
     if (!liveWaiterCheck(w)) {
       liveWaiters.add(w);
       w.timer = setTimeout(() => liveWaiterSettle(w, { timeout: true }), LIVE_WAIT_MS);
