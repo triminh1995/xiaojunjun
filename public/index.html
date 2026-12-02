@@ -1144,12 +1144,6 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
    bang nut Chat o thanh duoi. Tin chi song theo phien truc tiep. */
 #chat-btn{position:relative}
 .chat-badge{position:absolute;top:-7px;right:-7px;background:#c22f27;color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.chat-toast{position:absolute;left:12px;bottom:74px;z-index:10;max-width:min(400px,86vw);background:rgba(23,24,28,.95);color:#fff;border:1px solid rgba(201,162,39,.65);border-radius:14px;padding:10px 14px;box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:pointer;text-align:left}
-.chat-toast[hidden]{display:none}
-.chat-toast .ct-name{font-weight:800;color:#f2cf6b}
-.chat-toast .ct-tag{background:#c9a227;color:#231a05;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
-.chat-toast .ct-count{display:inline-block;background:#b3352b;color:#fff;font-size:11.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:1px}
-.chat-toast .ct-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;word-break:break-word}
 .chat-panel{position:absolute;top:0;right:0;bottom:0;width:min(332px,84vw);z-index:9;background:#17181c;color:#fff;border-left:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;box-shadow:-14px 0 34px rgba(0,0,0,.5)}
 .chat-panel[hidden]{display:none}
 .chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -1335,7 +1329,6 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
   <div class="dshow-stage" id="dshow-stage"></div>
   <div class="dshow-bar" id="dshow-bar"></div>
   <div class="viewers-panel" id="viewers-panel" hidden></div>
-  <div class="chat-toast" id="chat-toast" hidden onclick="chatToastClick()"></div>
   <div class="chat-panel" id="chat-panel" hidden>
     <div class="chat-head"><span class="chat-title">Chat buổi học</span><button type="button" class="chat-x" onclick="toggleChatPanel(false)" aria-label="Đóng chat" title="Đóng chat">✕</button></div>
     <div class="chat-msgs" id="chat-msgs"></div>
@@ -1807,12 +1800,22 @@ async function pushVerifiedOn() {
     return eps.includes(sub.endpoint);
   } catch (e) { return false; }
 }
+// Y DINH cua nguoi dung ve thong bao day tren THIET BI nay, luu ben trong
+// localStorage. Day la nguon su that cho trang thai: MAC DINH LA TAT (chua
+// co co tuc la tat); chi khi nguoi dung chu dong bam bat va dang ky khop
+// that phia server (pushVerifiedOn) moi hien "Da bat". Ban cu khong co co
+// nay: no chi nhin quyen Notification — ma quyen van 'granted' sau khi tat
+// (unsubscribe khong thu hoi quyen) — nen cu tu dang ky lai sau moi lan
+// tat: vao app la thay "Da bat" san, tat xong mo menu lai cung thay bat.
+const pushIntent = () => { try { return localStorage.getItem('jjPushIntent') === 'on' ? 'on' : 'off'; } catch (e) { return 'off'; } };
+const pushSetIntent = v => { try { localStorage.setItem('jjPushIntent', v === 'on' ? 'on' : 'off'); } catch (e) {} };
 async function refreshPushState() {
   const el = document.getElementById('push-state'); if (!el) return;
   if (!pushSupported()) { el.textContent = 'Không hỗ trợ'; return; }
+  if (pushIntent() !== 'on') { el.textContent = 'Chưa bật'; return; }
   el.textContent = '…';
   if (await pushVerifiedOn()) { el.textContent = 'Đã bật'; return; }
-  // Chua khop that: tu lam moi dang ky roi doi chieu lai mot lan truoc khi bao.
+  // Da chu dong bat nhung chua khop that: tu lam moi dang ky roi doi chieu lai mot lan truoc khi bao.
   await syncPushSub(true);
   el.textContent = (await pushVerifiedOn()) ? 'Đã bật' : 'Chưa bật';
 }
@@ -1828,9 +1831,22 @@ async function syncPushSub(force) {
   if (!force && tNow - _pushSyncAt < 20000) return;
   _pushSyncAt = tNow;
   try {
-    if (Notification.permission !== 'granted') return;
     const reg = await navigator.serviceWorker.getRegistration();
     if (!reg) return;
+    if (pushIntent() !== 'on') {
+      // Trang thai TAT (mac dinh hoac nguoi dung da tat): TUYET DOI khong tu
+      // dang ky lai — day chinh la loi cu khien "tat roi van bat". Don dang
+      // ky con sot cua ban cu (thoi chua co co intent) de thuc te khop voi
+      // nhan "Chua bat": huy ca phia server lan trinh duyet, mot lan la sach
+      // (sau do getSubscription tra null nen khong chay lai nua).
+      const stale = await reg.pushManager.getSubscription().catch(() => null);
+      if (stale) {
+        try { await apiJSON('/api/push/unsubscribe', 'POST', { endpoint: stale.endpoint }); } catch (e) {}
+        await stale.unsubscribe().catch(() => {});
+      }
+      return;
+    }
+    if (Notification.permission !== 'granted') return;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       // Quyen van con nhung dang ky tren trinh duyet da rot (endpoint luan
@@ -1858,36 +1874,32 @@ async function whoMenuPush(ev) {
   try {
     const reg = await navigator.serviceWorker.ready;
     const cur = await reg.pushManager.getSubscription();
-    if (cur && Notification.permission === 'granted') {
-      // TAT: huy dang ky ca phia trinh duyet lan phia server.
+    const dangBatThat = pushIntent() === 'on' && !!cur && Notification.permission === 'granted';
+    if (dangBatThat) {
+      // TAT: ghi y dinh TAT truoc tien de co che tu dong bo (syncPushSub)
+      // khong bao gio dang ky lai sau lung nguoi dung; roi huy dang ky ca
+      // phia server lan trinh duyet.
+      pushSetIntent('off');
       try { await apiJSON('/api/push/unsubscribe', 'POST', { endpoint: cur.endpoint }); } catch (e) {}
       await cur.unsubscribe().catch(() => {});
       return uiAlert('Đã tắt thông báo đẩy trên thiết bị này.');
     }
+    // BAT: xin quyen (phai tu thao tac bam), dang ky, roi DOI CHIEU voi
+    // server: chi khi server da luu dung endpoint nay moi ghi y dinh BAT
+    // va bao thanh cong — nhan "Da bat" khong bao gio la gia.
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') return uiAlert('Bạn chưa cho phép thông báo. Hãy cho phép thông báo cho trang này trong cài đặt của trình duyệt rồi quay lại bật.');
     const keyJson = await api('/api/push/key');
     const sub = cur || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(keyJson.publicKey) });
     await apiJSON('/api/push/subscribe', 'POST', sub.toJSON());
+    const epsNow = await pushServerEndpoints();
+    if (epsNow && !epsNow.includes(sub.endpoint)) throw new Error('máy chủ chưa lưu được đăng ký, hãy thử lại');
+    pushSetIntent('on');
     return uiAlert(S.me && S.me.role === 'teacher'
       ? 'Đã bật thông báo đẩy. Từ nay mỗi khi có học viên nộp bài, điện thoại của bạn sẽ hiện thông báo.'
       : 'Đã bật thông báo đẩy. Khi giáo viên chấm xong bài của bạn, điện thoại sẽ hiện thông báo có kết quả.');
   } catch (e) { return uiAlert('Chưa bật được thông báo đẩy: ' + (e && e.message ? e.message : e)); }
 }
-// Bam "Gui thong bao thu": may chu gui ngay mot thong bao thu toi chinh cac
-// thiet bi da dang ky cua tai khoan nay de kiem tra dau-cuoi tren dien thoai.
-async function whoMenuPushTest(ev) {
-  if (ev) ev.stopPropagation();
-  closeWhoMenu();
-  if (!pushSupported()) return uiAlert('Thiết bị/trình duyệt này chưa hỗ trợ thông báo đẩy nên không gửi thử được. Trên iPhone hãy mở app từ biểu tượng đã ghim ra màn hình chính.');
-  try {
-    const r = await apiJSON('/api/push/test', 'POST', {});
-    const okN = (r.results || []).filter(x => x.ok).length;
-    if (okN > 0) return uiAlert('Đã gửi thông báo thử tới ' + okN + '/' + r.devices + ' thiết bị đã đăng ký của bạn. Hãy khoá màn hình (hoặc đóng app) rồi chờ vài giây — thông báo thử sẽ hiện trên màn hình khoá. Lưu ý: app đang mở trên màn hình thì iOS không hiện banner, đó là thiết kế của Apple.');
-    return uiAlert('Máy chủ đã gửi nhưng dịch vụ đẩy trả lỗi ở mọi thiết bị (mã trạng thái: ' + (r.results || []).map(x => x.status).join(', ') + '). Đăng ký đẩy có thể đã chết — hãy tắt rồi bật lại mục Thông báo đẩy một lần để tạo đăng ký mới.');
-  } catch (e) { return uiAlert('Chưa gửi được thông báo thử: ' + (e && e.message ? e.message : e)); }
-}
-
 document.addEventListener('click', e => { if (!(e.target && e.target.closest && e.target.closest('.who-menu-wrap'))) closeWhoMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWhoMenu(); });
 /* Hoc vien tu doi cap do NGAY TREN BANNER: o chon pill canh nhan cap hien tai,
@@ -2347,7 +2359,7 @@ function renderApp() {
   $('#root').innerHTML = pvBar + `
   <header class="app"><img class="brand-logo" src="/icons/logo-junjun.png" alt="Jun Jun">
   <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" id="push-menu-btn" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span id="push-state">…</span></button><button type="button" onclick="whoMenuPushTest(event)">📨 Gửi thông báo thử</button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
+    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" id="push-menu-btn" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span id="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
   </header>
   <main id="view"></main>`;
   if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
@@ -2980,17 +2992,15 @@ function chatReceive(payload) {
   if (payload.reset) { sh.chat.msgs = []; sh.chat.last = 0; }
   const msgs = Array.isArray(payload.messages) ? payload.messages : [];
   let fresh = 0;
-  let lastOther = null;
   for (const m of msgs) {
     if (!m || m.n <= sh.chat.last) continue;
     sh.chat.last = m.n;
     sh.chat.msgs.push(m);
     fresh++;
-    if (m.email !== (S.me ? S.me.email : '')) { lastOther = m; if (!sh.chat.open) sh.chat.unread++; }
+    if (m.email !== (S.me ? S.me.email : '') && !sh.chat.open) sh.chat.unread++;
   }
   if (typeof payload.last === 'number' && payload.last > sh.chat.last && !msgs.length) sh.chat.last = payload.last;
   if (fresh || payload.reset) { chatRenderMsgs(); chatBadgeUI(); }
-  if (lastOther && !sh.chat.open) chatShowToast(lastOther);
 }
 async function liveChatLoop() {
   const sh = S.deckShow; if (!sh || !sh.chat) return;
@@ -3015,7 +3025,6 @@ function toggleChatPanel(force) {
   const open = typeof force === 'boolean' ? force : panel.hidden;
   panel.hidden = !open;
   sh.chat.open = open;
-  if (open) chatHideToast();
   if (open) {
     sh.chat.unread = 0;
     chatBadgeUI();
@@ -3037,26 +3046,9 @@ async function sendChatMsg() {
     if (!inp.value) inp.value = text;
   }
 }
-/* Thong bao NOI ngan trong man trinh chieu/xem truc tiep khi co tin chat
-   moi ma khung chat dang DONG: hien ten nguoi gui + trich doan tin, bam vao
-   mo khung chat, tu an sau ~4 giay. Panel dang mo thi khong hien (tin da
-   nam ngay trong khung). Ap ca hai phia giao vien va hoc vien. */
-function chatShowToast(m) {
-  const sh = S.deckShow; if (!sh || !sh.chat) return;
-  const t = document.getElementById('chat-toast'); if (!t) return;
-  const count = sh.chat.unread > 1 ? `<span class="ct-count">${sh.chat.unread} tin mới</span>` : '';
-  t.innerHTML = `<div><span class="ct-name">${esc(m.name || '')}</span>${m.teacher ? '<span class="ct-tag">Giáo viên</span>' : ''}${count}</div><div class="ct-text">${esc(m.text || '')}</div>`;
-  t.hidden = false;
-  if (sh._toastTimer) clearTimeout(sh._toastTimer);
-  sh._toastTimer = setTimeout(chatHideToast, 4200);
-}
-function chatHideToast() {
-  const t = document.getElementById('chat-toast'); if (t) t.hidden = true;
-  const sh = S.deckShow; if (sh && sh._toastTimer) { clearTimeout(sh._toastTimer); sh._toastTimer = null; }
-}
-function chatToastClick() { chatHideToast(); toggleChatPanel(true); }
+/* Tin chat moi chi bao bang HUY HIEU so tin chua doc tren nut Chat
+   (theo y Tri: khong hien thong bao noi/toast trong man trinh chieu nua). */
 function chatHidePanel() {
-  chatHideToast();
   const panel = document.getElementById('chat-panel'); if (panel) panel.hidden = true;
   const sh = S.deckShow; if (sh && sh.chat) sh.chat.open = false;
 }
@@ -3694,20 +3686,38 @@ async function delDeck(id) {
   await api('/api/decks/' + id, { method: 'DELETE' });
   await loadData(); renderView();
 }
+let deSaveFlashTimer = null;
+/* Nut Luu phan hoi ngay tai cho: luu xong doi chu thanh "✓ Đã lưu" vai giay
+   roi tra lai nhu cu. Luu that bai thi bao loi ro bang uiAlert, khong im lang.
+   (Theo y Tri: KHONG tao thong bao trong chuong cho viec luu bai giang.) */
+function deFlashSavedBtn() {
+  const btn = $('#de-save-btn'); if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '✓ Đã lưu';
+  if (deSaveFlashTimer) clearTimeout(deSaveFlashTimer);
+  deSaveFlashTimer = setTimeout(() => { const b = $('#de-save-btn'); if (b) b.innerHTML = orig; }, 2600);
+}
 async function saveDeck() {
   deCommitEdit();
-  const ed = S.deckEdit; if (!ed) return;
+  const ed = S.deckEdit; if (!ed) return false;
   const ti = $('#de-title'); if (ti) ed.title = ti.value;
-  await apiJSON('/api/decks/' + ed.id, 'PUT', { title: ed.title, slides: ed.slides, allowDownload: !!ed.allowDownload, transition: ed.transition || 'fade', theme: ed.theme || 'do-son' });
+  try {
+    await apiJSON('/api/decks/' + ed.id, 'PUT', { title: ed.title, slides: ed.slides, allowDownload: !!ed.allowDownload, transition: ed.transition || 'fade', theme: ed.theme || 'do-son' });
+  } catch (e) {
+    uiAlert('Chưa lưu được bài giảng: ' + (e && e.message ? e.message : e));
+    return false;
+  }
   await loadData();
   const nd = (S.decks || []).find(x => x.id === ed.id);
   if (nd) { ed.slides = JSON.parse(JSON.stringify(nd.slides)); ed.title = nd.title; ed.allowDownload = !!nd.allowDownload; ed.transition = nd.transition || 'fade'; ed.theme = nd.theme || 'do-son'; }
   renderView();
+  deFlashSavedBtn();
+  return true;
 }
 async function presentFromEditor() {
   const ed = S.deckEdit; if (!ed) return;
   const id = ed.id;
-  await saveDeck();
+  if (!(await saveDeck())) return;
   S.deckEdit = null;
   renderView();
   openDeckShow(id, 'present');
@@ -3721,7 +3731,9 @@ async function dePresentFrom(i) {
   dePresentBusy = true;
   const id = ed.id;
   ed.cur = i; ed.sel = null;
-  try { await saveDeck(); } finally { dePresentBusy = false; }
+  let deSaveOk = false;
+  try { deSaveOk = await saveDeck(); } finally { dePresentBusy = false; }
+  if (!deSaveOk) return;
   S.deckEdit = null;
   renderView();
   openDeckShow(id, 'present', i);
@@ -3731,7 +3743,7 @@ async function dePresentFrom(i) {
 async function previewFromEditor() {
   const ed = S.deckEdit; if (!ed) return;
   const id = ed.id;
-  await saveDeck();
+  if (!(await saveDeck())) return;
   S.deckEdit = null;
   renderView();
   openDeckShow(id, 'preview');
@@ -3747,7 +3759,7 @@ function viewDeckEditor(v) {
   <div class="card de-wrap" style="margin-top:12px">
     <div class="de-top">
       <input class="de-title" id="de-title" value="${esc(ed.title)}" placeholder="Tên bài giảng">
-      <button class="btn" onclick="saveDeck()">${deIc('save')} Lưu bài giảng</button>
+      <button class="btn" id="de-save-btn" onclick="saveDeck()">${deIc('save')} Lưu bài giảng</button>
       <button class="btn teal" onclick="presentFromEditor()">${deIc('play')} Trình chiếu</button>
       <button class="btn ghost" onclick="previewFromEditor()">${deIc('eye')} Xem trước</button>
       <button class="btn ghost" onclick="deGenFromLesson()">${deIc('sparkle')} Tạo bộ slide theo bài học</button>
