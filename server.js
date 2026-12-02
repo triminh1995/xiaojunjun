@@ -4558,17 +4558,6 @@ function deriveLessonSlides(lesson, decks) {
     const arr = (db.pushSubs && db.pushSubs[reqUser.email]) || [];
     return sendJSON(res, 200, { endpoints: arr.map(x => x.endpoint) });
   }
-  // Gui ngay mot thong bao THU toi chinh cac thiet bi cua tai khoan dang
-  // dang nhap — giao vien tu kiem tra dau-cuoi tren dien thoai.
-  if (p === '/api/push/test' && method === 'POST') {
-    if (!reqUser) return sendJSON(res, 401, { error: 'login' });
-    const arr = (db.pushSubs && db.pushSubs[reqUser.email]) || [];
-    if (!arr.length) return sendJSON(res, 400, { error: 'Thiết bị của bạn chưa có đăng ký đẩy nào trên máy chủ — hãy bật mục Thông báo đẩy trước.' });
-    const results = await pushToEmail(reqUser.email, { title: '🔔 Thông báo thử — Jun Jun', body: 'Nếu bạn thấy thông báo này trên màn hình khoá thì thông báo đẩy đang hoạt động tốt.', url: '/', tag: 'push-test' });
-    console.log('[push] gui thu cho ' + reqUser.email + ': ' + JSON.stringify(results));
-    return sendJSON(res, 200, { ok: results.some(r => r.ok), devices: results.length, results });
-  }
-
   // ----- tai lieu tham khao -----
   // File vat ly tai truoc qua POST /api/uploads (chi giao vien), roi tao ban ghi o day.
   // Sap xep: muc co lessonOrder=true (mac dinh "Tai lieu bai hoc") xep theo lessonNo tang dan
