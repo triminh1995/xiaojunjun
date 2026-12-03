@@ -94,12 +94,15 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .level-title{font-size:19px;font-weight:800;color:var(--red-d);margin:18px 0 10px;border-left:5px solid var(--red);padding-left:10px;line-height:1.3}
 /* ----- banner chao + the bai hoc (trang chu hoc vien) ----- */
 /* Bia chao trang chu theo MAU 1 "Giay kem truc/song mo" (Tri chot 03/12):
-   nen giay kem sang + vien vang dong; hai lop SVG nen — canh truc mo o goc
-   phai (than + la xanh olive nhat) va song nuoc mo xep hai lop duoi chan
-   bia; chu Han mo nho "中文" o goc duoi phai (.hero-deco). Khong con soc
+   nen giay kem sang + vien vang dong; canh truc mo o goc phai tren (than +
+   la xanh olive nhat); song nuoc mo CHI nam trong dai thap sat chan bia
+   (lop chinh cao 14px, lop phu 10px, ca hai sat day va mo hon han truoc)
+   de KHONG cham vao vung chu — dong loi chuc nam tren nen kem sach nho
+   padding duoi bia du lon tach han khoi dai song; chu Han mo nho "中文"
+   o goc duoi phai (.hero-deco, nam tren dai song). Khong con soc
    do mep trai va khong con dau chu 學 nhu ban thiet ke truoc. */
-.hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='240' viewBox='0 0 200 240'%3E%3Cg stroke='%239aa873' stroke-opacity='.30' stroke-width='5' fill='none'%3E%3Cpath d='M158 -5 V245'/%3E%3Cpath d='M184 -5 V245'/%3E%3C/g%3E%3Cg fill='%23a3b184' fill-opacity='.40'%3E%3Cellipse cx='148' cy='24' rx='27' ry='8' transform='rotate(-32 148 24)'/%3E%3Cellipse cx='190' cy='50' rx='24' ry='7' transform='rotate(24 190 50)'/%3E%3Cellipse cx='136' cy='62' rx='22' ry='7' transform='rotate(-14 136 62)'/%3E%3Cellipse cx='198' cy='10' rx='22' ry='7' transform='rotate(38 198 10)'/%3E%3Cellipse cx='168' cy='92' rx='20' ry='6' transform='rotate(-38 168 92)'/%3E%3C/g%3E%3C/svg%3E") right -6px top -4px/190px auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24' viewBox='0 0 96 24'%3E%3Cg fill='none' stroke='%23c97e46' stroke-opacity='.30' stroke-width='2'%3E%3Cpath d='M-24 24a24 24 0 0 1 48 0'/%3E%3Cpath d='M24 24a24 24 0 0 1 48 0'/%3E%3Cpath d='M72 24a24 24 0 0 1 48 0'/%3E%3C/g%3E%3C/svg%3E") left 0 bottom 0/96px 24px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24' viewBox='0 0 96 24'%3E%3Cg fill='none' stroke='%23c97e46' stroke-opacity='.15' stroke-width='2'%3E%3Cpath d='M-24 24a24 24 0 0 1 48 0'/%3E%3Cpath d='M24 24a24 24 0 0 1 48 0'/%3E%3Cpath d='M72 24a24 24 0 0 1 48 0'/%3E%3C/g%3E%3C/svg%3E") left 24px bottom 19px/96px 24px repeat-x,linear-gradient(120deg,#fffdf6 0%,#fdf6e2 58%,#fbeed2 100%);border:1.5px solid var(--gold);border-radius:20px;padding:18px 22px;color:var(--ink);margin-bottom:20px;box-shadow:0 8px 22px rgba(158,43,37,.10);position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.hero-deco{position:absolute;right:16px;bottom:12px;font-family:var(--cjk);font-size:15px;font-weight:700;letter-spacing:3px;color:rgba(158,43,37,.28);line-height:1;pointer-events:none;z-index:1}
+.hero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='240' viewBox='0 0 200 240'%3E%3Cg stroke='%239aa873' stroke-opacity='.24' stroke-width='5' fill='none'%3E%3Cpath d='M158 -5 V245'/%3E%3Cpath d='M184 -5 V245'/%3E%3C/g%3E%3Cg fill='%23a3b184' fill-opacity='.32'%3E%3Cellipse cx='148' cy='24' rx='27' ry='8' transform='rotate(-32 148 24)'/%3E%3Cellipse cx='190' cy='50' rx='24' ry='7' transform='rotate(24 190 50)'/%3E%3Cellipse cx='136' cy='62' rx='22' ry='7' transform='rotate(-14 136 62)'/%3E%3Cellipse cx='198' cy='10' rx='22' ry='7' transform='rotate(38 198 10)'/%3E%3Cellipse cx='168' cy='92' rx='20' ry='6' transform='rotate(-38 168 92)'/%3E%3C/g%3E%3C/svg%3E") right -6px top -4px/165px auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='14' viewBox='0 0 96 14'%3E%3Cg fill='none' stroke='%23c97e46' stroke-opacity='.20' stroke-width='2'%3E%3Cpath d='M-24 14a24 14 0 0 1 48 0'/%3E%3Cpath d='M24 14a24 14 0 0 1 48 0'/%3E%3Cpath d='M72 14a24 14 0 0 1 48 0'/%3E%3C/g%3E%3C/svg%3E") left 0 bottom 0/96px 14px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='10' viewBox='0 0 96 10'%3E%3Cg fill='none' stroke='%23c97e46' stroke-opacity='.10' stroke-width='2'%3E%3Cpath d='M-24 10a24 10 0 0 1 48 0'/%3E%3Cpath d='M24 10a24 10 0 0 1 48 0'/%3E%3Cpath d='M72 10a24 10 0 0 1 48 0'/%3E%3C/g%3E%3C/svg%3E") left 24px bottom 0/96px 10px repeat-x,linear-gradient(120deg,#fffdf6 0%,#fdf6e2 58%,#fbeed2 100%);border:1.5px solid var(--gold);border-radius:20px;padding:22px 22px 28px;color:var(--ink);margin-bottom:20px;box-shadow:0 8px 22px rgba(158,43,37,.10);position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero-deco{position:absolute;right:16px;bottom:20px;font-family:var(--cjk);font-size:15px;font-weight:700;letter-spacing:3px;color:rgba(158,43,37,.28);line-height:1;pointer-events:none;z-index:1}
 .hero-in{position:relative;z-index:1;flex:1 1 230px;min-width:0}
 .hero h2{font-size:25px;margin:0;font-weight:800;letter-spacing:.2px;color:var(--red-d);white-space:nowrap}
 .hero-wish{margin:4px 0 0;font-size:14.5px;color:var(--mut);line-height:1.4;white-space:nowrap}
@@ -649,10 +652,10 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   .brand-logo{flex:0 1 auto;min-width:24px}
   .role-tag{padding:3px 8px;font-size:11.5px}
   .bell{width:36px;height:36px;font-size:17px}
-  .hero{padding:14px 16px;gap:12px}
+  .hero{padding:17px 16px 22px;gap:12px}
   .hero h2{font-size:21px}
   .hero-in{flex:1 1 100%}
-  .hero-deco{font-size:13px;right:12px;bottom:9px}
+  .hero-deco{font-size:13px;right:12px;bottom:17px}
   .hero-wish{font-size:13.5px}
   .ftimer{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   .ft-clock{font-size:17px}
