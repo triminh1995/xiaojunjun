@@ -52,13 +52,12 @@ header.app h1.brand-name{font-size:24px;line-height:1.3;padding:2px 0}
 @media (min-width:1025px) and (max-width:1150px){header.app h1.brand-name{font-size:20px}}
 @media (max-width:640px){header.app h1.brand-name{font-size:20px}}
 header.app .who .who-name{cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--ink)}
-header.app .who .who-name .who-name-tx{max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.app .who .who-name .who-name-tx{white-space:nowrap}
 header.app .who .who-caret{font-size:10px;color:var(--mut);line-height:1}
 header.app .who .who-name:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
-header.app .who .who-menu-wrap{position:relative;display:inline-flex;align-items:center}
-header.app .who .who-menu-wrap{min-width:0}
-header.app .who .who-name{min-width:0}
-@media (max-width:480px){header.app{padding-left:10px;padding-right:10px;gap:8px}header.app .who{gap:6px}header.app .who .who-name .who-name-tx{max-width:96px}header.app h1.brand-name{font-size:18px}}
+header.app .who .who-menu-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
+header.app .who .who-name{flex:none}
+@media (max-width:480px){header.app{padding-left:10px;padding-right:10px;gap:8px}header.app .who{gap:6px}header.app h1.brand-name{font-size:18px}header.app .role-tag{display:none}}
 header.app .who .who-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:190px;background:#fffdf7;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;z-index:60;display:flex;flex-direction:column;gap:2px}
 header.app .who .who-menu[hidden]{display:none}
 header.app .who .who-menu button,header.app .who .who-menu a{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);padding:10px 12px;border-radius:9px;cursor:pointer;text-decoration:none;box-sizing:border-box;white-space:nowrap}
@@ -630,21 +629,18 @@ table.tb th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-
 .sum-pill{display:inline-block;background:var(--gold-soft);color:#8a6d1f;font-weight:800;border-radius:999px;padding:5px 14px;font-size:15px;white-space:nowrap;margin-left:8px;vertical-align:2px}
 .exam-info{margin:2px 0 4px;background:#f7f1e3;border:1px solid var(--gold);border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.6}
 .exam-desc{font-size:14.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.save-fab{position:fixed;right:20px;bottom:calc(75px + env(safe-area-inset-bottom,0px));z-index:46;border:none;border-radius:999px;padding:11px 22px;font-size:16.5px;line-height:1.25;font-family:inherit;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(158,43,37,.28),inset 0 1px 0 rgba(255,255,255,.22);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility .25s;pointer-events:none}
+.save-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;border:none;border-radius:999px;padding:11px 22px;font-size:16.5px;line-height:1.25;font-family:inherit;background:linear-gradient(135deg,#b8433a,var(--red) 52%,var(--red-d));color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(158,43,37,.28),inset 0 1px 0 rgba(255,255,255,.22);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility .25s;pointer-events:none}
 .save-fab.show{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
 .save-fab:active{transform:scale(.97)}
 .ee-card{margin-bottom:56px}
 label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
 .hidden{display:none!important}
-.back-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;background:#fffdf7;color:var(--red-d);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:var(--shadow-lg);cursor:pointer;font-family:inherit;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility .25s;pointer-events:none}
-.back-fab.show{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
-.back-fab:active{transform:scale(.97)}
 @media(max-width:560px){
   header.app{padding:10px;gap:8px}
   header.app h1{font-size:17px}
   header.app .who{gap:6px}
   header.app .who img{width:26px;height:26px}
-  header.app .who>span:first-of-type{max-width:64px}
+  .brand-logo{flex:0 1 auto;min-width:24px}
   .role-tag{padding:3px 8px;font-size:11.5px}
   .bell{width:36px;height:36px;font-size:17px}
   .hero{padding:24px 18px}
@@ -669,7 +665,6 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   header.app{padding:10px 12px;gap:8px}
   header.app h1{font-size:17.5px}
   header.app nav.tabs button{padding:7px 10px;font-size:14.5px;gap:5px}
-  header.app .who>span:first-of-type{max-width:96px}
   header.app .role-tag{padding:3px 8px;font-size:12px}
 }
 /* Bong mo o mep con khuut cua dai tab desktop (ky thuat scroll-shadow thuan CSS):
@@ -696,7 +691,6 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   header.app nav.tabs{gap:5px}
   header.app nav.tabs button{padding:6px 8px;font-size:13.5px;gap:4px}
   header.app .who{gap:6px}
-  header.app .who>span:first-of-type{max-width:80px}
 }
 /* Rat hep (1025-1150px): an icon tab de dai tab vua han, chu tab van doc ro. */
 @media(min-width:1025px) and (max-width:1150px){
@@ -706,7 +700,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 @media(max-width:1024px){
   /* Cum tai khoan (avatar + ten + chuong) can le PHAI o dien thoai/tablet:
      nav.tabs da position:fixed (ra khoi luong flex) nen khong con gi day .who sang phai. */
-  header.app .who{margin-left:auto}
+  header.app .who{margin-left:auto;flex:none}
+  .brand-logo{flex:0 1 auto;min-width:24px}
   nav.tabs{position:fixed;top:auto;bottom:var(--vvb,0px);left:0;right:0;z-index:45;border-bottom:none;border-top:1px solid var(--line);background:#fffdf7;overflow-x:visible;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(124,31,26,.1);justify-content:space-between;gap:2px}
   nav.tabs button{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border:none;border-radius:14px;background:transparent;color:var(--mut);box-shadow:none;white-space:normal;text-align:center;line-height:1.15}
   nav.tabs button:hover{background:transparent;color:var(--red-d)}
@@ -720,11 +715,8 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
   main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .ftimer{bottom:calc(84px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .listen-player{top:66px}
-  .back-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vvb,0px));padding:9px 16px;font-size:14.5px}
-  .save-fab{right:12px;bottom:calc(125px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
+  .save-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .ee-card{margin-bottom:100px}
-  /* Khi nut quay lai noi dang ky: them dem duoi de noi dung cuoi trang cuon khoi vung nut noi (nut cao 42px, mep duoi cach day 72px) */
-  body.backfab-on main{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
 }
 @media(max-width:430px){
   nav.tabs{padding-left:5px;padding-right:5px;gap:1px}
@@ -919,11 +911,11 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .lv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
 @media(min-width:720px){.lv-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1100px){.lv-grid{grid-template-columns:repeat(4,1fr)}}
-.lv-folder{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;transition:transform .12s,box-shadow .12s;color:var(--ink)}
+.lv-folder{display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);cursor:pointer;text-align:center;width:100%;transition:transform .12s,box-shadow .12s;color:var(--ink)}
 .lv-folder:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
-.lv-folder .lv-ic{width:46px;height:46px;border-radius:13px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--red-d)}
-.lv-folder .lv-ic svg{width:26px;height:26px}
-.lv-folder .lv-name{font-size:18.5px;font-weight:800;line-height:1.3}
+.lv-folder .lv-ic{width:50px;height:50px;border-radius:14px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--red-d)}
+.lv-folder .lv-ic svg{width:28px;height:28px}
+.lv-folder .lv-name{font-size:23px;font-weight:800;line-height:1.25;color:var(--red-d);letter-spacing:.2px}
 .lv-folder .lv-meta{font-size:14px;color:var(--mut);font-weight:600}
 .lv-folder.lv-ty{flex-direction:row;align-items:center;gap:14px;margin-top:14px}
 .lv-ty-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1242,7 +1234,6 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 </head>
 <body>
 <div id="root"></div>
-<button type="button" id="back-fab" class="back-fab" style="display:none" onclick="backFabGo()">‹ Quay lại</button>
 <button type="button" id="save-fab" class="save-fab" style="display:none" onclick="saveExam()">Lưu đề</button>
 <div class="ui-modal" id="ui-modal">
   <div class="ui-card" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
@@ -2251,13 +2242,54 @@ const DE_ICONS = {
 };
 function deIc(k, cls) { return '<span class="de-ic' + (cls ? ' ' + cls : '') + '">' + (DE_ICONS[k] || '') + '</span>'; }
 
-/* ---------- nut QUAY LAI NOI (chi o cac man chi tiet) ---------- */
-// Vien thuoc noi khop nut quay lai o dau trang cua tung man chi tiet: nhan + hanh
-// dong do chinh man do dang ky qua setBackFab. renderApp/renderView goi
-// hideBackFab() truoc moi lan ve nen nut khong bao gio sot lai o man danh sach;
-// phan tu la mot nut tinh duy nhat ngoai #root nen polling ve lai khong nhan doi.
-function setBackFab(label, act) { S.backFab = { label, act }; syncBackFab(); }
-function hideBackFab() { if (S.backFab) S.backFab = null; syncBackFab(); }
+/* ---------- LICH SU TRINH DUYET cho app mot trang (nut Back/Forward) ----------
+   Cac nut "Quay lai" trong app da go bo het (theo yeu cau): dieu huong lui/ve
+   do nut Back/Forward cua trinh duyet dam nhiem. Moi lan man hinh chinh thay
+   doi, renderView phat hien khoa man hinh khac va ghi mot muc
+   history.pushState kem anh chup trang thai (navSnap); popstate thi khoi
+   phuc dung man hinh truoc/sau tu anh chup (navRestore) — khong roi khoi app
+   khi con man hinh de lui. Dang LAM BAI THI: popstate bi chan bang chinh co
+   che thoat bai hien co (exitExamConfirm) — lich su duoc neo lai ngay tai
+   cho, bai chi dung khi nguoi dung xac nhan thoat nhu quy uoc cu. */
+let navStack = [], navIdx = -1, navCurKey = '', navRestoring = false, navReady = false;
+function navSnap() {
+  return {
+    tab: S.tab,
+    lesson: S.openLesson ? S.openLesson.id : null,
+    material: S.openMaterial ? S.openMaterial.id : null,
+    matOpen: S.matOpen || null, matCatOpen: S.matCatOpen || null, matCatId: S.matCatId || null, matLevelId: S.matLevelId || null,
+    editLesson: S.editLesson ? (S.editLesson.id || '') : null, editLessonLv: S.editLesson ? (S.editLesson.levelId || '') : null,
+    editExam: S.editExam ? (S.editExam.id || '') : null, editExamLv: S.editExam ? (S.editExam.levelId || '') : null,
+    editMaterial: S.editMaterial ? (S.editMaterial.id || '') : null,
+    resDetail: S.resultDetail || null, resHistory: S.resHistory || null,
+    review: S.reviewAttempt ? S.reviewAttempt.id : null,
+    practice: S.practice || null,
+    liSection: S.liSection || null, liOpen: S.liOpen || null,
+    liAdmin: !!S.liAdmin, liAdminSection: S.liAdminSection || null, liEditId: S.liEditId || null,
+    liSolo: !!S.liSolo, liSoloSection: S.liSoloSection || null, liSoloLevel: S.liSoloLevel || null, liAdminLevel: S.liAdminLevel || null,
+    deck: S.deckEdit ? S.deckEdit.id : null, deckCur: S.deckEdit ? (S.deckEdit.cur || 0) : 0
+  };
+}
+function navKeyOf(s) { const c = Object.assign({}, s); delete c.deckCur; return JSON.stringify(c); }
+function navInit() {
+  if (navReady) return;
+  navReady = true;
+  navStack = [navSnap()];
+  navIdx = 0;
+  navCurKey = navKeyOf(navStack[0]);
+  try { history.replaceState({ jjNav: 0 }, ''); } catch (e) {}
+}
+function navTrack() {
+  if (!navReady || navRestoring || S.examRun) return;
+  const snap = navSnap();
+  const key = navKeyOf(snap);
+  if (key === navCurKey) return;
+  navCurKey = key;
+  navStack = navStack.slice(0, navIdx + 1);
+  navStack.push(snap);
+  navIdx = navStack.length - 1;
+  try { history.pushState({ jjNav: navIdx }, ''); } catch (e) {}
+}
 function syncSaveFab() {
   const b = document.getElementById('save-fab'); if (!b) return;
   if (!S.saveFab) { b.style.display = 'none'; b.classList.remove('show'); return; }
@@ -2266,63 +2298,61 @@ function syncSaveFab() {
 }
 function setSaveFab() { S.saveFab = true; syncSaveFab(); }
 function hideSaveFab() { if (S.saveFab) S.saveFab = false; syncSaveFab(); }
-let backFabIO = null, backFabScrollFn = null, backFabSeq = 0;
-function backFabUnwatch() {
-  if (backFabIO) { backFabIO.disconnect(); backFabIO = null; }
-  if (backFabScrollFn) { window.removeEventListener('scroll', backFabScrollFn); backFabScrollFn = null; }
+function navRestore(snap) {
+  if (!snap) return;
+  navRestoring = true;
+  try {
+    closeDeckShow(); stopLessonLivePoll(); closeNotifs();
+    if (typeof closeLevelPopup === 'function') closeLevelPopup();
+    if (typeof closeExamPopup === 'function') closeExamPopup();
+    S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.resultDetail = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; S.deckEdit = null; S.editLesson = null; S.editExam = null;
+    S.tab = snap.tab;
+    S.matOpen = snap.matOpen; S.matCatOpen = snap.matCatOpen; S.matCatId = snap.matCatId; S.matLevelId = snap.matLevelId;
+    if (snap.lesson) S.openLesson = (S.lessons || []).find(l => l.id === snap.lesson) || null;
+    if (snap.material) S.openMaterial = (S.materials || []).find(m => m.id === snap.material) || null;
+    if (snap.editLesson !== null && snap.editLesson !== undefined) {
+      if (snap.editLesson === '') newLesson(snap.editLessonLv || ((S.levels || [])[0] || {}).id || '');
+      else if ((S.lessons || []).some(l => l.id === snap.editLesson)) editLesson(snap.editLesson);
+    }
+    if (snap.editExam !== null && snap.editExam !== undefined) {
+      if (snap.editExam === '') newExam(snap.editExamLv || '');
+      else if ((S.exams || []).some(e => e.id === snap.editExam)) editExam(snap.editExam);
+    }
+    if (snap.editMaterial !== null && snap.editMaterial !== undefined) {
+      if (snap.editMaterial === '') newMaterial();
+      else if ((S.materials || []).some(m => m.id === snap.editMaterial)) editMaterialFn(snap.editMaterial);
+    }
+    S.resultDetail = snap.resDetail; S.resHistory = snap.resHistory;
+    if (snap.review) S.reviewAttempt = (S.mine || []).find(a => a.id === snap.review) || null;
+    S.practice = snap.practice; S.liSection = snap.liSection; S.liOpen = snap.liOpen;
+    S.liAdmin = !!snap.liAdmin; S.liAdminSection = snap.liAdminSection; S.liEditId = snap.liEditId;
+    S.liSolo = !!snap.liSolo; S.liSoloSection = snap.liSoloSection; S.liSoloLevel = snap.liSoloLevel; S.liAdminLevel = snap.liAdminLevel;
+    if (snap.deck && (S.decks || []).some(d => d.id === snap.deck)) {
+      openDeckEditor(snap.deck);
+      if (S.deckEdit && snap.deckCur) S.deckEdit.cur = Math.max(0, Math.min(snap.deckCur, (S.deckEdit.slides || []).length - 1));
+    }
+    $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+    ensureActiveTabVisible();
+    renderView();
+    navCurKey = navKeyOf(navSnap());
+  } finally { navRestoring = false; }
 }
-// Nut quay lai GOC o dau trang cua man chi tiet: nut ghost dau tien trong #view
-// co nhan bat dau bang dau quay lai (moi man chi tiet deu ve dung nut nay dau tien).
-function findOriginBackBtn() {
-  const v = document.getElementById('view'); if (!v) return null;
-  const btns = v.querySelectorAll('button.btn.ghost');
-  for (const x of btns) if ((x.textContent || '').trim().charAt(0) === '\u2039') return x;
-  return null;
-}
-// Tong chieu cao vung dinh tren (header + dai tab khi dai tab nam phia tren nhu
-// desktop) de coi nut goc la da khuat han khi no truot len sau vung dinh nay;
-// dai tab o day man hinh (taskbar mobile) co rect.top lon nen bi bo qua.
-function backFabTopInset() {
-  let t = 2;
-  const h = document.querySelector('header.app');
-  if (h) t += h.offsetHeight || 0;
-  const nav = document.querySelector('nav.tabs');
-  if (nav && nav.getBoundingClientRect().top < 120) t += nav.offsetHeight || 0;
-  return t;
-}
-function syncBackFab() {
-  const b = document.getElementById('back-fab'); if (!b) return;
-  document.body.classList.toggle('backfab-on', !!S.backFab);
-  backFabUnwatch();
-  const seq = ++backFabSeq;
-  if (!S.backFab) { b.style.display = 'none'; b.classList.remove('show'); return; }
-  b.textContent = S.backFab.label;
-  b.style.display = '';
-  b.classList.remove('show');
-  // DOM cua man moi duoc gan ngay sau loi goi setBackFab (vai man con await
-  // truoc khi ve) nen doi khung hinh ke tiep moi tim nut goc va gan theo doi;
-  // seq ngan lan ve cu hon kich hoat lai bo theo doi cua chinh no.
-  requestAnimationFrame(() => { if (seq === backFabSeq && S.backFab) watchBackFab(b); });
-}
-// Nut noi chi hien khi nut goc da khuat khoi tam nhin: uu tien
-// IntersectionObserver tren chinh nut goc; man khong co nut goc (hoac trinh
-// duyet khong ho tro) thi dung nguong cuon 200px lam du phong.
-function watchBackFab(b) {
-  backFabUnwatch();
-  const origin = findOriginBackBtn();
-  if (origin && window.IntersectionObserver) {
-    backFabIO = new IntersectionObserver(es => { for (const e of es) b.classList.toggle('show', !e.isIntersecting); }, { rootMargin: '-' + backFabTopInset() + 'px 0px 0px 0px' });
-    backFabIO.observe(origin);
-  } else {
-    backFabScrollFn = () => {
-      if (findOriginBackBtn() && window.IntersectionObserver) { watchBackFab(b); return; }
-      b.classList.toggle('show', window.scrollY > 200);
-    };
-    window.addEventListener('scroll', backFabScrollFn, { passive: true });
-    backFabScrollFn();
+window.addEventListener('popstate', e => {
+  if (!navReady) return;
+  if (S.examRun) {
+    // Dang lam bai: neo lai lich su tai cho va chay co che thoat bai hien co;
+    // chi khi xac nhan thoat (bai dung/khoa nhu quy uoc) moi lui man that su.
+    try { history.pushState({ jjNav: navIdx, examGuard: 1 }, ''); } catch (err) {}
+    exitExamConfirm(() => { if (navIdx > 0) history.back(); });
+    return;
   }
-}
-function backFabGo() { const f = S.backFab; if (f && typeof f.act === 'function') f.act(); }
+  const st = e.state || {};
+  if (typeof st.jjNav !== 'number') { try { history.pushState({ jjNav: navIdx }, ''); } catch (err) {} return; }
+  const target = Math.max(0, Math.min(navStack.length - 1, st.jjNav));
+  if (target === navIdx) return;
+  navIdx = target;
+  navRestore(navStack[navIdx]);
+});
 // Khi dai tab desktop phai cuon ngang (1025-1279px), dam bao tab dang chon
 // luon nam trong vung nhin thay: tu dich scrollLeft cua nav vua du.
 function ensureActiveTabVisible() {
@@ -2334,7 +2364,7 @@ function ensureActiveTabVisible() {
   else if (br.right > nr.right) nav.scrollLeft = nav.scrollLeft + (br.right - nr.right) + 4;
 }
 function renderApp() {
-  hideBackFab();
+  navInit();
   const t = S.me.role === 'teacher';
   document.body.classList.toggle('has-pvbar', !!S.preview);
   const pvLv = S.preview ? ((S.allLevels || []).find(l => l.id === S.preview.levelId) || (S.levels || []).find(l => l.id === S.preview.levelId)) : null;
@@ -2379,11 +2409,11 @@ async function renderView() {
   setTimeout(() => { try { liMiniSync(); } catch (e) {} }, 0);
   requestAnimationFrame(() => { try { fixOptGrids(); } catch (e) {} });
   const v = $('#view'); if (!v) return;
-  hideBackFab();
   hideSaveFab();
   // Co cap nhat dang bi hoan (luc dang lam bai/soan/doc chi tiet) va gio da ve trang thai
   // binh thuong -> ap dung ngay tai day (tai du lieu + ve lai), khong reload trang.
   if (S.syncPending && !syncHardBlocked()) { S.syncPending = false; syncApply(); return; }
+  navTrack();
   if (S.deckEdit) return viewDeckEditor(v);
   if (S.tab === 'hoc') return viewLessons(v);
   if (S.tab === 'thi') return viewExams(v);
@@ -2391,8 +2421,8 @@ async function renderView() {
   if (S.tab === 'luyen') {
     // Giao vien (khong o che do xem thu): vao thang man Luyen go nhu cu.
     // Hoc vien: tab TAP LUYEN la man chon muc (Luyen go / Luyen nghe) truoc.
-    if (S.me && S.me.role === 'teacher' && !S.preview) { setBackFab('\u2039 Quay lại', () => goTab('giaotrinh')); return viewTyping(v); }
-    if (S.practice === 'typing') { setBackFab('‹ Tập luyện', () => { S.practice = null; renderView(); }); return viewTyping(v); }
+    if (S.me && S.me.role === 'teacher' && !S.preview) { return viewTyping(v); }
+    if (S.practice === 'typing') { return viewTyping(v); }
     if (S.practice === 'listening') return viewListening(v);
     return viewPracticeHub(v);
   }
@@ -2458,7 +2488,6 @@ function exImgZoom(src) {
   ov.style.display = 'flex';
 }
 function viewLessonDetail(v, l) {
-  setBackFab('‹ Tất cả bài học', () => { S.openLesson = null; renderView(); });
   const wm = [];
   const label = esc(myLabel() + ' • ' + S.me.email);
   for (let i = 0; i < 8; i++) wm.push(`<span style="left:${(i % 2) * 52}%;top:${Math.floor(i / 2) * 30 + 6}%">${label}</span>`);
@@ -2475,7 +2504,7 @@ function viewLessonDetail(v, l) {
   const prAll = fs.practice || [];
   S._lv = { vocab: vocabAll, hanzi: hzAll };
   v.innerHTML = `
-  <button class="btn small ghost" onclick="S.openLesson=null;renderView()">‹ Tất cả bài học</button>
+  
   <div class="lesson-body" style="margin-top:12px">
     <div class="wm">${wm.join('')}</div>
     <div id="live-zone"></div>
@@ -3753,7 +3782,7 @@ function viewDeckEditor(v) {
   const ed = S.deckEdit;
   const lesson = S.lessons.find(l => l.id === ed.lessonId);
   const sl = deCur();
-  v.innerHTML = `<button class="btn small ghost" onclick="exitDeckEditor()">‹ Quay lại</button>
+  v.innerHTML = `
   <div class="card de-wrap" style="margin-top:12px">
     <div class="de-top">
       <input class="de-title" id="de-title" value="${esc(ed.title)}" placeholder="Tên bài giảng">
@@ -6196,10 +6225,9 @@ function violStudentHTML(at) {
 }
 function viewReview(v, at) {
   markResultSeen(at);
-  setBackFab('‹ Quay lại', () => { S.reviewAttempt = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
   const qs = exam ? exam.questions : [];
-  v.innerHTML = `<button class="btn small ghost" onclick="S.reviewAttempt=null;renderView()">‹ Quay lại</button>
+  v.innerHTML = `
   <h3 class="exam-run-title" style="margin-top:12px">${esc(exam ? exam.title : '(đề đã xóa)')}</h3>
   <div class="card"><p class="mut">Trạng thái: <b>${esc(STATUS_VI[at.status] || at.status)}</b> • Thời gian làm: ${at.finishedAt ? Math.max(0, Math.round((at.finishedAt - at.startedAt) / 1000)) + ' giây' : '—'}</p>
     <div class="score-big score-total">Tổng điểm: ${at.score}/${at.maxScore}</div>
@@ -6340,7 +6368,6 @@ function newLesson(levelId) { S.editLesson = { id: '', levelId, title: '', order
 function editLesson(id) { S.editLesson = JSON.parse(JSON.stringify(S.lessons.find(l => l.id === id))); if (!Array.isArray(S.editLesson.grammar)) S.editLesson.grammar = []; S.editLesson.grammar.forEach(p => { if (!Array.isArray(p.examples)) p.examples = []; }); if (!Array.isArray(S.editLesson.examples)) S.editLesson.examples = []; if (!Array.isArray(S.editLesson.hanzi)) S.editLesson.hanzi = []; S.editLesson.hanzi.forEach(c => { if (!Array.isArray(c.examples)) c.examples = []; }); renderView(); }
 async function delLesson(id) { if (!(await uiConfirm('Xóa bài học', 'Xóa bài học này và các file đính kèm?', 'Xóa', true))) return; await api('/api/lessons/' + id, { method: 'DELETE' }); await loadData(); renderView(); }
 function viewLessonEditor(v) {
-  setBackFab('‹ Quay lại', () => { S.editLesson = null; renderView(); });
   const l = S.editLesson;
   const vrow = (w, i) => `<div class="row" style="margin-bottom:6px"><input style="flex:1.2" data-v="han" data-i="${i}" value="${esc(w.han)}" placeholder="Chữ Hán"><input style="flex:1.2" data-v="pinyin" data-i="${i}" value="${esc(w.pinyin)}" placeholder="Pinyin"><input style="flex:1.6" data-v="mean" data-i="${i}" value="${esc(w.mean)}" placeholder="Nghĩa"><button class="btn small ghost" onclick="delVocab(${i})">✕</button></div>`;
   const drow = (d, i) => `<div class="row" style="margin-bottom:6px"><input style="flex:.5" data-d="who" data-i="${i}" value="${esc(d.who)}" placeholder="A"><input style="flex:1.6" data-d="han" data-i="${i}" value="${esc(d.han)}" placeholder="Câu tiếng Trung"><input style="flex:1.2" data-d="pinyin" data-i="${i}" value="${esc(d.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-d="mean" data-i="${i}" value="${esc(d.mean)}" placeholder="Nghĩa"><button class="btn small ghost" onclick="delDlg(${i})">✕</button></div>`;
@@ -6350,7 +6377,7 @@ function viewLessonEditor(v) {
     <div>${(g.examples || []).map((e, ei) => `<div class="row" style="margin-bottom:6px;flex-wrap:wrap"><input style="flex:1.4" data-e="zh" value="${esc(e.zh)}" placeholder="Câu ví dụ (tiếng Trung)"><input style="flex:1.1" data-e="pinyin" value="${esc(e.pinyin)}" placeholder="Pinyin"><input style="flex:1.4" data-e="vi" value="${esc(e.vi)}" placeholder="Nghĩa tiếng Việt"><button class="btn small ghost" onclick="delGrmExample(${gi},${ei})">✕</button><input type="hidden" data-e="img" value="${esc(e.img || '')}"><span style="display:inline-flex;align-items:center;gap:6px">${e.img ? `<img class="ex-thumb" src="/uploads/${esc(e.img)}" alt=""><button class="btn small ghost" onclick="exImgRemove('grm',${gi},${ei})">✕ ảnh</button>` : ''}<label class="btn small ghost" style="cursor:pointer;margin:0">🖼 ${e.img ? 'Đổi ảnh' : 'Thêm ảnh'}<input type="file" accept="image/*" style="display:none" onchange="exImgUpload('grm',${gi},${ei},this)"></label></span></div>`).join('')}</div>
     <button class="btn small ghost" onclick="addGrmExample(${gi})">+ Thêm ví dụ</button>
   </div>`;
-  v.innerHTML = `<button class="btn small ghost" onclick="S.editLesson=null;renderView()">‹ Quay lại</button>
+  v.innerHTML = `
   <div class="card" style="margin-top:12px"><h3>${l.id ? 'Sửa bài học' : 'Bài học mới'}</h3>
     <label class="lb">Tiêu đề</label><input id="le-title" value="${esc(l.title)}">
     <label class="lb">Cấp độ</label><select id="le-level">${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === l.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>
@@ -6745,8 +6772,7 @@ function tySpeakBtn(text, cls) { return `<button type="button" class="ty-spk ${c
 /* ---------- hoc vien: man TAP LUYEN (chon Luyen go / Luyen nghe) ---------- */
 function openPractice(k) { S.practice = k; renderView(); window.scrollTo(0, 0); }
 function viewPracticeHub(v) {
-  v.innerHTML = `<div class="level-head"><span class="level-badge">💪</span><span><span class="level-title2">Tập luyện</span><br><span class="mut">Chọn một hình thức luyện tập để bắt đầu</span></span></div>
-  <div class="pr-grid pr-row2">
+  v.innerHTML = `<div class="pr-grid pr-row2">
     <button type="button" class="pr-card pr-mini" onclick="openPractice('typing')">
       <span class="pr-ic">${TAB_ICONS.kbd}</span>
       <span class="pr-name">Luyện gõ</span>
@@ -7115,12 +7141,11 @@ function liToggleTx(btn) {
 function myListenLevel() { return S.preview ? S.preview.levelId : (S.me ? (S.me.levelId || '') : ''); }
 function viewListening(v) {
   if (S.liSection === 'dialogue' || S.liSection === 'song') return viewListenList(v, S.liSection);
-  setBackFab('‹ Tập luyện', () => { S.practice = null; renderView(); });
   const lid = myListenLevel();
   /* Hoi thoai chi tinh muc cua cap minh; bai hat nghe chung nen tinh tat ca. */
   const nd = (S.listenItems || []).filter(it => it.kind === 'dialogue' && (it.sample || it.levelId === lid)).length;
   const ns = (S.listenItems || []).filter(it => it.kind === 'song').length;
-  v.innerHTML = `<button class="btn small ghost" onclick="S.practice=null;renderView()">‹ Tập luyện</button>
+  v.innerHTML = `
   <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Chọn một phần để vào danh sách</span></span></div>
   <div class="pr-grid pr-row2">
     <button type="button" class="pr-card pr-mini" onclick="openListenSection('dialogue')">
@@ -7135,12 +7160,11 @@ function viewListening(v) {
 }
 function openListenSection(k) { S.liSection = k; S.liOpen = null; renderView(); window.scrollTo(0, 0); }
 function viewListenList(v, kind) {
-  setBackFab('‹ Luyện nghe', () => { S.liSection = null; S.liOpen = null; renderView(); });
   const lid = myListenLevel();
   const items = (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || it.sample || it.levelId === lid));
   const name = kind === 'song' ? 'Nghe theo nhạc' : 'Hội thoại';
   const icon = kind === 'song' ? '🎵' : '💬';
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liSection=null;S.liOpen=null;renderView()">‹ Luyện nghe</button>
+  v.innerHTML = `
   <div class="level-head" style="margin-top:12px"><span class="level-badge">${icon}</span><span><span class="level-title2">${name}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
   <div class="li-list">${items.map((it, idx) => {
     return `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${it.sample ? '<span class="pill">Mẫu</span>' : ''}${liDurSpanHTML(it)}<span class="li-caret">▸</span></button></div>`;
@@ -7585,10 +7609,9 @@ function lvTitleOf(id) { const lv = (S.levels || []).find(l => l.id === id) || (
 function viewListenAdmin(v) {
   if (S.liSolo) return viewListenSolo(v);
   if (S.liAdminSection === 'dialogue' || S.liAdminSection === 'song') return viewListenAdminSection(v, S.liAdminSection);
-  setBackFab('‹ Giáo trình', () => { S.liAdmin = false; renderView(); });
   const items = S.listenItems || [];
   const nd = items.filter(it => it.kind === 'dialogue').length, ns = items.filter(it => it.kind === 'song').length;
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liAdmin=false;S.liSolo=false;S.liSoloSection=null;renderView()">‹ Giáo trình</button>
+  v.innerHTML = `
   <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Quản lý nội dung nghe — chọn một phần để thêm / sửa / xóa</span></span></div>
   <div class="pr-grid">
     <button type="button" class="pr-card" onclick="openListenAdminSection('dialogue')">
@@ -7629,9 +7652,8 @@ function viewListenSolo(v) {
      o moi thay danh sach hoi thoai cua dung cap do. Bai hat khong con o
      day: nghe nhac nhanh qua nut "Nghe nhac" o man Giao trinh. */
   if (S.liSoloLevel) return viewListenSoloList(v, 'dialogue');
-  setBackFab('‹ Luyện nghe', () => { S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; renderView(); });
   const items = S.listenItems || [];
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liSolo=false;S.liSoloSection=null;S.liSoloLevel=null;renderView()">‹ Luyện nghe</button>
+  v.innerHTML = `
   <div class="level-head" style="margin-top:12px"><span class="level-badge">💬</span><span><span class="level-title2">Nghe hội thoại</span><br><span class="mut">Nghe hội thoại theo cấp độ — chỉ để nghe</span></span></div>
   <div class="lv-grid">${(S.levels || []).map(lv => { const n = items.filter(it => it.kind === 'dialogue' && it.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openListenSoloLevel('${lv.id}')">
     <span class="lv-ic">${TAB_ICONS.book}</span>
@@ -7644,8 +7666,7 @@ function viewListenSoloList(v, kind) {
      danh so tu 1, co thoi luong; pham vi phat / chuyen bai nam trong cap. */
   const lv = (S.levels || []).find(l => l.id === S.liSoloLevel) || (S.allLevels || []).find(l => l.id === S.liSoloLevel);
   const items = listenSoloItems('dialogue').filter(it => it.levelId === S.liSoloLevel);
-  setBackFab('‹ Nghe hội thoại', () => { S.liSoloLevel = null; renderView(); });
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liSoloLevel=null;renderView()">‹ Nghe hội thoại</button>
+  v.innerHTML = `
   <div class="level-head" style="margin-top:12px"><span class="level-badge">💬</span><span><span class="level-title2">${esc(lv ? lv.title : 'Hội thoại')}</span><br><span class="mut">${items.length ? 'Ấn vào một mục là nghe ngay' : ''}</span></span></div>
   <div class="li-list">${items.map((it, idx) => `<div class="li-item"><button type="button" class="li-head" onclick="openListenItem('${it.id}')"><span class="li-no">${idx + 1}</span><span class="li-tt">${esc(it.title)}</span>${it.sample ? '<span class="pill">Mẫu</span>' : ''}${liDurSpanHTML(it)}<span class="li-caret">▸</span></button></div>`).join('') || '<div class="notice">Cấp này chưa có hội thoại nào — thêm ở phần quản lý Hội thoại nhé!</div>'}</div>`;
   liDurInit();
@@ -7671,14 +7692,12 @@ function viewListenAdminSection(v, kind) {
      dung cap do, bieu mau khong con o chon cap. Bai hat giu nguyen nhu cu
      (khong chia cap). */
   if (kind === 'dialogue' && !S.liAdminLevel) return viewListenAdminLevels(v);
-  if (kind === 'dialogue') setBackFab('‹ Cấp độ', () => { S.liAdminLevel = null; S.liEditId = null; renderView(); });
-  else setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
   const edit = S.liEditId ? (S.listenItems || []).find(it => it.id === S.liEditId && it.kind === kind) : null;
   const items = (S.listenItems || []).filter(it => it.kind === kind && (kind === 'song' || (S.liAdminLevel === '__sample__' ? !!it.sample : it.levelId === S.liAdminLevel)));
   const txLabel = kind === 'song' ? 'Lời bài hát' : 'Lời thoại';
   const lvCur = kind === 'dialogue' ? ((S.levels || []).find(l => l.id === S.liAdminLevel) || (S.allLevels || []).find(l => l.id === S.liAdminLevel)) : null;
   const srcFile = !edit || edit.source !== 'link';
-  v.innerHTML = `${kind === 'dialogue' ? `<button class="btn small ghost" onclick="S.liAdminLevel=null;S.liEditId=null;renderView()">‹ Cấp độ</button>` : `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>`}
+  v.innerHTML = `${kind === 'dialogue' ? `` : ``}
   <div class="card" style="margin-top:12px">
     <h3 class="li-sec-h">${edit ? 'Sửa' : 'Thêm'} ${kind === 'song' ? 'bài hát' : 'hội thoại'}${edit && edit.sample ? ' mẫu — mọi cấp độ' : (lvCur ? ' — ' + esc(lvCur.title) : '')}</h3>
     <label class="lb">Tiêu đề</label>
@@ -7712,9 +7731,8 @@ function viewListenAdminSection(v, kind) {
 /* Luoi o cap do cua muc QUAN LY Hoi thoai: moi o mot cap kem so hoi thoai
    cua cap do; bam mot o vao man quan ly cua dung cap do. */
 function viewListenAdminLevels(v) {
-  setBackFab('‹ Luyện nghe', () => { S.liAdminSection = null; S.liEditId = null; renderView(); });
   const items = S.listenItems || [];
-  v.innerHTML = `<button class="btn small ghost" onclick="S.liAdminSection=null;S.liEditId=null;renderView()">‹ Luyện nghe</button>
+  v.innerHTML = `
   <div class="level-head" style="margin-top:12px"><span class="level-badge">💬</span><span><span class="level-title2">Hội thoại</span><br><span class="mut">Chọn một cấp để thêm / sửa hội thoại của cấp đó</span></span></div>
   <div class="lv-grid">${(S.levels || []).map(lv => { const n = items.filter(it => it.kind === 'dialogue' && it.levelId === lv.id).length; return `<button type="button" class="lv-folder" onclick="openListenAdminLevel('${lv.id}')">
     <span class="lv-ic">${TAB_ICONS.book}</span>
@@ -7782,7 +7800,7 @@ function viewTyping(v) {
     let bankLoaded = true;
     if (bankN) { for (let k = 1; k <= Number(bankN); k++) if (tyBankCache[k] === undefined) { bankLoaded = false; break; } }
     const pool = bankLoaded ? tyPool(T.levelId) : null;
-    const tyBack = (S.me && S.me.role === 'teacher' && !S.preview) ? `<button class="btn small ghost" style="margin-bottom:12px" onclick="goTab('giaotrinh')">\u2039 Quay lại</button>` : (S.practice === 'typing' ? `<button class="btn small ghost" style="margin-bottom:12px" onclick="S.practice=null;renderView()">\u2039 Tập luyện</button>` : '');
+    const tyBack = '';
     v.innerHTML = `${tyBack}<div class="ty-wrap">
       <div class="ty-hero"><h3>${TY_KB} Luyện gõ pinyin</h3>
       <p>Nhìn chữ Hán và nghĩa tiếng Việt, gõ pinyin của từ. Gõ số thanh điệu ở cuối âm tiết (ví dụ <b>ni3</b>) trang sẽ tự đổi thành <b>nǐ</b>; gõ <b>v</b> thay cho <b>ü</b> cũng được.</p></div>
@@ -7938,7 +7956,6 @@ function qddPick(opt, i, val) {
 document.addEventListener('click', e => { if (!e.target.closest('.qdd')) qddCloseAll(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') qddCloseAll(); });
 function viewExamEditor(v) {
-  setBackFab('‹ Quay lại', () => closeExamEditor());
   setSaveFab();
   const e = S.editExam;
   const qrow = (q, i) => `<div class="qedit" data-qi="${i}">
@@ -8073,7 +8090,7 @@ function viewExamEditor(v) {
       <p class="mut" style="margin-top:4px">Ô "Nội dung câu hỏi" phía trên là yêu cầu / hướng dẫn viết (vd: "Đọc bài văn rồi viết lại thành một bài tóm tắt khoảng 400 chữ, không chép lại nguyên văn").</p>
     </div>` : ''}
   </div>`;
-  v.innerHTML = `<button class="btn small ghost" onclick="closeExamEditor()">‹ Quay lại</button>
+  v.innerHTML = `
   <div class="card ee-card" style="margin-top:12px"><h3>${e.id ? 'Sửa đề' : 'Đề mới'}</h3>
     <label class="lb">Tên đề</label><input id="ee-title" value="${esc(e.title)}">
     <div class="row"><span style="flex:1"><label class="lb">Thời gian (phút)</label><input id="ee-min" type="number" min="1" value="${e.minutes}"></span>
@@ -9047,7 +9064,6 @@ function viewMaterials(v) {
 function viewMaterialLevel(v, levelId, t) {
   const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
   const lv = lvList.find(l => l.id === levelId);
-  setBackFab('‹ Tất cả cấp độ', () => { S.matOpen = null; S.matCatOpen = null; renderView(); });
   const inLevel = S.materials.filter(m => m.levelId === levelId);
   const tiles = S.matcats.map(cat => {
     const n = inLevel.filter(m => m.categoryId === cat.id).length;
@@ -9058,7 +9074,7 @@ function viewMaterialLevel(v, levelId, t) {
     <span class="lv-meta">${n} tài liệu</span>
   </button>`;
   }).join('');
-  v.innerHTML = `<button class="btn small ghost" onclick="S.matOpen=null;S.matCatOpen=null;renderView()">‹ Tất cả cấp độ</button>
+  v.innerHTML = `
   <div class="level-head"><span class="level-badge">📚</span><span><span class="level-title2">${esc(lv ? lv.title : '')}</span><br><span class="mut">${inLevel.length} tài liệu</span></span></div>
   ${tiles ? `<div class="lv-grid">${tiles}</div>` : '<div class="notice">Chưa có tài liệu nào ở cấp độ này.</div>'}`;
 }
@@ -9066,9 +9082,8 @@ function viewMaterialCat(v, levelId, catId, t) {
   const lvList = (S.matLevels && S.matLevels.length) ? S.matLevels : S.levels;
   const lv = lvList.find(l => l.id === levelId);
   const cat = S.matcats.find(c => c.id === catId);
-  setBackFab('‹ ' + (lv ? lv.title : 'Cấp độ'), () => { S.matCatOpen = null; renderView(); });
   const list = matSorted(S.materials.filter(m => m.levelId === levelId && m.categoryId === catId), cat);
-  v.innerHTML = `<button class="btn small ghost" onclick="S.matCatOpen=null;renderView()">‹ ${esc(lv ? lv.title : 'Cấp độ')}</button>
+  v.innerHTML = `
   <div class="level-head"><span class="level-badge">📁</span><span><span class="level-title2">${esc(cat ? cat.title : '')}</span><br><span class="mut">${esc(lv ? lv.title : '')} • ${list.length} tài liệu</span></span></div>
   ${t ? `<div class="row" style="margin-bottom:4px"><button class="btn" onclick="newMaterialInCat('${levelId}','${catId}')">+ Tải tài liệu lên</button></div>` : ''}
   <div>${list.map(m => matRowHTML(m, t)).join('') || '<div class="notice">Chưa có tài liệu nào trong mục này ở cấp độ đã chọn.</div>'}</div>`;
@@ -9077,11 +9092,10 @@ function newMaterialInCat(levelId, catId) { S.matLevelId = levelId; S.matCatId =
 function openMaterial(id) { S.openMaterial = S.materials.find(m => m.id === id); renderView(); window.scrollTo(0, 0); }
 function viewMaterialDetail(v, m) {
   if (!m) { S.openMaterial = null; return viewMaterials(v); }
-  setBackFab('‹ Tất cả tài liệu', () => { S.openMaterial = null; renderView(); });
   const t = S.me && S.me.role === 'teacher';
   const cat = S.matcats.find(c => c.id === m.categoryId);
   const lv = ((S.matLevels && S.matLevels.length) ? S.matLevels : S.levels).find(l => l.id === m.levelId);
-  v.innerHTML = `<button class="btn small ghost" onclick="S.openMaterial=null;renderView()">‹ Tất cả tài liệu</button>
+  v.innerHTML = `
   <div style="margin-top:12px"><h3 style="font-size:19px">${esc(m.title)}</h3>
   <p class="mut">${esc(cat ? cat.title : '')}${lv ? ' • ' + esc(lv.title) : ''}${m.lessonNo != null ? ' • Bài ' + m.lessonNo : ''}${t && m.downloadable === false ? ' • <span class="pill">🔒 Tài liệu độc quyền — chỉ xem trên trang</span>' : ''}</p>
   ${m.note ? `<p style="white-space:pre-wrap;margin:6px 0">${esc(m.note)}</p>` : ''}
@@ -9091,10 +9105,9 @@ function viewMaterialDetail(v, m) {
 function newMaterial() { S.editMaterial = { id: '', title: '', categoryId: S.matCatId || (S.matcats[0] || {}).id || '', levelId: S.matLevelId || (S.levels[0] || {}).id || '', note: '', lessonNo: '', file: null, downloadable: false }; renderView(); }
 function editMaterialFn(id) { const m = S.materials.find(x => x.id === id); if (!m) return; S.editMaterial = { id: m.id, title: m.title, categoryId: m.categoryId, levelId: m.levelId, note: m.note || '', lessonNo: m.lessonNo == null ? '' : m.lessonNo, file: m.file, downloadable: m.downloadable !== false }; renderView(); }
 function viewMaterialEditor(v) {
-  setBackFab('‹ Quay lại', () => { S.editMaterial = null; renderView(); });
   const m = S.editMaterial;
   const dlWarn = !!(m.file && !MAT_VIEWABLE.includes(m.file.kind) && m.downloadable === false);
-  v.innerHTML = `<button class="btn small ghost" onclick="S.editMaterial=null;renderView()">‹ Quay lại</button>
+  v.innerHTML = `
   <div class="card" style="margin-top:12px"><h3>${m.id ? 'Sửa tài liệu' : 'Tải tài liệu lên'}</h3>
     ${m.file ? `<p class="mut" style="margin:8px 0">📎 File: <b>${esc(m.file.name)}</b> (${(m.file.size / 1048576).toFixed(2)} MB)${m.id ? '<br>Khi sửa không thay được file — muốn đổi file, hãy xóa tài liệu này rồi tải lên lại.' : ''}</p>` : `
     <label class="lb">Chọn file (PDF, hình ảnh, video, âm thanh, PowerPoint, Word…)</label>
@@ -9159,11 +9172,56 @@ async function renameMatcat(id) { const c = S.matcats.find(x => x.id === id); co
 async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const n = S.materials.filter(m => m.categoryId === id).length; if (!(await uiConfirm('Xóa mục tài liệu', 'Xóa mục "' + (c ? c.title : '') + '"' + (n ? ' và toàn bộ ' + n + ' tài liệu trong mục' : '') + '?', 'Xóa', true))) return; await api('/api/matcats/' + id, { method: 'DELETE' }); if (S.matCatId === id) S.matCatId = null; if (S.matCatOpen === id) S.matCatOpen = null; await loadData(); renderView(); }
 
 /* ---------- giao vien: ket qua & tai khoan ---------- */
+/* Lam moi du lieu Ket qua: tai SONG SONG danh sach RUT GON (/api/results) va
+   thong bao (/api/notifications); goi chong khi dang tai thi dung chung mot
+   promise. Truoc day viewResultsAdmin cho tai XONG ca hai (noi tiep) moi ve
+   nen tab Ket qua la tab duy nhat bi chan boi mang, trong khi cac tab khac
+   ve ngay tu du lieu da co trong bo nho. */
+let resRefreshP = null;
+function refreshResultsData() {
+  if (resRefreshP) return resRefreshP;
+  resRefreshP = (async () => {
+    try {
+      const [rs, nr] = await Promise.all([
+        api('/api/results'),
+        api('/api/notifications').catch(() => null)
+      ]);
+      if (Array.isArray(rs)) { S.results = rs; S.resultsLoaded = true; }
+      if (nr) S.resNotifs = nr.notifications || [];
+      else if (!S.resNotifs) S.resNotifs = [];
+    } catch (e) { if (!S.resNotifs) S.resNotifs = []; }
+    finally { resRefreshP = null; }
+  })();
+  return resRefreshP;
+}
+/* Man CHI TIET cham bai can perQ/essayScores ma ban rut gon khong co: mo chi
+   tiet thi tai ban DAY DU cua dung bai do qua GET /api/results/:id roi moi
+   ve (tai xong ma nguoi dung da chuyen man/khac bai thi bo qua). */
+async function viewResultDetailLoader(v) {
+  const id = S.resultDetail;
+  let at = (S.results || []).find(a => a.id === id);
+  if (!at || !at.perQ) {
+    v.innerHTML = '<div class="notice">Đang tải bài làm…</div>';
+    try {
+      const full = await api('/api/results/' + id);
+      const i = (S.results || []).findIndex(a => a.id === id);
+      if (i >= 0) S.results[i] = full; else { S.results = S.results || []; S.results.push(full); }
+      at = full;
+    } catch (e) { at = null; }
+    if (S.tab !== 'ketqua' || S.resultDetail !== id) return;
+    if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
+  }
+  return viewResultDetail(v, at);
+}
 async function viewResultsAdmin(v) {
-  S.results = await api('/api/results');
-  try { const nr = await api('/api/notifications'); S.resNotifs = nr.notifications || []; } catch (e) { if (!S.resNotifs) S.resNotifs = []; }
-  if (S.resultDetail) return viewResultDetail(v, S.results.find(a => a.id === S.resultDetail));
-  if (S.resHistory) return viewStudentHistory(v, S.resHistory);
+  if (S.resultDetail) return viewResultDetailLoader(v);
+  if (S.resHistory) {
+    const email = S.resHistory;
+    const p = refreshResultsData();
+    const r = viewStudentHistory(v, email);
+    p.then(() => { if (S.tab === 'ketqua' && S.resHistory === email && !S.resultDetail) viewStudentHistory(v, email); });
+    return r;
+  }
   if (S.resFL === undefined) S.resFL = 'all';
   if (S.resFS === undefined) S.resFS = 'all';
   if (S.resQ === undefined) S.resQ = '';
@@ -9176,7 +9234,15 @@ async function viewResultsAdmin(v) {
     <input id="res-q" type="search" placeholder="Tìm theo tên hoặc email học viên…" value="${esc(S.resQ)}" oninput="S.resQ=this.value;refreshResList()">
   </div>
   <table class="tb res-tb"><tr class="res-head"><th>Học viên</th><th>Đề</th><th>Trạng thái</th><th>Điểm</th><th>Thời gian nộp</th><th></th></tr><tbody id="res-rows"></tbody></table>`;
-  refreshResList();
+  // Ve NGAY tu du lieu da co trong bo nho (nhanh ngang cac tab khac); chua
+  // tung tai thi hien dong cho. Du lieu MOI van duoc tai lai o nen moi lan mo
+  // tab (bai vua nop xong quay lai la thay) va ve lai danh sach khi tai xong
+  // neu nguoi dung van dang o man danh sach nay.
+  if (S.resultsLoaded) refreshResList();
+  else { const tb = document.getElementById('res-rows'); if (tb) tb.innerHTML = '<tr class="res-empty"><td colspan="6"><div class="notice">Đang tải…</div></td></tr>'; }
+  refreshResultsData().then(() => {
+    if (S.tab === 'ketqua' && !S.resultDetail && !S.resHistory) refreshResList();
+  });
 }
 /* Loc trang Ket qua: cap do lay theo exam.levelId cua de chua bai lam (attempt chi luu
    examId); de da bi xoa -> nhom rieng 'deleted', de khong gan cap -> 'common'.
@@ -9254,7 +9320,6 @@ function resHistRowHTML(a) {
    trung binh chi tinh tren cac bai DA CHAM XONG (da ket thuc va khong con cau
    cho cham tay), lay tong diem / tong diem toi da cua cac bai do (ra ti le %). */
 async function viewStudentHistory(v, email) {
-  setBackFab('‹ Quay lại', () => { S.resHistory = null; renderView(); });
   // Luon tai lai danh sach nguoi dung: tieu de man Thanh tich lay ten HIEN TAI
   // cua tai khoan (hoc vien vua doi ten la phai thay ngay, ke ca khi S.users
   // da nap tu truoc luc doi ten).
@@ -9271,7 +9336,7 @@ async function viewStudentHistory(v, email) {
   const nPend = list.filter(a => a.pendingEssay).length;
   const graded = list.filter(a => a.status !== 'running' && !a.pendingEssay && a.maxScore > 0);
   const avgTxt = graded.length ? String(Math.round(1000 * graded.reduce((s, a) => s + (a.score || 0), 0) / graded.reduce((s, a) => s + a.maxScore, 0)) / 10).replace('.', ',') + '%' : null;
-  v.innerHTML = `<button class="btn small ghost" onclick="S.resHistory=null;renderView()">‹ Quay lại</button>
+  v.innerHTML = `
   <div class="card" style="margin-top:12px"><h3>Thành tích của ${esc(name)}${lvPill}</h3>
   <p class="mut">${esc(email)}</p>
   <div class="hist-stats">
@@ -9323,12 +9388,11 @@ function viewResultDetail(v, at) {
   // Giao vien mo chi tiet Cham/Xem bai nay: dat co ack phia server de tat
   // nhan "Bai nop moi" cua bai do mot cach BEN VUNG (qua tai lai trang).
   ackAttemptNew(at.id);
-  setBackFab('‹ Quay lại', () => { S.resultDetail = null; renderView(); });
   const exam = S.exams.find(e => e.id === at.examId);
   const qs = exam ? exam.questions : [];
   const handQs = qs.filter(q => HAND_TYPES_C.includes(q.type));
   const objQs = qs.filter(q => !HAND_TYPES_C.includes(q.type));
-  v.innerHTML = `<button class="btn small ghost" onclick="S.resultDetail=null;renderView()">‹ Quay lại</button>
+  v.innerHTML = `
   <h3 class="exam-run-title" style="margin-top:12px">${esc(exam ? exam.title : '(đề đã xóa)')}</h3>
   <div class="card">
   <div class="stu-info">
@@ -9353,11 +9417,15 @@ async function delAttempt(id) {
   const label = a ? ('kết quả của học viên "' + (a.name || a.email) + '" — đề "' + (exam ? exam.title : 'đã xóa') + '"') : 'kết quả này';
   if (!(await uiConfirm('Xóa kết quả', 'Xóa ' + label + '?\n\nKết quả sẽ bị xóa hẳn khỏi hệ thống và KHÔNG khôi phục được.', 'Xóa', true))) return;
   await api('/api/attempts/' + id, { method: 'DELETE' });
+  S.results = (S.results || []).filter(x => x.id !== id);
   renderView();
 }
 async function gradeEssay(atId, qid) {
   const earned = Number($('#grade-' + qid).value) || 0;
-  await apiJSON('/api/attempts/' + atId + '/grade', 'POST', { qid, earned });
+  const r = await apiJSON('/api/attempts/' + atId + '/grade', 'POST', { qid, earned });
+  // Server tra ban day du cua bai vua cham: ghep ngay vao S.results de dong
+  // danh sach (diem/trang thai cho cham) dung ngay, khong cho tai lai.
+  if (r && r.id) { const i = (S.results || []).findIndex(a => a.id === r.id); if (i >= 0) S.results[i] = r; }
   // Luu diem THANH CONG: tu dong quay lai bang ket qua. Neu API loi, dong
   // await o tren nem loi truoc khi chay toi day nen van o lai man cham nhu cu.
   S.resultDetail = null;
