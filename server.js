@@ -608,30 +608,16 @@ loadDB();
   if (changed) saveDB();
 })();
 
-// Quyen tai file cua TUNG hoc vien: user.canDownload (boolean), MAC DINH KHOA (false) cho moi
-// hoc vien — ke ca tai khoan cu chua co truong nay (chi true khi giao vien chu dong mo cho
-// chinh hoc vien do, hoac mo cho tat ca qua cong tac tong). Giao vien luon tai duoc.
-// settings.downloadsLocked chi con la gia tri tham khao cu, khong dung de chan nua.
-const userCanDownload = u => !!u && (u.role === 'teacher' || u.canDownload === true);
+// Quyen TAI FILE chi do TUNG FILE quyet dinh luc tai len (downloadable cua
+// tai lieu tham khao, allowDownload cua bai giang) — khong con lop quyen
+// theo tai khoan (user.canDownload / settings.downloadsLocked da go bo han:
+// du lieu cu con truong nay trong db thi chi nam im, khong con code nao doc).
 function storedFileInfo(stored) {
   for (const l of (db.lessons || [])) for (const f of (l.files || [])) if (f.stored === stored) return { kind: f.kind, source: 'lesson', levelId: l.levelId || '' };
   for (const m of (db.materials || [])) if (m.file && m.file.stored === stored) return { kind: m.file.kind, source: 'material', levelId: m.levelId || '', downloadable: m.downloadable !== false };
   return null;
 }
-// Chan tai file chi-tai khi hoc vien khong co quyen tai ca nhan: chi ap dung cho hoc vien da dang nhap.
-// File xem duoc trong trang khong bi chan: bai hoc -> pdf/video.
-// Tai lieu tham khao KHONG bi chan o day: co downloadable cua tung file quyet dinh rieng.
-// File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan.
-function isDownloadBlocked(stored, u) {
-  if (!u || u.role === 'teacher' || userCanDownload(u)) return false;
-  const info = storedFileInfo(stored);
-  if (!info) return false;
-  if (info.source === 'lesson') return !['pdf', 'video'].includes(info.kind);
-  // Tai lieu tham khao: co downloadable cua TUNG FILE la yeu to quyet dinh duy nhat —
-  // duoc tai thi moi hoc vien deu tai duoc, khong phu thuoc canDownload nua. File doc
-  // quyen khong nam o UPL (nam o PRIV) va con bi chan rieng o route /uploads/ ben duoi.
-  return false;
-}
+
 // Hoc vien chi mo duoc file thuoc bai hoc/tai lieu cua DUNG cap do cua minh (chan ca file xem trong trang).
 // File khong thuoc bai hoc/tai lieu (vd media trong de thi) khong bi chan; giao vien khong bi chan.
 function isLevelBlocked(stored, u) {
@@ -777,7 +763,7 @@ function upsertUser(profile) {
   if (!u) {
     const anyTeacher = Object.values(db.users).some(x => x.role === 'teacher');
     const role = (TEACHER_EMAILS.includes(email) || (TEACHER_EMAILS.length === 0 && !anyTeacher)) ? 'teacher' : 'student';
-    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', levelId: '', canDownload: false, createdAt: now() };
+    u = db.users[email] = { email, name: profile.name || email, picture: profile.picture || '', role, displayName: '', levelId: '', createdAt: now() };
   } else {
     u.name = profile.name || u.name; u.picture = profile.picture || u.picture;
     if (TEACHER_EMAILS.includes(email) && u.role !== 'teacher') u.role = 'teacher';
@@ -3295,17 +3281,17 @@ async function api(req, res, url) {
   const reqPreview = reqUser ? previewOf(req) : null;
   // Nguoi dung "hieu luc" cho cac phan hoi doc: dang xem thu thi la hoc vien ao cua cap
   // xem thu (vai tro hoc vien, chua duoc cap quyen tai) — chi de hien thi va loc doc.
-  const effOf = u => (u && reqPreview) ? { ...u, role: 'student', levelId: reqPreview.levelId, canDownload: false } : u;
+  const effOf = u => (u && reqPreview) ? { ...u, role: 'student', levelId: reqPreview.levelId } : u;
   if (p === '/api/me') {
     const u = effOf(reqUser);
-    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), downloadsLocked: u ? !userCanDownload(u) : true, canDownload: userCanDownload(u), levels: allLevelsJSON(), preview: reqPreview ? { levelId: reqPreview.levelId } : null });
+    return sendJSON(res, 200, { user: u ? { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '' } : null, devLogin: DEV_LOGIN, googleConfigured: !!(GID && GSECRET && BASE_URL), levels: allLevelsJSON(), preview: reqPreview ? { levelId: reqPreview.levelId } : null });
   }
   // Tham do dong bo nhe cho tinh nang tu cap nhat: tra rev du lieu + thong tin tai khoan
   // moi nhat cua CHINH nguoi goi (vai tro / cap do / quyen tai / ten hien thi).
   if (p === '/api/sync') {
     if (!reqUser) return sendJSON(res, 401, { error: 'login' });
     const u = effOf(reqUser);
-    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '', canDownload: userCanDownload(u) }, downloadsLocked: !userCanDownload(u), canDownload: userCanDownload(u), unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), mineRev: (!isTeacher(reqUser) && !reqPreview) ? mineSig(reqUser.email) : null, preview: reqPreview ? { levelId: reqPreview.levelId } : null, liveLessons: reqPreview ? [] : liveLessonIdsFor(u) });
+    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '' }, unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), mineRev: (!isTeacher(reqUser) && !reqPreview) ? mineSig(reqUser.email) : null, preview: reqPreview ? { levelId: reqPreview.levelId } : null, liveLessons: reqPreview ? [] : liveLessonIdsFor(u) });
   }
   // Dang XEM THU: chan moi thao tac ghi/quan tri (che do chi doc) — tru chinh hai
   // endpoint bat/tat xem thu. Chan that o server, khong chi an nut phia client.
@@ -4648,7 +4634,7 @@ function deriveLessonSlides(lesson, decks) {
   // duoc phep tai (downloadable=true) — tai lieu doc quyen bi tu choi 403. Tra
   // Content-Disposition: attachment de trinh duyet tai xuong ngay, ke ca PDF/anh
   // (cac dinh dang thuong bi trinh duyet mo inline khi di qua /uploads/).
-  // Quyen canDownload KHONG ap dung cho tai lieu tham khao (chi can dang nhap + co cua file).
+  // Khong con lop quyen theo tai khoan: chi can dang nhap + co tai cua file.
   if (seg[1] === 'materials' && seg[2] && seg[3] === 'download' && method === 'GET') {
     if (!reqUser) return sendJSON(res, 401, { error: 'login' });
     const m = db.materials.find(x => x.id === seg[2]); if (!m) return sendJSON(res, 404, { error: 'not found' });
@@ -4700,29 +4686,7 @@ function deriveLessonSlides(lesson, decks) {
   // ----- users -----
   if (p === '/api/users' && method === 'GET') {
     if (!needTeacher(req, res)) return;
-    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, levelId: x.levelId || '', canDownload: x.canDownload === true, createdAt: x.createdAt })));
-  }
-  // Cong tac TONG quyen tai file: mo/khoa cho TAT CA hoc vien cung luc
-  // (dat co canDownload cho tung hoc vien; quyen hieu luc la quyen ca nhan nay).
-  if (p === '/api/settings/downloads' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const b = await readJSON(req);
-    const locked = b.locked !== false;
-    if (!db.settings) db.settings = {};
-    db.settings.downloadsLocked = locked;
-    for (const x of Object.values(db.users)) if (x.role !== 'teacher') x.canDownload = !locked;
-    saveDB();
-    const students = Object.values(db.users).filter(x => x.role !== 'teacher');
-    return sendJSON(res, 200, { ok: true, downloadsLocked: locked, openCount: students.filter(x => x.canDownload === true).length, studentCount: students.length });
-  }
-  // Giao vien mo/khoa quyen tai file cho TUNG hoc vien.
-  if (p === '/api/users/download' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const b = await readJSON(req);
-    const target = db.users[String(b.email || '').toLowerCase()];
-    if (!target) return sendJSON(res, 404, { error: 'not found' });
-    target.canDownload = b.canDownload === true;
-    saveDB(); return sendJSON(res, 200, { ok: true, canDownload: target.canDownload });
+    return sendJSON(res, 200, Object.values(db.users).map(x => ({ email: x.email, name: x.name, displayName: x.displayName || '', role: x.role, levelId: x.levelId || '', createdAt: x.createdAt })));
   }
   if (p === '/api/users/role' && method === 'POST') {
     if (!needTeacher(req, res)) return;
@@ -4785,13 +4749,12 @@ const server = http.createServer(async (req, res) => {
       const file = path.join(UPL, stored);
       if (!fs.existsSync(file)) { send(res, 404, 'not found'); return; }
       const su = sessionUser(req);
-      // Dang xem thu: quyen file tinh nhu hoc vien cua cap xem thu, chua duoc cap quyen tai.
+      // Dang xem thu: quyen file tinh nhu hoc vien cua cap xem thu.
       const pv = su ? previewOf(req) : null;
-      const eu = pv ? { ...su, role: 'student', levelId: pv.levelId, canDownload: false } : su;
+      const eu = pv ? { ...su, role: 'student', levelId: pv.levelId } : su;
       const minfo = storedFileInfo(stored);
       if (minfo && minfo.source === 'material' && minfo.downloadable === false && !(eu && eu.role === 'teacher')) { send(res, 403, 'exclusive'); return; }
       if (isLevelBlocked(stored, eu)) { send(res, 403, 'level locked'); return; }
-      if (isDownloadBlocked(stored, eu)) { send(res, 403, 'downloads locked'); return; }
       serveFile(req, res, file); return;
     }
     // static
