@@ -107,15 +107,18 @@ h2.sec{font-size:20.5px;font-weight:800;color:var(--red-d);margin:18px 0 9px;bor
 .hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:6px 14px;font-size:14.5px;font-weight:700}
 .hero-pill i{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:0 0 auto}
-.level-head{display:flex;align-items:center;gap:11px;margin:18px 0 10px}
-.level-badge{flex:none;width:38px;height:38px;border-radius:12px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:18px}
-.level-title2{font-size:19px;font-weight:800;color:var(--red-d)}
+.level-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;margin:22px 0 14px}
+.level-badge{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:21px}
+.level-title2{font-size:28px;font-weight:800;color:var(--red-d);line-height:1.15;letter-spacing:.2px}
+.level-head .mut{font-size:15px}
 .lesson-grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:720px){.lesson-grid{grid-template-columns:1fr 1fr}}
-.lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+.lesson-card .chips{margin:0}
+.lesson-card .chip.info{font-size:15.5px;padding:6px 12px}
 .lesson-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .lesson-badge{align-self:flex-start;background:var(--red);color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;letter-spacing:.4px}
-.lesson-name{font-size:17.5px;font-weight:800;line-height:1.35}
+.lesson-name{font-size:19px;font-weight:800;line-height:1.35}
 .lesson-card.live-now{border:2px solid var(--red);box-shadow:0 8px 24px rgba(179,53,43,.28)}
 .live-badge{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .live-dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;animation:livePulse 1.2s ease-in-out infinite}
@@ -950,6 +953,12 @@ label.lb{font-size:14.5px;font-weight:700;color:var(--mut);display:block;margin:
 .acct-level label{font-size:14.5px;color:var(--mut);font-weight:700;white-space:nowrap}
 .acct-level select{width:auto;min-height:48px;font-size:15.5px}
 @media (max-width:560px){.acct-ctrl{width:100%}.acct-level{flex:1}.acct-level select{flex:1}}
+.acct-cell{display:flex;align-items:center;gap:10px}
+.acct-ava.sm{width:38px;height:38px;font-size:16px}
+.acct-cell-tx{min-width:0}
+.acct-cell .acct-name{font-size:16.5px}
+.acct-lvsel{width:auto;max-width:100%;min-height:44px;font-size:15px}
+.acct-tb .seg button{padding:7px 13px;min-height:38px;font-size:14.5px}
 .dl-card{margin-bottom:14px}
 .dl-row{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
 .dl-row>div:first-child{flex:1 1 180px;min-width:0}
@@ -1587,7 +1596,7 @@ function speak(text) {
 /* ---------- khoi dong ---------- */
 async function boot() {
   const m = await api('/api/me');
-  S.me = m.user; S.devLogin = m.devLogin; S.googleConfigured = m.googleConfigured; S.downloadsLocked = m.downloadsLocked !== false;
+  S.me = m.user; S.devLogin = m.devLogin; S.googleConfigured = m.googleConfigured;
   S.allLevels = m.levels || []; S.preview = m.preview || null;
   if (!S.me) return renderLogin();
   // Dang xem thu (giao vien): vao thang giao dien hoc vien, khong qua cac man hinh thiet lap.
@@ -1699,7 +1708,7 @@ function toggleWhoMenu(ev) {
   if (ev) ev.stopPropagation();
   const m = $('#who-menu'); if (!m) return;
   m.hidden = !m.hidden;
-  if (!m.hidden) refreshPushState();
+  if (!m.hidden) { pushPaintLabel(); refreshPushState(); }
 }
 function closeWhoMenu() { const m = $('#who-menu'); if (m) m.hidden = true; }
 function whoMenuRename() { closeWhoMenu(); renameMyName(); }
@@ -1770,8 +1779,13 @@ async function pushIsOn() {
     return !!(await reg.pushManager.getSubscription());
   } catch (e) { return false; }
 }
-async function pushServerEndpoints() {
-  try { const r = await api('/api/push/status'); return r && Array.isArray(r.endpoints) ? r.endpoints : null; } catch (e) { return null; }
+let _pushEpsCache = null, _pushEpsAt = 0;
+async function pushServerEndpoints(force) {
+  // Cache 20 giay: mo menu lien tuc khong goi lai /api/push/status thua.
+  // Sau moi thao tac dang ky/huy dang ky thanh cong thi xoa cache (gan co
+  // _pushEpsCache = null o cac diem do) de lan doi chieu ke tiep doc that.
+  if (!force && _pushEpsCache && Date.now() - _pushEpsAt < 20000) return _pushEpsCache;
+  try { const r = await api('/api/push/status'); const eps = r && Array.isArray(r.endpoints) ? r.endpoints : null; if (eps) { _pushEpsCache = eps; _pushEpsAt = Date.now(); } return eps; } catch (e) { return null; }
 }
 // "Da bat" CHI dung khi ca ba deu dung: da cap quyen + trinh duyet con dang
 // ky + MAY CHU con luu DUNG endpoint hien tai cua thiet bi nay. Endpoint iOS
@@ -1800,15 +1814,30 @@ async function pushVerifiedOn() {
 // tat: vao app la thay "Da bat" san, tat xong mo menu lai cung thay bat.
 const pushIntent = () => { try { return localStorage.getItem('jjPushIntent') === 'on' ? 'on' : 'off'; } catch (e) { return 'off'; } };
 const pushSetIntent = v => { try { localStorage.setItem('jjPushIntent', v === 'on' ? 'on' : 'off'); } catch (e) {} };
-async function refreshPushState() {
+/* Trang thai day DA XAC NHAN gan nhat trong phien nay: 'on' | 'off' | null
+   (chua doi chieu lan nao). Menu tai khoan ve nhan NGAY tu day + co intent
+   (khong cho mang): intent tat -> "Chua bat" chac chan; intent bat + da xac
+   nhan khop -> "Da bat"; intent bat nhung chua chac -> "Dang kiem tra…"
+   (trung tinh, khong bao gio hien sai) va refreshPushState doi chieu o nen
+   roi cap nhat lai nhan khi xong. */
+let pushKnown = null;
+function pushPaintLabel() {
   const el = document.getElementById('push-state'); if (!el) return;
   if (!pushSupported()) { el.textContent = 'Không hỗ trợ'; return; }
   if (pushIntent() !== 'on') { el.textContent = 'Chưa bật'; return; }
-  el.textContent = '…';
-  if (await pushVerifiedOn()) { el.textContent = 'Đã bật'; return; }
+  if (pushKnown === 'on') { el.textContent = 'Đã bật'; return; }
+  if (pushKnown === 'off') { el.textContent = 'Chưa bật'; return; }
+  el.textContent = 'Đang kiểm tra…';
+}
+async function refreshPushState() {
+  const el = document.getElementById('push-state'); if (!el) return;
+  if (!pushSupported()) { el.textContent = 'Không hỗ trợ'; return; }
+  if (pushIntent() !== 'on') { pushKnown = 'off'; el.textContent = 'Chưa bật'; return; }
+  if (await pushVerifiedOn()) { pushKnown = 'on'; pushPaintLabel(); return; }
   // Da chu dong bat nhung chua khop that: tu lam moi dang ky roi doi chieu lai mot lan truoc khi bao.
   await syncPushSub(true);
-  el.textContent = (await pushVerifiedOn()) ? 'Đã bật' : 'Chưa bật';
+  pushKnown = (await pushVerifiedOn()) ? 'on' : 'off';
+  pushPaintLabel();
 }
 // TU LAM MOI DANG KY DAY: chay khi mo app va moi lan app quay lai
 // foreground (chong chay lien tuc bang moc 20 giay). Muc tieu: khong bao gio
@@ -1832,7 +1861,7 @@ async function syncPushSub(force) {
       // (sau do getSubscription tra null nen khong chay lai nua).
       const stale = await reg.pushManager.getSubscription().catch(() => null);
       if (stale) {
-        try { await apiJSON('/api/push/unsubscribe', 'POST', { endpoint: stale.endpoint }); } catch (e) {}
+        try { await apiJSON('/api/push/unsubscribe', 'POST', { endpoint: stale.endpoint }); _pushEpsCache = null; } catch (e) {}
         await stale.unsubscribe().catch(() => {});
       }
       return;
@@ -1847,7 +1876,8 @@ async function syncPushSub(force) {
     }
     if (!sub) return;
     const eps = await pushServerEndpoints();
-    if (!eps || !eps.includes(sub.endpoint)) await apiJSON('/api/push/subscribe', 'POST', sub.toJSON()).catch(() => {});
+    if (!eps || !eps.includes(sub.endpoint)) { await apiJSON('/api/push/subscribe', 'POST', sub.toJSON()).catch(() => {}); _pushEpsCache = null; }
+    else pushKnown = 'on';
   } catch (e) {}
 }
 // Bam muc "Thong bao day" trong menu tai khoan: bat/tat theo trang thai hien tai.
@@ -1870,7 +1900,7 @@ async function whoMenuPush(ev) {
       // TAT: ghi y dinh TAT truoc tien de co che tu dong bo (syncPushSub)
       // khong bao gio dang ky lai sau lung nguoi dung; roi huy dang ky ca
       // phia server lan trinh duyet.
-      pushSetIntent('off');
+      pushSetIntent('off'); pushKnown = 'off'; _pushEpsCache = null;
       try { await apiJSON('/api/push/unsubscribe', 'POST', { endpoint: cur.endpoint }); } catch (e) {}
       await cur.unsubscribe().catch(() => {});
       return uiAlert('Đã tắt thông báo đẩy trên thiết bị này.');
@@ -1883,9 +1913,9 @@ async function whoMenuPush(ev) {
     const keyJson = await api('/api/push/key');
     const sub = cur || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(keyJson.publicKey) });
     await apiJSON('/api/push/subscribe', 'POST', sub.toJSON());
-    const epsNow = await pushServerEndpoints();
+    const epsNow = await pushServerEndpoints(true);
     if (epsNow && !epsNow.includes(sub.endpoint)) throw new Error('máy chủ chưa lưu được đăng ký, hãy thử lại');
-    pushSetIntent('on');
+    pushSetIntent('on'); pushKnown = 'on'; _pushEpsCache = null;
     return uiAlert(S.me && S.me.role === 'teacher'
       ? 'Đã bật thông báo đẩy. Từ nay mỗi khi có học viên nộp bài, điện thoại của bạn sẽ hiện thông báo.'
       : 'Đã bật thông báo đẩy. Khi giáo viên chấm xong bài của bạn, điện thoại sẽ hiện thông báo có kết quả.');
@@ -2014,7 +2044,6 @@ async function syncTick() {
     if (old.role !== r.me.role || (old.displayName || '') !== (r.me.displayName || '') || old.name !== r.me.name) S.syncStructural = true;
     S.me = r.me;
     if ('preview' in r) { const pvWas = !!S.preview; S.preview = r.preview || null; if (pvWas !== !!S.preview) S.syncStructural = true; }
-    S.downloadsLocked = r.downloadsLocked !== false;
     if (typeof r.unreadCount === 'number') {
       const prevUnread = S.notifUnread;
       S.notifUnread = r.unreadCount; updateNotifBadge();
@@ -2438,20 +2467,30 @@ function lessonFilesHTML(l) {
   return (l.files || []).map(f => {
     if (f.kind === 'video') return `<div class="card"><h3>${secIc('film')}${esc(f.name)}</h3><video class="vid" controls preload="metadata" src="/uploads/${esc(f.stored)}"></video></div>`;
     if (f.kind === 'pdf') return `<div class="card"><h3>${secIc('file')}${esc(f.name)}</h3><iframe class="pdf" src="/uploads/${esc(f.stored)}"></iframe></div>`;
-    if (dlBlocked()) return `<div class="file-row"><span>📊</span><span class="nm">${esc(f.name)}</span></div>`;
     return `<a class="file-row" href="/uploads/${esc(f.stored)}" download><span>📊</span><span class="nm">${esc(f.name)}</span></a>`;
   }).join('');
 }
 function lessonCardHTML(l) {
   const isT = S.me && S.me.role === 'teacher';
-  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, nf = (l.files || []).length, ng = (l.grammar || []).length, nh = (l.hanzi || []).length, nd2 = (S.decks || []).filter(d => d.lessonId === l.id).length;
+  const nv = (l.vocab || []).length, nd = (l.dialogue || []).length, ng = (l.grammar || []).length, nh = (l.hanzi || []).length;
+  const lv = (S.levels || []).find(x => x.id === l.levelId);
   // The NOI LEN khi giao vien dang day truc tiep bai nay (chi phia hoc vien;
   // trang thai S.liveLessons cap nhat qua /api/sync moi 4 giay).
   const isLive = !isT && Array.isArray(S.liveLessons) && S.liveLessons.includes(l.id);
+  // Kieu the KIEM TRA: tieu de dam + hang CHIP pill co icon (cap do / so tu
+  // vung / cau hoi thoai / ngu phap / Han tu), KHONG dong mo ta, KHONG dong
+  // meta chu thuong, KHONG nut rieng ben trong — bam bat ky dau tren the la
+  // vao bai (the la mot <button> lon nhu truoc).
+  const chips = [
+    lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : '',
+    nv ? `<span class="chip info">🔤 ${nv} từ vựng</span>` : '',
+    nd ? `<span class="chip info">💬 ${nd} câu hội thoại</span>` : '',
+    ng ? `<span class="chip info">📖 ${ng} điểm ngữ pháp</span>` : '',
+    nh ? `<span class="chip info">✍️ ${nh} Hán tự</span>` : ''
+  ].filter(Boolean).join('');
   return `<button class="lesson-card${isLive ? ' live-now' : ''}" onclick="openLesson('${l.id}')">
     <span class="lesson-name">${esc(l.title)}${isLive ? '<span class="live-badge"><span class="live-dot"></span>Đang dạy trực tiếp</span>' : ''}</span>
-    ${l.intro ? `<span class="lesson-intro">${esc(l.intro)}</span>` : ''}
-    <span class="lesson-meta">${nv ? `<span>🔤 ${nv} từ vựng</span>` : ''}${ng ? `<span>📖 ${ng} điểm ngữ pháp</span>` : ''}${nd ? `<span>💬 ${nd} câu hội thoại</span>` : ''}${nh ? `<span>✍️ ${nh} Hán tự</span>` : ''}${isT && nd2 ? `<span>🖥️ ${nd2} bài giảng</span>` : ''}${nf ? `<span>📎 ${nf} file đính kèm</span>` : ''}</span>
+    ${chips ? `<span class="chips">${chips}</span>` : ''}
   </button>`;
 }
 const NO_LEVEL_NOTICE = '<div class="notice">Bạn chưa được xếp cấp độ.<br>Hãy liên hệ giáo viên để được xếp cấp — sau đó bạn sẽ thấy bài học, đề kiểm tra và tài liệu đúng cấp của mình.</div>';
@@ -7800,8 +7839,7 @@ function viewTyping(v) {
     let bankLoaded = true;
     if (bankN) { for (let k = 1; k <= Number(bankN); k++) if (tyBankCache[k] === undefined) { bankLoaded = false; break; } }
     const pool = bankLoaded ? tyPool(T.levelId) : null;
-    const tyBack = '';
-    v.innerHTML = `${tyBack}<div class="ty-wrap">
+    v.innerHTML = `<div class="ty-wrap">
       <div class="ty-hero"><h3>${TY_KB} Luyện gõ pinyin</h3>
       <p>Nhìn chữ Hán và nghĩa tiếng Việt, gõ pinyin của từ. Gõ số thanh điệu ở cuối âm tiết (ví dụ <b>ni3</b>) trang sẽ tự đổi thành <b>nǐ</b>; gõ <b>v</b> thay cho <b>ü</b> cũng được.</p></div>
       <div class="ty-panel">
@@ -9177,22 +9215,35 @@ async function delMatcat(id) { const c = S.matcats.find(x => x.id === id); const
    promise. Truoc day viewResultsAdmin cho tai XONG ca hai (noi tiep) moi ve
    nen tab Ket qua la tab duy nhat bi chan boi mang, trong khi cac tab khac
    ve ngay tu du lieu da co trong bo nho. */
-let resRefreshP = null;
+let resResultsP = null, resNotifsP = null;
+/* Hai luong doc lap: danh sach bai lam ve luc nao ve TRUOC luc do (khong bi
+   /api/notifications cham keo theo nhu ban Promise.all truoc day — lan mo
+   tab dau tien tung phai cho thong bao ~1,8s moi thay dong du /api/results
+   chi mat ~0,4s). Huy hieu "Bai nop moi" cap nhat sau khi thong bao ve. */
 function refreshResultsData() {
-  if (resRefreshP) return resRefreshP;
-  resRefreshP = (async () => {
-    try {
-      const [rs, nr] = await Promise.all([
-        api('/api/results'),
-        api('/api/notifications').catch(() => null)
-      ]);
-      if (Array.isArray(rs)) { S.results = rs; S.resultsLoaded = true; }
-      if (nr) S.resNotifs = nr.notifications || [];
-      else if (!S.resNotifs) S.resNotifs = [];
-    } catch (e) { if (!S.resNotifs) S.resNotifs = []; }
-    finally { resRefreshP = null; }
-  })();
-  return resRefreshP;
+  if (!resResultsP) {
+    resResultsP = (async () => {
+      try {
+        const rs = await api('/api/results');
+        if (Array.isArray(rs)) { S.results = rs; S.resultsLoaded = true; }
+      } catch (e) {}
+      finally { resResultsP = null; }
+    })();
+  }
+  refreshResNotifs();
+  return resResultsP;
+}
+function refreshResNotifs() {
+  if (!resNotifsP) {
+    resNotifsP = (async () => {
+      try {
+        const nr = await api('/api/notifications');
+        S.resNotifs = nr.notifications || [];
+      } catch (e) { if (!S.resNotifs) S.resNotifs = []; }
+      finally { resNotifsP = null; }
+    })();
+  }
+  return resNotifsP;
 }
 /* Man CHI TIET cham bai can perQ/essayScores ma ban rut gon khong co: mo chi
    tiet thi tai ban DAY DU cua dung bai do qua GET /api/results/:id roi moi
@@ -9241,6 +9292,10 @@ async function viewResultsAdmin(v) {
   if (S.resultsLoaded) refreshResList();
   else { const tb = document.getElementById('res-rows'); if (tb) tb.innerHTML = '<tr class="res-empty"><td colspan="6"><div class="notice">Đang tải…</div></td></tr>'; }
   refreshResultsData().then(() => {
+    if (S.tab === 'ketqua' && !S.resultDetail && !S.resHistory) refreshResList();
+  });
+  // Thong bao ve sau thi ve lai danh sach de huy hieu "Bai nop moi" cap nhat.
+  refreshResNotifs().then(() => {
     if (S.tab === 'ketqua' && !S.resultDetail && !S.resHistory) refreshResList();
   });
 }
@@ -9431,36 +9486,30 @@ async function gradeEssay(atId, qid) {
   S.resultDetail = null;
   renderView();
 }
+/* Muc TAI KHOAN phia giao vien: bang GON kieu bang Ket qua — moi nguoi dung
+   MOT HANG (avatar + ten + email trong mot o, nut chon vai tro, o chon cap
+   do). Khong con cac dong/cong tac quyen TAI FILE: quyen tai chi do tung
+   file quyet dinh luc tai len (downloadable cua tai lieu / allowDownload
+   cua bai giang), khong con lop quyen theo tai khoan. Ve NGAY tu S.users
+   da co trong bo nho roi lam moi o nen (truoc day cho /api/users xong moi
+   ve nen tab trong khi cho van hien noi dung tab cu). */
 async function viewUsersAdmin(v) {
-  S.users = await api('/api/users');
-  const students = S.users.filter(x => x.role === 'student');
-  const openCount = students.filter(x => x.canDownload === true).length;
-  const allOpen = students.length > 0 && openCount === students.length;
-  const dlStatus = students.length === 0 ? 'Chưa có học viên nào' : ('Đang mở cho ' + openCount + '/' + students.length + ' học viên' + (openCount === 0 ? ' — đang khóa tất cả' : ''));
-  v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Quyền tải file của học viên</div></div><button type="button" class="switch ${allOpen ? 'on' : ''}" role="switch" aria-checked="${allOpen}" aria-label="Mở tải file cho tất cả học viên" onclick="toggleDownloadsLock()"><span class="knob"></span></button></div></div>
-  <div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Xem thử như học viên</div></div><div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap"><select id="pv-level" style="width:auto;min-width:130px">${S.levels.map(lv => `<option value="${lv.id}">${esc(lv.title)}</option>`).join('')}</select><button type="button" class="btn" onclick="enterPreview()">Xem thử</button></div></div></div>
-  <div class="acct-list">
-  ${S.users.map(x => {
+  const paint = () => {
+    const users = S.users || [];
+    v.innerHTML = `<div class="card dl-card"><div class="dl-row"><div><div class="dl-title">Xem thử như học viên</div></div><div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap"><select id="pv-level" style="width:auto;min-width:130px">${S.levels.map(lv => `<option value="${lv.id}">${esc(lv.title)}</option>`).join('')}</select><button type="button" class="btn" onclick="enterPreview()">Xem thử</button></div></div></div>
+  <table class="tb res-tb acct-tb"><tr class="res-head"><th>Người dùng</th><th>Vai trò</th><th>Cấp độ</th></tr>${users.map(x => {
     const disp = x.displayName || x.name || '';
     const initial = esc((disp.trim().charAt(0) || '?').toUpperCase());
     const isMe = S.me && x.email === S.me.email;
-    return `<div class="acct-card">
-    <div class="acct-ava">${initial}</div>
-    <div class="acct-info">
-      <div class="acct-name">${esc(disp)}${isMe ? '<span class="acct-you">Bạn</span>' : ''}</div>
-      ${x.displayName && x.name && x.displayName !== x.name ? `<div class="acct-sub">Tên Google: ${esc(x.name)}</div>` : ''}
-      <div class="acct-sub">${esc(x.email)}</div>
-    </div>
-    <div class="acct-ctrl">
-      <div class="seg" role="group" aria-label="Vai trò">
-        <button type="button" class="${x.role === 'teacher' ? 'on' : ''}" onclick="setRole('${esc(x.email)}', 'teacher')">Giáo viên</button>
-        <button type="button" class="${x.role === 'student' ? 'on' : ''}" onclick="setRole('${esc(x.email)}', 'student')">Học viên</button>
-      </div>
-      ${x.role === 'student' ? `<div class="acct-level"><label>Cấp độ</label><select onchange="setUserLevel('${esc(x.email)}', this.value)"><option value="" ${!x.levelId ? 'selected' : ''}>Chưa xếp cấp</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === x.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select></div><div class="acct-level"><label>Tải file</label><button type="button" class="switch sm ${x.canDownload === true ? 'on' : ''}" role="switch" aria-checked="${x.canDownload === true}" aria-label="Cho phép học viên này tải file" onclick="setUserDownload('${esc(x.email)}', ${x.canDownload === true})"><span class="knob"></span></button></div>` : ''}
-    </div>
-  </div>`;
-  }).join('') || '<div class="notice">Chưa có tài khoản nào.</div>'}
-  </div>`;
+    return `<tr class="res-row"><td class="res-name"><span class="acct-cell"><span class="acct-ava sm">${initial}</span><span class="acct-cell-tx"><span class="acct-name">${esc(disp)}${isMe ? '<span class="acct-you">Bạn</span>' : ''}</span><br><span class="mut">${esc(x.email)}</span>${x.displayName && x.name && x.displayName !== x.name ? `<br><span class="mut">Tên Google: ${esc(x.name)}</span>` : ''}</span></span></td><td><div class="seg" role="group" aria-label="Vai trò"><button type="button" class="${x.role === 'teacher' ? 'on' : ''}" onclick="setRole('${esc(x.email)}', 'teacher')">Giáo viên</button><button type="button" class="${x.role === 'student' ? 'on' : ''}" onclick="setRole('${esc(x.email)}', 'student')">Học viên</button></div></td><td>${x.role === 'student' ? `<select class="acct-lvsel" onchange="setUserLevel('${esc(x.email)}', this.value)"><option value="" ${!x.levelId ? 'selected' : ''}>Chưa xếp cấp</option>${S.levels.map(lv => `<option value="${lv.id}" ${lv.id === x.levelId ? 'selected' : ''}>${esc(lv.title)}</option>`).join('')}</select>` : '<span class="mut">—</span>'}</td></tr>`;
+  }).join('') || '<tr class="res-empty"><td colspan="3"><div class="notice">Chưa có tài khoản nào.</div></td></tr>'}</table>`;
+  };
+  if (Array.isArray(S.users) && S.users.length) paint();
+  else v.innerHTML = '<div class="notice">Đang tải…</div>';
+  try {
+    const us = await api('/api/users');
+    if (Array.isArray(us)) { S.users = us; if (S.tab === 'taikhoan') paint(); }
+  } catch (e) { if (!Array.isArray(S.users) || !S.users.length) v.innerHTML = '<div class="notice">Chưa tải được danh sách tài khoản.</div>'; }
 }
 async function setRole(email, role) { await apiJSON('/api/users/role', 'POST', { email, role }); renderView(); }
 /* Xem thu nhu hoc vien: co luu o phien dang nhap phia server; tai lai trang de vao/
@@ -9477,19 +9526,7 @@ async function exitPreview() {
   location.reload();
 }
 async function setUserLevel(email, levelId) { try { await apiJSON('/api/users/level', 'POST', { email, levelId }); } catch (e) { uiAlert('Chưa xếp được cấp độ: ' + e.message); renderView(); } }
-const dlBlocked = () => S.downloadsLocked !== false && S.me && S.me.role !== 'teacher';
-async function toggleDownloadsLock() {
-  // Cong tac tong: dang mo het thi khoa tat ca, chua mo het thi mo cho tat ca.
-  const students = (S.users || []).filter(x => x.role === 'student');
-  const allOpen = students.length > 0 && students.every(x => x.canDownload === true);
-  const locked = allOpen;
-  await apiJSON('/api/settings/downloads', 'POST', { locked });
-  renderView();
-}
-async function setUserDownload(email, cur) {
-  const r = await apiJSON('/api/users/download', 'POST', { email, canDownload: !cur });
-  renderView();
-}
+
 /* ---------- dong bo taskbar theo VISUAL VIEWPORT (sua loi iOS Safari) ----------
    position:fixed;bottom:0 neo theo LAYOUT viewport, nhung Safari khi an thanh cong cu
    duoi luc cuon thi VISUAL viewport cao xuong tan day vat ly con layout viewport thi
