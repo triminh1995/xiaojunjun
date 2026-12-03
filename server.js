@@ -924,6 +924,27 @@ function notifyAttemptDone(at) {
   // dung giua chung) nen push gan o day la bao du moi duong ket thuc, khong trung.
   pushToTeachers({ title: 'Bài nộp mới', body: (at.name || at.email) + ' — ' + (exam ? exam.title : 'Đề đã xóa'), url: '/?go=grade:' + at.id, tag: 'nop-' + at.id });
 }
+// Thong bao RIENG cho giao vien khi mot bai lam bi dung do MAT KET NOI
+// (lop 3, xem staleDisconnect): bai KHONG phai bai nop moi va KHONG phai
+// vi pham — thong bao mang kind 'disconnect' de chuong hien dung nhan
+// "Mat ket noi khi lam bai: [hoc vien] — [de]" + nut mo thang bai lam do,
+// va day ra dien thoai giao vien (neu da bat) cung kenh nhu "Bai nop moi".
+// Khong dung notifyAttemptDone cho duong nay de giao vien khong nham bai
+// mat ket noi voi bai vua nop.
+function notifyDisconnect(at) {
+  if (at.preview) return; // Bai xem thu: khong bao (như notifyAttemptDone)
+  const exam = db.exams.find(e => e.id === at.examId);
+  if (!Array.isArray(db.notifications)) db.notifications = [];
+  db.notifications.unshift({
+    id: uid(), at: now(), attemptId: at.id, examId: at.examId,
+    examTitle: exam ? exam.title : 'Đề đã xóa',
+    email: at.email, name: at.name || at.email, kind: 'disconnect',
+    score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay,
+    status: at.status, read: false, ack: false
+  });
+  if (db.notifications.length > 100) db.notifications.length = 100;
+  pushToTeachers({ title: 'Mất kết nối khi làm bài', body: (at.name || at.email) + ' — ' + (exam ? exam.title : 'Đề đã xóa'), url: '/?go=grade:' + at.id, tag: 'matkn-' + at.id });
+}
 
 // ---------- WEB PUSH (0 dependency — tu cai VAPID + ma hoa RFC 8291 bang crypto cua Node) ----------
 // Khoa VAPID sinh MOT LAN khi server chay lan dau, luu o data/vapid.json (KHONG
@@ -1023,24 +1044,30 @@ function sweepTimeouts() {
   for (const at of db.attempts) if (at.status === 'running' && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); notifyAttemptDone(at); changed = true; }
   if (changed) saveDB();
 }
-// LOP 3 CHAN CHUYEN APP (server): attempt dang chay nhung MAT TIN HIEU
-// (khong ping, khong luu dap an) qua 30 giay -> khi client quay lai xin
-// resume / lay trang thai / luu dap an / ping tiep, server CHOT bai la
-// VI PHAM loai 'hidden' (ghi via='heartbeat') thay vi cho lam tiep. Day la
-// lop du phong cho truong hop trang bi he dieu hanh HUY khi chuyen app
-// (beacon lop 1 va bao bo sung lop 2 khong toi duoc server).
-// DANH DOI (ghi ro): mat mang > 30 giay giua chung cung bi chot nhu vay —
-// o lop nay server khong phan biet duoc mat mang voi chuyen ung dung.
+// LOP 3 (server): attempt dang chay nhung MAT TIN HIEU (khong ping, khong
+// luu dap an) qua 30 giay -> khi client quay lai xin resume / lay trang
+// thai / luu dap an / ping tiep, server CHOT bai voi ly do rieng
+// 'disconnect' (MAT KET NOI) thay vi cho lam tiep.
+// CHINH SACH (Tri chot 03/12): mat ket noi KHONG tinh la vi pham — attempt
+// khong mang co vi pham, khong bi ep 0 diem: cham theo dap an da luu nhu
+// bai dung giua chung, giao vien duoc bao rieng (chuong + thong bao day)
+// la hoc vien mat ket noi, hoc vien duoc lam lai bai ngay. Cac vi pham
+// that (roi man hinh, thoat toan man hinh, chup man hinh...) van dung bai
+// + 0 diem nhu cu qua endpoint /violate rieng. O lop nay server khong
+// phan biet duoc "mat mang" voi "trang bi he dieu hanh huy khi chuyen
+// app" — nhung chuyen app that da bi lop 1 (beacon) / lop 2 chot vi pham
+// ngay khi xay ra, truoc khi khoang im lang kip cham nguong 30 giay.
 // Bai xem thu cua giao vien (preview) duoc mien nhu moi lop chong gian lan.
 const STALE_MS = 30000;
-function staleViolation(at) {
+function staleDisconnect(at) {
   if (!at || at.status !== 'running' || at.preview) return false;
   const seen = at.lastSeenAt || at.startedAt || 0;
   if (now() - seen <= STALE_MS) return false;
-  if (!Array.isArray(at.violations)) at.violations = [];
-  at.violations.push({ type: 'hidden', at: now(), via: 'heartbeat' });
-  at.finishReason = 'violations';
-  finalize(at, 'submitted');
+  at.finishReason = 'disconnect';
+  at.status = 'disconnect'; at.finishedAt = now();
+  gradeAttempt(at);
+  notifyDisconnect(at);
+  saveDB();
   return true;
 }
 const shuffleArr = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
@@ -4247,7 +4274,7 @@ function deriveLessonSlides(lesson, decks) {
     // goc va dap an da luu) thay vi dung bai cu roi tao bai moi song song.
     // Bai chay o che do khac thi van bi dung nhu cu.
     let running = db.attempts.filter(a => a.examId === exam.id && a.email === u.email && a.status === 'running');
-    for (const at of running) staleViolation(at);
+    for (const at of running) staleDisconnect(at);
     running = running.filter(a => a.status === 'running');
     const resume = running.find(a => !!a.preview === !!reqPreview);
     if (resume) {
@@ -4282,7 +4309,7 @@ function deriveLessonSlides(lesson, decks) {
   }
   if (seg[1] === 'attempts' && seg[2] === 'mine' && method === 'GET') {
     sweepTimeouts();
-    for (const a of db.attempts) if (a.email === u.email) staleViolation(a);
+    for (const a of db.attempts) if (a.email === u.email) staleDisconnect(a);
     return sendJSON(res, 200, db.attempts.filter(a => a.email === u.email && (reqPreview || !a.preview)).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
   // Giao vien xoa han mot bai lam/ket qua (bien mat ca phia giao vien lan hoc vien).
@@ -4297,7 +4324,7 @@ function deriveLessonSlides(lesson, decks) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, rejected: true });
-    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, rejected: true });
+    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, rejected: true });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout' }); }
     const b = await readJSON(req);
     at.lastSeenAt = now();
@@ -4331,7 +4358,7 @@ function deriveLessonSlides(lesson, decks) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
-    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
     const b = await readJSON(req).catch(() => ({}));
     const exam = db.exams.find(e => e.id === at.examId);
@@ -4357,7 +4384,7 @@ function deriveLessonSlides(lesson, decks) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
-    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
     const b = await readJSON(req).catch(() => ({}));
     const key = String((b && b.key) || '');
@@ -4415,14 +4442,15 @@ function deriveLessonSlides(lesson, decks) {
     return sendJSON(res, 200, { ok: true, multiScreen: !!at.multiScreen });
   }
   // NHIP TIM cua bai dang lam: client goi ~5 giay/lan. Cap nhat lastSeenAt;
-  // neu khoang im lang truoc lan ping nay da > 30 giay thi chot VI PHAM
-  // (lop 3) thay vi tiep tuc dem nhu binh thuong.
+  // neu khoang im lang truoc lan ping nay da > 30 giay thi chot bai voi ly
+  // do MAT KET NOI (lop 3, xem staleDisconnect — khong tinh vi pham) thay
+  // vi tiep tuc dem nhu binh thuong.
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'ping' && method === 'POST') {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
-    if (staleViolation(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
     at.lastSeenAt = now();
     if (!at._lsDb || now() - at._lsDb >= 15000) { at._lsDb = now(); saveDB(); }
     return sendJSON(res, 200, { status: 'running' });
