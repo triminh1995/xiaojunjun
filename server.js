@@ -1280,6 +1280,14 @@ function unmapGivenAnswer(at, q, raw) {
   return raw;
 }
 const publicAttempt = at => { const { ...rest } = at; return rest; };
+// Ban RUT GON cua bai lam cho DANH SACH Ket qua / man Thanh tich: chi giu cac
+// truong danh sach can (ten, de, trang thai, diem, thoi gian, co cho cham tay,
+// huy hieu vi pham). Truoc day /api/results tra NGUYEN object bai lam (answers +
+// perQ + pools + optmaps cua MOI bai) nen payload phinh theo tong dung luong
+// dap an (do thuc te: 2,7 MB o 240 bai) va moi lan mo tab Ket qua phai tai lai
+// toan bo -> chuyen tab cham ro ret so voi cac tab ve ngay tu bo nho. Chi tiet
+// cham bai tai rieng tung bai qua GET /api/results/:id (ban day du publicAttempt).
+const slimAttempt = at => ({ id: at.id, examId: at.examId, email: at.email, name: at.name, status: at.status, score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay, startedAt: at.startedAt, finishedAt: at.finishedAt || null, finishReason: at.finishReason || null, multiScreen: !!at.multiScreen, violations: Array.isArray(at.violations) ? at.violations : [] });
 // Chu ky trang thai bai lam cua RIENG mot hoc vien (tinh tu du lieu co san trong
 // bo nho, khong them truy van): gom trang thai + diem + co cho cham tay + diem
 // cac cau cham tay cua tung bai. Doi la phia client biet bai cua hoc vien vua bi
@@ -4441,11 +4449,22 @@ function deriveLessonSlides(lesson, decks) {
     // tren bai lam luc bat dau lam — hoc vien doi ten la bang cap nhat theo.
     // Tai khoan da bi xoa khoi he thong thi giu nguyen ten da luu tren bai lam.
     return sendJSON(res, 200, db.attempts.filter(a => !a.preview).sort((a, b) => b.startedAt - a.startedAt).map(at => {
-      const pub = publicAttempt(at);
+      const pub = slimAttempt(at);
       const usr = db.users[at.email];
       if (usr) pub.name = usr.displayName || usr.name || pub.name;
       return pub;
     }));
+  }
+  // Chi tiet MOT bai lam (ban DAY DU kem perQ/essayScores) cho man Cham/Xem:
+  // client chi tai khi giao vien mo dung bai do, thay vi tai het ve danh sach.
+  if (seg[1] === 'results' && seg[2] && method === 'GET') {
+    if (!needTeacher(req, res)) return;
+    const at = db.attempts.find(a => a.id === seg[2] && !a.preview);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    const pub = publicAttempt(at);
+    const usr = db.users[at.email];
+    if (usr) pub.name = usr.displayName || usr.name || pub.name;
+    return sendJSON(res, 200, pub);
   }
   // ----- thong bao cho giao vien (hoc vien goi bi 403) -----
   if (p === '/api/notifications' && method === 'GET') {
