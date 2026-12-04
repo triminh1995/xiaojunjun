@@ -924,13 +924,14 @@ function notifyAttemptDone(at) {
   // dung giua chung) nen push gan o day la bao du moi duong ket thuc, khong trung.
   pushToTeachers({ title: 'Bài nộp mới', body: (at.name || at.email) + ' — ' + (exam ? exam.title : 'Đề đã xóa'), url: '/?go=grade:' + at.id, tag: 'nop-' + at.id });
 }
-// Thong bao RIENG cho giao vien khi mot bai lam bi dung do MAT KET NOI
-// (lop 3, xem staleDisconnect): bai KHONG phai bai nop moi va KHONG phai
-// vi pham — thong bao mang kind 'disconnect' de chuong hien dung nhan
-// "Mat ket noi khi lam bai: [hoc vien] — [de]" + nut mo thang bai lam do,
-// va day ra dien thoai giao vien (neu da bat) cung kenh nhu "Bai nop moi".
-// Khong dung notifyAttemptDone cho duong nay de giao vien khong nham bai
-// mat ket noi voi bai vua nop.
+// Thong bao RIENG cho giao vien moi khi mot bai lam bi TAM DUNG do MAT
+// KET NOI (lop 3, xem maybePauseAttempt): bai KHONG bi chot, dong ho dung
+// tai thoi diem mat ket noi va hoc vien se lam tiep khi co mang — thong
+// bao mang kind 'disconnect' de chuong hien dung nhan "Mat ket noi khi
+// lam bai: [hoc vien] — [de] — bai da tam dung" + nut mo thang bai lam
+// do, va day ra dien thoai giao vien (neu da bat) cung kenh nhu "Bai nop
+// moi". Moi DOT mat ket noi bao mot lan. Khong dung notifyAttemptDone cho
+// duong nay de giao vien khong nham bai tam dung voi bai vua nop.
 function notifyDisconnect(at) {
   if (at.preview) return; // Bai xem thu: khong bao (như notifyAttemptDone)
   const exam = db.exams.find(e => e.id === at.examId);
@@ -938,12 +939,12 @@ function notifyDisconnect(at) {
   db.notifications.unshift({
     id: uid(), at: now(), attemptId: at.id, examId: at.examId,
     examTitle: exam ? exam.title : 'Đề đã xóa',
-    email: at.email, name: at.name || at.email, kind: 'disconnect',
+    email: at.email, name: at.name || at.email, kind: 'disconnect', paused: true,
     score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay,
     status: at.status, read: false, ack: false
   });
   if (db.notifications.length > 100) db.notifications.length = 100;
-  pushToTeachers({ title: 'Mất kết nối khi làm bài', body: (at.name || at.email) + ' — ' + (exam ? exam.title : 'Đề đã xóa'), url: '/?go=grade:' + at.id, tag: 'matkn-' + at.id });
+  pushToTeachers({ title: 'Mất kết nối khi làm bài', body: (at.name || at.email) + ' — ' + (exam ? exam.title : 'Đề đã xóa') + ' (bài đã tạm dừng)', url: '/?go=grade:' + at.id, tag: 'matkn-' + at.id + '-' + (at.pauseCount || 1) });
 }
 
 // ---------- WEB PUSH (0 dependency — tu cai VAPID + ma hoa RFC 8291 bang crypto cua Node) ----------
@@ -1034,6 +1035,7 @@ function pushToTeachers(payloadObj) {
 
 function finalize(at, status) {
   if (at.status !== 'running') return;
+  at.paused = false; at.pauseStart = null;
   at.status = status; at.finishedAt = now();
   gradeAttempt(at);
   notifyAttemptDone(at);
@@ -1041,34 +1043,108 @@ function finalize(at, status) {
 }
 function sweepTimeouts() {
   let changed = false;
-  for (const at of db.attempts) if (at.status === 'running' && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); notifyAttemptDone(at); changed = true; }
+  for (const at of db.attempts) {
+    if (at.status !== 'running') continue;
+    // Bai im lang qua nguong (mat ket noi) thi TAM DUNG truoc — khong bao
+    // gio bi chot het gio trong luc dang tam dung.
+    if (!at.paused && maybePauseAttempt(at)) changed = true;
+    if (at.status === 'running' && !at.paused && now() > at.deadline) { at.status = 'timeout'; at.finishedAt = at.deadline; gradeAttempt(at); notifyAttemptDone(at); changed = true; }
+  }
   if (changed) saveDB();
 }
 // LOP 3 (server): attempt dang chay nhung MAT TIN HIEU (khong ping, khong
-// luu dap an) qua 30 giay -> khi client quay lai xin resume / lay trang
-// thai / luu dap an / ping tiep, server CHOT bai voi ly do rieng
-// 'disconnect' (MAT KET NOI) thay vi cho lam tiep.
-// CHINH SACH (Tri chot 03/12): mat ket noi KHONG tinh la vi pham — attempt
-// khong mang co vi pham, khong bi ep 0 diem: cham theo dap an da luu nhu
-// bai dung giua chung, giao vien duoc bao rieng (chuong + thong bao day)
-// la hoc vien mat ket noi, hoc vien duoc lam lai bai ngay. Cac vi pham
-// that (roi man hinh, thoat toan man hinh, chup man hinh...) van dung bai
-// + 0 diem nhu cu qua endpoint /violate rieng. O lop nay server khong
-// phan biet duoc "mat mang" voi "trang bi he dieu hanh huy khi chuyen
-// app" — nhung chuyen app that da bi lop 1 (beacon) / lop 2 chot vi pham
-// ngay khi xay ra, truoc khi khoang im lang kip cham nguong 30 giay.
+// luu dap an) qua 30 giay = hoc vien MAT KET NOI.
+// CHINH SACH MOI (Tri chot 22:27 03/12, thay han chinh sach chot bai truoc
+// do): mat ket noi thi DUNG DONG HO va TAM DUNG bai lam ngay tai thoi
+// diem mat ket noi — KHONG chot bai, KHONG cham, KHONG tinh vi pham.
+// Thoi gian mat ket noi khong bi tru vao thoi gian lam bai: khi co mang
+// tro lai, server cong toan bo thoi luong tam dung vao deadline roi cho
+// hoc vien lam tiep CHINH attempt do, dong ho chay tiep tu moc da dung.
+// Giao vien duoc bao rieng (chuong + thong bao day) cho MOI dot mat ket
+// noi. Mot attempt tam dung nhieu lan, thoi luong cong don (pausedMs).
+// Bai dang tam dung khong bao gio bi het gio (sweep bo qua). Cac vi pham
+// chu dong (roi man hinh, thoat toan man hinh, chup man hinh...) van dung
+// bai + 0 diem nhu cu qua endpoint /violate rieng — duong do client chu
+// dong bao, phan biet ro voi im lang do mat mang o lop nay. Hoc vien chu
+// dong thoat giua chung (pagehide gui finish o che do xem thu / nut Thoat)
+// van xu ly nhu quy uoc cu, khong gop voi tam dung mat ket noi.
 // Bai xem thu cua giao vien (preview) duoc mien nhu moi lop chong gian lan.
 const STALE_MS = 30000;
-function staleDisconnect(at) {
-  if (!at || at.status !== 'running' || at.preview) return false;
-  const seen = at.lastSeenAt || at.startedAt || 0;
-  if (now() - seen <= STALE_MS) return false;
-  at.finishReason = 'disconnect';
-  at.status = 'disconnect'; at.finishedAt = now();
-  gradeAttempt(at);
+// Danh dau attempt dang TAM DUNG ke tu lan lien lac thanh cong cuoi cung
+// (lastSeenAt) va bao giao vien. Chi goi khi attempt chua tam dung.
+function pauseAttempt(at) {
+  if (!at || at.status !== 'running' || at.preview || at.paused) return false;
+  at.paused = true;
+  at.pauseStart = at.lastSeenAt || at.startedAt || now();
+  at.pauseCount = (at.pauseCount || 0) + 1;
   notifyDisconnect(at);
   saveDB();
   return true;
+}
+// Attempt dang chay ma im lang qua nguong -> chuyen sang tam dung.
+function maybePauseAttempt(at) {
+  if (!at || at.status !== 'running' || at.preview || at.paused) return false;
+  const seen = at.lastSeenAt || at.startedAt || 0;
+  if (now() - seen <= STALE_MS) return false;
+  return pauseAttempt(at);
+}
+// Ket thuc dot tam dung: cong thoi luong tam dung vao deadline (dong ho
+// chay tiep tu moc da dung) va mo lai bai cho hoc vien lam tiep.
+function resumeAttempt(at) {
+  if (!at || at.status !== 'running' || !at.paused) return false;
+  const t = now();
+  const pStart = at.pauseStart || t;
+  const dur = Math.max(0, t - pStart);
+  at.pausedMs = (at.pausedMs || 0) + dur;
+  at.deadline = (at.deadline || t) + dur;
+  // DONG BO cua so DOC cua dang summary-write voi dong ho tong: cua so
+  // doc nao dang mo tai moc tam dung (chua het tron thoi gian doc) thi
+  // dich moc bat dau doc them dung thoi luong tam dung — thoi diem duoc
+  // phep viet (startedAt + readingMinutes) doi theo, giong cach deadline
+  // duoc cong pausedMs. Tam dung nhieu lan trong cung cua so doc thi
+  // cong don qua tung lan resume. Cua so da ket thuc truoc moc tam dung
+  // (dang viet) thi khong cham vao.
+  if (at.reads && dur > 0) {
+    const exam = db.exams.find(e => e.id === at.examId);
+    if (exam) for (const q of exam.questions) {
+      if (!q || q.type !== 'summary-write') continue;
+      const rs = at.reads[q.id];
+      if (!rs || !rs.startedAt) continue;
+      const rMs = Math.max(1, Number(q.readingMinutes) || 10) * 60000;
+      if (pStart < rs.startedAt + rMs) rs.startedAt += dur;
+    }
+  }
+  at.paused = false; at.pauseStart = null;
+  at.lastSeenAt = t;
+  saveDB();
+  return true;
+}
+// Ban do cua so doc summary-write hien tai cua attempt (moc bat dau +
+// moc ket thuc da tinh ca cac dot tam dung) de client khop lai dong ho
+// doc sau khi tiep tuc. Chi gom cac cau da bam doc (co startedAt).
+function readWindowsOf(at) {
+  const out = {};
+  if (!at || !at.reads) return out;
+  const exam = db.exams.find(e => e.id === at.examId);
+  if (!exam) return out;
+  for (const q of exam.questions) {
+    if (!q || q.type !== 'summary-write') continue;
+    const rs = at.reads[q.id];
+    if (rs && rs.startedAt) out[q.id] = { startedAt: rs.startedAt, endsAt: rs.startedAt + Math.max(1, Number(q.readingMinutes) || 10) * 60000 };
+  }
+  return out;
+}
+// Diem cham duy nhat khi MOT request cua hoc vien cham toi attempt dang
+// chay: request den duoc nghia la ket noi DA tro lai.
+// - Dang tam dung -> ket thuc dot tam dung, cong gio, lam tiep.
+// - Chua tam dung nhung vua trai qua mot khoang im lang qua nguong (dot
+//   mat ket noi nam giua hai request) -> ghi nhan dot tam dung do (bao
+//   giao vien) roi cong gio va lam tiep ngay trong cung request nay.
+function touchAttempt(at) {
+  if (!at || at.status !== 'running' || at.preview) return false;
+  if (at.paused) return resumeAttempt(at);
+  if (maybePauseAttempt(at)) return resumeAttempt(at);
+  return false;
 }
 const shuffleArr = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
 // Bo dap an khoi de truoc khi gui cho hoc vien; rieng 2 kieu sap xep phai XAO TRON
@@ -1300,7 +1376,7 @@ const publicAttempt = at => { const { ...rest } = at; return rest; };
 // dap an (do thuc te: 2,7 MB o 240 bai) va moi lan mo tab Ket qua phai tai lai
 // toan bo -> chuyen tab cham ro ret so voi cac tab ve ngay tu bo nho. Chi tiet
 // cham bai tai rieng tung bai qua GET /api/results/:id (ban day du publicAttempt).
-const slimAttempt = at => ({ id: at.id, examId: at.examId, email: at.email, name: at.name, status: at.status, score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay, startedAt: at.startedAt, finishedAt: at.finishedAt || null, finishReason: at.finishReason || null, multiScreen: !!at.multiScreen, violations: Array.isArray(at.violations) ? at.violations : [] });
+const slimAttempt = at => ({ id: at.id, examId: at.examId, email: at.email, name: at.name, status: at.status, score: at.score, maxScore: at.maxScore, pendingEssay: !!at.pendingEssay, startedAt: at.startedAt, finishedAt: at.finishedAt || null, finishReason: at.finishReason || null, multiScreen: !!at.multiScreen, paused: !!at.paused, pausedMs: at.pausedMs || 0, pauseCount: at.pauseCount || 0, violations: Array.isArray(at.violations) ? at.violations : [] });
 // Chu ky trang thai bai lam cua RIENG mot hoc vien (tinh tu du lieu co san trong
 // bo nho, khong them truy van): gom trang thai + diem + co cho cham tay + diem
 // cac cau cham tay cua tung bai. Doi la phia client biet bai cua hoc vien vua bi
@@ -4274,7 +4350,10 @@ function deriveLessonSlides(lesson, decks) {
     // goc va dap an da luu) thay vi dung bai cu roi tao bai moi song song.
     // Bai chay o che do khac thi van bi dung nhu cu.
     let running = db.attempts.filter(a => a.examId === exam.id && a.email === u.email && a.status === 'running');
-    for (const at of running) staleDisconnect(at);
+    // Bai dang tam dung do mat ket noi (hoac vua trai qua mot dot im lang
+    // qua nguong) thi mo lai va cong gio tam dung vao deadline truoc khi
+    // tiep tuc — hoc vien vao lai la lam tiep chinh bai do.
+    for (const at of running) touchAttempt(at);
     running = running.filter(a => a.status === 'running');
     const resume = running.find(a => !!a.preview === !!reqPreview);
     if (resume) {
@@ -4303,13 +4382,16 @@ function deriveLessonSlides(lesson, decks) {
     // sao chep, nhip tim phat hien chuyen app) GIU NGUYEN.
     const qorder = exam.questions.map(q => q.id);
     const optmaps = {};
-    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), lastSeenAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview, reads: {}, listens: {} };
+    const at = { id: uid(), examId: exam.id, email: u.email, name: u.displayName || u.name, startedAt: now(), lastSeenAt: now(), deadline: now() + exam.minutes * 60000, status: 'running', answers: {}, essayScores: {}, pools, qorder, optmaps, violations: [], finishReason: null, preview: !!reqPreview, reads: {}, listens: {}, paused: false, pauseStart: null, pausedMs: 0, pauseCount: 0 };
     db.attempts.push(at); saveDB();
     return sendJSON(res, 200, { attempt: publicAttempt(at), exam: stripAnswers(exam, pools, at), optmaps, serverNow: now() });
   }
   if (seg[1] === 'attempts' && seg[2] === 'mine' && method === 'GET') {
     sweepTimeouts();
-    for (const a of db.attempts) if (a.email === u.email) staleDisconnect(a);
+    // Chi danh dau TAM DUNG cho bai im lang qua nguong de danh sach hien
+    // dung trang thai — chua cong gio/tiep tuc o day: hoc vien chi lam
+    // tiep khi vao lai bai (start) hoac gui ping/resume trong man lam bai.
+    for (const a of db.attempts) if (a.email === u.email) maybePauseAttempt(a);
     return sendJSON(res, 200, db.attempts.filter(a => a.email === u.email && (reqPreview || !a.preview)).sort((a, b) => b.startedAt - a.startedAt).map(publicAttempt));
   }
   // Giao vien xoa han mot bai lam/ket qua (bien mat ca phia giao vien lan hoc vien).
@@ -4324,7 +4406,9 @@ function deriveLessonSlides(lesson, decks) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, rejected: true });
-    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, rejected: true });
+    // Gui duoc dap an = ket noi da tro lai: dong dot tam dung (neu co) va
+    // cong gio truoc khi kiem tra han nop, roi luu dap an nhu binh thuong.
+    touchAttempt(at);
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout' }); }
     const b = await readJSON(req);
     at.lastSeenAt = now();
@@ -4346,7 +4430,7 @@ function deriveLessonSlides(lesson, decks) {
       if (q) val = unmapGivenAnswer(at, q, val);
       at.answers[b.qid] = val; saveDB();
     } else { saveDB(); }
-    return sendJSON(res, 200, { status: 'running', saved: true });
+    return sendJSON(res, 200, { status: 'running', saved: true, deadline: at.deadline, serverNow: now() });
   }
   // DOC BAI VAN cua dang summary-write: hoc vien bam nut "Doc doan van" ->
   // server GHI MOC bat dau doc (startedAt) gan voi attempt + cau, tra bai
@@ -4358,7 +4442,7 @@ function deriveLessonSlides(lesson, decks) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
-    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    touchAttempt(at);
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
     const b = await readJSON(req).catch(() => ({}));
     const exam = db.exams.find(e => e.id === at.examId);
@@ -4384,7 +4468,7 @@ function deriveLessonSlides(lesson, decks) {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
-    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
+    touchAttempt(at);
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
     const b = await readJSON(req).catch(() => ({}));
     const key = String((b && b.key) || '');
@@ -4406,6 +4490,9 @@ function deriveLessonSlides(lesson, decks) {
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     const b = await readJSON(req).catch(() => ({}));
     const reason = b && b.reason;
+    // Bai dang tam dung do mat ket noi ma co lenh ket thuc (vd thoat hop
+    // le): dong dot tam dung truoc de khong bi tinh nham thanh het gio.
+    if (at.status === 'running' && at.paused) resumeAttempt(at);
     if (at.status === 'running') finalize(at, now() > at.deadline ? 'timeout' : (reason === 'submit' ? 'submitted' : 'stopped'));
     return sendJSON(res, 200, publicAttempt(at));
   }
@@ -4422,6 +4509,10 @@ function deriveLessonSlides(lesson, decks) {
     const b = await readJSON(req).catch(() => ({}));
     const type = ['hidden', 'fs-exit', 'screenshot', 'other-screen'].includes(b && b.type) ? b.type : 'hidden';
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
+    // Beacon vi pham co the bi tre khi mat mang va chi den luc co mang lai,
+    // khi bai dang tam dung: dong dot tam dung truoc (cong gio) de vi pham
+    // that van duoc xu ly dung, khong bi che boi kiem tra het gio.
+    if (at.paused) resumeAttempt(at);
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
     if (!Array.isArray(at.violations)) at.violations = [];
     if (b && b.multiScreen === true) at.multiScreen = true;
@@ -4441,19 +4532,35 @@ function deriveLessonSlides(lesson, decks) {
     if (b && b.multiScreen === true && !at.multiScreen) { at.multiScreen = true; saveDB(); }
     return sendJSON(res, 200, { ok: true, multiScreen: !!at.multiScreen });
   }
-  // NHIP TIM cua bai dang lam: client goi ~5 giay/lan. Cap nhat lastSeenAt;
-  // neu khoang im lang truoc lan ping nay da > 30 giay thi chot bai voi ly
-  // do MAT KET NOI (lop 3, xem staleDisconnect — khong tinh vi pham) thay
-  // vi tiep tuc dem nhu binh thuong.
+  // NHIP TIM cua bai dang lam: client goi ~5 giay/lan. Cap nhat lastSeenAt.
+  // Ping den duoc = ket noi dang tot: neu bai dang TAM DUNG do mat ket noi
+  // (hoac vua trai qua mot dot im lang qua nguong) thi dong dot tam dung,
+  // cong thoi luong vao deadline va tra kem deadline moi + resumed=true de
+  // client mo lai lop phu va chay tiep dong ho tu moc da dung (lop 3, xem
+  // touchAttempt). Khi dang tam dung that su (client chua gui duoc ping)
+  // bai khong bi het gio — kiem tra deadline chi chay sau khi da tiep tuc.
   if (seg[1] === 'attempts' && seg[2] && seg[3] === 'ping' && method === 'POST') {
     const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
     if (!at) return sendJSON(res, 404, { error: 'not found' });
     if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
+    const resumed = touchAttempt(at);
     if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
-    if (staleDisconnect(at)) return sendJSON(res, 200, { status: at.status, finished: true, stale: true });
     at.lastSeenAt = now();
     if (!at._lsDb || now() - at._lsDb >= 15000) { at._lsDb = now(); saveDB(); }
-    return sendJSON(res, 200, { status: 'running' });
+    return sendJSON(res, 200, { status: 'running', resumed: !!resumed, deadline: at.deadline, pausedMs: at.pausedMs || 0, reads: readWindowsOf(at), serverNow: now() });
+  }
+  // TIEP TUC bai dang TAM DUNG do mat ket noi: client goi ngay khi nhan
+  // biet co mang tro lai (su kien online / mo lai app). Server dong dot
+  // tam dung, cong thoi luong vao deadline va tra thoi gian con lai dung
+  // nhu tai luc tam dung. Goi khi khong tam dung thi chi tra trang thai.
+  if (seg[1] === 'attempts' && seg[2] && seg[3] === 'resume' && method === 'POST') {
+    const at = db.attempts.find(a => a.id === seg[2] && a.email === u.email);
+    if (!at) return sendJSON(res, 404, { error: 'not found' });
+    if (at.status !== 'running') return sendJSON(res, 200, { status: at.status, finished: true });
+    const resumed = touchAttempt(at);
+    if (now() > at.deadline) { finalize(at, 'timeout'); return sendJSON(res, 200, { status: 'timeout', finished: true }); }
+    at.lastSeenAt = now(); saveDB();
+    return sendJSON(res, 200, { status: 'running', resumed: !!resumed, deadline: at.deadline, pausedMs: at.pausedMs || 0, reads: readWindowsOf(at), serverNow: now() });
   }
   if (p === '/api/results' && method === 'GET') {
     if (!needTeacher(req, res)) return;
@@ -4800,3 +4907,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.listen(PORT, () => console.log('Lop Tieng Trung chay tai cong ' + PORT + (DEV_LOGIN ? ' (DEV_LOGIN bat)' : '')));
+// Quet dinh ky: phat hien bai dang lam MAT KET NOI (im lang qua nguong)
+// de TAM DUNG + bao giao vien kip thoi ngay ca khi hoc vien chua quay lai
+// va giao vien chua tai trang nao; dong thoi chot cac bai het gio con sot.
+// sweepTimeouts da tu chua ca hai viec (tam dung truoc, het gio sau).
+setInterval(() => { try { sweepTimeouts(); } catch (e) {} }, 10000);
