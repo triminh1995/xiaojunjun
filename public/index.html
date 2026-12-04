@@ -361,6 +361,15 @@ a.file-row:active{transform:scale(.995)}
 .ftimer.low .ft-clockic{stroke:#fff}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(217,45,32,.22)}}
 .exam-pad{height:104px}
+/* lop phu TAM DUNG khi mat ket noi trong luc lam bai: phu toan man hinh
+   (duoi cac popup he thong z 1000+) de khoa tuong tac, dong ho dung yen */
+.exam-pause-ov{position:fixed;inset:0;z-index:900;background:rgba(24,32,48,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.exam-pause-ov[hidden]{display:none}
+.exam-pause-card{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.exam-pause-card .ep-ic{font-size:40px;line-height:1}
+.exam-pause-card h3{margin:10px 0 6px;color:#2b4a7a;font-size:19px}
+.exam-pause-card p{margin:4px 0;color:#444;font-size:14.5px;line-height:1.5}
+.exam-pause-card .ep-clock{font-size:22px;font-weight:800;color:#2b4a7a;font-variant-numeric:tabular-nums;margin-top:8px}
 .exam-zone{position:relative;-webkit-user-select:none;user-select:none}
 .exam-wm{position:fixed;inset:0;z-index:30}
 .viol-box{background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:10px 12px;margin:10px 0}
@@ -1626,9 +1635,6 @@ async function boot() {
   renderApp();
   syncPushSub();
   maybeApplyGoDest(); // co dich den tu thong bao day thi vao thang man dich
-  // Hoc vien mo lai app ma co bai vua bi dung do MAT KET NOI luc vang mat:
-  // bao ngay mot lan (moi bai chi bao mot lan, xem maybeDisconnectAlert).
-  if (S.me.role !== 'teacher' && !S.preview) { const seenD = discSeenIds(); const da = (S.mine || []).find(a => a.finishReason === 'disconnect' && !seenD.includes(a.id)); if (da) maybeDisconnectAlert(da); }
 }
 const myLabel = () => (S.me && (String(S.me.displayName || '').trim() || S.me.name)) || '';
 const myLevelTitle = () => { const lv = (S.levels || []).find(l => l.id === (S.me && S.me.levelId)); return lv ? lv.title : ''; };
@@ -2147,10 +2153,12 @@ function updateNotifBadge() {
 function notifHTML(n) {
   const time = new Date(n.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
   // Thong bao MAT KET NOI (kind 'disconnect'): khong phai bai nop moi —
-  // hien dung nhan "Mat ket noi khi lam bai: [hoc vien] — [de]" va nut mo
-  // thang bai lam do (khong dung nut "Cham bai" / dong diem nhu bai nop).
+  // bai chi bi TAM DUNG (dong ho dung, hoc vien lam tiep khi co mang).
+  // Hien dung nhan "Mat ket noi khi lam bai: [hoc vien] — [de] — bai da
+  // tam dung" va nut mo thang bai lam do (khong dung nut "Cham bai" /
+  // dong diem nhu bai nop).
   if (n.kind === 'disconnect') {
-    return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">📶 Mất kết nối khi làm bài</div><div class="n2">${esc(n.name)} — ${esc(n.examTitle)}</div><div class="n3"><span class="nstat disconnect">Mất kết nối</span><span>${time}</span></div>${n.attemptId ? `<div style="margin-top:8px"><button class="btn small" type="button" onclick="gradeFromNotif('${n.attemptId}')">Xem bài làm</button></div>` : ''}</div>`;
+    return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">📶 Mất kết nối khi làm bài</div><div class="n2">${esc(n.name)} — ${esc(n.examTitle)}</div><div class="n3"><span class="nstat disconnect">Bài đã tạm dừng</span><span>${time}</span></div>${n.attemptId ? `<div style="margin-top:8px"><button class="btn small" type="button" onclick="gradeFromNotif('${n.attemptId}')">Xem bài làm</button></div>` : ''}</div>`;
   }
   return `<div class="notif-item ${n.read ? '' : 'unread'}"><div class="n1">${esc(n.name)}</div><div class="n2">${esc(n.examTitle)}</div><div class="n3"><span class="nstat ${esc(n.status)}">${esc(STATUS_VI[n.status] || n.status)}</span><span>Điểm: <b>${n.score}/${n.maxScore}</b>${n.pendingEssay ? ' (chưa gồm tự luận)' : ''}</span><span>${time}</span></div>${n.attemptId ? (n.graded ? `<div style="margin-top:6px"><span style="color:#2e7d32;font-weight:700">✓ Đã chấm xong</span></div>` : `<div style="margin-top:8px"><button class="btn small" type="button" onclick="gradeFromNotif('${n.attemptId}')">Chấm bài</button></div>`) : ''}</div>`;
 }
@@ -5014,22 +5022,24 @@ function viewExams(v) {
     const lv = S.levels.find(x => x.id === e.levelId);
     return `<div class="card exam-card"><h3>${esc(e.title)}${studentSide && isNewExam(e) ? '<span class="exam-new-badge">MỚI</span>' : ''}</h3>
       <div class="chips info-chips"><span class="chip info">⏱ ${e.minutes} phút</span><span class="chip info">❓ ${examUnitTotal(e)} câu hỏi</span>${lv ? `<span class="chip info">📚 ${esc(lv.title)}</span>` : ''}<span class="chip info">⭐ Tổng ${e.questions.reduce((s, q) => s + (Number(q.points) || 0), 0)} điểm</span></div>
-      ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
+      ${last ? `<p class="mut" style="margin-top:6px">Lần gần nhất: <b>${esc(STATUS_VI[last.status] || last.status)}</b>${last.paused ? ' <span style="color:#2b4a7a"><b>(📶 tạm dừng — mất kết nối, vào làm tiếp khi có mạng)</b></span>' : ''}${last.status !== 'running' ? ` — ${last.score}/${last.maxScore} điểm${last.pendingEssay ? ' (chưa gồm tự luận)' : ''}` : ''}</p>` : ''}
       <div class="exam-go"><button class="btn big-btn" onclick="startExam('${e.id}')">Vào làm bài</button></div></div>`;
   }).join('')}</div>`;
 }
 async function startExam(examId) {
   const e = S.exams.find(x => x.id === examId);
-  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC, và KHÔNG được tính điểm (tổng điểm 0) dù đã trả lời đúng bao nhiêu câu.\n• Trên MÁY TÍNH dùng NHIỀU MÀN HÌNH: bấm/chuyển sang màn hình khác hoặc đưa chuột ra khỏi cửa sổ làm bài quá ~1 giây sẽ bị tính vi phạm và dừng bài ngay như trên; nếu máy đang dùng nhiều màn hình, hệ thống sẽ ghi nhận thông tin này cho giáo viên.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Nếu mất kết nối quá 30 giây, bài sẽ bị DỪNG với lý do mất kết nối và giáo viên sẽ được thông báo. Đây KHÔNG tính là vi phạm — bạn được làm lại bài.\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu', false, { scrollUnlock: true }))) return;
+  if (!(await uiConfirm('Bắt đầu làm bài', 'Bắt đầu "' + e.title + '"?\n\n• Thời gian: ' + e.minutes + ' phút, đồng hồ chạy ngay khi vào.\n• Đáp án được lưu ngay khi bạn chọn.\n• Bài làm mở ở chế độ toàn màn hình.\n• QUY ĐỊNH CHỐNG GIAN LẬN: rời khỏi màn hình làm bài (chuyển tab/ứng dụng), thoát toàn màn hình, hoặc chụp màn hình (trên máy tính) — dù chỉ MỘT lần — bài làm sẽ bị DỪNG và tự nộp NGAY LẬP TỨC, và KHÔNG được tính điểm (tổng điểm 0) dù đã trả lời đúng bao nhiêu câu.\n• Trên MÁY TÍNH dùng NHIỀU MÀN HÌNH: bấm/chuyển sang màn hình khác hoặc đưa chuột ra khỏi cửa sổ làm bài quá ~1 giây sẽ bị tính vi phạm và dừng bài ngay như trên; nếu máy đang dùng nhiều màn hình, hệ thống sẽ ghi nhận thông tin này cho giáo viên.\n• Trên điện thoại: chuyển sang ứng dụng khác cũng bị tính là rời màn hình và dừng bài ngay.\n• Nếu mất kết nối mạng, đồng hồ và bài làm sẽ TẠM DỪNG ngay và giáo viên được thông báo; khi có mạng trở lại bạn tiếp tục làm bài, đồng hồ chạy tiếp từ lúc tạm dừng.\n• Không sao chép được nội dung đề trong lúc làm bài.\n• Nếu thoát ra giữa chừng (kể cả đóng trang), bài làm sẽ DỪNG và bị khóa tại thời điểm đó, không làm tiếp được.', 'Bắt đầu', false, { scrollUnlock: true }))) return;
   try {
     const r = await apiJSON('/api/exams/' + examId + '/start', 'POST', {});
-    S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null, pingInt: null, reads: {}, listens: r.attempt.listens || {} };
+    S.examRun = { attempt: r.attempt, exam: r.exam, offset: r.serverNow - Date.now(), timerInt: null, pingInt: null, reads: {}, listens: r.attempt.listens || {}, paused: false, frozenRemain: null, unsaved: {} };
     if (r.optmaps) toDisplayAnswers(S.examRun, r.optmaps);
     renderView();
     swRestoreReads();
     S.examRun.timerInt = setInterval(tickTimer, 250);
     S.examRun.pingInt = setInterval(examPing, 5000); examPing();
     window.addEventListener('pagehide', examPageHide);
+    window.addEventListener('offline', examOfflineEvt);
+    window.addEventListener('online', examOnlineEvt);
     document.addEventListener('visibilitychange', examVisCheck);
     if (!S.preview) {
       document.addEventListener('visibilitychange', examVisTrack);
@@ -5062,6 +5072,23 @@ function examPageHide() {
 }
 function tickTimer() {
   const el = $('#ftimer'); if (!el || !S.examRun) return;
+  if (S.examRun.paused) {
+    // DONG HO DANG TAM DUNG do mat ket noi: hien dung thoi gian con lai
+    // tai moc mat ket noi (frozenRemain) — thoi gian tam dung khong bi
+    // tru mot giay nao, vong tien trinh cung dung yen.
+    const fr = Math.max(0, S.examRun.frozenRemain || 0);
+    const s = Math.ceil(fr / 1000);
+    const clockTxt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    const clock = $('#ft-clock');
+    if (clock) clock.textContent = clockTxt;
+    const epClock = $('#ep-clock');
+    if (epClock) epClock.textContent = '⏱ Còn lại: ' + clockTxt;
+    const totalP = (S.examRun.attempt.deadline - S.examRun.attempt.startedAt) || (S.examRun.exam.minutes * 60000);
+    const ring = $('#ft-ring-fg');
+    if (ring) ring.style.strokeDashoffset = (100 * (1 - (totalP > 0 ? Math.max(0, Math.min(1, fr / totalP)) : 0))).toFixed(2);
+    el.classList.remove('warn'); el.classList.remove('low');
+    return;
+  }
   swTickAll();
   const remain = S.examRun.attempt.deadline - (Date.now() + S.examRun.offset);
   if (remain <= 0) { finishExam('timeout'); return; }
@@ -5084,7 +5111,8 @@ function viewExamRun(v) {
   ${sharedListenHTML(exam)}${exam.questions.map((q, i) => `<div id="qwrap-${q.id}">${qHTML(q, i, attempt.answers[q.id])}</div>`).join('')}
   <div class="card"><div class="row"><button class="btn grow" onclick="finishExam('submit')">Nộp bài</button><button class="btn ghost" onclick="exitExamConfirm()">Thoát</button></div></div>
   <div class="exam-pad"></div>
-  <div class="ftimer" id="ftimer"><div class="ft-pill"><span class="ft-ringwrap"><svg class="ft-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bgc" cx="15" cy="15" r="12.5" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="15" cy="15" r="12.5" pathLength="100"></circle></svg><svg class="ft-clockic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 8.6V12l2.5 1.7"></path></svg></span><span class="ft-clock" id="ft-clock">--:--</span></div></div></div>`;
+  <div class="ftimer" id="ftimer"><div class="ft-pill"><span class="ft-ringwrap"><svg class="ft-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bgc" cx="15" cy="15" r="12.5" pathLength="100"></circle><circle class="fgc" id="ft-ring-fg" cx="15" cy="15" r="12.5" pathLength="100"></circle></svg><svg class="ft-clockic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 8.6V12l2.5 1.7"></path></svg></span><span class="ft-clock" id="ft-clock">--:--</span></div></div>
+  <div class="exam-pause-ov" id="exam-pause-ov" ${S.examRun.paused ? '' : 'hidden'}><div class="exam-pause-card"><div class="ep-ic">📶</div><h3>Mất kết nối — bài làm đã tạm dừng</h3><p>Đồng hồ làm bài đã <b>dừng</b> tại thời điểm mất kết nối và giáo viên đã được thông báo. Đừng đóng trang này.</p><p>Khi có mạng trở lại, bạn sẽ <b>tiếp tục làm chính bài này</b> — đồng hồ chạy tiếp từ lúc tạm dừng.</p><div class="ep-clock" id="ep-clock"></div></div></div></div>`;
   tickTimer();
 }
 /* ===== So GOC (sourceNo) + cum bai doan PHANG — chi sua HIEN THI =====
@@ -5886,8 +5914,16 @@ async function answerQ(qid, val) {
   $$(`input[name="q-${qid}"]`).forEach(inp => { const lab = inp.closest('.opt, .pic-opt'); if (lab) lab.classList.toggle('sel', inp.checked); });
   try {
     const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/answer', 'POST', { qid, value: val });
+    if (!S.examRun) return;
+    if (S.examRun.unsaved) delete S.examRun.unsaved[qid];
+    if (r.deadline) S.examRun.attempt.deadline = r.deadline;
+    if (r.serverNow) S.examRun.offset = r.serverNow - Date.now();
     if (r.status && r.status !== 'running') finishLocal(r.status);
-  } catch (e) {}
+  } catch (e) {
+    // Gui dap an that bai vi mat ket noi: ghi nho de gui lai khi tiep tuc
+    // va vao trang thai tam dung ngay (dong ho dung, lop phu hien).
+    if (S.examRun && isConnErr(e)) { S.examRun.unsaved = S.examRun.unsaved || {}; S.examRun.unsaved[qid] = val; enterExamPause(); }
+  }
 }
 async function finishExam(reason) {
   if (!S.examRun) return;
@@ -5914,11 +5950,13 @@ async function examVisCheck() {
    (1) bao NGAY khi trang bi an bang sendBeacon (khong cho do thoi gian —
    tren dien thoai trang bi dong bang gan nhu ngay khi chuyen app);
    (2) quay lai ma JS con song thi bao bo sung (server chong trung);
-   (3) nhip tim 5 giay/lan — mat tin hieu > 30 giay, server tu chot bai
-   voi ly do MAT KET NOI khi client quay lai (ke ca truong hop trang bi
-   huy va tai lai, resume cung bi chan). Mat ket noi KHONG tinh vi pham
-   (Tri chot 03/12): bai dung voi ly do 'disconnect', giao vien duoc bao,
-   hoc vien duoc lam lai. Tren dien thoai, web khong nhan duoc tin hieu chup man
+   (3) nhip tim 5 giay/lan — mat tin hieu > 30 giay duoc hieu la MAT KET
+   NOI, khong phai vi pham: server TAM DUNG bai va dung dong ho (chinh
+   sach Tri chot 22:27 03/12), bao giao vien; co mang tro lai thi hoc
+   vien lam tiep chinh bai do, dong ho chay tiep tu moc da dung. Phia
+   client con dong bang dong ho ngay khi phat hien mat mang (su kien
+   offline / gui that bai), khong cho toi nguong 30 giay cua server.
+   Tren dien thoai, web khong nhan duoc tin hieu chup man
    hinh — lop bao ve la watermark ten + email phu man lam bai. */
 let examHiddenAt = 0, examFsOn = false, violLock = false;
 let examBlurGuardUntil = 0, examMouseOutAt = 0, examMouseTimer = null;
@@ -5953,17 +5991,81 @@ function examVisTrack() {
     reportViolation('hidden');
   }
 }
+/* ===== TAM DUNG khi MAT KET NOI (chinh sach Tri chot 22:27 03/12) =====
+   Phat hien mat ket noi (su kien offline / ping / luu dap an gui khong
+   duoc) -> DONG BANG dong ho ngay tai moc con lai do, hien lop phu khoa
+   tuong tac. Server cung tu danh dau tam dung khi im lang qua 30 giay va
+   bao giao vien. Co mang tro lai (su kien online / ping gui lai duoc) ->
+   goi /resume, server cong thoi luong tam dung vao deadline, bai lam
+   tiep CHINH attempt do voi dong ho chay tiep tu moc da dung. */
+function isConnErr(e) {
+  if (!e) return false;
+  if (e instanceof TypeError) return true;
+  return /failed to fetch|network|load failed|abort|offline/i.test(String(e.message || e));
+}
+function enterExamPause() {
+  if (!S.examRun || S.examRun.paused) return;
+  S.examRun.paused = true;
+  S.examRun.frozenRemain = Math.max(0, S.examRun.attempt.deadline - (Date.now() + S.examRun.offset));
+  const ov = document.getElementById('exam-pause-ov');
+  if (ov) ov.hidden = false;
+  tickTimer();
+}
+async function exitExamPause(r) {
+  if (!S.examRun) return;
+  if (r) {
+    if (r.deadline) S.examRun.attempt.deadline = r.deadline;
+    if (r.serverNow) S.examRun.offset = r.serverNow - Date.now();
+  }
+  // DONG BO lai cua so DOC summary-write: server da dich moc doc theo
+  // thoi luong tam dung (reads trong phan hoi ping/resume) — cap nhat
+  // startedAt/endsAt cua cac cau dang doc de dong ho doc chay tiep tu
+  // moc da dung, khop voi gio server. Trong luc tam dung, tickTimer
+  // dung som nen dong ho doc da dong bang san tren man hinh.
+  if (r && r.reads && S.examRun.reads) {
+    for (const qid of Object.keys(r.reads)) {
+      const st = S.examRun.reads[qid];
+      if (st && st.phase === 'reading') { st.startedAt = r.reads[qid].startedAt; st.endsAt = r.reads[qid].endsAt; }
+    }
+  }
+  S.examRun.paused = false;
+  S.examRun.frozenRemain = null;
+  const ov = document.getElementById('exam-pause-ov');
+  if (ov) ov.hidden = true;
+  tickTimer();
+  // Gui lai cac dap an da chon trong luc mat mang ma server chua nhan duoc.
+  const un = S.examRun.unsaved || {};
+  const qids = Object.keys(un);
+  if (qids.length) { S.examRun.unsaved = {}; for (const qid of qids) answerQ(qid, un[qid]); }
+}
+function examOfflineEvt() { enterExamPause(); }
+async function examOnlineEvt() {
+  if (!S.examRun || !S.examRun.paused) return;
+  try {
+    const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/resume', 'POST', {});
+    if (!S.examRun) return;
+    if (r.status && r.status !== 'running') { endRunToReview(); return; }
+    exitExamPause(r);
+  } catch (e) { /* van chua co mang that: giu tam dung, ping dinh ky se thu lai */ }
+}
 async function examPing() {
   // LOP 3 (client): nhip tim 5 giay/lan de server biet bai van dang duoc
-  // lam that. Server tra trang thai khac 'running' (vd bi chot do mat ket
-  // noi > 30 giay, hoac bi chot vi pham boi cac lop bao khac) thi chuyen
-  // ngay sang man xem lai ket qua.
+  // lam that. Ping gui KHONG duoc = mat ket noi -> tam dung ngay (dong
+  // bang dong ho + lop phu). Ping gui lai duoc sau mot dot mat ket noi:
+  // server da dong dot tam dung va cong gio, tra deadline moi -> mo lai
+  // bai va chay tiep. Server tra trang thai khac 'running' (vd bi chot vi
+  // pham boi cac lop bao khac) thi chuyen ngay sang man xem lai ket qua.
   if (!S.examRun) return;
   try {
     const r = await apiJSON('/api/attempts/' + S.examRun.attempt.id + '/ping', 'POST', {});
     if (!S.examRun) return;
-    if (r.status && r.status !== 'running') endRunToReview();
-  } catch (e) {}
+    if (r.status && r.status !== 'running') { endRunToReview(); return; }
+    if (S.examRun.paused || r.resumed) exitExamPause(r);
+    else {
+      if (r.deadline) S.examRun.attempt.deadline = r.deadline;
+      if (r.serverNow) S.examRun.offset = r.serverNow - Date.now();
+    }
+  } catch (e) { if (isConnErr(e)) enterExamPause(); }
 }
 function examFsChange() {
   examBlurGuardUntil = Date.now() + 800;
@@ -6049,30 +6151,12 @@ async function reportViolation(type) {
   } catch (e) {}
   violLock = false;
 }
-/* Thong bao CHU DONG cho hoc vien khi mot bai lam cua minh bi dung do MAT
-   KET NOI (finishReason 'disconnect'): hien hop thoai ro rang "bai da dung
-   vi mat ket noi — KHONG phai vi pham — duoc lam lai", moi bai chi hien
-   MOT LAN (ghi nho id da bao trong localStorage). Goi o moi duong hoc vien
-   co the phat hien bai da dung: mang co lai giua bai (endRunToReview /
-   finishLocal) va mo lai app (boot). */
-const DISC_SEEN_KEY = 'jjDiscSeen';
-function discSeenIds() { try { const a = JSON.parse(localStorage.getItem(DISC_SEEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function markDiscSeen(id) { try { const a = discSeenIds(); if (!a.includes(id)) { a.push(id); localStorage.setItem(DISC_SEEN_KEY, JSON.stringify(a.slice(-30))); } } catch (e) {} }
-async function maybeDisconnectAlert(at) {
-  if (!at || at.finishReason !== 'disconnect' || at.preview) return;
-  if (!S.me || S.me.role === 'teacher' || S.preview) return;
-  if (discSeenIds().includes(at.id)) return;
-  markDiscSeen(at.id);
-  const exam = S.exams.find(e => e.id === at.examId);
-  await uiAlert('📶 Bài làm "' + (exam ? exam.title : 'đề kiểm tra') + '" đã bị dừng do MẤT KẾT NỐI quá 30 giây.\n\nĐây KHÔNG phải vi phạm và không bị tính 0 điểm — bài được chấm theo những đáp án đã lưu, giáo viên cũng đã được thông báo. Bạn có thể làm lại bài này.');
-}
 async function endRunToReview() {
   if (!S.examRun) return;
   const id = S.examRun.attempt.id;
   cleanupExamRun();
   try { S.mine = await api('/api/attempts/mine'); S.reviewAttempt = S.mine.find(a => a.id === id) || null; } catch (e) {}
   renderView();
-  if (S.reviewAttempt) maybeDisconnectAlert(S.reviewAttempt);
 }
 /* Khi TIEP TUC (resume) mot bai dang chay: dap an server luu theo thu tu GOC,
    con man hinh hien thi theo thu tu da xao -> doi lai ve toa do hien thi de
@@ -6108,6 +6192,8 @@ function cleanupExamRun() {
   if (S.examRun && S.examRun.timerInt) clearInterval(S.examRun.timerInt);
   if (S.examRun && S.examRun.pingInt) clearInterval(S.examRun.pingInt);
   window.removeEventListener('pagehide', examPageHide);
+  window.removeEventListener('offline', examOfflineEvt);
+  window.removeEventListener('online', examOnlineEvt);
   document.removeEventListener('visibilitychange', examVisCheck);
   document.removeEventListener('visibilitychange', examVisTrack);
   document.removeEventListener('fullscreenchange', examFsChange);
@@ -6127,7 +6213,7 @@ function cleanupExamRun() {
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
   S.examRun = null;
 }
-function finishLocal(status) { cleanupExamRun(); S.mine = []; api('/api/attempts/mine').then(m => { S.mine = m; S.reviewAttempt = m.find(a => a.status === status) || m[0]; renderView(); if (S.reviewAttempt) maybeDisconnectAlert(S.reviewAttempt); }); }
+function finishLocal(status) { cleanupExamRun(); S.mine = []; api('/api/attempts/mine').then(m => { S.mine = m; S.reviewAttempt = m.find(a => a.status === status) || m[0]; renderView(); }); }
 async function exitExamConfirm(after) {
   if (!S.examRun) { if (after) after(); return; }
   if (!(await uiConfirm('Thoát bài làm', 'Thoát bây giờ? Bài làm sẽ DỪNG và khóa tại thời điểm này, hệ thống chấm theo những gì đã làm.', 'Thoát', true))) return;
@@ -6277,9 +6363,6 @@ function isViolAttempt(at) { return !!at && (at.finishReason === 'violations' ||
 function scoreTierOf(at) {
   if (!at || at.pendingEssay || at.status === 'running') return null;
   if (isViolAttempt(at)) return null;
-  // Bai dung do MAT KET NOI: hop thong bao mat ket noi la thong diep trang
-  // thai duy nhat (như bai vi pham) — khong binh luan theo diem, khong an mung.
-  if (at.finishReason === 'disconnect') return null;
   const max = Number(at.maxScore) || 0; if (!(max > 0)) return null;
   const r = (Number(at.score) || 0) / max;
   if (r >= 1) return { r, msg: 'Hoàn hảo! Bạn đạt điểm tuyệt đối!', fx: 3, per: 90, cls: 'sc-gold' };
@@ -6359,14 +6442,6 @@ function violStudentHTML(at) {
   const typeTxt = at.finishReason === 'screenshot' ? 'Chụp màn hình' : (last ? (VIOL_LABEL[last.type] || last.type) : 'Vi phạm quy định làm bài');
   return `<div class="viol-box" style="text-align:center"><b style="color:#b42318;font-size:16.5px">⚠ Bài làm đã bị DỪNG DO VI PHẠM</b><div style="margin-top:5px">Loại vi phạm: <b>${esc(typeTxt)}</b>${last ? ' • Thời điểm: ' + fmtDateTime(last.at) : ''}</div><div class="mut" style="margin-top:3px">Bài được tự nộp và khóa ngay. Theo quy định, bài vi phạm KHÔNG được tính điểm — tổng điểm 0, kể cả những câu đã trả lời đúng trước đó.</div></div>`;
 }
-/* Hop thong bao o man ket qua cua HOC VIEN khi bai bi dung do MAT KET NOI
-   (finishReason 'disconnect'): noi ro day KHONG phai vi pham, bai cham theo
-   dap an da luu va duoc lam lai — tuyet doi khong dung khuon thong bao vi
-   pham cho truong hop nay. */
-function discStudentHTML(at) {
-  if (!at || at.finishReason !== 'disconnect') return '';
-  return `<div class="disc-box" style="text-align:center"><b style="color:#2b4a7a;font-size:16.5px">📶 Bài làm đã bị dừng do MẤT KẾT NỐI</b><div style="margin-top:5px">Bài bị dừng vì mất kết nối quá 30 giây — đây <b>KHÔNG phải vi phạm</b>. Giáo viên đã được thông báo về việc mất kết nối này.</div><div class="mut" style="margin-top:3px">Bài được chấm theo những đáp án đã lưu trước lúc mất kết nối. Bạn có thể làm lại bài này bất cứ lúc nào.</div></div>`;
-}
 function viewReview(v, at) {
   markResultSeen(at);
   const exam = S.exams.find(e => e.id === at.examId) || (S.examRun ? S.examRun.exam : null);
@@ -6377,7 +6452,6 @@ function viewReview(v, at) {
     <div class="score-big score-total">Tổng điểm: ${at.score}/${at.maxScore}</div>
     ${at.pendingEssay ? '<p class="mut" style="text-align:center">Chưa gồm điểm tự luận — đang chờ giáo viên chấm.</p>' : '<p class="mut" style="text-align:center">Đã chấm xong.</p>'}
     ${violStudentHTML(at)}
-    ${discStudentHTML(at)}
     ${scoreCommentHTML(at)}
     ${qs.map((q, i) => { const r = (at.perQ || {})[q.id] || {}; const givenTxt = givenTextOf(q, r.given, startNoOf(qs, i)); const passBlk = passageBlockHTML(q, passageIsRepeat(qs, i));
       if (q.type === 'match') return `<div class="review-q"><div><b>Câu ${qNo(q, i, qs)}.</b> ${esc(q.text)}</div>${rvMatchHTML(q, r)}${rvFracHTML(q, r, at)}</div>`;
@@ -6435,7 +6509,7 @@ function viewMyResults(v) {
     const exam = S.exams.find(e => e.id === a.examId);
     const lv = exam && exam.levelId ? lvList.find(l => l.id === exam.levelId) : null;
     const lvPill = exam ? (lv ? `<span class="pill">${esc(lv.title)}</span>` : '<span class="pill gray">Đề chung</span>') : '';
-    const stCls = a.status === 'submitted' ? 'green' : a.status === 'running' ? '' : a.status === 'disconnect' ? 'gray' : 'red';
+    const stCls = a.status === 'submitted' ? 'green' : a.status === 'running' ? '' : 'red';
     const gradePill = a.status === 'running' ? '' : (a.pendingEssay ? '<span class="pill">Chờ giáo viên chấm</span>' : '<span class="pill green">Đã chấm xong</span>');
     const cc = a.status === 'running' ? null : myResCorrect(a);
     const tier = scoreTierOf(a);
@@ -6443,7 +6517,7 @@ function viewMyResults(v) {
     const dur = (a.finishedAt && a.startedAt) ? `<span>⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
     return `<button class="myres-item" onclick="openReview('${a.id}')">
       <span class="myres-head"><span class="myres-title">${esc(exam ? exam.title : '(đề đã xóa)')}</span>${lvPill}</span>
-      <span class="myres-line"><span class="pill ${stCls}">${esc(STATUS_VI[a.status] || a.status)}</span>${gradePill}<span class="myres-score">Tổng điểm: <b>${a.status === 'running' ? '—' : a.score + '/' + a.maxScore}</b></span></span>
+      <span class="myres-line"><span class="pill ${stCls}">${esc(STATUS_VI[a.status] || a.status)}</span>${a.paused ? '<span class="pill gray">📶 Tạm dừng — mất kết nối</span>' : ''}${gradePill}<span class="myres-score">Tổng điểm: <b>${a.status === 'running' ? '—' : a.score + '/' + a.maxScore}</b></span></span>
       ${tier ? `<span class="myres-cmt ${tier.cls}">${tier.msg}</span>` : ''}
       <span class="myres-sub">${cc ? `<span class="myres-ok">✓ Đúng ${cc.ok}/${cc.tot} câu</span>` : ''}${when ? `<span>${when}</span>` : ''}${dur}<span class="myres-go">Xem lại ›</span></span>
     </button>`;
@@ -9457,7 +9531,7 @@ function resRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-name">${a._isNew ? `<span class="res-flip" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}"><span class="ff ff-name res-stu is-new">${esc(a.name)}<i class="rm-dot"></i></span><span class="ff ff-new"><span class="new-badge"><i></i>Bài nộp mới</span></span></span>` : `<span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}">${esc(a.name)}</span>`}<span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}${violBadge(a)}${discBadge(a)}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Thành tích</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-name">${a._isNew ? `<span class="res-flip" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}"><span class="ff ff-name res-stu is-new">${esc(a.name)}<i class="rm-dot"></i></span><span class="ff ff-new"><span class="new-badge"><i></i>Bài nộp mới</span></span></span>` : `<span class="res-stu" onclick="openResHistory('${esc(a.email)}')" title="${esc(a.name)}">${esc(a.name)}</span>`}<span class="mut">${esc(a.email)}</span></td><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}${a._tryCount > 1 ? ' <span class="pill red">Lần ' + a._tryCount + '</span>' : ''}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}${violBadge(a)}${pauseBadge(a)}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="openResHistory('${esc(a.email)}')">Thành tích</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 function refreshResList() {
   const tb = document.getElementById('res-rows'); if (!tb) return;
@@ -9476,7 +9550,7 @@ function resHistRowHTML(a) {
   const lvPill = exam ? (lv ? ` <span class="pill">${esc(lv.title)}</span>` : ' <span class="pill gray">Đề chung</span>') : '';
   const when = a.finishedAt ? fmtDateTime(a.finishedAt) : '—';
   const dur = (a.finishedAt && a.startedAt) ? `<br><span class="mut">⏱ Làm bài: ${fmtDur(a.finishedAt - a.startedAt)}</span>` : '';
-  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}${violBadge(a)}${discBadge(a)}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
+  return `<tr class="res-row"><td class="res-exam">${esc(exam ? exam.title : '(đề đã xóa)')}${lvPill}</td><td class="res-status">${esc(STATUS_VI[a.status] || a.status)}${a.pendingEssay ? '<br><span class="pill">Chờ giáo viên chấm</span>' : (a.status !== 'running' ? '<br><span class="pill done">Đã chấm</span>' : '')}${violBadge(a)}${pauseBadge(a)}</td><td class="res-score"><b>${a.status === 'running' ? '—' : (a.score + '/' + a.maxScore)}</b></td><td class="res-time">${when}${dur}</td><td class="res-acts"><button class="btn small ${a.pendingEssay ? 'teal' : 'ghost'}" onclick="S.resultDetail='${a.id}';renderView()">${a.pendingEssay ? 'Chấm' : 'Xem'}</button> <button class="btn small ghost" onclick="delAttempt('${a.id}')">Xóa</button></td></tr>`;
 }
 /* Man LICH SU LAM BAI cua mot hoc vien: toan bo bai lam cua hoc vien do trong
    S.results (API /api/results tra het, khong loc theo bo loc dang chon o trang
@@ -9537,11 +9611,12 @@ function violHTML(at) {
   const vs = Array.isArray(at.violations) ? at.violations : [];
   const fr = at.finishReason === 'screenshot' ? '<p style="color:#b42318;margin:4px 0"><b>⛔ Bài bị dừng ngay do chụp màn hình.</b></p>' : (at.finishReason === 'violations' ? '<p style="color:#b42318;margin:4px 0"><b>⛔ Bài bị dừng và tự nộp ngay do vi phạm (lần đầu).</b></p>' : '');
   const ms = at.multiScreen ? '<p style="margin:4px 0">🖥 <b>Ghi nhận: thiết bị làm bài dùng NHIỀU MÀN HÌNH</b> (màn hình mở rộng, phát hiện qua trình duyệt).</p>' : '';
-  // Bai dung do MAT KET NOI: hop rieng mau trung tinh, noi ro khong tinh vi pham.
-  const dc = at.finishReason === 'disconnect' ? '<p style="color:#2b4a7a;margin:4px 0"><b>📶 Bài bị dừng do MẤT KẾT NỐI (quá 30 giây không có tín hiệu) — KHÔNG tính vi phạm.</b></p><p class="mut" style="margin:4px 0">Bài được chấm theo các đáp án đã lưu trước lúc mất kết nối; học viên được làm lại bài này.</p>' : '';
-  if (!vs.length && !fr && !ms && !dc) return '';
-  if (dc && !vs.length && !fr && !ms) return `<div class="disc-box">${dc}</div>`;
-  return `<div class="viol-box">${fr}${dc}${ms}${vs.length ? `<p style="margin:4px 0"><b>⚠ Vi phạm khi làm bài: ${vs.length} lần</b></p>${vs.map((x, i) => `<div class="mut">${i + 1}. ${esc(VIOL_LABEL[x.type] || x.type)} — ${fmtDateTime(x.at)}</div>`).join('')}` : ''}</div>`;
+  // Bai dang TAM DUNG do MAT KET NOI: hop rieng mau trung tinh — bai chua
+  // bi chot, dong ho dang dung, hoc vien se lam tiep khi co mang.
+  const pz = at.paused ? '<p style="color:#2b4a7a;margin:4px 0"><b>📶 Bài đang TẠM DỪNG do MẤT KẾT NỐI — đồng hồ đã dừng, không tính vi phạm.</b></p><p class="mut" style="margin:4px 0">Học viên sẽ tiếp tục làm bài này khi có mạng trở lại; thời gian mất kết nối không bị trừ vào thời gian làm bài.</p>' : '';
+  if (!vs.length && !fr && !ms && !pz) return '';
+  if (pz && !vs.length && !fr && !ms) return `<div class="disc-box">${pz}</div>`;
+  return `<div class="viol-box">${fr}${pz}${ms}${vs.length ? `<p style="margin:4px 0"><b>⚠ Vi phạm khi làm bài: ${vs.length} lần</b></p>${vs.map((x, i) => `<div class="mut">${i + 1}. ${esc(VIOL_LABEL[x.type] || x.type)} — ${fmtDateTime(x.at)}</div>`).join('')}` : ''}</div>`;
 }
 function violBadge(a) {
   const vs = Array.isArray(a.violations) ? a.violations : [];
@@ -9550,11 +9625,12 @@ function violBadge(a) {
   const typeTxt = a.finishReason === 'screenshot' ? 'Chụp màn hình' : (last ? (VIOL_LABEL[last.type] || 'Vi phạm') : 'Vi phạm');
   return `<br><span class="pill viol-pill">⚠ Vi phạm — ${esc(typeTxt)}</span>`;
 }
-/* Nhan ly do MAT KET NOI trong bang Ket qua / Thanh tich: phan biet han voi
-   nhan vi pham — bai dung do mat ket noi, khong phai vi pham 0 diem. */
-function discBadge(a) {
-  if (!a || a.finishReason !== 'disconnect') return '';
-  return `<br><span class="pill disc-pill">📶 Mất kết nối — không tính vi phạm</span>`;
+/* Nhan TAM DUNG do MAT KET NOI trong bang Ket qua / Thanh tich: bai chua
+   bi chot — dong ho dang dung, hoc vien se lam tiep khi co mang. Phan
+   biet han voi nhan vi pham. */
+function pauseBadge(a) {
+  if (!a || !a.paused) return '';
+  return `<br><span class="pill disc-pill">📶 Tạm dừng — mất kết nối</span>`;
 }
 function viewResultDetail(v, at) {
   if (!at) { S.resultDetail = null; return viewResultsAdmin(v); }
