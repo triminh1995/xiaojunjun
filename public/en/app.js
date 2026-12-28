@@ -1016,7 +1016,7 @@ function startQuiz(cfg) {
   lastQuizCfg = cfg;
   navPush('quiz');
   stopQuizTimer();
-  quiz = Object.assign({ idx: 0, correct: 0, answers: [], startedAt: Date.now(), answered: false, arrangeSel: [], timedOut: false }, cfg);
+  quiz = Object.assign({ idx: 0, correct: 0, answers: [], picks: {}, startedAt: Date.now(), answered: false, arrangeSel: [], timedOut: false }, cfg);
   if (quiz.timeLimit) {
     quiz.deadline = Date.now() + quiz.timeLimit * 1000;
     quizTimer = setInterval(() => {
@@ -1035,14 +1035,26 @@ function startQuiz(cfg) {
 }
 window.submitQuiz = function () {
   if (!quiz) return;
-  const left = quiz.questions.length - quiz.answers.length;
+  const left = quiz.questions.length - (quiz.deferGrade ? Object.keys(quiz.picks).length : quiz.answers.length);
   if (left > 0 && !confirm('Còn ' + left + ' câu chưa làm. Nộp bài ngay?')) return;
   finishQuiz();
 };
 const ICON_SPEAKER = '<svg class="ic3d" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><path d="M4 9v6h4l6 5V4L8 9H4z" fill="url(#spkG)"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON_TURTLE = '<svg class="ic3d" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="turG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7f3c9"/><stop offset="1" stop-color="#0e9f6e"/></linearGradient></defs><ellipse cx="11" cy="14" rx="7" ry="5" fill="url(#turG)"/><path d="M6 14a5 4 0 0 1 10 0z" fill="#067a54" opacity=".55"/><circle cx="19" cy="12" r="2.4" fill="url(#turG)"/><circle cx="19.7" cy="11.4" r=".55" fill="#06351f"/></svg>';
+function quizDoneCount() { return quiz.deferGrade ? Object.keys(quiz.picks).length : quiz.answers.length; }
+function paintQuizMeta() {
+  const done = quizDoneCount();
+  const qc = document.getElementById('quizCorrect');
+  if (qc && quiz.deferGrade) qc.textContent = 'Đã làm ' + done + '/' + quiz.questions.length + ' câu';
+  const bar = document.querySelector('.quiz-progress i');
+  if (bar && quiz.deferGrade) bar.style.width = Math.round(done / quiz.questions.length * 100) + '%';
+  document.querySelectorAll('.qnav-btn').forEach((b, i) => {
+    b.classList.toggle('done', !!quiz.picks[i]);
+    b.classList.toggle('cur', i === quiz.idx);
+  });
+}
 function quizHeader() {
-  const pct = Math.round(quiz.idx / quiz.questions.length * 100);
+  const pct = Math.round((quiz.deferGrade ? quizDoneCount() : quiz.idx) / quiz.questions.length * 100);
   const left = quizLeft();
   return `<div class="card quiz-head">
     <div class="quiz-head-top"><div class="quiz-title-wrap"><h2>${esc(quiz.title)}</h2>
@@ -1050,7 +1062,7 @@ function quizHeader() {
     <div class="quiz-head-side">
       ${left != null ? `<div class="countdown" id="quizCountdown" role="timer" aria-label="Thời gian còn lại"><span class="cd-label">⏱ Còn lại</span><span class="cd-time">${fmtClock(left)}</span></div>` : ''}
       <span class="pill blue quiz-count">Câu ${Math.min(quiz.idx + 1, quiz.questions.length)}/${quiz.questions.length}</span>
-      <span class="pill gold quiz-count" id="quizCorrect">Đúng ${quiz.correct} câu</span>
+      <span class="pill gold quiz-count" id="quizCorrect">${quiz.deferGrade ? 'Đã làm ' + quizDoneCount() + '/' + quiz.questions.length + ' câu' : 'Đúng ' + quiz.correct + ' câu'}</span>
     </div></div>
     <div class="progress quiz-progress"><i style="width:${pct}%"></i></div></div>`;
 }
@@ -1059,7 +1071,9 @@ function renderQuiz() {
   const m = $('#main');
   if (quiz.idx >= quiz.questions.length) return finishQuiz();
   const q = quiz.questions[quiz.idx];
-  quiz.answered = false; quiz.arrangeSel = [];
+  quiz.answered = false;
+  const pick = quiz.deferGrade ? quiz.picks[quiz.idx] : null;
+  quiz.arrangeSel = pick && pick.arrangeSel ? pick.arrangeSel.slice() : [];
   let body = '';
   if (q.passage) body += `<div class="passage">${esc(q.passage)}</div>`;
   if (q.audio) body += `<div class="audio-row">
@@ -1068,19 +1082,26 @@ function renderQuiz() {
     ${/\b(Woman|Man|W|M)\s*:/.test(q.audio) ? '<span class="pill gold">🎭 Hội thoại: giọng nữ / giọng nam theo vai</span>' : ''}</div>`;
   body += `<div class="quiz-q">${esc(q.q)}</div>`;
   if (q.opts) {
-    body += `<div class="opts">${q.opts.map((o, i) => `<button class="opt" id="opt${i}" onclick="answerOpt(${i})"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>`;
+    body += `<div class="opts">${q.opts.map((o, i) => `<button class="opt${pick && pick.opt === i ? ' selected' : ''}" id="opt${i}" onclick="answerOpt(${i})" aria-pressed="${pick && pick.opt === i ? 'true' : 'false'}"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>`;
   } else if (q.arrange) {
-    body += `<div class="answer-line" id="arrLine"><span class="mut">Bấm các từ bên dưới theo thứ tự đúng…</span></div>
-      <div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip" id="chip${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join('')}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn blue small" onclick="answerArrange()">Chấm điểm</button>
+    const usedChips = new Set();
+    if (pick && pick.arrangeSel) pick.arrangeSel.forEach(w => { const ci = q.arrange.findIndex((x, xi) => x === w && !usedChips.has(xi)); if (ci >= 0) usedChips.add(ci); });
+    body += `<div class="answer-line" id="arrLine">${quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : '<span class="mut">Bấm các từ bên dưới theo thứ tự đúng…</span>'}</div>
+      <div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip${usedChips.has(i) ? ' used' : ''}" id="chip${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join('')}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${quiz.deferGrade ? '' : '<button class="btn blue small" onclick="answerArrange()">Chấm điểm</button>'}
       <button class="btn ghost small" onclick="resetArrange()">↩ Làm lại</button></div>`;
   } else {
-    body += `<div class="typebox"><input id="typeAns" name="jj-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true"
-      onkeydown="if(event.key==='Enter')answerType()"><button class="btn blue" onclick="answerType()">Chấm điểm</button></div>
-      <div class="mut">Chấm tự động theo đáp án mẫu (không phân biệt hoa/thường, dấu câu).</div>`;
+    body += `<div class="typebox"><input id="typeAns" name="jj-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true" value="${pick ? esc(pick.userText || '') : ''}"
+      oninput="typePick(this.value)" onkeydown="if(event.key==='Enter')answerType()"><button class="btn blue" onclick="answerType()">${quiz.deferGrade ? 'Lưu đáp án' : 'Chấm điểm'}</button></div>
+      <div class="mut">${quiz.deferGrade ? 'Đáp án được lưu tự động, đổi lại thoải mái. Nộp bài xong mới chấm.' : 'Chấm tự động theo đáp án mẫu (không phân biệt hoa/thường, dấu câu).'}</div>`;
   }
   body += `<div id="feedback"></div>`;
-  m.innerHTML = quizHeader() + `<div class="card quiz-card">${body}</div>
+  const deferNav = quiz.deferGrade ? `<div class="quiz-navrow">
+      <button class="btn ghost small" onclick="gotoQuestion(${quiz.idx - 1})" ${quiz.idx === 0 ? 'disabled' : ''}>← Câu trước</button>
+      ${quiz.idx + 1 < quiz.questions.length ? `<button class="btn blue small" onclick="gotoQuestion(${quiz.idx + 1})">Câu tiếp theo →</button>` : '<button class="btn blue small" onclick="submitQuiz()">📨 Nộp bài</button>'}
+    </div>
+    <div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}${i === quiz.idx ? ' cur' : ''}" onclick="gotoQuestion(${i})" aria-label="Câu ${i + 1}${quiz.picks[i] ? ' đã làm' : ''}">${i + 1}</button>`).join('')}</div>` : '';
+  m.innerHTML = quizHeader() + `<div class="card quiz-card">${body}${deferNav}</div>
     <div class="quiz-actions"><button class="btn ghost small" onclick="quitQuiz()">✕ Thoát bài làm</button>
     ${quiz.timeLimit ? '<button class="btn small" onclick="submitQuiz()">📨 Nộp bài</button>' : ''}</div>`;
   paintCountdown();
@@ -1122,15 +1143,37 @@ function grade(correct, userText) {
   showFeedback(correct, userText);
 }
 window.answerOpt = function (i) {
-  if (quiz.answered) return;
   const q = quiz.questions[quiz.idx];
+  if (quiz.deferGrade) {
+    quiz.picks[quiz.idx] = { q, correct: i === q.ans, userText: q.opts[i], opt: i };
+    q.opts.forEach((_, j) => { const el = $('#opt' + j); el.classList.toggle('selected', j === i); el.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    paintQuizMeta();
+    return;
+  }
+  if (quiz.answered) return;
   q.opts.forEach((_, j) => { const el = $('#opt' + j); el.disabled = true; if (j === q.ans) el.classList.add('correct'); else if (j === i) el.classList.add('wrong'); });
   grade(i === q.ans, q.opts[i]);
 };
+window.gotoQuestion = function (i) {
+  if (!quiz || i < 0 || i >= quiz.questions.length) return;
+  quiz.idx = i; renderQuiz(); window.scrollTo(0, 0);
+};
+window.typePick = function (val) {
+  if (!quiz || !quiz.deferGrade) return;
+  const q = quiz.questions[quiz.idx];
+  if (val.trim()) quiz.picks[quiz.idx] = { q, correct: q.accept.some(a => norm(a) === norm(val)), userText: val };
+  else delete quiz.picks[quiz.idx];
+  paintQuizMeta();
+};
 window.answerType = function () {
-  if (quiz.answered) return;
   const q = quiz.questions[quiz.idx];
   const val = $('#typeAns').value;
+  if (quiz.deferGrade) {
+    typePick(val);
+    if (quiz.idx + 1 < quiz.questions.length) gotoQuestion(quiz.idx + 1);
+    return;
+  }
+  if (quiz.answered) return;
   const ok = q.accept.some(a => norm(a) === norm(val));
   grade(ok, val);
 };
@@ -1141,10 +1184,16 @@ window.pickWord = function (i) {
   chip.classList.add('used');
   quiz.arrangeSel.push(quiz.questions[quiz.idx].arrange[i]);
   $('#arrLine').innerHTML = quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('');
+  if (quiz.deferGrade) {
+    const q = quiz.questions[quiz.idx]; const val = quiz.arrangeSel.join(' ');
+    quiz.picks[quiz.idx] = { q, correct: norm(val) === norm(q.accept[0]), userText: val, arrangeSel: quiz.arrangeSel.slice() };
+    paintQuizMeta();
+  }
 };
 window.resetArrange = function () {
   if (quiz.answered) return;
   quiz.arrangeSel = [];
+  if (quiz.deferGrade) { delete quiz.picks[quiz.idx]; paintQuizMeta(); }
   quiz.questions[quiz.idx].arrange.forEach((_, i) => $('#chip' + i).classList.remove('used'));
   $('#arrLine').innerHTML = '<span class="mut">Bấm các từ bên dưới theo thứ tự đúng…</span>';
 };
@@ -1157,17 +1206,25 @@ window.answerArrange = function () {
 window.nextQuestion = function () { quiz.idx++; renderQuiz(); window.scrollTo(0, 0); };
 function finishQuiz() {
   stopQuizTimer();
+  if (quiz.deferGrade) {
+    quiz.answers = quiz.questions.map((q, i) => quiz.picks[i]
+      ? { q, correct: !!quiz.picks[i].correct, userText: quiz.picks[i].userText }
+      : { q, correct: false, userText: '' });
+    quiz.correct = quiz.answers.filter(a => a.correct).length;
+    quiz.answers.forEach((a, i) => { if (quiz.picks[i]) recordSkill(a.q.skill, a.correct); });
+    touch();
+  }
   const total = quiz.questions.length;
   const pct = total ? Math.round(quiz.correct / total * 100) : 0;
   const wrongs = quiz.answers.filter(a => !a.correct);
   const weak = {};
-  wrongs.forEach(a => { weak[a.q.skill] = (weak[a.q.skill] || 0) + 1; });
+  wrongs.forEach(a => { if (a.userText) weak[a.q.skill] = (weak[a.q.skill] || 0) + 1; });
   const weakList = Object.entries(weak).sort((a, b) => b[1] - a[1]);
   const secs = Math.round((Date.now() - quiz.startedAt) / 1000);
   const cfg = quiz; quiz = null;
   let verdict = '';
   if (cfg.onFinish) verdict = cfg.onFinish(pct) || '';
-  const unanswered = total - cfg.answers.length;
+  const unanswered = cfg.deferGrade ? total - Object.keys(cfg.picks).length : total - cfg.answers.length;
   if (cfg.timedOut) verdict = '<b class="t">⏰ Hết giờ — bài đã được tự động nộp.</b>' + (unanswered > 0 ? `<div class="why">Còn ${unanswered} câu chưa làm, tính là chưa đúng.</div>` : '') + verdict;
   else if (unanswered > 0) verdict = `<div class="why">Còn ${unanswered} câu chưa làm, tính là chưa đúng.</div>` + verdict;
   save(); renderNav();
@@ -1183,7 +1240,17 @@ function finishQuiz() {
       ${cfg.retry ? `<button class="btn" onclick="${cfg.retry}">↻ Làm lại</button>` : ''}
       <button class="btn blue" onclick="go('${cfg.backTo || 'home'}')">Tiếp tục học →</button>
     </div></div>
-  ${wrongs.length ? `<div class="card" style="margin-top:18px"><h2>❌ Các câu sai để xem lại (${wrongs.length})</h2>
+  ${cfg.deferGrade ? `<div class="card" style="margin-top:18px"><h2>📝 Bài đã sửa — xem lại toàn bộ (${total} câu)</h2>
+    <div class="mut" style="margin-bottom:10px">Đúng ${cfg.correct} · Sai ${wrongs.length - unanswered > 0 ? wrongs.length - unanswered : 0} · Chưa làm ${unanswered}. Mỗi câu hiện đáp án của bạn, đáp án đúng và giải thích.</div>
+    ${cfg.answers.map((a, i) => `<div class="wrong-item review-item ${a.correct ? 'review-ok' : 'review-bad'}">
+      <div><span class="pill ${a.correct ? 'green' : 'red'} review-badge">${a.correct ? '✅ Đúng' : (a.userText ? '❌ Sai' : '⬜ Chưa làm')}</span> <b>Câu ${i + 1}. ${esc(a.q.q)}</b></div>
+      ${a.q.passage ? `<div class="mut" style="margin-top:6px">${esc(a.q.passage)}</div>` : ''}
+      ${a.q.audio ? `<div class="mut">Câu nghe: “${esc(a.q.audio)}” <button class="speak-btn" onclick="speak('${esc(a.q.audio).replace(/'/g, "\\'")}')">🔊 Nghe lại</button></div>` : ''}
+      <div style="margin-top:6px">Đáp án của bạn: <b>${esc(a.userText || '(chưa làm)')}</b></div>
+      <div>Đáp án đúng: <b>${esc(a.q.opts ? a.q.opts[a.q.ans] : a.q.accept[0])}</b></div>
+      <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(a.q.why)}</div>
+      ${a.correct ? '' : `<div class="mut"><b>Cách sửa:</b> ${esc(a.q.fix || '')}</div>`}</div>`).join('')}</div>`
+  : wrongs.length ? `<div class="card" style="margin-top:18px"><h2>❌ Các câu sai để xem lại (${wrongs.length})</h2>
     ${wrongs.map(a => `<div class="wrong-item">
       <div><b>${esc(a.q.q)}</b></div>
       ${a.q.audio ? `<div class="mut">Câu nghe: “${esc(a.q.audio)}” <button class="speak-btn" onclick="speak('${esc(a.q.audio).replace(/'/g, "\\'")}')">🔊 Nghe lại</button></div>` : ''}
@@ -1352,7 +1419,7 @@ window.startLevelTest = function (lv) {
   const next = D.levels[levelIndex(lv) + 1];
   startQuiz({
     title: `Bài test tổng hợp cấp ${lv}`, subtitle: `30 câu kiểm tra toàn bộ kiến thức ${lv} · đạt ≥80% để mở khóa ${next ? next.id : 'cấp tiếp theo'}`,
-    questions: qs, timeLimit: 30 * 60, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
+    questions: qs, timeLimit: 30 * 60, deferGrade: true, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
     onFinish: pct => {
       const rec = S.levelTests[lv] || { attempts: 0 };
       rec.attempts = (rec.attempts || 0) + 1;
@@ -1729,6 +1796,118 @@ const IRREGULAR_VERBS = [
   ['write', 'wrote', 'written', 'viết']
 ];
 let verbFilter = { q: '', group: 'ALL' };
+/* Ghi chu giai thich cho dong tu dac biet: hai dang V2/V3, dang co/hien dai,
+   khac nghia theo dang, de nham voi tu khac (29/12/2026) */
+const VERB_NOTES = {
+  abide: 'Hai dạng đều đúng: abode là dạng cổ/văn chương, abided là dạng hiện đại thông dụng — nhất là cụm abide by (tuân thủ) luôn dùng abided by. Lưu ý abode còn là danh từ nghĩa "nơi ở" (my humble abode = nơi ở khiêm tốn của tôi), khác nghĩa với động từ abide (tuân theo, chịu đựng).',
+  alight: 'Hai dạng đều đúng: alighted thông dụng hiện nay, alit là dạng cũ/văn chương.',
+  arise: 'Chỉ dùng cho sự việc/vấn đề phát sinh (a problem arose), không dùng cho người đứng dậy — người đứng dậy dùng rise/stand up. Dễ nhầm với rise (rose/risen).',
+  awake: 'Awake và wake nghĩa gần như nhau (thức dậy/đánh thức). Awake trang trọng/văn chương hơn; wake thông dụng hằng ngày, hay đi với up (wake up). Tính từ awake = đang thức (I am awake).',
+  backslide: 'V3 hai dạng backslid/backslidden đều đúng; backslidden ít gặp hơn.',
+  be: 'Động từ duy nhất có hai dạng quá khứ: was dùng với I/he/she/it, were dùng với you/we/they. Trong câu điều kiện giả định trang trọng dùng were cho mọi ngôi (If I were you). Hiện tại: am/is/are; V-ing: being.',
+  bear: 'V3 borne dùng nghĩa chịu đựng/mang/gánh (borne the cost). Nghĩa sinh con dùng born: was born (được sinh ra) — không nói "was borne" cho việc chào đời. Dễ nhầm với bare (trần, để lộ).',
+  beat: 'V2 giữ nguyên beat, V3 beaten. Tính từ beat = mệt lử (I am beat). Dễ nhầm beat (đánh/thắng đối thủ) với win (thắng trận đấu/giải).',
+  bereave: 'Bereft thường dùng nghĩa bị tước mất/bị lấy đi (bereft of hope = mất hết hy vọng); bereaved dùng cho người mất người thân (the bereaved family).',
+  beseech: 'Besought là dạng cổ/văn chương; beseeched là dạng hiện đại. Hằng ngày hay dùng beg/ask thay thế.',
+  bid: 'Bid nghĩa trả giá/đấu thầu: bid–bid–bid. Bid nghĩa chào/tạm biệt (bid farewell) thì chia bade/bidden — dạng văn chương, ít gặp.',
+  bind: 'Bound còn là tính từ nghĩa "chắc chắn sẽ" (bound to happen) và "hướng tới" (bound for Hanoi). Đừng nhầm với bounce (nảy).',
+  bless: 'Blessed thông dụng; blest là dạng thơ/cổ. Tính từ blessed đọc hai âm tiết "bles-sid" khi đứng trước danh từ (a blessed day).',
+  broadcast: 'Ba dạng giống nhau broadcast–broadcast–broadcast; dạng broadcasted ít chuẩn, tránh dùng trong văn viết.',
+  burn: 'Hai dạng đều đúng: burnt thiên về Anh-Anh, burned thiên về Anh-Mỹ. Tính từ thường burnt (burnt toast).',
+  bust: 'Bust là dạng thông tục của burst/break; busted hay dùng nghĩa bị bắt/bị hỏng (busted!). Văn trang trọng nên dùng break/burst.',
+  chide: 'Chided là dạng hiện đại; chid/chidden là dạng cổ, ít gặp.',
+  cleave: 'Từ đặc biệt: cleave có hai nghĩa trái ngược — chẻ/tách ra (clove/cleft) và bám chặt vào (cleave to). Dạng cleft còn là danh từ "khe nứt"; cloven dùng trong cloven hoof (móng guốc chẻ).',
+  clothe: 'Clothed là dạng thông dụng; clad là dạng văn chương, hay gặp trong tính từ ghép (snow-clad = phủ tuyết).',
+  cost: 'Ba dạng giống nhau cost–cost–cost. Đừng nhầm với costed — chỉ dùng trong kế toán nghĩa "tính giá thành".',
+  daydream: 'Hai dạng daydreamed/daydreamt đều đúng; daydreamed thông dụng hơn.',
+  disprove: 'V3 hai dạng disproven/disproved đều đúng; disproven hay dùng như tính từ.',
+  dive: 'Dove là quá khứ kiểu Anh-Mỹ (thông tục), dived là dạng chuẩn Anh-Anh và là V3 duy nhất: have dived, không nói have dove trong văn chuẩn.',
+  dream: 'Hai dạng đều đúng: dreamt thiên về Anh-Anh, dreamed thiên về Anh-Mỹ.',
+  drink: 'V3 drunk; tính từ drunken = say rượu (a drunken man), còn drunk là trạng thái say (he is drunk).',
+  dwell: 'Hai dạng dwelt/dwelled đều đúng; dwelt trang trọng/văn chương hơn. Danh từ dwelling = nơi ở.',
+  fall: 'Dễ nhầm với fell: fall–fell–fallen (ngã/rơi), còn fell là động từ riêng nghĩa đốn/cưa ngã cây (fell–felled–felled) và tính từ cổ nghĩa hung ác.',
+  find: 'Found là V2/V3 của find (tìm thấy). Đừng nhầm với động từ found nghĩa thành lập (found–founded–founded: founded in 1990).',
+  fit: 'Fit–fit–fit nghĩa vừa vặn/phù hợp. Nghĩa lắp đặt/trang bị (fit a kitchen) chia có quy tắc fitted–fitted.',
+  flee: 'Flee (chạy trốn) dễ nhầm phát âm với flea (bọ chét) — cùng đọc /fliː/.',
+  fly: 'Fly–flew–flown (bay). Đừng nhầm với flow–flowed–flowed (chảy) và flee–fled–fled (chạy trốn).',
+  forbear: 'Forbear (kiềm chế/nhịn) dễ nhầm với forebear (tổ tiên — danh từ).',
+  forego: 'Forego (từ bỏ/bỏ qua) còn viết forgo; đừng nhầm với foregone conclusion = kết quả đã đoán trước chắc chắn.',
+  forget: 'V3 forgotten; dạng forgot dùng làm V3 là lỗi thường gặp (have forgotten, không nói have forgot trong văn chuẩn).',
+  get: 'V3 gotten là Anh-Mỹ, got là Anh-Anh. Khác nghĩa: have got = có/sở hữu (I have got a car), have gotten = đã nhận được/trở nên (I have gotten better).',
+  go: 'Quá khứ went lấy từ động từ khác (wend cổ). Gone = đã đi (chưa về), been = đã đi rồi về: He has gone to Hanoi (đang ở Hà Nội) khác He has been to Hanoi (đã từng đến, nay đã về).',
+  grind: 'Ground còn là danh từ "mặt đất" và tính từ "xay nhuyễn" (ground coffee).',
+  hang: 'Treo đồ vật/người tự treo: hung–hung (hung the picture). Nghĩa tử hình bằng cách treo cổ dùng hanged–hanged (he was hanged). Đây là điểm hay bị hỏi trong bài thi.',
+  heave: 'Hove là dạng hàng hải/cổ (hove into view = hiện ra trong tầm mắt); heaved là dạng thông dụng.',
+  hew: 'V2 hewed, V3 hewn. Hewn hay dùng như tính từ (hewn stone = đá đẽo).',
+  input: 'Ba dạng giống nhau input–input–input; dạng inputted ít chuẩn. Danh từ input = dữ liệu đầu vào.',
+  knit: 'Knit–knit–knit thông dụng; knitted dùng như tính từ (a knitted sweater).',
+  lay: 'Lay (đặt/để, đẻ trứng) cần tân ngữ: lay–laid–laid. Rất dễ nhầm với lie (nằm): lie–lay–lain, không có tân ngữ. Mẹo: lay something down, lie down.',
+  lead: 'Lead–led–led (dẫn dắt). Danh từ lead đọc /led/ nghĩa chì; tính từ leading = hàng đầu.',
+  lean: 'Hai dạng đều đúng: leant thiên về Anh-Anh, leaned thiên về Anh-Mỹ.',
+  leap: 'Hai dạng đều đúng: leapt thiên về Anh-Anh, leaped thiên về Anh-Mỹ.',
+  learn: 'Hai dạng đều đúng: learnt thiên về Anh-Anh, learned thiên về Anh-Mỹ. Tính từ learned đọc "lơ-nid" nghĩa uyên bác (a learned professor).',
+  lie: 'Lie (nằm): lie–lay–lain, không có tân ngữ. Lie (nói dối) chia có quy tắc: lied–lied. Rất dễ nhầm với lay (đặt/để): lay–laid–laid, cần tân ngữ.',
+  light: 'Lit thông dụng; lighted dùng như tính từ trước danh từ (a lighted candle). Danh từ light = ánh sáng/đèn; tính từ light = nhẹ/sáng màu.',
+  misread: 'Ba dạng viết giống nhau misread nhưng V2/V3 đọc /ˌmɪsˈred/ khác V1 /ˌmɪsˈriːd/. Tương tự read–read–read.',
+  misspell: 'Hai dạng đều đúng: misspelt thiên về Anh-Anh, misspelled thiên về Anh-Mỹ.',
+  mow: 'V2 mowed, V3 mown; mowed cũng dùng được làm V3. Mown hay dùng như tính từ (freshly mown grass).',
+  plead: 'Hai dạng pled/pleaded đều đúng; pled thiên về Anh-Mỹ/pháp lý, pleaded chuẩn Anh-Anh.',
+  prove: 'V3 proven hay dùng như tính từ (a proven method = phương pháp đã được chứng minh); proved dùng trong thì hoàn thành (has proved). Anh-Mỹ dùng proven cả hai chỗ.',
+  quit: 'Quit–quit–quit thông dụng; quitted ít gặp, thiên về Anh-Anh.',
+  read: 'Ba dạng viết giống nhau read nhưng V1 đọc /riːd/, V2/V3 đọc /red/ như màu đỏ.',
+  relearn: 'Hai dạng đều đúng: relearnt thiên về Anh-Anh, relearned thiên về Anh-Mỹ.',
+  rend: 'Rent là V2/V3 của rend (xé toạc), dễ nhầm với danh từ/động từ rent nghĩa thuê nhà (rent–rented–rented).',
+  rid: 'Rid–rid–rid; cụm get rid of = loại bỏ/tống khứ.',
+  ring: 'Ring–rang–rung (reo/rung chuông). Dễ nhầm với wring–wrung–wrung (vắt/xoắn) — hai từ phát âm gần giống nhau.',
+  rise: 'Rise–rose–risen (mọc/tăng/đứng dậy), không có tân ngữ. Dễ nhầm với raise–raised–raised (nâng/giơ lên, cần tân ngữ) và arise (phát sinh).',
+  saw: 'Saw–sawed–sawn (cưa). Saw còn là V2 của see (thấy): I saw him. Danh từ saw = cái cưa.',
+  sew: 'Sew–sewed–sewn (may vá), phát âm /səʊ/ giống sow (gieo hạt). V3 sewn hay dùng như tính từ.',
+  shake: 'Shaken còn nghĩa bàng hoàng/sốc (badly shaken). Cụm shake hands = bắt tay.',
+  shave: 'V3 shaven dùng như tính từ (clean-shaven = cạo râu sạch); shaved dùng trong thì hoàn thành.',
+  shear: 'V3 shorn; cụm shorn of = bị tước mất (shorn of power). Dễ nhầm với sheer (hoàn toàn/dốc đứng).',
+  shine: 'Chiếu sáng/tỏa sáng (không tân ngữ): shone–shone. Đánh bóng/chiếu đèn vào vật (có tân ngữ) dùng shined: shined his shoes, shined a light.',
+  shoe: 'Shod là dạng cổ, nay chủ yếu dùng nghĩa đóng móng ngựa; nghĩa đi giày dùng shoed hoặc wear shoes.',
+  show: 'V3 shown thông dụng; showed cũng dùng được làm V3 trong Anh-Mỹ thông tục.',
+  shrink: 'Shrank là V2, shrunk là V3. Tính từ shrunken = teo/co lại (shrunken clothes). Dạng shrunk dùng làm V2 là thông tục.',
+  sing: 'Sing–sang–sung. Dạng sung còn trong cụm unsung hero = người hùng thầm lặng.',
+  sink: 'Sank là V2, sunk là V3. Tính từ sunken = chìm dưới nước (a sunken ship).',
+  slay: 'Slay–slew–slain là văn chương/báo chí (giết). Hằng ngày dùng kill. Tiếng lóng slay còn nghĩa làm xuất sắc.',
+  smell: 'Hai dạng đều đúng: smelt thiên về Anh-Anh, smelled thiên về Anh-Mỹ. Lưu ý smelt còn là động từ riêng nghĩa nấu chảy quặng.',
+  sneak: 'Snuck là dạng thông tục Anh-Mỹ, rất phổ biến khi nói; sneaked là dạng chuẩn trong văn viết/thi cử.',
+  sow: 'Sow–sowed–sown (gieo hạt), phát âm /səʊ/ giống sew (may vá). Nghĩa bóng: sow doubt = gieo mầm nghi ngờ.',
+  spell: 'Hai dạng đều đúng: spelt thiên về Anh-Anh, spelled thiên về Anh-Mỹ. Spell còn nghĩa khoảng thời gian ngắn (a spell of rain).',
+  spill: 'Hai dạng đều đúng: spilt thiên về Anh-Anh, spilled thiên về Anh-Mỹ. Cụm spill the beans = tiết lộ bí mật.',
+  spin: 'Spin–spun–spun (quay/xe sợi). Danh từ spin còn nghĩa vòng quay/lượt lái thử.',
+  spit: 'Spit–spat–spat (nhổ). Nghĩa xiên nướng thịt chia spitted.',
+  spoil: 'Hai dạng đều đúng: spoilt thiên về Anh-Anh, spoiled thiên về Anh-Mỹ. Spoilt child = đứa trẻ hư do nuông chiều.',
+  spring: 'Spring–sprang–sprung (nhảy vọt). Danh từ spring = mùa xuân/lò xo/suối nước.',
+  stink: 'Stank là V2, stunk là V3 (bốc mùi hôi). Dạng stunk dùng làm V2 là thông tục.',
+  strew: 'V2 strewed, V3 strewn (rải rác). Strewn hay dùng như tính từ.',
+  strike: 'Struck là V2/V3 thông dụng; stricken dùng như tính từ nghĩa bị giáng họa/bị xóa (stricken with grief, strike-stricken). Strike còn nghĩa đình công/ấn tượng.',
+  strive: 'Strove/striven là dạng trang trọng; strived cũng dùng được và phổ biến hơn hiện nay.',
+  sunburn: 'Hai dạng đều đúng: sunburnt thiên về Anh-Anh, sunburned thiên về Anh-Mỹ; tính từ thường sunburnt.',
+  swear: 'Swear có hai nghĩa: thề (swear to tell the truth) và chửi thề (swear at someone). V3 sworn còn trong cụm sworn enemy = kẻ thù không đội trời chung.',
+  swell: 'V2 swelled, V3 swollen; swelled cũng dùng được làm V3. Swollen hay dùng như tính từ (swollen ankle = mắt cá sưng).',
+  tear: 'Tear–tore–torn (xé/rách) đọc /teə/. Danh từ tear nghĩa nước mắt đọc /tɪə/ — cùng cách viết, khác phát âm và nghĩa.',
+  thrive: 'Hai dạng đều đúng: thrived thông dụng hiện nay, throve/thriven là dạng cũ/văn chương.',
+  tread: 'Trod là V2, trodden là V3; trod cũng dùng được làm V3. Cụm tread carefully = hành xử thận trọng.',
+  unlearn: 'Hai dạng đều đúng: unlearnt thiên về Anh-Anh, unlearned thiên về Anh-Mỹ.',
+  wake: 'Wake và awake nghĩa gần như nhau; wake thông dụng hằng ngày, hay đi với up (wake up). Woke/woken; dạng waked ít gặp.',
+  weave: 'Weave–wove–woven (dệt/đan). Nghĩa lạng lách qua dòng xe cũng wove (wove through traffic).',
+  wed: 'Wed–wed–wed thông dụng; wedded dùng như tính từ (wedded bliss) và nghĩa gắn bó với (wedded to an idea).',
+  wet: 'Wet–wet–wet thông dụng; wetted dùng trong văn kỹ thuật (wetted surface). Tính từ wet = ướt.',
+  wind: 'Wind–wound–wound (quấn/lên dây cót) đọc /waɪnd/. Danh từ wind nghĩa gió đọc /wɪnd/ — cùng cách viết, khác phát âm.',
+  wring: 'Wring–wrung–wrung (vắt/xoắn), dễ nhầm với ring–rang–rung (reo chuông).',
+};
+function verbNoteHtml(base) {
+  const note = VERB_NOTES[String(base || '').toLowerCase()];
+  if (!note) return '';
+  return `<div class="verb-note"><b>Lưu ý:</b> ${esc(note)}</div>`;
+}
+function verbNoteBadge(base) {
+  return VERB_NOTES[String(base || '').toLowerCase()]
+    ? ' <span class="verb-note-badge" title="Có ghi chú giải thích — bấm Chi tiết">Lưu ý</span>' : '';
+}
 function verbGroup(v) {
   const f = s => s.split('/')[0];
   const a = f(v[0]), b = f(v[1]), c = f(v[2]);
@@ -1812,12 +1991,17 @@ function verbTenseGroups(base, past, pp) {
   ];
 }
 function verbTensesHtml(base, past, pp) {
+  const groups = verbTenseGroups(base, past, pp);
+  const kinds = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
+  const cell = ([name, formula, form, mean]) =>
+    `<td class="vt-cell"><button type="button" class="verb-form vt-form" onclick="speak('${form.replace(/'/g, "\\'")}')" title="Nghe phát âm: ${esc(form)}" aria-label="${esc(name)}: ${esc(form)}. Nghe phát âm"><span>${esc(form)}</span><span class="verb-spk">${jjIcon('volume', 15)}</span></button><small>${formula} · ${mean}</small></td>`;
   return `<h3 class="vt-title">Chia dạng theo thì — đủ 12 thì</h3>` +
-    verbTenseGroups(base, past, pp).map(([group, rows], gi) =>
-      `<details class="vt-group"${gi === 0 ? ' open' : ''}><summary>${group}</summary><div class="vt-table">` +
-      rows.map(([name, formula, form, mean]) =>
-        `<div class="vt-row"><span class="vt-name">${name}<small>${formula} · ${mean}</small></span><button type="button" class="verb-form vt-form" onclick="speak('${form.replace(/'/g, "\\'")}')" title="Nghe phát âm"><span>${esc(form)}</span><span class="verb-spk">${jjIcon('volume', 16)}</span></button></div>`).join('') +
-      `</div></details>`).join('');
+    `<div class="vt-wrap"><table class="vt-matrix"><thead><tr><th class="vt-corner">Thì</th>` +
+    groups.map(([group]) => `<th>${group}</th>`).join('') + `</tr></thead><tbody>` +
+    kinds.map((kind, ri) =>
+      `<tr><th class="vt-kind" scope="row">${kind}</th>` +
+      groups.map(([, rows]) => cell(rows[ri])).join('') + `</tr>`).join('') +
+    `</tbody></table></div>`;
 }
 /* Tu vung: nhan dien dong tu + lay dang bat quy tac neu co, thuong thi chia theo quy tac */
 function wordVerbForms(w) {
@@ -1840,7 +2024,7 @@ function wordVerbHtml(w) {
   const f = wordVerbForms(w);
   if (!f) return '';
   return `<div class="wd-verbs"><div class="vt-forms">${verbFormBtn(f.base)}<span class="vt-arrow">→</span>${verbFormBtn(f.past)}<span class="vt-arrow">→</span>${verbFormBtn(f.pp)}<span class="pill ${f.irregular ? 'gold' : 'blue'}">${f.irregular ? 'Bất quy tắc' : 'Có quy tắc'}</span></div>` +
-    verbTensesHtml(f.base, f.past, f.pp) + `</div>`;
+    verbNoteHtml(f.base) + verbTensesHtml(f.base, f.past, f.pp) + `</div>`;
 }
 let verbPopupBase = null;
 let verbPopupPushed = false;
@@ -1870,6 +2054,7 @@ window.openVerbDetail = function (base) {
         <div class="wd-head"><span class="word-head"><span class="wd-word">${esc(v[0])}</span><button class="word-speak" onclick="speak('${esc(v[0])}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(v[0])}">${jjIcon('volume', 20)}</button></span></div>
         <div class="word-vi wd-vi"><b>${esc(v[3])}</b>${v[4] ? ' <span class="verb-rare">Hiếm · nâng cao</span>' : ''}</div>
         <div class="vt-forms">${verbFormBtn(v[0])}<span class="vt-arrow">→</span>${verbFormBtn(v[1])}<span class="vt-arrow">→</span>${verbFormBtn(v[2])}</div>
+        ${verbNoteHtml(v[0])}
         ${rows}
       </div>
     </div>
@@ -1896,7 +2081,7 @@ function verbRowsHtml() {
       <span class="verb-cell v1">${verbFormBtn(v[0])}</span>
       <span class="verb-cell">${verbFormBtn(v[1])}</span>
       <span class="verb-cell">${verbFormBtn(v[2])}</span>
-      <span class="verb-mean">${esc(v[3])}${v[4] ? ' <span class="verb-rare">Hiếm · nâng cao</span>' : ''}</span>
+      <span class="verb-mean">${esc(v[3])}${v[4] ? ' <span class="verb-rare">Hiếm · nâng cao</span>' : ''}${verbNoteBadge(v[0])}</span>
       <span class="verb-cell verb-act"><button type="button" class="verb-detail-btn" onclick="openVerbDetail('${esc(v[0])}')">${jjIcon('book', 16)} Chi tiết</button></span>
     </div>`).join('')}
   </div>`;
@@ -2124,7 +2309,7 @@ function viewExam() {
       ${ieltsPanel}
       <button class="btn exam-mock" onclick="startMockExam('ielts')">⏱ Thi thử IELTS · 80 câu / 120 phút (Listening 40 + Reading 40 như đề thật)</button>
     </section>`;
-  return topbar() + `<div class="card exam-hero"><h2>${jjIcon('exam', 26)} Luyện thi chứng chỉ</h2>
+  return `<div class="card exam-hero"><h2>${jjIcon('exam', 26)} Luyện thi chứng chỉ</h2>
   <div class="tabs exam-tabs" role="tablist">
     <button role="tab" class="${examTab === 'toeic' ? 'on' : ''}" onclick="setExamTab('toeic')">TOEIC</button>
     <button role="tab" class="${examTab === 'ielts' ? 'on' : ''}" onclick="setExamTab('ielts')">IELTS</button>
@@ -2175,8 +2360,8 @@ window.startMockExam = function (kind) {
   }
   startQuiz({
     title: kind === 'toeic' ? 'Thi thử TOEIC' : 'Thi thử IELTS',
-    subtitle: `${qs.length} câu · ${minutes} phút · bấm giờ như thi thật · quy đổi điểm tham khảo ở cuối bài`,
-    questions: examToQuiz(qs), timeLimit: minutes * 60, backTo: 'exam', retry: `startMockExam('${kind}')`,
+    subtitle: `${qs.length} câu · ${minutes} phút · bấm giờ như thi thật · nộp bài xong mới chấm và sửa toàn bộ`,
+    questions: examToQuiz(qs), timeLimit: minutes * 60, deferGrade: true, backTo: 'exam', retry: `startMockExam('${kind}')`,
     onFinish: pct => {
       S.examBest[kind] = Math.max(S.examBest[kind] || 0, pct);
       S.examHistory = (S.examHistory || []).concat({ kind, pct, at: Date.now() }).slice(-50);
@@ -2456,25 +2641,20 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
     if (document.querySelector('.modal-back')) return true;
     return false;
   }
-  function showUpdateBanner() {
-    if (document.getElementById('updateBanner')) return;
-    const b = document.createElement('button');
-    b.id = 'updateBanner';
-    b.type = 'button';
-    b.textContent = '✨ Có bản mới — bấm để tải lại';
-    b.onclick = () => {
-      try { sessionStorage.setItem('jj-reloaded-version', pendingVersion || ''); } catch (e) {}
-      location.reload();
-    };
-    document.body.appendChild(b);
+  /* Khong hien toast/nut nao (29/12/2026): co ban moi thi tu tai lai
+     lang le khi ranh; dang thi/go/mo hop thoai thi hoan, thu lai moi
+     5 giay va khi chuyen man hinh, xong viec la tu tai lai. */
+  function tryReloadPending() {
+    if (!pendingVersion || isBusy()) return;
+    let already = '';
+    try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
+    if (already === pendingVersion) { pendingVersion = null; return; }
+    try { sessionStorage.setItem('jj-reloaded-version', pendingVersion); } catch (e) {}
+    location.reload();
   }
   function onNewVersion(v) {
     pendingVersion = v;
-    let already = '';
-    try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
-    if (already === v || isBusy()) { showUpdateBanner(); return; }
-    try { sessionStorage.setItem('jj-reloaded-version', v); } catch (e) {}
-    location.reload();
+    tryReloadPending();
   }
   function check() {
     if (checking || document.hidden) return;
@@ -2491,8 +2671,10 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
   }
   check();
   setInterval(check, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  window.addEventListener('focus', check);
+  setInterval(tryReloadPending, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); tryReloadPending(); } });
+  window.addEventListener('focus', () => { check(); tryReloadPending(); });
+  window.addEventListener('hashchange', () => setTimeout(tryReloadPending, 300));
 })();
 
 /* ---------- Khoi dong ---------- */

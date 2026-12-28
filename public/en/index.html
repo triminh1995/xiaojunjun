@@ -659,6 +659,18 @@ a{color:#0066ff}
 .quiz-card .opt.wrong .opt-letter{background:linear-gradient(145deg,#f87171,#b91c1c);color:#fff}
 .feedback{color:var(--ink)}.feedback.ok{background:#eafff1;border:1.5px solid #86efac}.feedback.bad{background:#fff1f1;border:1.5px solid #fca5a5}.feedback .why{color:#425a7d}.feedback .fix{background:rgba(255,255,255,.72)}
 .wrong-item{background:#fff7f7;border:1.5px solid #fca5a5}.score-big{color:#0066ff}
+.opt.selected,.quiz-card .opt.selected{border-color:#0066ff;background:#dbeafe;box-shadow:0 0 0 3px rgba(0,102,255,.18)}
+.quiz-card .opt.selected .opt-letter{background:linear-gradient(145deg,#ff8a00,#ff6b00)}
+.quiz-navrow{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.quiz-navrow .btn:disabled{opacity:.45;cursor:default}
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-height:132px;overflow-y:auto;padding:2px}
+.qnav-btn{width:38px;height:38px;border-radius:10px;border:1.5px solid #d7e4fb;background:#fff;color:#425a7d;font-weight:700;font-size:13px;cursor:pointer}
+.qnav-btn.done{background:#0066ff;border-color:#0066ff;color:#fff}
+.qnav-btn.cur{outline:3px solid rgba(255,107,0,.55);outline-offset:1px}
+.review-item.review-ok{background:#f2fdf6;border-color:#86efac}
+.review-item.review-bad{background:#fff7f7;border-color:#fca5a5}
+.review-badge{margin-right:6px;vertical-align:middle}
+.pill.green{background:#dcfce7;color:#15803d}.pill.red{background:#fee2e2;color:#b91c1c}
 .toast{background:#062a66;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 14px 30px rgba(0,42,102,.35)}
 .bottomnav{background:rgba(6,42,102,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -8px 24px rgba(0,42,102,.24)}
 .bottomnav button{color:#b9d2f7}.bottomnav button.on{color:#fff;background:linear-gradient(100deg,#ff8a00,#ff6b00);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
@@ -858,10 +870,6 @@ a{color:#0066ff}
 }
 
 /* Thong bao co ban moi khi dang ban (thi/go dap an) - 28/12/2026 */
-#updateBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:250;background:linear-gradient(100deg,#ff8a00,#ff6b00);color:#fff;border:none;border-radius:999px;padding:13px 22px;font:inherit;font-weight:800;font-size:14.5px;box-shadow:0 14px 32px rgba(255,107,0,.42);cursor:pointer;white-space:nowrap;max-width:94vw}
-#updateBanner:hover{filter:brightness(1.06)}
-body.kb-open #updateBanner{bottom:24px}
-@media(min-width:821px){#updateBanner{bottom:28px}}
 
 /* 6 ky nang: luoi o the (28/12/2026) */
 .skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
@@ -897,6 +905,9 @@ body.kb-open #updateBanner{bottom:24px}
 .verb-spk{display:inline-flex;color:#8fb3e8;flex:none}
 .verb-form:hover .verb-spk{color:#ff6b00}
 .verb-mean{color:#3d5178;font-size:15px}
+.verb-note{margin-top:12px;background:#fff8ec;border:1.5px solid #ffd9a3;border-radius:14px;padding:12px 14px;color:#6b4a12;font-size:15px;line-height:1.55}
+.verb-note b{color:#c25200}
+.verb-note-badge{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#fff8ec;color:#b45f06;border:1px solid #ffd9a3;font-size:11.5px;font-weight:800;white-space:nowrap;vertical-align:1px}
 .verb-rare{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:#fff1e3;color:#c25200;border:1px solid #ffd9b3;font-size:11.5px;font-weight:800;white-space:nowrap;vertical-align:1px}
 .verb-empty{padding:22px 6px;color:#3d5178;font-weight:600}
 @media (max-width:700px){
@@ -954,25 +965,26 @@ body.kb-open #updateBanner{bottom:24px}
 .vt-forms{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;background:#f4f8ff;border:1.5px solid #d7e4fb;border-radius:14px;padding:10px 14px}
 .vt-arrow{color:#ff6b00;font-weight:800}
 .vt-title{margin:18px 0 8px;color:#062a66}
-.vt-table{display:flex;flex-direction:column}
-.vt-row{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #e3edff}
-.vt-row:nth-child(even){background:#f4f8ff}
-.vt-name{font-weight:700;color:#3d5178;font-size:14.5px}
-.vt-form{font-size:16.5px}
+/* 12 thi: bang ma tran hien thang, khong gap/mo */
+.vt-wrap{border:1.5px solid #d7e4fb;border-radius:14px;overflow:hidden;background:#fff;margin-top:10px}
+.vt-matrix{width:100%;border-collapse:collapse;table-layout:fixed}
+.vt-matrix th,.vt-matrix td{border:1px solid #e3edff;padding:9px 10px;vertical-align:top;text-align:left;overflow-wrap:break-word}
+.vt-matrix thead th{background:linear-gradient(120deg,#062a66,#0066ff);color:#fff;font-weight:800;font-size:15px;text-align:center}
+.vt-matrix thead th.vt-corner{background:#062a66;width:17%}
+.vt-kind{background:#eef4ff;color:#062a66;font-weight:800;font-size:14px}
+.vt-matrix tbody tr:nth-child(even) td{background:#f7faff}
+.vt-cell small{display:block;font-weight:600;color:#7d97bd;font-size:11.5px;line-height:1.35;margin-top:3px}
+.vt-form{font-size:15.5px;text-align:left}
 @media (max-width:700px){
   .verb-row{grid-template-columns:1fr 1fr 1fr}
   .verb-act{grid-column:1/-1}
   .verb-detail-btn{width:100%;justify-content:center}
-  .vt-row{grid-template-columns:130px 1fr;padding:9px 8px}
+  .vt-matrix th,.vt-matrix td{padding:7px 6px}
+  .vt-matrix thead th{font-size:13px}
+  .vt-kind{font-size:12px}
+  .vt-form{font-size:13px}
+  .vt-cell small{font-size:10.5px}
 }
-
-/* 12 thi: nhom gap/mo */
-.vt-group{border:1.5px solid #d7e4fb;border-radius:14px;margin-top:10px;overflow:hidden;background:#fff}
-.vt-group summary{cursor:pointer;font-weight:800;color:#fff;background:linear-gradient(120deg,#062a66,#0066ff);padding:10px 14px;font-size:15px;list-style:none}
-.vt-group summary::-webkit-details-marker{display:none}
-.vt-group summary::after{content:'▾';float:right;color:#ffb26b}
-.vt-group:not([open]) summary::after{content:'▸'}
-.vt-name small{display:block;font-weight:600;color:#7d97bd;font-size:12px;margin-top:1px}
 .wd-verbs{margin-top:6px}
 .wd-verbs .vt-forms{margin-top:14px}
 .exam-writing,.exam-speaking{margin-top:18px}
