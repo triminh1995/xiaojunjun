@@ -733,14 +733,53 @@ function topbar() {
   return `<div class="topbar"><div class="search"><span>${jjIcon('search', 20)}</span><input id="searchBox" name="jj-search" placeholder="Tìm từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div></div>
   <div id="searchResult"></div>`;
 }
+/* Phan trang luoi the tu: moi trang 24 the cho de hoc, khong nut tai them (29/12/2026) */
+const WORDS_PER_PAGE = 24;
+function pageSlice(words, page) {
+  const pages = Math.max(1, Math.ceil(words.length / WORDS_PER_PAGE));
+  const p = Math.min(Math.max(1, page || 1), pages);
+  const start = (p - 1) * WORDS_PER_PAGE;
+  return { shown: words.slice(start, start + WORDS_PER_PAGE), page: p, pages, start };
+}
+function pagerHtml(total, page, goFn) {
+  const pages = Math.ceil(total / WORDS_PER_PAGE);
+  if (pages <= 1) return '';
+  const nums = [...new Set([1, 2, page - 1, page, page + 1, pages - 1, pages])]
+    .filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+  let mid = '', prev = 0;
+  for (const n of nums) {
+    if (prev && n - prev > 1) mid += '<span class="pager-ellipsis" aria-hidden="true">…</span>';
+    mid += `<button type="button" class="pager-btn${n === page ? ' on' : ''}" ${n === page ? 'aria-current="page"' : ''} onclick="${goFn}(${n})">${n}</button>`;
+    prev = n;
+  }
+  return `<nav class="pager" aria-label="Chuyển trang từ vựng">
+    <button type="button" class="pager-btn pager-nav" ${page <= 1 ? 'disabled' : ''} onclick="${goFn}(${page - 1})">← Trước</button>${mid}
+    <button type="button" class="pager-btn pager-nav" ${page >= pages ? 'disabled' : ''} onclick="${goFn}(${page + 1})">Sau →</button></nav>`;
+}
+function scrollToGridTop(el) {
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo(0, Math.max(0, y));
+}
+let searchState = { hits: [], page: 1 };
+function renderSearchResults() {
+  const box2 = $('#searchResult'); if (!box2) return;
+  const { shown, page, pages, start } = pageSlice(searchState.hits, searchState.page);
+  searchState.page = page;
+  box2.innerHTML = `<div class="card" id="searchCard" style="margin-bottom:18px"><h3>Kết quả tìm kiếm (${searchState.hits.length.toLocaleString('vi')})</h3>
+    <div class="mut" style="margin:8px 0 12px">Trang ${page}/${pages} · từ ${start + 1}–${start + shown.length} trong ${searchState.hits.length.toLocaleString('vi')} kết quả</div>
+    <div class="words">${shown.map(wordCard).join('')}</div>${pagerHtml(searchState.hits.length, page, 'searchGoPage')}</div>`;
+}
+window.searchGoPage = function (p) { searchState.page = p; renderSearchResults(); scrollToGridTop($('#searchCard')); };
 function bindSearch() {
   const box = $('#searchBox'); if (!box) return;
   const run = debounce(() => {
     const q = box.value.trim(); const box2 = $('#searchResult'); if (!box2) return;
-    if (q.length < 2) { box2.innerHTML = ''; return; }
-    const hits = rankSearch(allWords(), q, wordSearchIndex, w => String(w.vi || '').length).slice(0, 12);
-    box2.innerHTML = hits.length ? `<div class="card" style="margin-bottom:18px"><h3>Kết quả tìm kiếm (${hits.length})</h3><div class="words">${hits.map(wordCard).join('')}</div></div>`
-      : `<div class="card" style="margin-bottom:18px">Không tìm thấy từ nào khớp “${esc(box.value)}”.</div>`;
+    if (q.length < 2) { box2.innerHTML = ''; searchState = { hits: [], page: 1 }; return; }
+    searchState.hits = rankSearch(allWords(), q, wordSearchIndex, w => String(w.vi || '').length);
+    searchState.page = 1;
+    if (searchState.hits.length) renderSearchResults();
+    else box2.innerHTML = `<div class="card" style="margin-bottom:18px">Không tìm thấy từ nào khớp “${esc(box.value)}”.</div>`;
   }, 130);
   box.addEventListener('input', run);
 }
@@ -1680,7 +1719,7 @@ function wordStatus(w) {
   if (!r) return 'new';
   return r.due <= Date.now() ? 'review' : 'learning';
 }
-let bankFilter = { q: '', topic: 'ALL', status: 'ALL', limit: 60 };
+let bankFilter = { q: '', topic: 'ALL', status: 'ALL', page: 1 };
 window.openLevelWords = function (lv) {
   navPush('bank/' + encodeURIComponent(lv));
   const all = levelWords(lv);
@@ -1692,10 +1731,13 @@ window.openLevelWords = function (lv) {
     const words = bankFilter.q.trim()
       ? rankSearch(pool, bankFilter.q, wordSearchIndex, w => String(w.vi || '').length)
       : pool;
-    const shown = words.slice(0, bankFilter.limit);
-    $('#bankWords').innerHTML = shown.length ? `<div class="words">${shown.map(wordCard).join('')}</div>` : '<div class="mut">Không có từ nào khớp bộ lọc.</div>';
-    $('#bankCount').textContent = `Hiển thị ${shown.length}/${words.length} từ (kho ${lv}: ${all.length} từ)`;
-    $('#bankMore').style.display = words.length > shown.length ? '' : 'none';
+    const pg = pageSlice(words, bankFilter.page);
+    bankFilter.page = pg.page;
+    $('#bankWords').innerHTML = pg.shown.length ? `<div class="words">${pg.shown.map(wordCard).join('')}</div>` : '<div class="mut">Không có từ nào khớp bộ lọc.</div>';
+    $('#bankCount').textContent = words.length
+      ? `Trang ${pg.page}/${pg.pages} · từ ${pg.start + 1}–${pg.start + pg.shown.length} trong ${words.length.toLocaleString('vi')} từ khớp lọc (kho ${lv}: ${all.length.toLocaleString('vi')} từ)`
+      : `Kho ${lv}: ${all.length.toLocaleString('vi')} từ`;
+    $('#bankPager').innerHTML = pagerHtml(words.length, pg.page, 'bankGoPage');
   };
   $('#main').innerHTML = `
   <div class="hero"><h2>${icon('vocab', 30)} Kho từ ${lv}</h2><p>${all.length.toLocaleString('vi')} từ thật cấp ${lv} · học tự do, thẻ lật, bài tập có chấm điểm và giải thích</p>
@@ -1703,7 +1745,7 @@ window.openLevelWords = function (lv) {
       <button class="btn" onclick="startBankFlash('${lv}')">Thẻ lật học từ</button>
       <button class="btn blue" onclick="startBankQuiz('${lv}')">Bài tập kho từ ${lv}</button>
     </div></div>
-  <div class="card" style="margin-top:18px">
+  <div class="card" id="bankCard" style="margin-top:18px">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <div class="search" style="flex:1;min-width:200px"><span>${jjIcon('search', 20)}</span><input id="bankSearch" name="jj-bank-search" placeholder="Tìm từ trong kho ${lv}..." value="${esc(bankFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
       <select id="bankTopic" class="selbox"><option value="ALL">Mọi chủ đề</option>${topicsIn.map(id => { const t = D.topics.find(x => x.id === id); return `<option value="${id}" ${bankFilter.topic === id ? 'selected' : ''}>${t ? esc(t.name) : id}</option>`; }).join('')}</select>
@@ -1711,18 +1753,15 @@ window.openLevelWords = function (lv) {
     </div>
     <div class="mut" id="bankCount" style="margin:12px 0"></div>
     <div id="bankWords"></div>
-    <button class="btn ghost block" id="bankMore" style="margin-top:16px" onclick="bankMoreWords('${lv}')">Xem thêm từ</button>
+    <div id="bankPager"></div>
   </div>`;
+  window.bankGoPage = p => { bankFilter.page = p; renderList(); scrollToGridTop($('#bankCard')); };
   renderList();
-  $('#bankSearch').addEventListener('input', debounce(e => { bankFilter.q = e.target.value; bankFilter.limit = 60; renderList(); }, 130));
-  $('#bankTopic').addEventListener('change', e => { bankFilter.topic = e.target.value; bankFilter.limit = 60; renderList(); });
-  $('#bankStatus').addEventListener('change', e => { bankFilter.status = e.target.value; bankFilter.limit = 60; renderList(); });
+  $('#bankSearch').addEventListener('input', debounce(e => { bankFilter.q = e.target.value; bankFilter.page = 1; renderList(); }, 130));
+  $('#bankTopic').addEventListener('change', e => { bankFilter.topic = e.target.value; bankFilter.page = 1; renderList(); });
+  $('#bankStatus').addEventListener('change', e => { bankFilter.status = e.target.value; bankFilter.page = 1; renderList(); });
   window.scrollTo(0, 0);
 };
-window.bankMoreWords = function (lv) { bankFilter.limit += 60; openLevelWordsKeep(lv); };
-function openLevelWordsKeep(lv) {
-  const y = window.scrollY; openLevelWords(lv); window.scrollTo(0, y);
-}
 function wordsToQuestions(words, title, count) {
   const pool = shuffle(words, Date.now() % 100000).slice(0, 60);
   const fakeLesson = {
@@ -2380,7 +2419,7 @@ function viewVocab() {
     const words = levelWords(lv);
     const known = words.filter(w => wordStatus(w) === 'mastered').length;
     const pct = words.length ? Math.round(known / words.length * 100) : 0;
-    return `<button class="topic bank-card vocab-card vocab-bank" onclick="bankFilter={q:'',topic:'ALL',status:'ALL',limit:60};openLevelWords('${lv}')">
+    return `<button class="topic bank-card vocab-card vocab-bank" onclick="bankFilter={q:'',topic:'ALL',status:'ALL',page:1};openLevelWords('${lv}')">
       <span class="vocab-card-top"><span class="vocab-ic bank">${levelIcon(lv, 34)}</span><b class="vocab-name">Kho từ ${lv}</b><span class="vocab-arrow" aria-hidden="true">→</span></span>
       <span class="vocab-meta"><span><strong>${words.length.toLocaleString('vi')}</strong> từ</span><span class="vocab-dot">·</span><span>đã thuộc <strong>${known.toLocaleString('vi')}</strong></span></span>
       <span class="vocab-prog"><span class="progress"><i style="width:${pct}%"></i></span><span class="vocab-pct">${pct}%</span></span>
@@ -2396,20 +2435,25 @@ function viewVocab() {
     <div class="mut" style="margin-top:6px">${D.topics.filter(t => t.id.startsWith('pv-')).length} nhóm phrasal verb theo động từ gốc · ${D.topics.filter(t => t.id.startsWith('pv-')).reduce((n, t) => n + topicWords(t).length, 0).toLocaleString('vi')} cụm, đủ nghĩa, ví dụ và phát âm</div></div>
   <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('pv-')).map(topicCard).join('')}</div>`;
 }
+let lastTopicId = null;
 window.openTopic = function (id) {
   const t = D.topics.find(x => x.id === id); if (!t) return;
+  if (lastTopicId !== id) { topicFilter = { q: '', lv: 'ALL' }; lastTopicId = id; }
   navPush('topic/' + encodeURIComponent(id));
   const allTopic = topicWords(t);
-  let topicLimit = 60;
+  let topicPage = 1;
   const renderList = () => {
     const pool = allTopic.filter(w => topicFilter.lv === 'ALL' || w.lv === topicFilter.lv);
     const words = topicFilter.q.trim()
       ? rankSearch(pool, topicFilter.q, wordSearchIndex, w => String(w.vi || '').length)
       : pool;
-    const shown = words.slice(0, topicLimit);
-    $('#topicWords').innerHTML = shown.length ? `<div class="words">${shown.map(wordCard).join('')}</div>` : '<div class="mut">Không có từ nào khớp bộ lọc.</div>';
-    $('#topicCount').textContent = `Hiển thị ${shown.length}/${words.length} từ (chủ đề có ${allTopic.length.toLocaleString('vi')} từ)`;
-    const more = $('#topicMore'); if (more) more.style.display = words.length > shown.length ? '' : 'none';
+    const pg = pageSlice(words, topicPage);
+    topicPage = pg.page;
+    $('#topicWords').innerHTML = pg.shown.length ? `<div class="words">${pg.shown.map(wordCard).join('')}</div>` : '<div class="mut">Không có từ nào khớp bộ lọc.</div>';
+    $('#topicCount').textContent = words.length
+      ? `Trang ${pg.page}/${pg.pages} · từ ${pg.start + 1}–${pg.start + pg.shown.length} trong ${words.length.toLocaleString('vi')} từ khớp lọc (chủ đề có ${allTopic.length.toLocaleString('vi')} từ)`
+      : `Chủ đề có ${allTopic.length.toLocaleString('vi')} từ`;
+    $('#topicPager').innerHTML = pagerHtml(words.length, pg.page, 'topicGoPage');
   };
   $('#main').innerHTML = `
   <div class="hero"><h2>${topicIcon(t, 32)} ${esc(t.name)}</h2><p>${topicWords(t).length.toLocaleString('vi')} từ · học tự do, không khóa theo cấp</p>
@@ -2418,18 +2462,18 @@ window.openTopic = function (id) {
       <button class="btn blue" onclick="startTopicQuiz('${t.id}')">${jjIcon('write', 18)} Bài tập chủ đề</button>
       <button class="btn ghost" onclick="topicToSrs('${t.id}')">➕ Đưa tất cả vào ôn SRS</button>
     </div></div>
-  <div class="card" style="margin-top:18px">
+  <div class="card" id="topicCard" style="margin-top:18px">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <div class="search" style="flex:1;min-width:200px"><span>${jjIcon('search', 20)}</span><input id="topicSearch" name="jj-topic-search" placeholder="Lọc từ trong chủ đề..." value="${esc(topicFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
       <div class="seg" id="topicLvSeg">${['ALL', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'TOEIC', 'IELTS'].map(lv => `<button class="${topicFilter.lv === lv ? 'on' : ''}" data-lv="${lv}">${lv === 'ALL' ? 'Mọi cấp' : lv}</button>`).join('')}</div>
     </div>
     <div class="mut" id="topicCount" style="margin:12px 0"></div>
     <div id="topicWords"></div>
-    <button class="btn ghost block" id="topicMore" style="margin-top:16px">Xem thêm từ</button>
+    <div id="topicPager"></div>
   </div>`;
+  window.topicGoPage = p => { topicPage = p; renderList(); scrollToGridTop($('#topicCard')); };
   renderList();
-  $('#topicMore').onclick = () => { topicLimit += 60; renderList(); };
-  $('#topicSearch').addEventListener('input', debounce(e => { topicFilter.q = e.target.value; topicLimit = 60; renderList(); }, 130));
+  $('#topicSearch').addEventListener('input', debounce(e => { topicFilter.q = e.target.value; topicPage = 1; renderList(); }, 130));
   document.querySelectorAll('#topicLvSeg button').forEach(b => b.onclick = () => { topicFilter.lv = b.dataset.lv; openTopic(id); });
   window.scrollTo(0, 0);
 };

@@ -410,6 +410,8 @@
   var enBarFill = document.getElementById('en-bar-fill');
 
   function setProgress(node, mainText, dimText) {
+    var box = node.closest ? node.closest('.progress') : null;
+    if (box) box.style.display = mainText ? '' : 'none';
     node.textContent = '';
     node.appendChild(document.createTextNode(mainText));
     if (dimText) node.appendChild(el('span', 'dim', dimText));
@@ -433,7 +435,7 @@
     } else if (user) {
       setProgress(enProgress, 'Chưa bắt đầu', ' — vào học bài đầu tiên nhé');
     } else {
-      setProgress(enProgress, 'Đăng nhập để lưu tiến độ', ' và học tiếp trên mọi thiết bị');
+      setProgress(enProgress, '', '');
     }
 
     if (zh && (zh.levelTitle || zh.attemptsDone || zh.role)) {
@@ -446,7 +448,7 @@
     } else if (user) {
       setProgress(zhProgress, 'Chưa bắt đầu', ' — vào học bài đầu tiên nhé');
     } else {
-      setProgress(zhProgress, 'Đăng nhập để lưu tiến độ', ' và học tiếp trên mọi thiết bị');
+      setProgress(zhProgress, '', '');
     }
   }
 
