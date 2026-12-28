@@ -351,7 +351,7 @@ function pickVoice(gender) {
 function speak(text, slow) {
   try {
     speechSynthesis.cancel();
-    const turns = parseTurns(text);
+    const turns = parseTurns(String(text).replace(/\bsth\b/g, 'something').replace(/\bsb\b/g, 'somebody'));
     const log = [];
     turns.forEach(turn => {
       const picked = pickVoice(turn.gender);
@@ -620,6 +620,11 @@ function levelIcon(lv, size) {
   return `<svg class="ic3d" width="${size || 30}" height="${size || 30}" viewBox="0 0 24 24" aria-hidden="true">${LEVEL_ICONS[lv] || ICON_PATHS.vocab}</svg>`;
 }
 function topicIcon(t, size) {
+  if (t.id && t.id.startsWith('pv-')) {
+    const verb = t.id.slice(3);
+    const fs = verb.length > 5 ? 6.2 : verb.length > 4 ? 7.4 : 8.6;
+    return `<svg class="ic3d" width="${size || 30}" height="${size || 30}" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="4.5" fill="url(#igBlue)"/><rect x="1.5" y="4" width="21" height="16" rx="4.5" fill="none" stroke="url(#igGold)" stroke-width="1.4"/><text x="12" y="15.4" text-anchor="middle" font-family="Sora,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${verb}</text></svg>`;
+  }
   return `<svg class="ic3d" width="${size || 30}" height="${size || 30}" viewBox="0 0 24 24" aria-hidden="true">${TOPIC_ICONS[t.id] || ICON_PATHS.vocab}</svg>`;
 }
 
@@ -2386,7 +2391,10 @@ function viewVocab() {
     <h3 style="margin-top:18px">Kho từ theo cấp độ</h3>
     <div class="topics" style="margin-top:12px">${bankCards}</div>
     <h3 style="margin-top:22px">Từ vựng theo chủ đề</h3></div>
-  <div class="topics" style="margin-top:18px">${D.topics.map(topicCard).join('')}</div>`;
+  <div class="topics" style="margin-top:18px">${D.topics.filter(t => !t.id.startsWith('pv-')).map(topicCard).join('')}</div>
+  <div class="card" style="margin-top:26px"><h3>Cụm động từ với…</h3>
+    <div class="mut" style="margin-top:6px">${D.topics.filter(t => t.id.startsWith('pv-')).length} nhóm phrasal verb theo động từ gốc · ${D.topics.filter(t => t.id.startsWith('pv-')).reduce((n, t) => n + topicWords(t).length, 0).toLocaleString('vi')} cụm, đủ nghĩa, ví dụ và phát âm</div></div>
+  <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('pv-')).map(topicCard).join('')}</div>`;
 }
 window.openTopic = function (id) {
   const t = D.topics.find(x => x.id === id); if (!t) return;
