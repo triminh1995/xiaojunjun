@@ -7,6 +7,94 @@ function exViHtml(ex){ const t=exVi(ex); return t ? `<div class="ex-vi">${esc(t)
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s || '').toLowerCase().replace(/[.,!?;:'"“”‘’]/g, '').replace(/\s+/g, ' ').trim();
+
+/* Tim kiem xep hang (29/12/2026): khop nguyen tu/dau tu len truoc, khop khong dau,
+   khong de khop mot phan trong tu khac (ngu trong nguoi) chen len ket qua tot.
+   Chi muc khong dau tien tinh mot lan cho moi muc; go phim debounce de trang muot. */
+const foldVi = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const searchClean = s => String(s || '').toLowerCase().replace(/[.,!?;:'"“”‘’()\/]/g, ' ').replace(/\s+/g, ' ').trim();
+function makeSearchIndex(enForms, vi) {
+  const en = [];
+  (enForms || []).forEach(f => String(f || '').split('/').forEach(x => { const t = searchClean(x); if (t) en.push(t); }));
+  const viExact = searchClean(vi);
+  return {
+    en,
+    enTokens: en.flatMap(f => f.split(' ')),
+    viExact,
+    viFold: foldVi(viExact),
+    viExactTokens: viExact ? viExact.split(' ') : [],
+    viFoldTokens: viExact ? foldVi(viExact).split(' ') : []
+  };
+}
+function seqIndex(tokens, seq) {
+  if (!seq.length || seq.length > tokens.length) return -1;
+  for (let i = 0; i + seq.length <= tokens.length; i++) {
+    let ok = true;
+    for (let j = 0; j < seq.length; j++) if (tokens[i + j] !== seq[j]) { ok = false; break; }
+    if (ok) return i;
+  }
+  return -1;
+}
+function searchScore(idx, rawQ) {
+  const qExact = searchClean(rawQ);
+  if (!qExact) return 0;
+  const qFold = foldVi(qExact);
+  const qExactTokens = qExact.split(' ');
+  const qFoldTokens = qFold.split(' ');
+  const hasDiacritic = qExact !== qFold;
+  let best = 0;
+  // Dang tieng Anh: nguyen dang > dau dang > nguyen tu trong cum > chua mot phan (yeu)
+  for (const f of idx.en) {
+    if (f === qFold) best = Math.max(best, 100);
+    else if (f.startsWith(qFold + ' ')) best = Math.max(best, 88);
+    else if (f.startsWith(qFold)) best = Math.max(best, 76 - Math.min(8, f.length - qFold.length));
+    else if (f.includes(qFold)) best = Math.max(best, 35);
+  }
+  if (qFoldTokens.length === 1 && idx.enTokens.includes(qFold)) best = Math.max(best, 84);
+  // Nghia tieng Viet: nguyen nghia > cum nguyen tu o dau > cum nguyen tu o giua
+  if (idx.viExact === qExact) best = Math.max(best, 98);
+  else if (idx.viFold === qFold) best = Math.max(best, 94);
+  const atExact = seqIndex(idx.viExactTokens, qExactTokens);
+  const atFold = seqIndex(idx.viFoldTokens, qFoldTokens);
+  if (atExact === 0) best = Math.max(best, 90 - Math.min(6, idx.viExactTokens.length - qExactTokens.length));
+  else if (atExact > 0) best = Math.max(best, 84 - Math.min(6, atExact));
+  else if (atFold === 0) best = Math.max(best, 86 - Math.min(6, idx.viFoldTokens.length - qFoldTokens.length));
+  else if (atFold > 0) best = Math.max(best, 80 - Math.min(6, atFold));
+  // Du cac tu nhung khong lien nhau
+  if (qFoldTokens.length > 1 && qFoldTokens.every(t => idx.viFoldTokens.includes(t))) best = Math.max(best, 68);
+  // Khop dau mot tu trong nghia: co dau thi phai khop dau co dau (ngu != nguoi);
+  // khong dau thi khop dau khong dau, diem thap hon khop nguyen tu.
+  if (qExactTokens.length === 1) {
+    if (idx.viExactTokens.some(t => t.length > qExact.length && t.startsWith(qExact))) best = Math.max(best, 62);
+    else if (!hasDiacritic && idx.viFoldTokens.some(t => t.length > qFold.length && t.startsWith(qFold))) best = Math.max(best, 54);
+    else if (idx.viFold.includes(qFold)) best = Math.max(best, 28);
+  }
+  return best;
+}
+function rankSearch(items, rawQ, getIndex, tieLen) {
+  const q = searchClean(rawQ);
+  if (!q) return items.slice();
+  const scored = [];
+  for (let i = 0; i < items.length; i++) {
+    const score = searchScore(getIndex(items[i]), q);
+    if (score > 0) scored.push({ item: items[i], score, i, len: tieLen ? tieLen(items[i]) : 0 });
+  }
+  if (!scored.length) return [];
+  const top = Math.max(...scored.map(x => x.score));
+  // Co ket qua tot thi bo han khop yeu (mot phan trong tu khac); chi giu khi khong co gi tot hon.
+  const floor = top >= 95 ? 80 : top >= 80 ? 68 : top >= 54 ? 40 : 0;
+  return scored.filter(x => x.score >= floor)
+    .sort((a, b) => b.score - a.score || a.len - b.len || a.i - b.i)
+    .map(x => x.item);
+}
+function wordSearchIndex(w) {
+  if (!w._si) w._si = makeSearchIndex([w.word], w.vi);
+  return w._si;
+}
+function debounce(fn, ms) {
+  let t = null;
+  return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms || 130); };
+}
 function shuffle(a, seed) { const r = a.slice(); let s = seed || 42; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
@@ -114,7 +202,7 @@ function renderAuth() {
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><span class="mb-brand-tx"><b>Jun Jun</b><small class="jj-slogan-mb">Mỗi ngày một bước tiến</small></span></div>` +
+    bar.innerHTML = `<a class="mb-brand" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="mb-badge">${logoSvg(34)}</span><span class="mb-brand-tx"><b>Jun Jun</b><small class="jj-slogan-mb">Mỗi ngày một bước tiến</small></span></a>` +
       (currentUser
         ? `<div class="mb-user"><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
@@ -513,10 +601,16 @@ let view = 'home';
 function renderNav() {
   renderAuth();
   const due = dueWords().length;
+  // Nut Trang chu (Tri chot 29/12/2026): bam vao ra trang dau tien luc moi vao
+  // (man hinh chon ngon ngu), khong phai dashboard trong phan hoc.
   $('#sideNav').innerHTML = VIEWS.map(([id, ic, name]) =>
-    `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic)}</span>${name}${id === 'review' && due ? ` <span class="pill gold">${due}</span>` : ''}</button>`).join('');
+    id === 'home'
+      ? `<button class="${view === id ? 'on' : ''}" onclick="goHomeStart()" title="Trang chủ — về màn hình chọn ngôn ngữ"><span class="ic">${icon(ic)}</span>${name}</button>`
+      : `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic)}</span>${name}${id === 'review' && due ? ` <span class="pill gold">${due}</span>` : ''}</button>`).join('');
   $('#bottomNav').innerHTML = VIEWS.filter(v => ['home', 'roadmap', 'vocab', 'exam', 'review'].includes(v[0])).map(([id, ic, name]) =>
-    `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic, 30)}</span>${name.replace(' chủ đề', '').replace(' SRS', '')}</button>`).join('');
+    id === 'home'
+      ? `<button class="${view === id ? 'on' : ''}" onclick="goHomeStart()" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="ic">${icon(ic, 30)}</span>${name}</button>`
+      : `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic, 30)}</span>${name.replace(' chủ đề', '').replace(' SRS', '')}</button>`).join('');
   const done = Object.values(S.lessons).filter(r => r.done).length;
   const sideStats = $('#sideStats');
   if (sideStats) sideStats.innerHTML = `<span>${icon('flame', 18)} ${streak()} ngày</span><span>${icon('check', 18)} ${done}/${D.lessons.length} bài</span><span>${icon('clock', 18)} ${S.settings.minutes} phút/ngày</span>`;
@@ -576,6 +670,12 @@ window.addEventListener('hashchange', () => {
 });
 
 window.go = function (v) { closeLevelPopupDom(); levelPopupPushed = false; navPush(v); view = v; render(); window.scrollTo(0, 0); };
+window.goHomeStart = function () {
+  closeLevelPopupDom(); levelPopupPushed = false;
+  if (typeof closeWordPopupDom === 'function') closeWordPopupDom();
+  if (typeof closeVerbPopupDom === 'function') closeVerbPopupDom();
+  window.location.href = '/?choose=1';
+};
 function render() {
   renderNav();
   const m = $('#main');
@@ -597,13 +697,14 @@ function topbar() {
 }
 function bindSearch() {
   const box = $('#searchBox'); if (!box) return;
-  box.addEventListener('input', () => {
-    const q = norm(box.value); const box2 = $('#searchResult');
+  const run = debounce(() => {
+    const q = box.value.trim(); const box2 = $('#searchResult'); if (!box2) return;
     if (q.length < 2) { box2.innerHTML = ''; return; }
-    const hits = allWords().filter(w => norm(w.word).includes(q) || norm(w.vi).includes(q)).slice(0, 12);
+    const hits = rankSearch(allWords(), q, wordSearchIndex, w => String(w.vi || '').length).slice(0, 12);
     box2.innerHTML = hits.length ? `<div class="card" style="margin-bottom:18px"><h3>Kết quả tìm kiếm (${hits.length})</h3><div class="words">${hits.map(wordCard).join('')}</div></div>`
       : `<div class="card" style="margin-bottom:18px">Không tìm thấy từ nào khớp “${esc(box.value)}”.</div>`;
-  });
+  }, 130);
+  box.addEventListener('input', run);
 }
 
 function wordExtraHtml(w) {
@@ -631,7 +732,7 @@ function wordExtraHtml(w) {
 }
 function wordCard(w) {
   const known = S.topicKnown[w.key] || ((S.srs[w.key] || {}).step >= 4);
-  return `<div class="word word-compact"><div class="word-top"><span class="word-head"><span class="w">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
+  return `<div class="word word-compact"><div class="word-top"><span class="word-head"><span class="w${w.word.length>13?' w-xlong':w.word.length>9?' w-long':''}">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
   <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div class="word-vi"><b>${esc(w.vi)}</b></div>
   <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}
   <button type="button" class="word-detail-btn" onclick="openWordDetail('${esc(w.key).replace(/'/g, "\\'")}')">${jjIcon('book', 17)} Chi tiết</button></div>`;
@@ -889,6 +990,63 @@ function mkOpts(correct, wrongs, seed) {
   return { opts, ans: opts.indexOf(correct) };
 }
 // Moi cau: {type, skill, q, audio, passage, opts?, ans?, accept?, why, fix}
+
+/* Dang bai bo sung 29/12/2026: viet lai cau paraphrase, dien tu doan van, nghe chep doan dai */
+const PARAPHRASE_BANK = [
+  ['The book is too expensive for me to buy.', 'The book is so expensive that I cannot buy it.', ['The book is cheap enough for me to buy.', 'I bought the book because it was expensive.', 'The book is more expensive than mine.']],
+  ['She started learning English three years ago.', 'She has learned English for three years.', ['She stopped learning English three years ago.', 'She will learn English in three years.', 'She learned English three years later.']],
+  ['Unless it rains, we will go hiking.', 'If it does not rain, we will go hiking.', ['We will go hiking because it rains.', 'It rained, so we went hiking.', 'We never go hiking in the rain.']],
+  ['The manager asked him to finish the report by Friday.', 'He was asked to finish the report by Friday.', ['He asked the manager to finish the report.', 'The report was finished on Friday.', 'The manager finished the report for him.']],
+  ['No other student in class is as tall as Nam.', 'Nam is the tallest student in class.', ['Nam is taller than some students.', 'Every student is taller than Nam.', 'Nam is not tall enough for the class.']],
+  ['I have never eaten such delicious food before.', 'This is the most delicious food I have ever eaten.', ['I often eat delicious food like this.', 'I do not like this food at all.', 'This food is less delicious than before.']],
+  ['Because the traffic was heavy, we arrived late.', 'Due to the heavy traffic, we arrived late.', ['We arrived late although traffic was light.', 'Heavy traffic made us arrive early.', 'We avoided the heavy traffic and arrived late.']],
+  ['He is interested in learning Japanese.', 'Learning Japanese interests him.', ['He finds Japanese boring.', 'Japanese is too hard for him to learn.', 'He teaches Japanese to others.']],
+  ['The company will launch the product next month.', 'The product will be launched next month.', ['The product was launched last month.', 'The company launched the product yesterday.', 'The product will never be launched.']],
+  ['It took her two hours to finish the homework.', 'She spent two hours finishing the homework.', ['She finished the homework in two minutes.', 'The homework took her two days.', 'She did not finish the homework.']],
+  ['Although he was tired, he kept working.', 'Despite being tired, he kept working.', ['He stopped working because he was tired.', 'He was tired, so he went home.', 'He worked because he was not tired.']],
+  ['You should book the tickets in advance.', 'It is advisable to book the tickets in advance.', ['You must not book the tickets early.', 'The tickets were booked in advance.', 'Booking tickets in advance is impossible.']],
+  ['The film was so boring that we left early.', 'It was such a boring film that we left early.', ['The film was exciting, so we stayed.', 'We left early because the film ended.', 'The boring film kept us until the end.']],
+  ['He drives more carefully than his brother.', 'His brother drives less carefully than he does.', ['His brother is the most careful driver.', 'He drives as carefully as his brother.', 'His brother never drives carefully.']],
+  ['If you study hard, you will pass the exam.', 'Study hard and you will pass the exam.', ['You passed the exam without studying.', 'Studying hard made you fail.', 'You will fail if you study hard.']],
+  ['The house was built in 1990.', 'They built the house in 1990.', ['The house will be built in 1990.', 'Nobody built the house in 1990.', 'The house was sold in 1990.']],
+  ['I last saw her two weeks ago.', 'I have not seen her for two weeks.', ['I saw her again two weeks later.', 'I see her every two weeks.', 'She saw me two weeks ago.']],
+  ['It is necessary for students to wear uniforms.', 'Students have to wear uniforms.', ['Students may choose any clothes.', 'Uniforms are not allowed at school.', 'Students wore uniforms yesterday only.']],
+  ['The weather was too cold to go swimming.', 'The weather was not warm enough to go swimming.', ['It was warm enough to go swimming.', 'We went swimming despite the cold.', 'The cold weather made swimming popular.']],
+  ['She speaks English fluently.', 'She is fluent in English.', ['She is learning English slowly.', 'English is her first language only.', 'She cannot speak English at all.']],
+  ['We had better leave now.', 'It would be a good idea to leave now.', ['We left a long time ago.', 'Leaving now is a bad idea.', 'We will leave tomorrow instead.']],
+  ['The report must be submitted by Monday.', 'You must submit the report by Monday.', ['The report was submitted on Monday.', 'Monday is the day to write the report.', 'Nobody needs the report by Monday.']],
+  ['He was delighted to hear the good news.', 'The good news delighted him.', ['He was sad about the news.', 'He had not heard the news yet.', 'The news was not good at all.']],
+  ['Few people attended the meeting.', 'Not many people attended the meeting.', ['A lot of people attended the meeting.', 'Everyone attended the meeting.', 'The meeting was cancelled.']],
+];
+const CLOZE_BANK = [
+  ['Every morning, Lan wakes up at six and goes for a short walk around the lake. After breakfast, she takes the bus to work and spends the day helping customers. In the evening, she usually cooks dinner and reads a book before bed.', 'bus', ['train', 'plane', 'boat']],
+  ['The library is a quiet place where students can borrow books and study. Visitors must keep their phones silent so that everyone can concentrate. On weekends, the library also holds free English classes for children.', 'silent', ['loud', 'bright', 'empty']],
+  ['Before the trip, we checked the weather forecast and packed warm clothes. The train journey took four hours, but the views of the mountains were beautiful. When we arrived, the hotel staff welcomed us with hot tea.', 'weather', ['traffic', 'ticket', 'luggage']],
+  ['Regular exercise is good for both the body and the mind. Doctors recommend walking for at least thirty minutes a day. People who exercise often sleep better and feel less stressed at work.', 'exercise', ['medicine', 'coffee', 'television']],
+  ['The new café near the station opens at seven in the morning. It serves fresh bread, cakes and several kinds of coffee. Many office workers stop there on their way to work because the service is quick.', 'coffee', ['rice', 'soup', 'salad']],
+  ['Learning a language takes time and patience. Students should practise a little every day rather than studying for many hours once a week. Making mistakes is normal, and each mistake is a chance to improve.', 'mistakes', ['exams', 'books', 'lessons']],
+  ['The city plans to build a new park next year. The park will have a lake, walking paths and a playground for children. Local people hope it will make the neighbourhood greener and healthier.', 'park', ['airport', 'factory', 'hospital']],
+  ['When shopping online, customers should check the price and delivery time carefully. If the product is damaged, most stores allow buyers to return it within thirty days and get their money back.', 'return', ['keep', 'sell', 'hide']],
+  ['The team worked hard to finish the project before the deadline. They met every morning to share progress and solve problems together. In the end, the manager praised them for their excellent work.', 'deadline', ['holiday', 'weekend', 'meeting']],
+  ['Plants need sunlight, water and air to grow. If a plant does not get enough light, its leaves turn yellow. Gardeners often move pots near a window during winter.', 'sunlight', ['music', 'paper', 'plastic']],
+  ['The museum tells the story of the town from ancient times to today. Visitors can see old photographs, tools and clothes. A guide explains the history in both Vietnamese and English.', 'history', ['future', 'weather', 'price']],
+  ['Good sleep helps students remember what they learn. Experts say teenagers need about eight hours of sleep each night. Using phones late at night can make it harder to fall asleep.', 'sleep', ['food', 'exercise', 'music']],
+];
+const DICTATION_BANK = [
+  'The train to the airport leaves every twenty minutes. Please buy your ticket before you go to the platform.',
+  'Our office will move to a new building next month. The new address is near the central station.',
+  'She has studied English for two years. Now she can talk with foreign customers with confidence.',
+  'The weather will be sunny tomorrow morning. We plan to have a picnic by the river.',
+  'Please remember to bring your passport and boarding pass. The check-in counter closes forty minutes before departure.',
+  'The library opens at nine and closes at eight in the evening. Students can borrow up to five books at a time.',
+  'He usually walks to work because his house is near the office. On rainy days, he takes the bus instead.',
+  'The hotel offers a free breakfast for all guests. You can also use the swimming pool on the top floor.',
+  'Learning new words every day is important. Try to use each word in a sentence to remember it better.',
+  'The meeting has been moved to Friday afternoon. Please prepare your report before the meeting starts.',
+  'This park is popular with families at weekends. Children play near the lake while parents drink coffee.',
+  'If you feel sick, you should rest and drink plenty of water. See a doctor if the fever continues.',
+];
+
 function lessonQuestions(lesson, count, seedBase) {
   const qs = []; const W = lesson.w, P = lesson.p;
   const viPool = W.map(w => w[3]), enPool = W.map(w => w[0]);
@@ -982,6 +1140,24 @@ function lessonQuestions(lesson, count, seedBase) {
   const o = mkOpts(pq[1], distractors(P.map(x => x[1]), pq[1], 3, seedBase + 7), seedBase + 8);
   qs.push({ type: 'Đọc hiểu đoạn ngắn', skill: 'Đọc', passage, q: `Trong đoạn trên, câu đầu tiên nghĩa là gì?`, opts: o.opts, ans: o.ans,
     why: `Câu đầu: “${pq[0]}” = “${pq[1]}”.`, fix: 'Đọc lướt cả đoạn lấy ý chính, rồi quay lại câu được hỏi.' });
+  // Dang bo sung: paraphrase / dien tu doan van / nghe chep doan dai (xoay vong theo bai)
+  const rot = Math.abs(seedBase) % PARAPHRASE_BANK.length;
+  for (let k = 0; k < 2; k++) {
+    const pr = PARAPHRASE_BANK[(rot + k * 7) % PARAPHRASE_BANK.length];
+    const o = mkOpts(pr[1], pr[2], seedBase + 1300 + k);
+    qs.push({ type: 'Viết lại câu (paraphrase)', skill: 'Ngữ pháp', q: `Câu nào diễn đạt lại đúng nghĩa câu: “${pr[0]}”`, opts: o.opts, ans: o.ans,
+      why: `“${pr[0]}” = “${pr[1]}” — cùng nghĩa, khác cấu trúc.`, fix: 'Tìm từ khóa nghĩa chính, loại câu đổi nghĩa hoặc đổi thì.' });
+  }
+  const cz = CLOZE_BANK[rot % CLOZE_BANK.length];
+  const czBlank = cz[0].replace(new RegExp('\\b' + cz[1] + '\\b', 'i'), '_____');
+  if (czBlank !== cz[0]) {
+    const o = mkOpts(cz[1], cz[2], seedBase + 1400);
+    qs.push({ type: 'Điền từ đoạn văn', skill: 'Đọc', passage: czBlank, q: 'Điền từ thích hợp vào chỗ trống trong đoạn văn:', opts: o.opts, ans: o.ans,
+      why: `Đoạn đầy đủ: “${cz[0]}”`, fix: 'Đọc câu trước và sau chỗ trống để đoán loại từ và nghĩa cần điền.' });
+  }
+  const dict = DICTATION_BANK[rot % DICTATION_BANK.length];
+  qs.push({ type: 'Nghe chép đoạn dài', skill: 'Nghe', audio: dict, q: 'Nghe và gõ lại cả đoạn tiếng Anh (2 câu):', accept: [dict],
+    why: `Đoạn đúng: “${dict}”`, fix: 'Nghe từng câu, ghi từ khóa trước rồi ghép lại; chú ý âm cuối và mạo từ.' });
   const mixed = shuffle(qs, seedBase + 99);
   // Dam bao du dang: lay vong tron theo type truoc
   const byType = {}; mixed.forEach(q => { (byType[q.type] = byType[q.type] || []).push(q); });
@@ -1075,6 +1251,8 @@ function renderQuiz() {
   const pick = quiz.deferGrade ? quiz.picks[quiz.idx] : null;
   quiz.arrangeSel = pick && pick.arrangeSel ? pick.arrangeSel.slice() : [];
   let body = '';
+  if (q.kind) body += `<div style="margin-bottom:8px"><span class="pill blue">${esc(q.kind)}</span></div>`;
+  if (q.visual) body += q.visual;
   if (q.passage) body += `<div class="passage">${esc(q.passage)}</div>`;
   if (q.audio) body += `<div class="audio-row">
     <button class="btn blue small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio)">${ICON_SPEAKER} Nghe</button>
@@ -1244,7 +1422,8 @@ function finishQuiz() {
     <div class="mut" style="margin-bottom:10px">Đúng ${cfg.correct} · Sai ${wrongs.length - unanswered > 0 ? wrongs.length - unanswered : 0} · Chưa làm ${unanswered}. Mỗi câu hiện đáp án của bạn, đáp án đúng và giải thích.</div>
     ${cfg.answers.map((a, i) => `<div class="wrong-item review-item ${a.correct ? 'review-ok' : 'review-bad'}">
       <div><span class="pill ${a.correct ? 'green' : 'red'} review-badge">${a.correct ? '✅ Đúng' : (a.userText ? '❌ Sai' : '⬜ Chưa làm')}</span> <b>Câu ${i + 1}. ${esc(a.q.q)}</b></div>
-      ${a.q.passage ? `<div class="mut" style="margin-top:6px">${esc(a.q.passage)}</div>` : ''}
+      ${a.q.visual || ''}
+      ${a.q.passage ? `<div class="mut" style="margin-top:6px;white-space:pre-line">${esc(a.q.passage)}</div>` : ''}
       ${a.q.audio ? `<div class="mut">Câu nghe: “${esc(a.q.audio)}” <button class="speak-btn" onclick="speak('${esc(a.q.audio).replace(/'/g, "\\'")}')">🔊 Nghe lại</button></div>` : ''}
       <div style="margin-top:6px">Đáp án của bạn: <b>${esc(a.userText || '(chưa làm)')}</b></div>
       <div>Đáp án đúng: <b>${esc(a.q.opts ? a.q.opts[a.q.ans] : a.q.accept[0])}</b></div>
@@ -1455,11 +1634,12 @@ window.openLevelWords = function (lv) {
   const all = levelWords(lv);
   const topicsIn = [...new Set(all.map(w => w.topic).filter(Boolean))];
   const renderList = () => {
-    const q = norm(bankFilter.q);
-    const words = all.filter(w =>
+    const pool = all.filter(w =>
       (bankFilter.topic === 'ALL' || w.topic === bankFilter.topic) &&
-      (bankFilter.status === 'ALL' || wordStatus(w) === bankFilter.status) &&
-      (!q || norm(w.word).includes(q) || norm(w.vi).includes(q)));
+      (bankFilter.status === 'ALL' || wordStatus(w) === bankFilter.status));
+    const words = bankFilter.q.trim()
+      ? rankSearch(pool, bankFilter.q, wordSearchIndex, w => String(w.vi || '').length)
+      : pool;
     const shown = words.slice(0, bankFilter.limit);
     $('#bankWords').innerHTML = shown.length ? `<div class="words">${shown.map(wordCard).join('')}</div>` : '<div class="mut">Không có từ nào khớp bộ lọc.</div>';
     $('#bankCount').textContent = `Hiển thị ${shown.length}/${words.length} từ (kho ${lv}: ${all.length} từ)`;
@@ -1482,7 +1662,7 @@ window.openLevelWords = function (lv) {
     <button class="btn ghost block" id="bankMore" style="margin-top:16px" onclick="bankMoreWords('${lv}')">Xem thêm từ</button>
   </div>`;
   renderList();
-  $('#bankSearch').addEventListener('input', e => { bankFilter.q = e.target.value; bankFilter.limit = 60; renderList(); });
+  $('#bankSearch').addEventListener('input', debounce(e => { bankFilter.q = e.target.value; bankFilter.limit = 60; renderList(); }, 130));
   $('#bankTopic').addEventListener('change', e => { bankFilter.topic = e.target.value; bankFilter.limit = 60; renderList(); });
   $('#bankStatus').addEventListener('change', e => { bankFilter.status = e.target.value; bankFilter.limit = 60; renderList(); });
   window.scrollTo(0, 0);
@@ -2003,15 +2183,32 @@ function verbTensesHtml(base, past, pp) {
       groups.map(([, rows]) => cell(rows[ri])).join('') + `</tr>`).join('') +
     `</tbody></table></div>`;
 }
-/* Tu vung: nhan dien dong tu + lay dang bat quy tac neu co, thuong thi chia theo quy tac */
+/* Tu vung: nhan dien dong tu + lay dang bat quy tac neu co, thuong thi chia theo quy tac.
+   Ra soat 29/12/2026: tu dien mo gan nhan "v." cho nhieu tu khong phai dong tu that
+   (about = gioi tu/trang tu, difference/personal, dang chia san said/won, tinh tu
+   phan tu lost/known...). Cac tu do KHONG hien chia thi + huy hieu quy tac.
+   Dong tu chuyen loai that (stop, place, open, own, book, phone...) van hien. */
+const NON_VERB_WORDS = new Set(['about', 'farther', 'lot', 'till', 'mine', 'except', 'can', 'could', 'may', 'will', 'must', 'blue', 'bloody', 'bound', 'contrary', 'dizzy', 'drawn', 'duff', 'dumb', 'fatal', 'forbidden', 'frank', 'frozen', 'gallant', 'gentle', 'hidden', 'hot', 'invalid', 'keen', 'known', 'lame', 'lost', 'low', 'lush', 'mad', 'middle', 'miniature', 'peril', 'personal', 'pink', 'plain', 'proven', 'queer', 'raw', 'serene', 'shaken', 'shallow', 'sham', 'sick', 'sole', 'spoken', 'sprung', 'stale', 'stuck', 'sworn', 'understood', 'vice', 'wireless', 'withdrawn', 'worst', 'charcoal', 'copper', 'crimson', 'fun', 'lavender', 'peach', 'action', 'allowance', 'ammunition', 'article', 'barrier', 'bilge', 'bonnet', 'brass', 'brigade', 'bam', 'candle', 'cat', 'certificate', 'chamber', 'cheek', 'church', 'closure', 'colt', 'companion', 'compartment', 'concert', 'crime', 'cub', 'cuckoo', 'deacon', 'dew', 'diamond', 'dirt', 'dungeon', 'dusk', 'ear', 'engine', 'english', 'example', 'fang', 'farce', 'fee', 'flight', 'fortress', 'gallery', 'gem', 'gin', 'glamour', 'globe', 'god', 'godfather', 'guitar', 'gulf', 'habit', 'handicraft', 'hat', 'hill', 'hut', 'inn', 'island', 'japan', 'kangaroo', 'king', 'lair', 'lens', 'lesson', 'limb', 'liquor', 'loft', 'lord', 'lorry', 'meal', 'mister', 'motive', 'motorcycle', 'mule', 'niche', 'noise', 'omen', 'onion', 'opium', 'orb', 'outbreak', 'overcoat', 'overpass', 'overtime', 'oyster', 'pancake', 'paragraph', 'passage', 'passion', 'penance', 'photo', 'pie', 'pigeon', 'pike', 'pilgrimage', 'pill', 'pillar', 'pipeline', 'poker', 'pond', 'pong', 'pope', 'prank', 'prawn', 'priest', 'prison', 'procession', 'proof', 'purpose', 'rafter', 'rift', 'road', 'rook', 'rose', 'rubber', 'ruby', 'sauce', 'scaffold', 'sermon', 'sewer', 'shark', 'shrine', 'sir', 'skill', 'snail', 'sod', 'solution', 'sonnet', 'sorrow', 'sphere', 'spite', 'spree', 'squadron', 'squid', 'stag', 'starboard', 'straw', 'stool', 'subway', 'suicide', 'suspicion', 'sweetheart', 'syllable', 'symbol', 'tea', 'tent', 'throne', 'tooth', 'trout', 'trunk', 'tub', 'tube', 'tucker', 'turtle', 'tyre', 'van', 'vehicle', 'vein', 'verse', 'vinegar', 'wafer', 'wench', 'wharf', 'wig', 'wit', 'wood', 'yard', 'battalion', 'difference', 'grave', 'joy', 'salary']);
+const VERB_OK_FUNCTION = new Set(['please', 'welcome']);
+const VERB_OK_UNKNOWN_POS = new Set(['analyze', 'analyse', 'license', 'licence', 'sleigh']);
 function wordVerbForms(w) {
   const word = String(w.word || '').toLowerCase().trim();
   const pos = String(w.pos || '').toLowerCase();
+  if (NON_VERB_WORDS.has(word)) return null;
+  if (pos === 'modal' || pos === 'aux.' || pos === 'auxiliary') return null;
   const irr = IRREGULAR_VERBS.find(v => v[0] === word);
+  const mainVerb = /(^|\/)v\.|(^|\/)verb|phr\.? ?v|phrasal verb/.test(pos);
+  // Loai tu chuc nang (gioi tu/trang tu/dai tu/lien tu/than tu/tien to): nghia phu
+  // "v." trong tu dien mo la nghia co/hiem -> khong chia thi, tru please/welcome.
+  if (!irr && !mainVerb && /^(prep\.|adv\.|pron\.|det\.|conj\.|int\.|pref\.)/.test(pos)
+      && !VERB_OK_FUNCTION.has(word)) return null;
+  // Khong ro loai tu: phan lon la dang chia san (said, won, men, feet) -> khong chia thi.
+  if (!irr && !mainVerb && (pos === '—' || pos === '-' || pos === '')
+      && !VERB_OK_UNKNOWN_POS.has(word)) return null;
   const extraSenses = ((D.extra || {})[word] || [])[0] || [];
-  const isVerb = !!irr || /(^|\/)v\.|(^|\/)verb|phr\.? ?v|phrasal verb/.test(pos)
+  const isVerb = !!irr || mainVerb
     || extraSenses.some(s => /(^|\/)v\.|verb/.test(String(s[0] || '').toLowerCase()));
-  if (!isVerb || pos === 'modal') return null;
+  if (!isVerb) return null;
   if (irr) return { base: irr[0], past: irr[1], pp: irr[2], irregular: true };
   const head = word.split(' ')[0];
   const rest = word.slice(head.length);
@@ -2069,21 +2266,37 @@ document.addEventListener('keydown', e => {
 window.addEventListener('popstate', () => {
   if (verbPopupBase) { verbPopupPushed = false; closeVerbPopupDom(); }
 });
-function verbRowsHtml() {
-  const q = verbNorm(verbFilter.q);
-  const list = IRREGULAR_VERBS.filter(v =>
-    (verbFilter.group === 'ALL' || (verbFilter.group === 'rare' ? !!v[4] : verbGroup(v) === verbFilter.group)) &&
-    (!q || verbNorm(v[0]).includes(q) || verbNorm(v[1]).includes(q) || verbNorm(v[2]).includes(q) || verbNorm(v[3]).includes(q)));
-  if (!list.length) return `<div class="verb-empty">Không tìm thấy động từ nào khớp “${esc(verbFilter.q)}”.</div>`;
-  return `<div class="verb-table" role="table" aria-label="Bảng động từ bất quy tắc">
-    <div class="verb-head" role="row"><span>Nguyên thể (V1)</span><span>Quá khứ (V2)</span><span>Quá khứ phân từ (V3)</span><span>Nghĩa</span><span>Chia thì</span></div>
-    ${list.map(v => `<div class="verb-row" role="row">
+let _verbIndexCache = null;
+let _verbRowCache = null;
+function verbSearchIndex(v) {
+  if (!_verbIndexCache) _verbIndexCache = new Map(IRREGULAR_VERBS.map(x => [x, makeSearchIndex([x[0], x[1], x[2]], x[3])]));
+  return _verbIndexCache.get(v);
+}
+function verbRowHtml(v) {
+  if (!_verbRowCache) _verbRowCache = new Map();
+  let h = _verbRowCache.get(v);
+  if (!h) {
+    h = `<div class="verb-row" role="row">
       <span class="verb-cell v1">${verbFormBtn(v[0])}</span>
       <span class="verb-cell">${verbFormBtn(v[1])}</span>
       <span class="verb-cell">${verbFormBtn(v[2])}</span>
       <span class="verb-mean">${esc(v[3])}${v[4] ? ' <span class="verb-rare">Hiếm · nâng cao</span>' : ''}${verbNoteBadge(v[0])}</span>
       <span class="verb-cell verb-act"><button type="button" class="verb-detail-btn" onclick="openVerbDetail('${esc(v[0])}')">${jjIcon('book', 16)} Chi tiết</button></span>
-    </div>`).join('')}
+    </div>`;
+    _verbRowCache.set(v, h);
+  }
+  return h;
+}
+function verbRowsHtml() {
+  const pool = IRREGULAR_VERBS.filter(v =>
+    verbFilter.group === 'ALL' || (verbFilter.group === 'rare' ? !!v[4] : verbGroup(v) === verbFilter.group));
+  const list = verbFilter.q.trim()
+    ? rankSearch(pool, verbFilter.q, verbSearchIndex, v => String(v[3] || '').length + (v[4] ? 100 : 0))
+    : pool;
+  if (!list.length) return `<div class="verb-empty">Không tìm thấy động từ nào khớp “${esc(verbFilter.q)}”.</div>`;
+  return `<div class="verb-table" role="table" aria-label="Bảng động từ bất quy tắc">
+    <div class="verb-head" role="row"><span>Nguyên thể (V1)</span><span>Quá khứ (V2)</span><span>Quá khứ phân từ (V3)</span><span>Nghĩa</span><span>Chia thì</span></div>
+    ${list.map(verbRowHtml).join('')}
   </div>`;
 }
 function viewVerbs() {
@@ -2103,10 +2316,11 @@ function viewVerbs() {
 window.setVerbGroup = function (g) { verbFilter.group = g; render(); const b = $('#verbSearch'); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } };
 function bindVerbSearch() {
   const box = $('#verbSearch'); if (!box) return;
-  box.addEventListener('input', () => {
+  const run = debounce(() => {
     verbFilter.q = box.value;
     const list = $('#verbList'); if (list) list.innerHTML = verbRowsHtml();
-  });
+  }, 110);
+  box.addEventListener('input', run);
 }
 function viewVocab() {
   const total = D.topics.reduce((s, t) => s + topicWords(t).length, 0);
@@ -2133,9 +2347,10 @@ window.openTopic = function (id) {
   const allTopic = topicWords(t);
   let topicLimit = 60;
   const renderList = () => {
-    const q = norm(topicFilter.q);
-    const words = allTopic
-      .filter(w => (topicFilter.lv === 'ALL' || w.lv === topicFilter.lv) && (!q || norm(w.word).includes(q) || norm(w.vi).includes(q)));
+    const pool = allTopic.filter(w => topicFilter.lv === 'ALL' || w.lv === topicFilter.lv);
+    const words = topicFilter.q.trim()
+      ? rankSearch(pool, topicFilter.q, wordSearchIndex, w => String(w.vi || '').length)
+      : pool;
     const shown = words.slice(0, topicLimit);
     $('#topicWords').innerHTML = shown.length ? `<div class="words">${shown.map(wordCard).join('')}</div>` : '<div class="mut">Không có từ nào khớp bộ lọc.</div>';
     $('#topicCount').textContent = `Hiển thị ${shown.length}/${words.length} từ (chủ đề có ${allTopic.length.toLocaleString('vi')} từ)`;
@@ -2159,7 +2374,7 @@ window.openTopic = function (id) {
   </div>`;
   renderList();
   $('#topicMore').onclick = () => { topicLimit += 60; renderList(); };
-  $('#topicSearch').addEventListener('input', e => { topicFilter.q = e.target.value; topicLimit = 60; renderList(); });
+  $('#topicSearch').addEventListener('input', debounce(e => { topicFilter.q = e.target.value; topicLimit = 60; renderList(); }, 130));
   document.querySelectorAll('#topicLvSeg button').forEach(b => b.onclick = () => { topicFilter.lv = b.dataset.lv; openTopic(id); });
   window.scrollTo(0, 0);
 };
@@ -2263,10 +2478,22 @@ function viewExam() {
   }).join('');
   const group = (label, chips) => `<div class="exam-group"><div class="exam-group-label">${label}</div><div class="exam-chips">${chips}</div></div>`;
   const best = v => `<span class="exam-best">${v != null ? 'Điểm tốt nhất <b>' + v + '%</b>' : 'Chưa thi thử'}</span>`;
-  const toeicListen = setGroups('toeic', t, ['Part 1','Part 2','Part 3','Part 4']);
-  const toeicRead = setGroups('toeic', t, ['Part 5','Part 6','Part 7']);
-  const iListen = setGroups('ielts', i, [1,2,3,4].map(n => 'Listening Section ' + n));
-  const iOther = setGroups('ielts', i, ['Reading']);
+  const kindGroups = (kind, arr, kinds) => kinds.filter(k => arr.some(q => q.kind === k)).map(k => {
+    const total = arr.filter(q => q.kind === k).length; const sets = Math.ceil(total / SET_SIZE);
+    const chips = Array.from({ length: sets }, (_, si) => {
+      const n = Math.min(SET_SIZE, total - si * SET_SIZE);
+      return `<button class="exam-chip" onclick="startExamKind('${kind}','${esc(k)}',${si})"><span>Đề ${si + 1}</span><small>${n} câu</small></button>`;
+    }).join('');
+    return group(esc(k) + ' · ' + total + ' câu · ' + sets + ' bộ đề', chips);
+  }).join('');
+  const toeicListen = setGroups('toeic', t, ['Part 1','Part 2','Part 3','Part 4'])
+    + kindGroups('toeic', t, ['Part 1 · Tranh mô tả','Part 3 · Biểu đồ/bảng','Part 4 · Biểu đồ/bảng']);
+  const toeicRead = setGroups('toeic', t, ['Part 5','Part 6','Part 7'])
+    + kindGroups('toeic', t, ['Part 7 · Đoạn kép/ba']);
+  const iListen = setGroups('ielts', i, [1,2,3,4].map(n => 'Listening Section ' + n))
+    + kindGroups('ielts', i, ['Listening · Form/Table/Flow-chart completion','Listening · Map/Diagram labelling']);
+  const iOther = setGroups('ielts', i, ['Reading'])
+    + kindGroups('ielts', i, ['Reading · Matching headings','Reading · Matching information','Reading · Yes/No/Not Given','Reading · Summary completion','Reading · Sentence completion']);
   const skillTabs = `<div class="tabs exam-skill-tabs" role="tablist"><button role="tab" class="${examSkill === 'listen' ? 'on' : ''}" onclick="setExamSkill('listen')">${jjIcon('listen', 18)} Listening</button><button role="tab" class="${examSkill === 'read' ? 'on' : ''}" onclick="setExamSkill('read')">${jjIcon('read', 18)} Reading</button></div>`;
   const toeicCard = `<section class="card exam-card">
       <div class="exam-card-head"><h2>TOEIC</h2>${best(S.examBest.toeic)}</div>
@@ -2331,9 +2558,11 @@ function examToQuiz(qs) {
   // 0-1-2-3 gan nhu deu, de doan theo thu tu) va anh xa lai chi so dap an dung.
   const base = Date.now() % 100000;
   return qs.map((q, i) => {
-    const order = shuffle(q.opts.map((_, oi) => oi), base + i * 17 + 3);
-    return { type: q.part, skill: q.skill, q: q.q, audio: q.audio, passage: q.passage,
-      opts: order.map(oi => q.opts[oi]), ans: order.indexOf(q.ans), why: q.why,
+    const fixed = !q.opts || /Yes\/No|Matching information|Tranh mô tả|Map\/Diagram/.test(q.kind || '');
+    const order = fixed ? (q.opts || []).map((_, oi) => oi) : shuffle(q.opts.map((_, oi) => oi), base + i * 17 + 3);
+    return { type: q.part, skill: q.skill, kind: q.kind, q: q.q, audio: q.audio, passage: q.passage, visual: q.visual,
+      opts: q.opts ? order.map(oi => q.opts[oi]) : undefined, ans: q.opts ? order.indexOf(q.ans) : undefined,
+      accept: q.accept, why: q.why,
       fix: 'Đọc kỹ giải thích, ghi lại dạng bẫy của câu này để tránh lần sau.' };
   });
 }
@@ -2343,19 +2572,40 @@ window.startExamSet = function (kind, part, setIdx) {
   const qs = all.slice(si * 10, si * 10 + 10);
   startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + part + ' · Đề ' + (si + 1), subtitle: 'Luyện theo bộ đề · chấm ngay + giải thích', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamSet('${kind}','${part}',${si})` });
 };
+window.startExamKind = function (kind, kindLabel, setIdx) {
+  const all = D.exam[kind].filter(q => q.kind === kindLabel);
+  const si = Number.isInteger(setIdx) ? setIdx : 0;
+  const qs = all.slice(si * 10, si * 10 + 10);
+  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + kindLabel + ' · Đề ' + (si + 1), subtitle: 'Luyện theo dạng bài chuẩn · chấm ngay + giải thích', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamKind('${kind}','${kindLabel}',${si})` });
+};
 window.startMockExam = function (kind) {
   let qs = [];
   let minutes = 60;
   if (kind === 'toeic') {
     const plan = { 'Part 1': 6, 'Part 2': 13, 'Part 3': 20, 'Part 4': 11, 'Part 5': 15, 'Part 6': 8, 'Part 7': 27 };
+    const kindQuota = { 'Part 1 · Tranh mô tả': 3, 'Part 3 · Biểu đồ/bảng': 4, 'Part 4 · Biểu đồ/bảng': 3, 'Part 7 · Đoạn kép/ba': 9 };
+    const seed0 = Date.now() % 100000;
     Object.keys(plan).forEach(part => {
-      qs = qs.concat(shuffle(D.exam.toeic.filter(q => q.part === part), Date.now() % 100000 + part.length).slice(0, plan[part]));
+      const pool = D.exam.toeic.filter(q => q.part === part);
+      let picked = [];
+      Object.keys(kindQuota).filter(k => k.startsWith(part)).forEach(k => {
+        picked = picked.concat(shuffle(pool.filter(q => q.kind === k), seed0 + k.length).slice(0, kindQuota[k]));
+      });
+      const rest = shuffle(pool.filter(q => !picked.includes(q)), seed0 + part.length);
+      qs = qs.concat(picked.concat(rest).slice(0, plan[part]));
     });
     minutes = 60;
   } else {
     const listening = D.exam.ielts.filter(q => q.part.startsWith('Listening'));
     const reading = D.exam.ielts.filter(q => q.part === 'Reading');
-    qs = shuffle(listening, Date.now() % 100000).slice(0, 40).concat(shuffle(reading, Date.now() % 99991).slice(0, 40));
+    const seed1 = Date.now() % 100000;
+    const pickQuota = (pool, quotas, total) => {
+      let picked = [];
+      Object.keys(quotas).forEach(k => { picked = picked.concat(shuffle(pool.filter(q => q.kind === k), seed1 + k.length).slice(0, quotas[k])); });
+      return picked.concat(shuffle(pool.filter(q => !picked.includes(q)), seed1 + total)).slice(0, total);
+    };
+    qs = pickQuota(listening, { 'Listening · Form/Table/Flow-chart completion': 10, 'Listening · Map/Diagram labelling': 8 }, 40)
+      .concat(pickQuota(reading, { 'Reading · Matching headings': 6, 'Reading · Matching information': 6, 'Reading · Yes/No/Not Given': 8, 'Reading · Summary completion': 6, 'Reading · Sentence completion': 6 }, 40));
     minutes = 120;
   }
   startQuiz({

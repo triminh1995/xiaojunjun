@@ -897,6 +897,7 @@ a{color:#0066ff}
 .verb-head,.verb-row{display:grid;grid-template-columns:1.15fr 1.15fr 1.3fr 1.5fr;gap:10px;align-items:center;padding:10px 12px}
 .verb-head{background:linear-gradient(120deg,#062a66,#0066ff);color:#fff;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;border-radius:12px}
 .verb-row{border-bottom:1px solid var(--line,#e3edff)}
+.verb-row{content-visibility:auto;contain-intrinsic-size:auto 52px}
 .verb-row:nth-child(even){background:#f4f8ff}
 .verb-row:hover{background:#eaf2ff}
 .verb-form{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:4px 2px;font:inherit;font-size:16px;font-weight:700;color:var(--navy,#062a66);cursor:pointer;text-align:left;word-break:break-word}
@@ -941,7 +942,7 @@ a{color:#0066ff}
 .wd-back{z-index:160;padding:20px}
 .wd-card{position:relative;width:min(560px,100%);max-height:min(88dvh,860px);overflow-y:auto;background:#fff;border:1.5px solid #d7e4fb;border-radius:20px;box-shadow:0 34px 74px rgba(0,42,102,.42);animation:popIn .22s cubic-bezier(.2,1.4,.4,1);margin:auto}
 .wd-body{padding:22px}
-.wd-x{position:absolute;top:12px;right:12px}
+.wd-x{position:sticky;top:12px;z-index:30;width:48px;height:48px;min-width:48px;margin:12px 12px -60px auto;background:#fff;border:1.5px solid #d7e4fb;box-shadow:0 10px 22px rgba(0,42,102,.30);touch-action:manipulation}
 .wd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-right:44px}
 .wd-word{font-size:30px;font-weight:800;color:#0a1f44;word-break:break-word}
 .wd-vi{font-size:18px;margin-top:4px}
@@ -1005,6 +1006,34 @@ a{color:#0066ff}
 .exam-sp-item{background:#f7faff;border:1px solid #d7e4fb}.exam-sp-item summary{color:#0066ff}
 .exam-skill-tabs{flex-wrap:wrap}.exam-skill-tabs button{min-width:120px}
 @media(max-width:900px){.exam-speaking-grid{grid-template-columns:1fr}}
+
+.passage{white-space:pre-line;line-height:1.65}
+.exam-visual{background:#fff;border:1.5px solid #d7e4fb;border-radius:16px;padding:14px;margin:12px 0;overflow-x:auto;color:#0a1f44}
+.exam-visual svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.exam-visual table{border-collapse:collapse;width:100%;font-size:14.5px}
+.exam-visual th,.exam-visual td{border:1px solid #c9dcf7;padding:8px 10px;text-align:left;vertical-align:top}
+.exam-visual th{background:#e3eeff;color:#062a66}
+.exam-visual .blank{display:inline-block;min-width:90px;border-bottom:2px dotted #ff6b00;color:#ff6b00;font-weight:800;text-align:center}
+@media(max-width:430px){.exam-visual{padding:10px}.exam-visual table{font-size:13px}.exam-visual th,.exam-visual td{padding:6px 7px}}
+
+/* The tu dai khong ngat tung ky tu (29/12/2026) */
+.words{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.word-top{flex-wrap:wrap}
+.word-head{flex:1 1 150px;min-width:0;flex-wrap:wrap}
+.word-top .pill{flex:0 0 auto}
+.word .w,.wd-word{overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.2}
+.word-compact .w-long{font-size:18px}
+.word-compact .w-xlong{font-size:16px}
+.wd-word{font-size:clamp(22px,6vw,30px)}
+@media(max-width:700px){
+ .words{grid-template-columns:repeat(auto-fill,minmax(min(148px,100%),1fr));gap:10px}
+ .word-head{flex-basis:118px}
+ .word-compact .w{font-size:18px}
+ .word-compact .w-long{font-size:15px}
+ .word-compact .w-xlong{font-size:11.5px}
+ .word-compact .word-speak{width:30px;height:30px}
+ .word-head{gap:6px}
+}
 </style>
 <link rel="stylesheet" href="/theme.css">
 </head>
@@ -1021,7 +1050,7 @@ a{color:#0066ff}
 </defs></svg>
 <div class="layout">
  <aside class="side">
-  <div class="logo"><div class="logo-badge jj-badge"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgEnSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient><linearGradient id="jjOrEnSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff6b00"/></linearGradient><clipPath id="jjClipEnSide"><rect x="2" y="2" width="96" height="96" rx="29"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="29" fill="url(#jjBgEnSide)"/><g clip-path="url(#jjClipEnSide)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrEnSide)" stroke-width="10"/></g></svg></div><div><h1>Jun Jun</h1><small>Tiếng Anh · A1–C2</small><span class="jj-slogan">Mỗi ngày một bước tiến</span></div></div>
+  <a class="logo" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><div class="logo-badge jj-badge"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgEnSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient><linearGradient id="jjOrEnSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff6b00"/></linearGradient><clipPath id="jjClipEnSide"><rect x="2" y="2" width="96" height="96" rx="29"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="29" fill="url(#jjBgEnSide)"/><g clip-path="url(#jjClipEnSide)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrEnSide)" stroke-width="10"/></g></svg></div><div><h1>Jun Jun</h1><small>Tiếng Anh · A1–C2</small><span class="jj-slogan">Mỗi ngày một bước tiến</span></div></a>
   <nav class="nav" id="sideNav"></nav>
  </aside>
  <div class="mainwrap"><div class="mobilebar" id="mobileBar"></div><div class="desktopbar" id="welcomeBox"></div><main class="main" id="main"></main></div>
