@@ -11,7 +11,7 @@ Tiến độ tiếng Anh lưu trong hồ sơ người dùng (`enState`) cùng d�
 vai trò giáo viên/học sinh Jun Jun giữ nguyên. Giao diện thống nhất Mẫu 13 Sporty Blue.
 Trang tự tải lại khi có bản mới (trừ lúc đang làm bài thi/test).
 
-Khẩu hiệu chung cả hai ngôn ngữ (Trí chốt 29/12/2026): **“Mỗi ngày một bước tiến”** — giữ nguyên văn ở tiêu đề tab cả ba màn hình (chọn ngôn ngữ / English / 中文) và hiển thị dưới logo sidebar + thanh trên điện thoại ở cả hai phần.
+Khẩu hiệu “Mỗi ngày một bước tiến” chỉ giữ ở tiêu đề tab cả ba màn hình (chọn ngôn ngữ / English / 中文); không hiển thị trong trang (sidebar/thanh trên/chọn ngôn ngữ) — Trí chốt 29/12/2026.
 
 Logo chính thức: **mẫu 2 — JJ lồng nhau nền xanh dương** (Trí chọn 29/12/2026), dùng cho icon app/PWA/manifest/apple-touch/favicon và logo trong trang. Quy tắc màu theo ngôn ngữ: tiếng Anh tông xanh mẫu 2, tiếng Trung phiên bản cam tương ứng, màn hình chọn ngôn ngữ gradient xanh→cam.
 

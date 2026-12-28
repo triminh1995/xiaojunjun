@@ -34,10 +34,7 @@ img,video,canvas,svg{max-width:100%}
 .logo-badge{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
 .logo h1{font-size:21px;color:#fff;line-height:1.2}
 .logo small{color:#93b4e8;font-size:12px}
-/* Khau hieu chung ca hai ngon ngu (Tri chot 29/12/2026): "Moi ngay mot buoc tien" */
-.jj-slogan{display:block;color:#ffb37a;font-size:11.5px;font-weight:700;letter-spacing:.02em;line-height:1.35;margin-top:2px;white-space:nowrap}
 .mb-brand-tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.jj-slogan-mb{color:#b9d2f7;font-size:9px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
 /* Logo Jun Jun thong nhat hai phan: badge JJ bo tron, nghieng nhe, xanh + cam */
 .jj-badge{background:none!important;box-shadow:none!important;padding:0}
 .jj-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 16px rgba(0,102,255,.35))}

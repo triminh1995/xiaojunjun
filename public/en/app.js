@@ -43,31 +43,37 @@ function searchScore(idx, rawQ) {
   const qFoldTokens = qFold.split(' ');
   const hasDiacritic = qExact !== qFold;
   let best = 0;
-  // Dang tieng Anh: nguyen dang > dau dang > nguyen tu trong cum > chua mot phan (yeu)
-  for (const f of idx.en) {
+  // Dang tieng Anh: nguyen dang > dau dang > nguyen tu trong cum > chua mot phan (yeu).
+  // Go co dau tieng Viet thi khong khop dang tieng Anh theo ban khong dau (an-voi-dau-sac != an).
+  for (const f of (hasDiacritic ? [] : idx.en)) {
     if (f === qFold) best = Math.max(best, 100);
     else if (f.startsWith(qFold + ' ')) best = Math.max(best, 88);
     else if (f.startsWith(qFold)) best = Math.max(best, 76 - Math.min(8, f.length - qFold.length));
     else if (f.includes(qFold)) best = Math.max(best, 35);
   }
-  if (qFoldTokens.length === 1 && idx.enTokens.includes(qFold)) best = Math.max(best, 84);
-  // Nghia tieng Viet: nguyen nghia > cum nguyen tu o dau > cum nguyen tu o giua
+  if (!hasDiacritic && qFoldTokens.length === 1 && idx.enTokens.includes(qFold)) best = Math.max(best, 84);
+  // Nghia tieng Viet: nguyen nghia > cum nguyen tu o dau > cum nguyen tu o giua.
+  // Go CO DAU thi chi khop am tiet dung dau do (ngu-voi-dau-hoi khong khop ngu/ngu-voi-dau-huyen):
+  // bo qua moi khop khong dau o phan nghia Viet; go khong dau moi khop rong.
   if (idx.viExact === qExact) best = Math.max(best, 98);
-  else if (idx.viFold === qFold) best = Math.max(best, 94);
+  else if (!hasDiacritic && idx.viFold === qFold) best = Math.max(best, 94);
   const atExact = seqIndex(idx.viExactTokens, qExactTokens);
-  const atFold = seqIndex(idx.viFoldTokens, qFoldTokens);
+  const atFold = hasDiacritic ? -1 : seqIndex(idx.viFoldTokens, qFoldTokens);
   if (atExact === 0) best = Math.max(best, 90 - Math.min(6, idx.viExactTokens.length - qExactTokens.length));
   else if (atExact > 0) best = Math.max(best, 84 - Math.min(6, atExact));
   else if (atFold === 0) best = Math.max(best, 86 - Math.min(6, idx.viFoldTokens.length - qFoldTokens.length));
   else if (atFold > 0) best = Math.max(best, 80 - Math.min(6, atFold));
-  // Du cac tu nhung khong lien nhau
-  if (qFoldTokens.length > 1 && qFoldTokens.every(t => idx.viFoldTokens.includes(t))) best = Math.max(best, 68);
+  // Du cac tu nhung khong lien nhau (co dau: phai du dung dau; khong dau: khop rong)
+  if (qExactTokens.length > 1) {
+    if (qExactTokens.every(t => idx.viExactTokens.includes(t))) best = Math.max(best, 68);
+    else if (!hasDiacritic && qFoldTokens.every(t => idx.viFoldTokens.includes(t))) best = Math.max(best, 64);
+  }
   // Khop dau mot tu trong nghia: co dau thi phai khop dau co dau (ngu != nguoi);
   // khong dau thi khop dau khong dau, diem thap hon khop nguyen tu.
   if (qExactTokens.length === 1) {
     if (idx.viExactTokens.some(t => t.length > qExact.length && t.startsWith(qExact))) best = Math.max(best, 62);
     else if (!hasDiacritic && idx.viFoldTokens.some(t => t.length > qFold.length && t.startsWith(qFold))) best = Math.max(best, 54);
-    else if (idx.viFold.includes(qFold)) best = Math.max(best, 28);
+    else if (!hasDiacritic && idx.viFold.includes(qFold)) best = Math.max(best, 28);
   }
   return best;
 }
@@ -83,9 +89,32 @@ function rankSearch(items, rawQ, getIndex, tieLen) {
   const top = Math.max(...scored.map(x => x.score));
   // Co ket qua tot thi bo han khop yeu (mot phan trong tu khac); chi giu khi khong co gi tot hon.
   const floor = top >= 95 ? 80 : top >= 80 ? 68 : top >= 54 ? 40 : 0;
-  return scored.filter(x => x.score >= floor)
+  const ranked = scored.filter(x => x.score >= floor)
     .sort((a, b) => b.score - a.score || a.len - b.len || a.i - b.i)
     .map(x => x.item);
+  return dedupeWordResults(ranked);
+}
+/* Khu trung ket qua tim kiem cung mat chu + nghia (vd dormitory C1 + IELTS):
+   giu mot the, nhan cap/chung chi gop lai (C1 · IELTS). */
+const LV_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'TOEIC', 'IELTS'];
+function dedupeWordResults(list) {
+  if (!list.length || !list[0] || typeof list[0].word !== 'string') return list;
+  const seen = new Map(); const out = [];
+  for (const w of list) {
+    const k = w.word.toLowerCase() + '|' + searchClean(w.vi);
+    const prev = seen.get(k);
+    if (!prev) {
+      const clone = Object.assign({}, w, { _lvs: [w.lv] });
+      seen.set(k, clone); out.push(clone);
+    } else if (!prev._lvs.includes(w.lv)) {
+      prev._lvs.push(w.lv);
+    }
+  }
+  for (const w of out) {
+    w._lvLabel = w._lvs.slice().sort((a, b) => LV_ORDER.indexOf(a) - LV_ORDER.indexOf(b)).join(' · ');
+    delete w._lvs;
+  }
+  return out;
 }
 function wordSearchIndex(w) {
   if (!w._si) w._si = makeSearchIndex([w.word], w.vi);
@@ -195,14 +224,12 @@ function renderAuth() {
            <button class="auth-btn ghost" onclick="doLogout()">Đăng xuất</button>
          </div>`
       : `<div class="account-row">
-           ${avatarHtml()}
-           <div class="account-name">Khách</div>
            <button class="auth-btn gold" onclick="openAuth()">Đăng nhập</button>
          </div>`) + langSwitchHtml('en');
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<a class="mb-brand" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="mb-badge">${logoSvg(34)}</span><span class="mb-brand-tx"><b>Jun Jun</b><small class="jj-slogan-mb">Mỗi ngày một bước tiến</small></span></a>` +
+    bar.innerHTML = `<a class="mb-brand" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="mb-badge">${logoSvg(34)}</span><span class="mb-brand-tx"><b>Jun Jun</b></span></a>` +
       (currentUser
         ? `<div class="mb-user"><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
@@ -581,6 +608,12 @@ const TOPIC_ICONS = {
   law: '<path d="M12 3v15M7 21h10M12 6H5M12 6h7" fill="none" stroke="url(#igGold)" stroke-width="2.5" stroke-linecap="round"/><path d="m5 6-2.8 6a4.6 4.6 0 0 0 5.6 0z" fill="url(#igTeal)"/><path d="m19 6-2.8 6a4.6 4.6 0 0 0 5.6 0z" fill="url(#igRose)"/><circle cx="12" cy="5" r="1.8" fill="url(#igGold)"/>',
   art: '<path d="M18.5 3.5a2.8 2.8 0 0 1 2 4.8L11 17.8l-4.6 1.4 1.4-4.6z" fill="url(#igRose)"/><path d="m14.5 7.5 2 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M5 21c3.5.5 7-.5 9.5-2.5" fill="none" stroke="url(#igGold)" stroke-width="2.6" stroke-linecap="round"/>',
   society: '<circle cx="7" cy="8" r="3.2" fill="url(#igTeal)"/><circle cx="17" cy="8" r="3.2" fill="url(#igGold)"/><path d="M1.8 20c.5-3.4 2.6-5.1 5.2-5.1 1.5 0 2.8.6 3.7 1.7M22.2 20c-.5-3.4-2.6-5.1-5.2-5.1-1.5 0-2.8.6-3.7 1.7" fill="none" stroke="url(#igViolet)" stroke-width="2.6" stroke-linecap="round"/><path d="m9.5 17.5 2.5 2 2.5-2" fill="none" stroke="url(#igRose)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  daily: '<circle cx="12" cy="13" r="5" fill="url(#igGold)"/><path d="M12 3v3M4.5 8l2 2M19.5 8l-2 2M3 21h18" stroke="url(#igRose)" stroke-width="2.4" stroke-linecap="round"/><path d="M6 21a6 6 0 0 1 12 0z" fill="url(#igTeal)"/>',
+  business: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="url(#igGold)" stroke-width="2.8" stroke-linecap="round"/><path d="m4 12 6-5 5 3 6-6" fill="none" stroke="url(#igTeal)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  geography: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="url(#igGreen)"/><path d="M9 4v14M15 6v14" stroke="#fff" stroke-width="1.8" opacity=".7"/><circle cx="12" cy="11" r="2.2" fill="url(#igRose)"/>',
+  communication: '<path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-5 4z" fill="url(#igBlue)"/><circle cx="8.5" cy="10.5" r="1.4" fill="#fff"/><circle cx="12.5" cy="10.5" r="1.4" fill="#ffe9a8"/><circle cx="16.5" cy="10.5" r="1.4" fill="#fff"/>',
+  culture: '<path d="M12 3v3M8 6h8l1.5 3h-11z" fill="url(#igGold)"/><path d="M7 9h10c1.8 2.2 1.8 7.8 0 10H7C5.2 16.8 5.2 11.2 7 9z" fill="url(#igRose)"/><path d="M12 19v3M9 22h6" stroke="url(#igGold)" stroke-width="2.2" stroke-linecap="round"/>',
+  personality: '<circle cx="12" cy="8" r="4" fill="url(#igGold)"/><path d="M4.5 21c1-4 4-6 7.5-6s6.5 2 7.5 6z" fill="url(#igViolet)"/><path d="m18.5 3 .7 1.8L21 5.5l-1.8.7-.7 1.8-.7-1.8L16 5.5l1.8-.7z" fill="url(#igRose)"/>',
   general: '<circle cx="12" cy="12" r="9.2" fill="url(#igBlue)"/><path d="M3 12h18M12 2.8c2.8 2.7 4.2 5.8 4.2 9.2s-1.4 6.5-4.2 9.2c-2.8-2.7-4.2-5.8-4.2-9.2S9.2 5.5 12 2.8z" fill="none" stroke="#ffe9a8" stroke-width="1.8"/>'
 };
 function levelIcon(lv, size) {
@@ -725,14 +758,28 @@ function wordExtraHtml(w) {
       syn.map(f => `<button class="wx-chip syn" onclick="speak('${esc(f).replace(/'/g, "\\'")}')" title="Nghe phát âm">${esc(f)}</button>`).join('') + `</div></div>`;
   }
   if (collocs.length) {
-    h += `<div class="wx"><span class="wx-label">Cụm từ thường gặp</span>` +
-      collocs.map(c => `<div class="wx-line"><button class="wx-phrase" onclick="speak('${esc(c[0]).replace(/'/g, "\\'")}')" title="Nghe phát âm">${esc(c[0])}</button>${c[1] ? ' — ' + esc(c[1]) : ''}</div>`).join('') + `</div>`;
+    // Nhom cum theo loai: cum danh tu/dong tu/tinh tu/trang tu/gioi tu/phrasal verb/collocation
+    const TYPE_ORDER = ['phrasal verb', 'cụm động từ', 'cụm danh từ', 'cụm tính từ', 'cụm trạng từ', 'cụm giới từ', 'collocation'];
+    const groups = new Map();
+    for (const c of collocs) {
+      const t = c[2] && TYPE_ORDER.includes(c[2]) ? c[2] : '';
+      if (!groups.has(t)) groups.set(t, []);
+      groups.get(t).push(c);
+    }
+    const line = c => `<div class="wx-line"><button class="wx-phrase" onclick="speak('${esc(c[0]).replace(/'/g, "\\'")}')" title="Nghe phát âm">${esc(c[0])}</button>${c[1] ? ' — ' + esc(c[1]) : ''}</div>`;
+    h += `<div class="wx"><span class="wx-label">Cụm từ thường gặp</span>`;
+    for (const t of TYPE_ORDER) {
+      if (!groups.has(t)) continue;
+      h += `<div class="wx-sub">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</div>` + groups.get(t).map(line).join('');
+    }
+    if (groups.has('')) h += groups.get('').map(line).join('');
+    h += `</div>`;
   }
   return h;
 }
 function wordCard(w) {
   const known = S.topicKnown[w.key] || ((S.srs[w.key] || {}).step >= 4);
-  return `<div class="word word-compact"><div class="word-top"><span class="word-head"><span class="w${w.word.length>13?' w-xlong':w.word.length>9?' w-long':''}">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
+  return `<div class="word word-compact"><div class="word-top"><span class="word-head"><span class="w${w.word.length>13?' w-xlong':w.word.length>9?' w-long':''}">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w._lvLabel || w.lv)}</span></div>
   <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div class="word-vi"><b>${esc(w.vi)}</b></div>
   <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}
   <button type="button" class="word-detail-btn" onclick="openWordDetail('${esc(w.key).replace(/'/g, "\\'")}')">${jjIcon('book', 17)} Chi tiết</button></div>`;
@@ -742,7 +789,7 @@ let wordPopupKey = null;
 let wordPopupPushed = false;
 function wordDetailHtml(w) {
   const known = S.topicKnown[w.key] || ((S.srs[w.key] || {}).step >= 4);
-  return `<div class="wd-head"><span class="word-head"><span class="wd-word">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
+  return `<div class="wd-head"><span class="word-head"><span class="wd-word">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w._lvLabel || w.lv)}</span></div>
   <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div class="word-vi wd-vi"><b>${esc(w.vi)}</b></div>
   <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}${wordExtraHtml(w)}${wordVerbHtml(w)}
   <div class="wd-actions">
