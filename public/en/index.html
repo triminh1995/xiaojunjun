@@ -412,7 +412,7 @@ a{color:var(--gold2)}
 
 /* Luyen thi: bo cuc can doi Den Than Gold */
 .exam-hero{margin-bottom:18px}
-.exam-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.exam-tabs{margin:14px 0 0}.exam-tabs button{flex:1;min-height:48px;font-size:16px}.exam-card{margin-top:18px}.exam-skill-tabs button{flex:1;min-height:44px}
 .exam-card{display:flex;flex-direction:column}
 .exam-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .exam-card-head h2{font-size:32px;margin:0}
@@ -429,16 +429,6 @@ a{color:var(--gold2)}
 .exam-chip:hover{border-color:var(--gold);background:rgba(212,175,55,.10);transform:translateY(-1px)}
 .exam-mock{margin-top:auto;padding-top:15px;padding-bottom:15px;justify-content:center;width:100%;font-size:16.5px}
 .exam-card .exam-group:last-of-type{margin-bottom:20px}
-.exam-writing,.exam-speaking{margin-top:18px}
-.exam-writing textarea{width:100%;margin-top:10px;padding:14px;border:1.5px solid rgba(212,175,55,.3);border-radius:9px;background:rgba(255,255,255,.05);color:#f5efe0;outline:none;resize:vertical}
-.exam-writing textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.16)}
-.exam-writing textarea::placeholder{color:#8d8570}
-.exam-speaking-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-.exam-sp-item{background:rgba(255,255,255,.035);border:1px solid rgba(212,175,55,.18);border-radius:9px;padding:16px}
-.exam-sp-q{margin-top:10px;line-height:1.45}
-.exam-sp-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.exam-sp-item summary{cursor:pointer;font-weight:700;color:#e6c65c}
-@media(max-width:900px){.exam-grid{grid-template-columns:1fr}.exam-speaking-grid{grid-template-columns:1fr}}
 @media(max-width:430px){.exam-stats{grid-template-columns:1fr 1fr}.exam-chips{grid-template-columns:1fr 1fr}.exam-chip{padding:11px 10px;font-size:13.5px}}
 
 /* Sua lech chu/o vien the tu vung: nhan cap do va chip can giua tuyet doi */
@@ -478,8 +468,6 @@ a{color:var(--gold2)}
 .stat .n{border-radius:17px;min-width:58px;padding:4px 8px;text-align:center;line-height:1.2;box-sizing:border-box}
 .exam-stats span{border-radius:15px}
 .exam-chip{border-radius:15px}
-.exam-sp-item{border-radius:16px}
-.exam-writing textarea{border-radius:15px}
 .bottomnav button{border-radius:14px}
 .toast{border-radius:18px}
 .auth-error{border-radius:14px}
@@ -570,7 +558,6 @@ html{background:#050506}
 body{min-height:100dvh;overscroll-behavior-y:none}
 .layout{min-height:100dvh}
 .side{height:100dvh}
-input,textarea,select,.search input,.typebox input,#authForm input,.exam-writing textarea{font-size:16px}
 .bottomnav{transition:transform .22s ease,opacity .22s ease;will-change:transform}
 body.kb-open .bottomnav{transform:translateY(115%);opacity:0;pointer-events:none}
 body.kb-open .toast{bottom:24px}
@@ -695,10 +682,6 @@ a{color:#0066ff}
 .exam-group-label{color:#0066ff}
 .exam-chip{background:#fff;border:1.5px solid #d7e4fb;color:#0a1f44;box-shadow:0 5px 14px rgba(0,60,160,.07)}
 .exam-chip small{color:#5a6f95}.exam-chip:hover{border-color:#ff6b00;background:#fff7f0}
-.exam-writing textarea{background:#fff;border:1.5px solid #c9dcf7;color:#0a1f44}
-.exam-writing textarea:focus{border-color:#0066ff;box-shadow:0 0 0 4px rgba(0,102,255,.14)}
-.exam-writing textarea::placeholder{color:#8aa0c2}
-.exam-sp-item{background:#f7faff;border:1px solid #d7e4fb}.exam-sp-item summary{color:#0066ff}
 .vocab-card{background:#fff;border:1.5px solid #d7e4fb;box-shadow:0 7px 18px rgba(0,60,160,.08)}
 .vocab-card:hover{border-color:#0066ff;box-shadow:0 16px 30px rgba(0,60,160,.16)}
 .vocab-ic{background:#e3eeff;border:1.5px solid #c9dcf7;box-shadow:inset 0 1px 0 #fff,0 8px 16px rgba(0,60,160,.12)}
@@ -992,6 +975,24 @@ body.kb-open #updateBanner{bottom:24px}
 .vt-name small{display:block;font-weight:600;color:#7d97bd;font-size:12px;margin-top:1px}
 .wd-verbs{margin-top:6px}
 .wd-verbs .vt-forms{margin-top:14px}
+.exam-writing,.exam-speaking{margin-top:18px}
+.exam-writing textarea{width:100%;margin-top:10px;padding:14px;border:1.5px solid rgba(212,175,55,.3);border-radius:9px;background:rgba(255,255,255,.05);color:#f5efe0;outline:none;resize:vertical}
+.exam-writing textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.16)}
+.exam-writing textarea::placeholder{color:#8d8570}
+.exam-speaking-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.exam-sp-item{background:rgba(255,255,255,.035);border:1px solid rgba(212,175,55,.18);border-radius:9px;padding:16px}
+.exam-sp-q{margin-top:10px;line-height:1.45}
+.exam-sp-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.exam-sp-item summary{cursor:pointer;font-weight:700;color:#e6c65c}
+@media(max-width:900px){.exam-grid{grid-template-columns:1fr}.exam-speaking-grid{grid-template-columns:1fr}}
+.exam-sp-item{border-radius:16px}
+.exam-writing textarea{border-radius:15px}
+.exam-writing textarea{background:#fff;border:1.5px solid #c9dcf7;color:#0a1f44}
+.exam-writing textarea:focus{border-color:#0066ff;box-shadow:0 0 0 4px rgba(0,102,255,.14)}
+.exam-writing textarea::placeholder{color:#8aa0c2}
+.exam-sp-item{background:#f7faff;border:1px solid #d7e4fb}.exam-sp-item summary{color:#0066ff}
+.exam-skill-tabs{flex-wrap:wrap}.exam-skill-tabs button{min-width:120px}
+@media(max-width:900px){.exam-speaking-grid{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/theme.css">
 </head>

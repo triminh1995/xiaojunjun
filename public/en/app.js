@@ -2059,47 +2059,49 @@ window.rateWord = function (level) {
 };
 
 /* ---------- Luyen thi ---------- */
+let examTab = 'toeic';
+let examSkill = 'listen';
+window.setExamTab = function (tab) { examTab = tab === 'ielts' ? 'ielts' : 'toeic'; examSkill = 'listen'; render(); };
+window.setExamSkill = function (skill) { examSkill = ['listen','read','write','speak'].includes(skill) ? skill : 'listen'; render(); };
 function viewExam() {
   const t = D.exam.toeic, i = D.exam.ielts;
-  const writing = D.exam.writing || [];
-  const speaking = D.exam.speaking || [];
   const cnt = (arr, p) => arr.filter(q => q.part === p).length;
   const chip = (kind, p, n, label) => `<button class="exam-chip" onclick="startExamSet('${kind}','${esc(p)}')"><span>${esc(label || p)}</span><small>${n} câu</small></button>`;
+  const SET_SIZE = 10;
+  const setGroups = (kind, arr, parts) => parts.filter(p => cnt(arr, p)).map(p => {
+    const total = cnt(arr, p); const sets = Math.ceil(total / SET_SIZE);
+    const chips = Array.from({ length: sets }, (_, si) => {
+      const n = Math.min(SET_SIZE, total - si * SET_SIZE);
+      return `<button class="exam-chip" onclick="startExamSet('${kind}','${esc(p)}',${si})"><span>Đề ${si + 1}</span><small>${n} câu</small></button>`;
+    }).join('');
+    return group(esc(p) + ' · ' + total + ' câu · ' + sets + ' bộ đề', chips);
+  }).join('');
   const group = (label, chips) => `<div class="exam-group"><div class="exam-group-label">${label}</div><div class="exam-chips">${chips}</div></div>`;
   const best = v => `<span class="exam-best">${v != null ? 'Điểm tốt nhất <b>' + v + '%</b>' : 'Chưa thi thử'}</span>`;
-  const toeicListen = ['Part 1','Part 2','Part 3','Part 4'].filter(p => cnt(t,p)).map(p => chip('toeic', p, cnt(t,p))).join('');
-  const toeicRead = ['Part 5','Part 6','Part 7'].filter(p => cnt(t,p)).map(p => chip('toeic', p, cnt(t,p))).join('');
-  const iListen = [1,2,3,4].map(n => 'Listening Section ' + n).filter(p => cnt(i,p)).map(p => chip('ielts', p, cnt(i,p), 'Section ' + p.slice(-1))).join('');
-  const iOther = [...new Set(i.map(q => q.part))].filter(p => !p.startsWith('Listening')).map(p => chip('ielts', p, cnt(i,p))).join('');
-  return topbar() + `<div class="card exam-hero"><h2>${jjIcon('exam', 26)} Luyện thi chứng chỉ</h2>
-</div>
-  <div class="exam-grid">
-    <section class="card exam-card">
+  const toeicListen = setGroups('toeic', t, ['Part 1','Part 2','Part 3','Part 4']);
+  const toeicRead = setGroups('toeic', t, ['Part 5','Part 6','Part 7']);
+  const iListen = setGroups('ielts', i, [1,2,3,4].map(n => 'Listening Section ' + n));
+  const iOther = setGroups('ielts', i, ['Reading']);
+  const skillTabs = `<div class="tabs exam-skill-tabs" role="tablist"><button role="tab" class="${examSkill === 'listen' ? 'on' : ''}" onclick="setExamSkill('listen')">${jjIcon('listen', 18)} Listening</button><button role="tab" class="${examSkill === 'read' ? 'on' : ''}" onclick="setExamSkill('read')">${jjIcon('read', 18)} Reading</button></div>`;
+  const toeicCard = `<section class="card exam-card">
       <div class="exam-card-head"><h2>TOEIC</h2>${best(S.examBest.toeic)}</div>
-      <div class="exam-stats"><span><b>${t.length}</b> câu soạn sẵn</span><span><b>7</b> Part</span><span><b>98</b> câu thi thử</span><span><b>60</b> phút</span></div>
-      ${group(jjIcon('listen', 20) + ' Listening', toeicListen)}
-      ${group(jjIcon('read', 20) + ' Reading', toeicRead)}
-      <button class="btn exam-mock" onclick="startMockExam('toeic')">⏱ Thi thử TOEIC · 98 câu / 60 phút</button>
-    </section>
-    <section class="card exam-card">
-      <div class="exam-card-head"><h2>IELTS</h2>${best(S.examBest.ielts)}</div>
-      <div class="exam-stats"><span><b>${i.filter(q => q.part.startsWith('Listening')).length}</b> Listening</span><span><b>${cnt(i,'Reading')}</b> Reading</span><span><b>${writing.length}</b> đề Writing</span><span><b>${speaking.length}</b> Speaking</span></div>
-      ${group(jjIcon('listen', 20) + ' Listening', iListen)}
-      ${group(jjIcon('read', 20) + ' Reading · ' + jjIcon('write', 20) + ' Writing · ' + jjIcon('speak', 20) + ' Speaking', iOther)}
-      <button class="btn exam-mock" onclick="startMockExam('ielts')">⏱ Thi thử IELTS · 56 câu / 75 phút</button>
-    </section>
-  </div>
-  <div class="card exam-writing">
-    <div class="exam-card-head"><h2>✍️ IELTS Writing — luyện viết theo đề</h2><span class="exam-best">${writing.length} đề</span></div>
+      <div class="exam-stats"><span><b>${t.length}</b> câu soạn sẵn</span><span><b>7</b> Part</span><span><b>100</b> câu thi thử</span><span><b>60</b> phút</span></div>
+      ${skillTabs}
+      ${examSkill === 'read' ? toeicRead : toeicListen}
+      <button class="btn exam-mock" onclick="startMockExam('toeic')">⏱ Thi thử TOEIC · 100 câu / 60 phút (rút gọn 1/2 đề thật 200 câu)</button>
+    </section>`;
+  const writing = D.exam.writing || [];
+  const speaking = D.exam.speaking || [];
+  const ieltsSkillTabs = `<div class="tabs exam-skill-tabs" role="tablist"><button role="tab" class="${examSkill === 'listen' ? 'on' : ''}" onclick="setExamSkill('listen')">${jjIcon('listen', 18)} Listening</button><button role="tab" class="${examSkill === 'read' ? 'on' : ''}" onclick="setExamSkill('read')">${jjIcon('read', 18)} Reading</button><button role="tab" class="${examSkill === 'write' ? 'on' : ''}" onclick="setExamSkill('write')">${jjIcon('write', 18)} Writing</button><button role="tab" class="${examSkill === 'speak' ? 'on' : ''}" onclick="setExamSkill('speak')">${jjIcon('speak', 18)} Speaking</button></div>`;
+  const writingPanel = `<div class="exam-writing">
     <div class="mut" id="essayPrompt">Chọn một đề bên dưới rồi viết bài của bạn (Task 1 tối thiểu 150 từ, Task 2 tối thiểu 250 từ), sau đó chấm sơ bộ theo tiêu chí.</div>
     <div class="tabs">${writing.map((w, wi) => `<button onclick="pickWriting(${wi})">${esc(w.task)} · ${esc(w.type)}</button>`).join('')}</div>
     <div id="essayGuide"></div>
     <textarea id="essayBox" name="jj-essay" rows="7" placeholder="Viết bài tiếng Anh của bạn tại đây..." autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="enter" data-form-type="other"></textarea>
     <button class="btn blue small" style="margin-top:12px" onclick="checkEssay()">Chấm sơ bộ bài viết</button>
     <div id="essayResult"></div>
-  </div>
-  <div class="card exam-speaking"><h2>${jjIcon('speak', 26)} IELTS Speaking Part 1–3 (${speaking.length} câu hỏi)</h2>
-    <div class="exam-speaking-grid">
+  </div>`;
+  const speakingPanel = `<div class="exam-speaking"><div class="exam-speaking-grid">
     ${speaking.map((sp, si) => `<div class="exam-sp-item">
       <span class="pill blue">${esc(sp.part)}</span>
       <div class="exam-sp-q"><b>${esc(sp.q)}</b></div>
@@ -2110,8 +2112,25 @@ function viewExam() {
       <details><summary>Xem câu trả lời mẫu</summary>
       <div class="passage">${esc(sp.sample)}</div></details>
     </div>`).join('')}
-    </div>
-  </div>`;
+  </div></div>`;
+  const ieltsPanel = examSkill === 'read' ? iOther
+    : examSkill === 'write' ? group(jjIcon('write', 20) + ' Writing · Task 1–2 · ' + writing.length + ' đề', '') + writingPanel
+    : examSkill === 'speak' ? group(jjIcon('speak', 20) + ' Speaking · Part 1–3 · ' + speaking.length + ' câu hỏi', '') + speakingPanel
+    : iListen;
+  const ieltsCard = `<section class="card exam-card">
+      <div class="exam-card-head"><h2>IELTS</h2>${best(S.examBest.ielts)}</div>
+      <div class="exam-stats"><span><b>${i.filter(q => q.part.startsWith('Listening')).length}</b> Listening</span><span><b>${cnt(i,'Reading')}</b> Reading</span><span><b>${writing.length}</b> đề Writing</span><span><b>${speaking.length}</b> Speaking</span></div>
+      ${ieltsSkillTabs}
+      ${ieltsPanel}
+      <button class="btn exam-mock" onclick="startMockExam('ielts')">⏱ Thi thử IELTS · 80 câu / 120 phút (Listening 40 + Reading 40 như đề thật)</button>
+    </section>`;
+  return topbar() + `<div class="card exam-hero"><h2>${jjIcon('exam', 26)} Luyện thi chứng chỉ</h2>
+  <div class="tabs exam-tabs" role="tablist">
+    <button role="tab" class="${examTab === 'toeic' ? 'on' : ''}" onclick="setExamTab('toeic')">TOEIC</button>
+    <button role="tab" class="${examTab === 'ielts' ? 'on' : ''}" onclick="setExamTab('ielts')">IELTS</button>
+  </div>
+</div>
+  ${examTab === 'ielts' ? ieltsCard : toeicCard}`;
 }
 window.pickWriting = function (wi) {
   const w = (D.exam.writing || [])[wi]; if (!w) return;
@@ -2133,15 +2152,17 @@ function examToQuiz(qs) {
       fix: 'Đọc kỹ giải thích, ghi lại dạng bẫy của câu này để tránh lần sau.' };
   });
 }
-window.startExamSet = function (kind, part) {
-  const qs = D.exam[kind].filter(q => q.part === part);
-  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + part, subtitle: 'Luyện theo dạng bài · chấm ngay + giải thích', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamSet('${kind}','${part}')` });
+window.startExamSet = function (kind, part, setIdx) {
+  const all = D.exam[kind].filter(q => q.part === part);
+  const si = Number.isInteger(setIdx) ? setIdx : 0;
+  const qs = all.slice(si * 10, si * 10 + 10);
+  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + part + ' · Đề ' + (si + 1), subtitle: 'Luyện theo bộ đề · chấm ngay + giải thích', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamSet('${kind}','${part}',${si})` });
 };
 window.startMockExam = function (kind) {
   let qs = [];
   let minutes = 60;
   if (kind === 'toeic') {
-    const plan = { 'Part 1': 10, 'Part 2': 20, 'Part 3': 18, 'Part 4': 14, 'Part 5': 18, 'Part 6': 8, 'Part 7': 10 };
+    const plan = { 'Part 1': 6, 'Part 2': 13, 'Part 3': 20, 'Part 4': 11, 'Part 5': 15, 'Part 6': 8, 'Part 7': 27 };
     Object.keys(plan).forEach(part => {
       qs = qs.concat(shuffle(D.exam.toeic.filter(q => q.part === part), Date.now() % 100000 + part.length).slice(0, plan[part]));
     });
@@ -2149,8 +2170,8 @@ window.startMockExam = function (kind) {
   } else {
     const listening = D.exam.ielts.filter(q => q.part.startsWith('Listening'));
     const reading = D.exam.ielts.filter(q => q.part === 'Reading');
-    qs = shuffle(listening, Date.now() % 100000).slice(0, 32).concat(shuffle(reading, Date.now() % 99991).slice(0, 24));
-    minutes = 75;
+    qs = shuffle(listening, Date.now() % 100000).slice(0, 40).concat(shuffle(reading, Date.now() % 99991).slice(0, 40));
+    minutes = 120;
   }
   startQuiz({
     title: kind === 'toeic' ? 'Thi thử TOEIC' : 'Thi thử IELTS',
