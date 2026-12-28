@@ -30,7 +30,7 @@ function mergeState(incoming) {
   S.settings = Object.assign({}, DEFAULT_STATE.settings, incoming.settings || {});
 }
 
-/* ---------- Logo Jun Jun: hai chu J bo tron long nhau, nghieng nhe, xanh + cam Sporty Blue ---------- */
+/* ---------- Logo Jun Jun chinh thuc mau 2: JJ long nhau nen xanh duong (Tri chon 29/12/2026) ---------- */
 let logoSeq = 0;
 function logoSvg(size) {
   const s = size || 48;
@@ -39,9 +39,9 @@ function logoSvg(size) {
   <defs>
     <linearGradient id="jjBg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient>
     <linearGradient id="jjOr${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff6b00"/></linearGradient>
-    <clipPath id="jjClip${uid}"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath>
+    <clipPath id="jjClip${uid}"><rect x="2" y="2" width="96" height="96" rx="29"/></clipPath>
   </defs>
-  <rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBg${uid})"/>
+  <rect x="2" y="2" width="96" height="96" rx="29" fill="url(#jjBg${uid})"/>
   <g clip-path="url(#jjClip${uid})" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g>
   <g transform="skewX(-6)" fill="none" stroke-linecap="round">
     <path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/>
@@ -100,7 +100,7 @@ function avatarHtml(size) {
 function renderAuth() {
   const box = $('#welcomeBox');
   if (box) {
-    box.innerHTML = langSwitchHtml('en') + (currentUser
+    box.innerHTML = (currentUser
       ? `<div class="account-row">
            <button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml()}</button>
            <div class="account-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản">${esc(currentUser.displayName)}</button></div>
@@ -110,17 +110,17 @@ function renderAuth() {
            ${avatarHtml()}
            <div class="account-name">Khách</div>
            <button class="auth-btn gold" onclick="openAuth()">Đăng nhập</button>
-         </div>`);
+         </div>`) + langSwitchHtml('en');
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><b>Jun Jun</b></div>` +
+    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><span class="mb-brand-tx"><b>Jun Jun</b><small class="jj-slogan-mb">Mỗi ngày một bước tiến</small></span></div>` +
       (currentUser
-        ? `<div class="mb-user">${langSwitchHtml('en', true)}<button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
+        ? `<div class="mb-user"><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
-           <button class="auth-btn ghost small" onclick="doLogout()">Đăng xuất</button></div>`
-        : `<div class="mb-user mb-auth">${langSwitchHtml('en', true)}
-           <button class="auth-btn gold small" onclick="openAuth()">Đăng nhập</button></div>`);
+           <button class="auth-btn ghost small" onclick="doLogout()">Đăng xuất</button>${langSwitchHtml('en', true)}</div>`
+        : `<div class="mb-user mb-auth">
+           <button class="auth-btn gold small" onclick="openAuth()">Đăng nhập</button>${langSwitchHtml('en', true)}</div>`);
   }
 }
 window.pickAvatar = function () {
@@ -141,7 +141,7 @@ window.pickAvatar = function () {
         const r = await fetch('/api/en/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatar }) });
         const data = await r.json().catch(() => ({}));
         if (!r.ok || !data.ok) throw new Error(data.error || 'Không đổi được ảnh đại diện.');
-        currentUser = data.user; render(); toast('Đã đổi ảnh đại diện.');
+        currentUser = data.user; render();
       } catch (e) { toast(e.message); }
       URL.revokeObjectURL(img.src);
     };
@@ -155,8 +155,7 @@ window.openAuth = function () {
   <div class="modal-back" onclick="if(event.target===this)closeAuth()">
     <div class="modal-card" role="dialog" aria-modal="true">
       <button class="modal-x" onclick="closeAuth()" aria-label="Đóng">✕</button>
-      <div class="modal-logo">${logoSvg(56)}</div>
-      <h2>Đăng nhập Jun Jun</h2>
+      <div class="modal-head"><div class="modal-logo">${logoSvg(56)}</div><h2>Đăng nhập Jun Jun</h2></div>
       <button class="google-btn" type="button" onclick="googleLogin()"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span>Đăng nhập bằng Google</span></button>
       <div class="auth-error" id="authError" style="display:none;margin-top:14px"></div>
     </div>
@@ -180,7 +179,6 @@ window.doLogout = async function () {
   S = JSON.parse(JSON.stringify(DEFAULT_STATE));
   try { sessionStorage.removeItem('hta-guest-session'); } catch (e) {}
   view = 'home'; render();
-  toast('Đã đăng xuất. Tiến độ của tài khoản vẫn được lưu trên server.');
 };
 function touch() { S.activity[todayKey()] = (S.activity[todayKey()] || 0) + 1; }
 function streak() {
@@ -507,6 +505,7 @@ function topicIcon(t, size) {
 /* ---------- Dieu huong ---------- */
 const VIEWS = [
   ['home', 'home', 'Trang chủ'], ['roadmap', 'roadmap', 'Lộ trình'], ['vocab', 'vocab', 'Từ vựng chủ đề'],
+  ['verbs', 'grammar', 'Động từ bất quy tắc'],
   ['exam', 'exam', 'Luyện thi'], ['review', 'review', 'Ôn từ SRS'],
   ['speak', 'speak', 'Luyện nói'], ['settings', 'settings', 'Cài đặt']
 ];
@@ -543,7 +542,7 @@ function applyRoute(route) {
     const parts = route.split('/');
     const head = parts[0];
     if (head !== 'level') closeLevelPopupDom();
-    if (['home', 'roadmap', 'vocab', 'exam', 'review', 'stats', 'speak', 'settings'].includes(head)) {
+    if (['home', 'roadmap', 'vocab', 'verbs', 'exam', 'review', 'stats', 'speak', 'settings'].includes(head)) {
       view = head; render(); window.scrollTo(0, 0);
     } else if (head === 'level' && parts[1] && levelIndex(decodeURIComponent(parts[1])) >= 0) {
       view = 'roadmap'; render(); openLevel(decodeURIComponent(parts[1])); window.scrollTo(0, 0);
@@ -583,12 +582,14 @@ function render() {
   if (view === 'home') m.innerHTML = viewHome();
   else if (view === 'roadmap') m.innerHTML = viewRoadmap();
   else if (view === 'vocab') m.innerHTML = viewVocab();
+  else if (view === 'verbs') m.innerHTML = viewVerbs();
   else if (view === 'exam') m.innerHTML = viewExam();
   else if (view === 'review') return startReview();
   else if (view === 'stats') m.innerHTML = viewStats();
   else if (view === 'speak') m.innerHTML = viewSpeak();
   else if (view === 'settings') m.innerHTML = viewSettings();
   bindSearch();
+  bindVerbSearch();
 }
 function topbar() {
   return `<div class="topbar"><div class="search"><span>${jjIcon('search', 20)}</span><input id="searchBox" name="jj-search" placeholder="Tìm từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div></div>
@@ -630,17 +631,67 @@ function wordExtraHtml(w) {
 }
 function wordCard(w) {
   const known = S.topicKnown[w.key] || ((S.srs[w.key] || {}).step >= 4);
-  return `<div class="word"><div style="display:flex;justify-content:space-between;gap:8px"><span class="word-head"><span class="w">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">🔊</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
-  <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div><b>${esc(w.vi)}</b></div>
-  <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}${wordExtraHtml(w)}
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+  return `<div class="word word-compact"><div class="word-top"><span class="word-head"><span class="w">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
+  <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div class="word-vi"><b>${esc(w.vi)}</b></div>
+  <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}
+  <button type="button" class="word-detail-btn" onclick="openWordDetail('${esc(w.key).replace(/'/g, "\\'")}')">${jjIcon('book', 17)} Chi tiết</button></div>`;
+}
+/* ---------- Popup chi tiet tu (28/12/2026) ---------- */
+let wordPopupKey = null;
+let wordPopupPushed = false;
+function wordDetailHtml(w) {
+  const known = S.topicKnown[w.key] || ((S.srs[w.key] || {}).step >= 4);
+  return `<div class="wd-head"><span class="word-head"><span class="wd-word">${esc(w.word)}</span><button class="word-speak" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">${jjIcon('volume', 20)}</button></span><span class="pill ${known ? 'ok' : 'blue'}">${known ? 'Đã thuộc' : esc(w.lv)}</span></div>
+  <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div class="word-vi wd-vi"><b>${esc(w.vi)}</b></div>
+  <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}${wordExtraHtml(w)}${wordVerbHtml(w)}
+  <div class="wd-actions">
     <button class="speak-btn" onclick="speak('${esc(w.ex).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Câu ví dụ</button>
     <button class="speak-btn" onclick="toggleKnown('${esc(w.key)}')">${S.topicKnown[w.key] ? '↩ Chưa thuộc' : '✓ Đã thuộc'}</button>
     <button class="speak-btn" onclick="addOneSrs('${esc(w.key)}')">➕ Ôn SRS</button>
-  </div><div class="mut" style="margin-top:8px">${esc(w.src)}</div></div>`;
+  </div><div class="mut" style="margin-top:10px">${esc(w.src)}</div>`;
 }
-window.toggleKnown = function (key) { if (S.topicKnown[key]) delete S.topicKnown[key]; else S.topicKnown[key] = true; save(); const y = window.scrollY; applyRoute(currentRoute); window.scrollTo(0, y); };
-window.addOneSrs = function (key) { if (!S.srs[key]) S.srs[key] = { due: Date.now(), step: 0 }; save(); toast('Đã đưa vào ôn SRS.'); renderNav(); };
+function closeWordPopupDom() {
+  const el = document.getElementById('wordPopup');
+  if (el) el.remove();
+  wordPopupKey = null;
+  if (!document.getElementById('levelPopup')) document.body.style.overflow = '';
+}
+window.closeWordDetail = function () {
+  if (!wordPopupKey) return;
+  if (wordPopupPushed) { wordPopupPushed = false; history.back(); return; }
+  closeWordPopupDom();
+};
+window.openWordDetail = function (key) {
+  const w = allWords().find(x => x.key === key); if (!w) return;
+  closeWordPopupDom();
+  wordPopupKey = key;
+  try { history.pushState({ wordPopup: key }, '', location.href); wordPopupPushed = true; } catch (e) { wordPopupPushed = false; }
+  const wrap = document.createElement('div');
+  wrap.id = 'wordPopup';
+  wrap.innerHTML = `<div class="modal-back wd-back" onclick="if(event.target===this)closeWordDetail()">
+    <div class="wd-card" role="dialog" aria-modal="true" aria-label="Chi tiết từ ${esc(w.word)}">
+      <button class="lp-x wd-x" onclick="closeWordDetail()" aria-label="Đóng chi tiết từ">✕</button>
+      <div class="wd-body" id="wordDetailBody">${wordDetailHtml(w)}</div>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = 'hidden';
+  const x = wrap.querySelector('.wd-x'); if (x) x.focus();
+};
+function refreshWordPopup() {
+  if (!wordPopupKey) return;
+  const w = allWords().find(x => x.key === wordPopupKey);
+  const body = document.getElementById('wordDetailBody');
+  if (w && body) body.innerHTML = wordDetailHtml(w);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && wordPopupKey) closeWordDetail();
+});
+window.addEventListener('popstate', () => {
+  if (wordPopupKey) { wordPopupPushed = false; closeWordPopupDom(); }
+});
+window.toggleKnown = function (key) { if (S.topicKnown[key]) delete S.topicKnown[key]; else S.topicKnown[key] = true; save(); const y = window.scrollY; applyRoute(currentRoute); window.scrollTo(0, y); refreshWordPopup(); };
+window.addOneSrs = function (key) { if (!S.srs[key]) S.srs[key] = { due: Date.now(), step: 0 }; save(); renderNav(); refreshWordPopup(); };
 window.showWord = function (key) {
   const w = allWords().find(x => x.key === key); if (!w) return;
   $('#searchResult').innerHTML = `<div class="card" style="margin-bottom:18px"><div class="words">${wordCard(w)}</div></div>`;
@@ -1394,6 +1445,484 @@ window.startBankFlash = function (lv) {
 
 /* ---------- Tu vung theo chu de ---------- */
 let topicFilter = { q: '', lv: 'ALL' };
+/* ---------- Bang dong tu bat quy tac ---------- */
+const IRREGULAR_VERBS = [
+  ['abide', 'abode/abided', 'abode/abided', 'tuân theo, chịu đựng'],
+  ['alight', 'alighted/alit', 'alighted/alit', 'xuống xe, đậu xuống', 1],
+  ['arise', 'arose', 'arisen', 'phát sinh, nảy sinh'],
+  ['awake', 'awoke', 'awoken', 'thức dậy, đánh thức'],
+  ['babysit', 'babysat', 'babysat', 'trông trẻ', 1],
+  ['backslide', 'backslid', 'backslid/backslidden', 'thoái lui, sa sút', 1],
+  ['be', 'was/were', 'been', 'là, ở, thì'],
+  ['bear', 'bore', 'borne', 'chịu đựng, mang, sinh'],
+  ['beat', 'beat', 'beaten', 'đánh, đập, thắng'],
+  ['become', 'became', 'become', 'trở thành'],
+  ['befall', 'befell', 'befallen', 'xảy đến, giáng xuống', 1],
+  ['beget', 'begot', 'begotten', 'sinh ra, gây ra'],
+  ['begin', 'began', 'begun', 'bắt đầu'],
+  ['behold', 'beheld', 'beheld', 'ngắm nhìn'],
+  ['bend', 'bent', 'bent', 'uốn cong, cúi'],
+  ['bereave', 'bereft/bereaved', 'bereft/bereaved', 'tước đoạt, làm mất người thân', 1],
+  ['beseech', 'besought/beseeched', 'besought/beseeched', 'khẩn cầu, van xin', 1],
+  ['beset', 'beset', 'beset', 'vây hãm, đeo bám'],
+  ['bet', 'bet', 'bet', 'cá cược'],
+  ['bid', 'bid', 'bid', 'trả giá, đấu thầu'],
+  ['bind', 'bound', 'bound', 'buộc, ràng buộc'],
+  ['bite', 'bit', 'bitten', 'cắn'],
+  ['bleed', 'bled', 'bled', 'chảy máu'],
+  ['bless', 'blessed/blest', 'blessed/blest', 'ban phước, chúc phúc', 1],
+  ['blow', 'blew', 'blown', 'thổi'],
+  ['break', 'broke', 'broken', 'làm vỡ, phá vỡ'],
+  ['breed', 'bred', 'bred', 'nuôi, chăn nuôi, sinh sản'],
+  ['bring', 'brought', 'brought', 'mang đến'],
+  ['broadcast', 'broadcast', 'broadcast', 'phát sóng'],
+  ['browbeat', 'browbeat', 'browbeaten', 'nạt nộ, dọa nạt', 1],
+  ['build', 'built', 'built', 'xây dựng'],
+  ['burn', 'burnt/burned', 'burnt/burned', 'đốt cháy, cháy'],
+  ['burst', 'burst', 'burst', 'nổ, vỡ tung'],
+  ['bust', 'bust/busted', 'bust/busted', 'vỡ, phá, bắt giữ', 1],
+  ['buy', 'bought', 'bought', 'mua'],
+  ['cast', 'cast', 'cast', 'ném, đúc, phân vai'],
+  ['catch', 'caught', 'caught', 'bắt, chụp lấy'],
+  ['chide', 'chid/chided', 'chidden/chided', 'quở trách, mắng', 1],
+  ['choose', 'chose', 'chosen', 'chọn, lựa chọn'],
+  ['cleave', 'clove/cleft', 'cloven/cleft', 'chẻ ra, bám chặt', 1],
+  ['cling', 'clung', 'clung', 'bám chặt'],
+  ['clothe', 'clothed/clad', 'clothed/clad', 'mặc quần áo cho', 1],
+  ['come', 'came', 'come', 'đến, tới'],
+  ['cost', 'cost', 'cost', 'tốn kém, có giá'],
+  ['creep', 'crept', 'crept', 'bò, lén đi'],
+  ['crossbreed', 'crossbred', 'crossbred', 'lai tạo giống', 1],
+  ['cut', 'cut', 'cut', 'cắt'],
+  ['daydream', 'daydreamed/daydreamt', 'daydreamed/daydreamt', 'mơ mộng ban ngày', 1],
+  ['deal', 'dealt', 'dealt', 'xử lý, giao dịch'],
+  ['dig', 'dug', 'dug', 'đào'],
+  ['disprove', 'disproved', 'disproven/disproved', 'bác bỏ, chứng minh sai', 1],
+  ['dive', 'dove/dived', 'dived', 'lặn, lao xuống'],
+  ['do', 'did', 'done', 'làm'],
+  ['draw', 'drew', 'drawn', 'vẽ, kéo'],
+  ['dream', 'dreamt/dreamed', 'dreamt/dreamed', 'mơ'],
+  ['drink', 'drank', 'drunk', 'uống'],
+  ['drive', 'drove', 'driven', 'lái xe, điều khiển'],
+  ['dwell', 'dwelt/dwelled', 'dwelt/dwelled', 'cư trú, sống'],
+  ['eat', 'ate', 'eaten', 'ăn'],
+  ['fall', 'fell', 'fallen', 'ngã, rơi'],
+  ['feed', 'fed', 'fed', 'cho ăn, nuôi'],
+  ['feel', 'felt', 'felt', 'cảm thấy'],
+  ['fight', 'fought', 'fought', 'chiến đấu, đánh nhau'],
+  ['find', 'found', 'found', 'tìm thấy'],
+  ['fit', 'fit', 'fit', 'vừa vặn, phù hợp'],
+  ['flee', 'fled', 'fled', 'chạy trốn'],
+  ['fling', 'flung', 'flung', 'ném mạnh, quăng'],
+  ['fly', 'flew', 'flown', 'bay'],
+  ['forbear', 'forbore', 'forborne', 'kiềm chế, nhịn, kiêng', 1],
+  ['forbid', 'forbade', 'forbidden', 'cấm'],
+  ['forecast', 'forecast', 'forecast', 'dự báo'],
+  ['forego', 'forwent', 'forgone', 'từ bỏ, bỏ qua', 1],
+  ['foresee', 'foresaw', 'foreseen', 'dự thấy trước'],
+  ['foreswear', 'forswore', 'forsworn', 'thề từ bỏ, chối bỏ', 1],
+  ['foretell', 'foretold', 'foretold', 'tiên đoán'],
+  ['forget', 'forgot', 'forgotten', 'quên'],
+  ['forgive', 'forgave', 'forgiven', 'tha thứ'],
+  ['forsake', 'forsook', 'forsaken', 'từ bỏ, bỏ rơi'],
+  ['freeze', 'froze', 'frozen', 'đóng băng, đông cứng'],
+  ['frostbite', 'frostbit', 'frostbitten', 'tê cóng, bỏng lạnh', 1],
+  ['get', 'got', 'gotten/got', 'nhận được, lấy, trở nên'],
+  ['give', 'gave', 'given', 'cho, tặng'],
+  ['go', 'went', 'gone', 'đi'],
+  ['grind', 'ground', 'ground', 'xay, mài, nghiền'],
+  ['grow', 'grew', 'grown', 'lớn lên, trồng, phát triển'],
+  ['hamstring', 'hamstrung', 'hamstrung', 'cắt gân khoeo, làm tê liệt', 1],
+  ['handwrite', 'handwrote', 'handwritten', 'viết tay', 1],
+  ['hang', 'hung', 'hung', 'treo, mắc'],
+  ['have', 'had', 'had', 'có'],
+  ['hear', 'heard', 'heard', 'nghe'],
+  ['heave', 'hove/heaved', 'hove/heaved', 'kéo, nâng, phập phồng', 1],
+  ['hew', 'hewed', 'hewn', 'đẽo, chặt'],
+  ['hide', 'hid', 'hidden', 'giấu, ẩn nấp'],
+  ['hit', 'hit', 'hit', 'đánh, trúng'],
+  ['hold', 'held', 'held', 'giữ, cầm, tổ chức'],
+  ['hurt', 'hurt', 'hurt', 'làm đau, bị đau'],
+  ['input', 'input', 'input', 'nhập dữ liệu'],
+  ['interweave', 'interwove', 'interwoven', 'dệt xen, đan xen'],
+  ['keep', 'kept', 'kept', 'giữ, giữ lại'],
+  ['kneel', 'knelt', 'knelt', 'quỳ'],
+  ['knit', 'knit', 'knit', 'đan'],
+  ['know', 'knew', 'known', 'biết'],
+  ['lay', 'laid', 'laid', 'đặt, để, đẻ trứng'],
+  ['lead', 'led', 'led', 'dẫn dắt, lãnh đạo'],
+  ['lean', 'leant/leaned', 'leant/leaned', 'dựa, nghiêng'],
+  ['leap', 'leapt/leaped', 'leapt/leaped', 'nhảy, vọt'],
+  ['learn', 'learnt/learned', 'learnt/learned', 'học'],
+  ['leave', 'left', 'left', 'rời đi, để lại'],
+  ['lend', 'lent', 'lent', 'cho mượn'],
+  ['let', 'let', 'let', 'để, cho phép'],
+  ['lie', 'lay', 'lain', 'nằm'],
+  ['light', 'lit', 'lit', 'thắp sáng, đốt'],
+  ['lose', 'lost', 'lost', 'mất, thua'],
+  ['make', 'made', 'made', 'làm, tạo ra'],
+  ['mean', 'meant', 'meant', 'có nghĩa là, định'],
+  ['meet', 'met', 'met', 'gặp'],
+  ['mishear', 'misheard', 'misheard', 'nghe nhầm', 1],
+  ['mislay', 'mislaid', 'mislaid', 'để thất lạc', 1],
+  ['mislead', 'misled', 'misled', 'đánh lừa, dẫn sai đường', 1],
+  ['misread', 'misread', 'misread', 'đọc sai, hiểu sai', 1],
+  ['misspell', 'misspelt/misspelled', 'misspelt/misspelled', 'viết sai chính tả', 1],
+  ['mistake', 'mistook', 'mistaken', 'nhầm lẫn, lầm tưởng', 1],
+  ['misunderstand', 'misunderstood', 'misunderstood', 'hiểu lầm'],
+  ['mow', 'mowed', 'mown', 'cắt cỏ'],
+  ['offset', 'offset', 'offset', 'bù đắp, cân bằng', 1],
+  ['outbid', 'outbid', 'outbid', 'trả giá cao hơn', 1],
+  ['outdo', 'outdid', 'outdone', 'vượt trội hơn'],
+  ['outgrow', 'outgrew', 'outgrown', 'lớn nhanh hơn, bỏ thói quen cũ', 1],
+  ['outrun', 'outran', 'outrun', 'chạy nhanh hơn, vượt qua', 1],
+  ['outsell', 'outsold', 'outsold', 'bán chạy hơn', 1],
+  ['outshine', 'outshone', 'outshone', 'làm lu mờ, nổi bật hơn', 1],
+  ['overbid', 'overbid', 'overbid', 'trả giá quá cao', 1],
+  ['overcast', 'overcast', 'overcast', 'che phủ mây, u ám', 1],
+  ['overcome', 'overcame', 'overcome', 'vượt qua, khắc phục'],
+  ['overdo', 'overdid', 'overdone', 'làm quá mức', 1],
+  ['overdraw', 'overdrew', 'overdrawn', 'rút quá số dư', 1],
+  ['overeat', 'overate', 'overeaten', 'ăn quá nhiều', 1],
+  ['overgrow', 'overgrew', 'overgrown', 'mọc um tùm, lớn quá nhanh', 1],
+  ['overhang', 'overhung', 'overhung', 'treo lơ lửng, nhô ra', 1],
+  ['overhear', 'overheard', 'overheard', 'nghe lỏm'],
+  ['overlay', 'overlaid', 'overlaid', 'phủ lên trên', 1],
+  ['overpay', 'overpaid', 'overpaid', 'trả quá nhiều tiền', 1],
+  ['override', 'overrode', 'overridden', 'ghi đè, bác bỏ, lấn át', 1],
+  ['overrun', 'overran', 'overrun', 'tràn ngập, vượt quá giới hạn', 1],
+  ['oversee', 'oversaw', 'overseen', 'giám sát, trông coi', 1],
+  ['oversell', 'oversold', 'oversold', 'bán quá số lượng', 1],
+  ['overshoot', 'overshot', 'overshot', 'bắn vượt đích, vượt quá', 1],
+  ['oversleep', 'overslept', 'overslept', 'ngủ quên', 1],
+  ['overtake', 'overtook', 'overtaken', 'vượt qua, bắt kịp'],
+  ['overthrow', 'overthrew', 'overthrown', 'lật đổ', 1],
+  ['overwrite', 'overwrote', 'overwritten', 'ghi đè', 1],
+  ['partake', 'partook', 'partaken', 'tham dự, cùng chia'],
+  ['pay', 'paid', 'paid', 'trả tiền, thanh toán'],
+  ['plead', 'pled/pleaded', 'pled/pleaded', 'biện hộ, khẩn cầu', 1],
+  ['prepay', 'prepaid', 'prepaid', 'trả trước', 1],
+  ['prove', 'proved', 'proven/proved', 'chứng minh'],
+  ['put', 'put', 'put', 'đặt, để'],
+  ['quit', 'quit', 'quit', 'bỏ, thôi, từ bỏ'],
+  ['read', 'read', 'read', 'đọc'],
+  ['rebuild', 'rebuilt', 'rebuilt', 'xây lại'],
+  ['redo', 'redid', 'redone', 'làm lại'],
+  ['redraw', 'redrew', 'redrawn', 'vẽ lại', 1],
+  ['relearn', 'relearnt/relearned', 'relearnt/relearned', 'học lại', 1],
+  ['remake', 'remade', 'remade', 'làm lại, tái bản'],
+  ['rend', 'rent', 'rent', 'xé toạc'],
+  ['repay', 'repaid', 'repaid', 'trả lại, đền đáp', 1],
+  ['reread', 'reread', 'reread', 'đọc lại', 1],
+  ['rerun', 'reran', 'rerun', 'chạy lại, phát lại', 1],
+  ['resell', 'resold', 'resold', 'bán lại', 1],
+  ['resend', 'resent', 'resent', 'gửi lại', 1],
+  ['reset', 'reset', 'reset', 'đặt lại, khởi động lại', 1],
+  ['reshoot', 'reshot', 'reshot', 'quay lại, chụp lại', 1],
+  ['retake', 'retook', 'retaken', 'thi lại, lấy lại', 1],
+  ['retell', 'retold', 'retold', 'kể lại', 1],
+  ['rethink', 'rethought', 'rethought', 'suy nghĩ lại', 1],
+  ['rewrite', 'rewrote', 'rewritten', 'viết lại'],
+  ['rid', 'rid', 'rid', 'loại bỏ, tống khứ'],
+  ['ride', 'rode', 'ridden', 'cưỡi, đi xe đạp/ngựa'],
+  ['ring', 'rang', 'rung', 'reo, rung chuông, gọi điện'],
+  ['rise', 'rose', 'risen', 'mọc, tăng, đứng dậy'],
+  ['run', 'ran', 'run', 'chạy, vận hành'],
+  ['saw', 'sawed', 'sawn', 'cưa'],
+  ['say', 'said', 'said', 'nói'],
+  ['see', 'saw', 'seen', 'thấy, nhìn thấy'],
+  ['seek', 'sought', 'sought', 'tìm kiếm'],
+  ['sell', 'sold', 'sold', 'bán'],
+  ['send', 'sent', 'sent', 'gửi'],
+  ['set', 'set', 'set', 'đặt, thiết lập'],
+  ['sew', 'sewed', 'sewn', 'may vá'],
+  ['shake', 'shook', 'shaken', 'lắc, rung, bắt tay'],
+  ['shave', 'shaved', 'shaven/shaved', 'cạo râu, bào', 1],
+  ['shear', 'sheared', 'shorn', 'xén, cắt lông'],
+  ['shed', 'shed', 'shed', 'rụng, lột, làm đổ'],
+  ['shine', 'shone', 'shone', 'chiếu sáng, tỏa sáng'],
+  ['shoe', 'shod', 'shod', 'đóng móng ngựa'],
+  ['shoot', 'shot', 'shot', 'bắn'],
+  ['show', 'showed', 'shown', 'cho thấy, trình bày'],
+  ['shrink', 'shrank', 'shrunk', 'co lại, thu nhỏ'],
+  ['shut', 'shut', 'shut', 'đóng, khép'],
+  ['sing', 'sang', 'sung', 'hát'],
+  ['sink', 'sank', 'sunk', 'chìm, đắm'],
+  ['sit', 'sat', 'sat', 'ngồi'],
+  ['slay', 'slew', 'slain', 'giết'],
+  ['sleep', 'slept', 'slept', 'ngủ'],
+  ['slide', 'slid', 'slid', 'trượt'],
+  ['sling', 'slung', 'slung', 'ném, treo, đeo'],
+  ['slink', 'slunk', 'slunk', 'lén đi, chuồn'],
+  ['slit', 'slit', 'slit', 'rạch, cắt dọc'],
+  ['smell', 'smelt/smelled', 'smelt/smelled', 'ngửi, có mùi'],
+  ['smite', 'smote', 'smitten', 'đánh mạnh'],
+  ['sneak', 'snuck/sneaked', 'snuck/sneaked', 'lén lút'],
+  ['sow', 'sowed', 'sown', 'gieo hạt'],
+  ['speak', 'spoke', 'spoken', 'nói'],
+  ['speed', 'sped', 'sped', 'tăng tốc, chạy nhanh'],
+  ['spell', 'spelt/spelled', 'spelt/spelled', 'đánh vần'],
+  ['spend', 'spent', 'spent', 'tiêu, dành thời gian'],
+  ['spill', 'spilt/spilled', 'spilt/spilled', 'làm đổ, tràn'],
+  ['spin', 'spun', 'spun', 'quay, xe sợi'],
+  ['spit', 'spat', 'spat', 'nhổ'],
+  ['split', 'split', 'split', 'tách, chia'],
+  ['spoil', 'spoilt/spoiled', 'spoilt/spoiled', 'làm hỏng, nuông chiều'],
+  ['spread', 'spread', 'spread', 'lan truyền, trải ra'],
+  ['spring', 'sprang', 'sprung', 'nhảy vọt, nảy sinh'],
+  ['stand', 'stood', 'stood', 'đứng'],
+  ['steal', 'stole', 'stolen', 'ăn cắp'],
+  ['stick', 'stuck', 'stuck', 'dính, cắm, mắc kẹt'],
+  ['sting', 'stung', 'stung', 'chích, đốt'],
+  ['stink', 'stank', 'stunk', 'bốc mùi hôi'],
+  ['strew', 'strewed', 'strewn', 'rải rác, rắc'],
+  ['stride', 'strode', 'stridden', 'sải bước'],
+  ['strike', 'struck', 'struck', 'đánh, đình công, tấn công'],
+  ['string', 'strung', 'strung', 'xâu, buộc dây'],
+  ['strive', 'strove', 'striven', 'phấn đấu, cố gắng'],
+  ['sunburn', 'sunburnt/sunburned', 'sunburnt/sunburned', 'cháy nắng', 1],
+  ['swear', 'swore', 'sworn', 'thề, chửi thề'],
+  ['sweep', 'swept', 'swept', 'quét'],
+  ['swell', 'swelled', 'swollen', 'sưng, phồng lên'],
+  ['swim', 'swam', 'swum', 'bơi'],
+  ['swing', 'swung', 'swung', 'đu đưa, vung'],
+  ['take', 'took', 'taken', 'lấy, cầm, mang đi'],
+  ['teach', 'taught', 'taught', 'dạy'],
+  ['tear', 'tore', 'torn', 'xé, rách'],
+  ['tell', 'told', 'told', 'kể, bảo, nói'],
+  ['think', 'thought', 'thought', 'nghĩ, cho rằng'],
+  ['thrive', 'throve/thrived', 'thriven/thrived', 'phát triển thịnh vượng'],
+  ['throw', 'threw', 'thrown', 'ném, quăng'],
+  ['thrust', 'thrust', 'thrust', 'đẩy mạnh, đâm'],
+  ['tread', 'trod', 'trodden', 'giẫm lên, bước'],
+  ['typecast', 'typecast', 'typecast', 'đóng khung vai diễn', 1],
+  ['typeset', 'typeset', 'typeset', 'sắp chữ, dàn trang', 1],
+  ['underbid', 'underbid', 'underbid', 'trả giá thấp hơn', 1],
+  ['undercut', 'undercut', 'undercut', 'bán rẻ hơn, làm suy yếu', 1],
+  ['undergo', 'underwent', 'undergone', 'trải qua'],
+  ['underlie', 'underlay', 'underlain', 'nằm dưới, là nền tảng của', 1],
+  ['underpay', 'underpaid', 'underpaid', 'trả lương thấp', 1],
+  ['undersell', 'undersold', 'undersold', 'bán rẻ hơn đối thủ', 1],
+  ['understand', 'understood', 'understood', 'hiểu'],
+  ['undertake', 'undertook', 'undertaken', 'đảm nhận, cam kết làm'],
+  ['underwrite', 'underwrote', 'underwritten', 'bảo lãnh, bảo hiểm', 1],
+  ['undo', 'undid', 'undone', 'hoàn tác, tháo ra'],
+  ['unfreeze', 'unfroze', 'unfrozen', 'rã đông, giải tỏa đóng băng', 1],
+  ['unhang', 'unhung', 'unhung', 'tháo xuống', 1],
+  ['unlearn', 'unlearnt/unlearned', 'unlearnt/unlearned', 'quên điều đã học', 1],
+  ['unwind', 'unwound', 'unwound', 'tháo cuộn, thư giãn', 1],
+  ['uphold', 'upheld', 'upheld', 'duy trì, ủng hộ, giữ vững', 1],
+  ['upset', 'upset', 'upset', 'làm đảo lộn, làm buồn'],
+  ['wake', 'woke', 'woken', 'thức dậy, đánh thức'],
+  ['waylay', 'waylaid', 'waylaid', 'mai phục, chặn đường', 1],
+  ['wear', 'wore', 'worn', 'mặc, đeo'],
+  ['weave', 'wove', 'woven', 'dệt, đan'],
+  ['wed', 'wed', 'wed', 'cưới, kết hôn'],
+  ['weep', 'wept', 'wept', 'khóc'],
+  ['wet', 'wet/wetted', 'wet/wetted', 'làm ướt'],
+  ['win', 'won', 'won', 'thắng, giành được'],
+  ['wind', 'wound', 'wound', 'quấn, lên dây cót'],
+  ['withdraw', 'withdrew', 'withdrawn', 'rút tiền, rút lui'],
+  ['withhold', 'withheld', 'withheld', 'giữ lại, từ chối cho', 1],
+  ['withstand', 'withstood', 'withstood', 'chịu đựng, chống lại'],
+  ['wring', 'wrung', 'wrung', 'vắt, xoắn'],
+  ['write', 'wrote', 'written', 'viết']
+];
+let verbFilter = { q: '', group: 'ALL' };
+function verbGroup(v) {
+  const f = s => s.split('/')[0];
+  const a = f(v[0]), b = f(v[1]), c = f(v[2]);
+  if (a === b && b === c) return 'same';
+  if (b === c) return 'pastpp';
+  if (a === c) return 'basepp';
+  return 'diff';
+}
+const VERB_GROUPS = [
+  ['ALL', 'Tất cả'], ['same', 'Ba dạng giống nhau'], ['pastpp', 'Quá khứ = phân từ'],
+  ['basepp', 'Nguyên thể = phân từ'], ['diff', 'Ba dạng khác nhau'], ['rare', 'Hiếm · nâng cao']
+];
+function verbNorm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+}
+function verbFormBtn(form, label) {
+  const say = form.replace(/\//g, ', ');
+  return `<button type="button" class="verb-form" title="Nghe phát âm ${esc(form)}" aria-label="Nghe phát âm ${esc(form)}" onclick="speak('${say}')"><span>${esc(form)}</span><span class="verb-spk">${jjIcon('volume', 16)}</span></button>`;
+}
+/* Chia dang theo thi: quy tac chinh ta -s/es, -ing (gap doi phu am, bo e, y->i) */
+const VERB_DOUBLE_ING = new Set(['begin','forget','forbid','swim','run','sit','cut','put','set','hit','shut','split','quit','rid','spin','dig','win','wed','wet','beset','input','upset','knit','slit','spit','babysit','offset','outbid','overbid','underbid','outrun','overrun','rerun','underrun','refit','reset','typeset','undercut','unknit','unspin']);
+function verbThird(base) {
+  if (/(s|x|z|ch|sh)$/.test(base)) return base + 'es';
+  if (/[^aeiou]y$/.test(base)) return base.slice(0, -1) + 'ies';
+  if (/(do|go|undo|redo|outdo|undergo)$/.test(base)) return base + 'es';
+  if (base === 'have') return 'has';
+  return base + 's';
+}
+function verbIngOld(base) {
+  if (/ie$/.test(base)) return base.slice(0, -2) + 'ying';
+  if (VERB_DOUBLE_ING.has(base)) return base + base.slice(-1) + 'ing';
+  if (/[^aeiou]e$/.test(base) && base !== 'be') return base.slice(0, -1) + 'ing';
+  return base + 'ing';
+}
+const VERB_DOUBLE_PAST = new Set(['admit','permit','regret','prefer','refer','occur','control','equip','compel','expel','submit','commit','omit','transmit','begin','forget','forbid','upset','input']);
+function verbSyllables(w) { const m = w.toLowerCase().match(/[aeiouy]+/g); return m ? m.length : 1; }
+function verbShouldDouble(base) {
+  if (VERB_DOUBLE_ING.has(base) || VERB_DOUBLE_PAST.has(base)) return true;
+  return verbSyllables(base) === 1 && /[^aeiou][aeiou][^aeiouwxy]$/.test(base);
+}
+function verbRegularPast(base) {
+  if (/c$/.test(base)) return base + 'ked';
+  if (/[^aeiou]y$/.test(base)) return base.slice(0, -1) + 'ied';
+  if (/e$/.test(base)) return base + 'd';
+  if (verbShouldDouble(base)) return base + base.slice(-1) + 'ed';
+  return base + 'ed';
+}
+function verbIngForm(base) {
+  if (/ie$/.test(base)) return base.slice(0, -2) + 'ying';
+  if (verbShouldDouble(base)) return base + base.slice(-1) + 'ing';
+  if (/[^aeiou]e$/.test(base) && base !== 'be') return base.slice(0, -1) + 'ing';
+  return base + 'ing';
+}
+/* Du 12 thi: 3 nhom Hien tai / Qua khu / Tuong lai x don, tiep dien, hoan thanh, hoan thanh tiep dien */
+function verbTenseGroups(base, past, pp) {
+  const head = base.split(' ')[0];
+  const rest = base.slice(head.length);
+  const third = (head === 'be' ? 'is' : verbThird(head)) + rest;
+  const ing = verbIngForm(head) + rest;
+  const pastF = past.split('/')[0];
+  const ppF = pp.split('/')[0];
+  return [
+    ['Hiện tại', [
+      ['Hiện tại đơn', 'V(s/es)', 'he/she/it ' + third, 'thói quen, sự thật hiển nhiên'],
+      ['Hiện tại tiếp diễn', 'am/is/are + V-ing', 'is ' + ing, 'đang xảy ra lúc này'],
+      ['Hiện tại hoàn thành', 'have/has + V3', 'has ' + ppF, 'đã xảy ra, còn liên quan đến hiện tại'],
+      ['Hiện tại hoàn thành tiếp diễn', 'have/has been + V-ing', 'has been ' + ing, 'đã bắt đầu và vẫn tiếp diễn đến nay']
+    ]],
+    ['Quá khứ', [
+      ['Quá khứ đơn', 'V2', pastF, 'đã kết thúc trong quá khứ'],
+      ['Quá khứ tiếp diễn', 'was/were + V-ing', 'was ' + ing, 'đang xảy ra tại một thời điểm trong quá khứ'],
+      ['Quá khứ hoàn thành', 'had + V3', 'had ' + ppF, 'xảy ra trước một mốc quá khứ khác'],
+      ['Quá khứ hoàn thành tiếp diễn', 'had been + V-ing', 'had been ' + ing, 'đã tiếp diễn trước một mốc quá khứ']
+    ]],
+    ['Tương lai', [
+      ['Tương lai đơn', 'will + V', 'will ' + base, 'sẽ xảy ra'],
+      ['Tương lai tiếp diễn', 'will be + V-ing', 'will be ' + ing, 'sẽ đang xảy ra tại một thời điểm tương lai'],
+      ['Tương lai hoàn thành', 'will have + V3', 'will have ' + ppF, 'sẽ hoàn thành trước một mốc tương lai'],
+      ['Tương lai hoàn thành tiếp diễn', 'will have been + V-ing', 'will have been ' + ing, 'sẽ đã tiếp diễn đến một mốc tương lai']
+    ]]
+  ];
+}
+function verbTensesHtml(base, past, pp) {
+  return `<h3 class="vt-title">Chia dạng theo thì — đủ 12 thì</h3>` +
+    verbTenseGroups(base, past, pp).map(([group, rows], gi) =>
+      `<details class="vt-group"${gi === 0 ? ' open' : ''}><summary>${group}</summary><div class="vt-table">` +
+      rows.map(([name, formula, form, mean]) =>
+        `<div class="vt-row"><span class="vt-name">${name}<small>${formula} · ${mean}</small></span><button type="button" class="verb-form vt-form" onclick="speak('${form.replace(/'/g, "\\'")}')" title="Nghe phát âm"><span>${esc(form)}</span><span class="verb-spk">${jjIcon('volume', 16)}</span></button></div>`).join('') +
+      `</div></details>`).join('');
+}
+/* Tu vung: nhan dien dong tu + lay dang bat quy tac neu co, thuong thi chia theo quy tac */
+function wordVerbForms(w) {
+  const word = String(w.word || '').toLowerCase().trim();
+  const pos = String(w.pos || '').toLowerCase();
+  const irr = IRREGULAR_VERBS.find(v => v[0] === word);
+  const extraSenses = ((D.extra || {})[word] || [])[0] || [];
+  const isVerb = !!irr || /(^|\/)v\.|(^|\/)verb|phr\.? ?v|phrasal verb/.test(pos)
+    || extraSenses.some(s => /(^|\/)v\.|verb/.test(String(s[0] || '').toLowerCase()));
+  if (!isVerb || pos === 'modal') return null;
+  if (irr) return { base: irr[0], past: irr[1], pp: irr[2], irregular: true };
+  const head = word.split(' ')[0];
+  const rest = word.slice(head.length);
+  const irrHead = IRREGULAR_VERBS.find(v => v[0] === head);
+  if (irrHead && rest) return { base: word, past: irrHead[1].split('/')[0] + rest, pp: irrHead[2].split('/')[0] + rest, irregular: true };
+  const past = verbRegularPast(head) + rest;
+  return { base: word, past, pp: past, irregular: false };
+}
+function wordVerbHtml(w) {
+  const f = wordVerbForms(w);
+  if (!f) return '';
+  return `<div class="wd-verbs"><div class="vt-forms">${verbFormBtn(f.base)}<span class="vt-arrow">→</span>${verbFormBtn(f.past)}<span class="vt-arrow">→</span>${verbFormBtn(f.pp)}<span class="pill ${f.irregular ? 'gold' : 'blue'}">${f.irregular ? 'Bất quy tắc' : 'Có quy tắc'}</span></div>` +
+    verbTensesHtml(f.base, f.past, f.pp) + `</div>`;
+}
+let verbPopupBase = null;
+let verbPopupPushed = false;
+function closeVerbPopupDom() {
+  const el = document.getElementById('verbPopup');
+  if (el) el.remove();
+  verbPopupBase = null;
+  if (!document.getElementById('levelPopup') && !document.getElementById('wordPopup')) document.body.style.overflow = '';
+}
+window.closeVerbDetail = function () {
+  if (!verbPopupBase) return;
+  if (verbPopupPushed) { verbPopupPushed = false; history.back(); return; }
+  closeVerbPopupDom();
+};
+window.openVerbDetail = function (base) {
+  const v = IRREGULAR_VERBS.find(x => x[0] === base); if (!v) return;
+  closeVerbPopupDom();
+  verbPopupBase = base;
+  try { history.pushState({ verbPopup: base }, '', location.href); verbPopupPushed = true; } catch (e) { verbPopupPushed = false; }
+  const rows = verbTensesHtml(v[0], v[1], v[2]);
+  const wrap = document.createElement('div');
+  wrap.id = 'verbPopup';
+  wrap.innerHTML = `<div class="modal-back wd-back" onclick="if(event.target===this)closeVerbDetail()">
+    <div class="wd-card" role="dialog" aria-modal="true" aria-label="Chia thì động từ ${esc(v[0])}">
+      <button class="lp-x wd-x" onclick="closeVerbDetail()" aria-label="Đóng chi tiết động từ">✕</button>
+      <div class="wd-body">
+        <div class="wd-head"><span class="word-head"><span class="wd-word">${esc(v[0])}</span><button class="word-speak" onclick="speak('${esc(v[0])}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(v[0])}">${jjIcon('volume', 20)}</button></span></div>
+        <div class="word-vi wd-vi"><b>${esc(v[3])}</b>${v[4] ? ' <span class="verb-rare">Hiếm · nâng cao</span>' : ''}</div>
+        <div class="vt-forms">${verbFormBtn(v[0])}<span class="vt-arrow">→</span>${verbFormBtn(v[1])}<span class="vt-arrow">→</span>${verbFormBtn(v[2])}</div>
+        ${rows}
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = 'hidden';
+  const x = wrap.querySelector('.wd-x'); if (x) x.focus();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && verbPopupBase) closeVerbDetail();
+});
+window.addEventListener('popstate', () => {
+  if (verbPopupBase) { verbPopupPushed = false; closeVerbPopupDom(); }
+});
+function verbRowsHtml() {
+  const q = verbNorm(verbFilter.q);
+  const list = IRREGULAR_VERBS.filter(v =>
+    (verbFilter.group === 'ALL' || (verbFilter.group === 'rare' ? !!v[4] : verbGroup(v) === verbFilter.group)) &&
+    (!q || verbNorm(v[0]).includes(q) || verbNorm(v[1]).includes(q) || verbNorm(v[2]).includes(q) || verbNorm(v[3]).includes(q)));
+  if (!list.length) return `<div class="verb-empty">Không tìm thấy động từ nào khớp “${esc(verbFilter.q)}”.</div>`;
+  return `<div class="verb-table" role="table" aria-label="Bảng động từ bất quy tắc">
+    <div class="verb-head" role="row"><span>Nguyên thể (V1)</span><span>Quá khứ (V2)</span><span>Quá khứ phân từ (V3)</span><span>Nghĩa</span><span>Chia thì</span></div>
+    ${list.map(v => `<div class="verb-row" role="row">
+      <span class="verb-cell v1">${verbFormBtn(v[0])}</span>
+      <span class="verb-cell">${verbFormBtn(v[1])}</span>
+      <span class="verb-cell">${verbFormBtn(v[2])}</span>
+      <span class="verb-mean">${esc(v[3])}${v[4] ? ' <span class="verb-rare">Hiếm · nâng cao</span>' : ''}</span>
+      <span class="verb-cell verb-act"><button type="button" class="verb-detail-btn" onclick="openVerbDetail('${esc(v[0])}')">${jjIcon('book', 16)} Chi tiết</button></span>
+    </div>`).join('')}
+  </div>`;
+}
+function viewVerbs() {
+  const counts = { ALL: IRREGULAR_VERBS.length, rare: 0 };
+  IRREGULAR_VERBS.forEach(v => { const g = verbGroup(v); counts[g] = (counts[g] || 0) + 1; if (v[4]) counts.rare++; });
+  return topbar() + `<div class="hero"><h2>${jjIcon('grammar', 30)} Động từ bất quy tắc</h2>
+    <p>${IRREGULAR_VERBS.length} động từ (${IRREGULAR_VERBS.length - counts.rare} thông dụng + ${counts.rare} hiếm/nâng cao) · nguyên thể – quá khứ – quá khứ phân từ · bấm từng dạng để nghe phát âm</p></div>
+  <div class="card" style="margin-top:18px">
+    <div class="verb-tools">
+      <div class="search verb-search"><span>${jjIcon('search', 20)}</span><input id="verbSearch" name="jj-verb-search" placeholder="Tìm động từ hoặc nghĩa tiếng Việt..." value="${esc(verbFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
+      <div class="verb-chips">${VERB_GROUPS.map(([id, name]) =>
+        `<button type="button" class="verb-chip${verbFilter.group === id ? ' on' : ''}" onclick="setVerbGroup('${id}')">${name} <b>${counts[id] || 0}</b></button>`).join('')}</div>
+    </div>
+    <div id="verbList">${verbRowsHtml()}</div>
+  </div>`;
+}
+window.setVerbGroup = function (g) { verbFilter.group = g; render(); const b = $('#verbSearch'); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } };
+function bindVerbSearch() {
+  const box = $('#verbSearch'); if (!box) return;
+  box.addEventListener('input', () => {
+    verbFilter.q = box.value;
+    const list = $('#verbList'); if (list) list.innerHTML = verbRowsHtml();
+  });
+}
 function viewVocab() {
   const total = D.topics.reduce((s, t) => s + topicWords(t).length, 0);
   const bankCards = BANK_LEVELS.map(lv => {
@@ -1407,6 +1936,7 @@ function viewVocab() {
     </button>`;
   }).join('');
   return topbar() + `<div class="card"><h2>${icon('vocab', 26)} Kho từ vựng đầy đủ</h2>
+    <button type="button" class="verb-entry" onclick="go('verbs')"><span class="verb-entry-ic">${jjIcon('grammar', 26)}</span><span class="verb-entry-tx"><b>Động từ bất quy tắc</b><small>${IRREGULAR_VERBS.length} động từ · nguyên thể – quá khứ – quá khứ phân từ · bấm nghe phát âm</small></span><span class="verb-entry-arrow" aria-hidden="true">→</span></button>
     <h3 style="margin-top:18px">Kho từ theo cấp độ</h3>
     <div class="topics" style="margin-top:12px">${bankCards}</div>
     <h3 style="margin-top:22px">Từ vựng theo chủ đề</h3></div>
@@ -1452,7 +1982,7 @@ window.topicToSrs = function (id) {
   const t = D.topics.find(x => x.id === id);
   const words = topicWords(t);
   addToSrs(words);
-  save(); toast(`Đã đưa ${words.length} từ chủ đề ${t.name} vào ôn SRS.`); renderNav();
+  save(); renderNav();
 };
 function topicQuestions(t, count) {
   return wordsToQuestions(topicWords(t), 'Từ vựng chủ đề ' + t.name, count);
@@ -1832,7 +2362,7 @@ window.toggleGoal = function (id) {
   S.settings.goals = g.includes(id) ? g.filter(x => x !== id) : g.concat(id);
   save(); render();
 };
-window.setMinutes = function (m) { S.settings.minutes = m; save(); render(); toast('Đã đặt mục tiêu ' + m + ' phút/ngày.'); };
+window.setMinutes = function (m) { S.settings.minutes = m; save(); render(); };
 window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
 
 

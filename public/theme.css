@@ -31,15 +31,23 @@ img,video,canvas,svg{max-width:100%}
 .layout{display:flex;min-height:100dvh}
 .side{width:264px;flex:0 0 264px;background:linear-gradient(180deg,#073173 0%,#062a66 48%,#041f4d 100%);border-right:1px solid rgba(255,255,255,.12);color:#eaf2ff;box-shadow:10px 0 30px rgba(0,42,102,.20);padding:22px 16px;position:sticky;top:0;height:100dvh;overflow-y:auto}
 .logo{display:flex;align-items:center;gap:12px;padding:4px 6px 18px}
-.logo-badge{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
+.logo-badge{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
 .logo h1{font-size:21px;color:#fff;line-height:1.2}
 .logo small{color:#93b4e8;font-size:12px}
+/* Khau hieu chung ca hai ngon ngu (Tri chot 29/12/2026): "Moi ngay mot buoc tien" */
+.jj-slogan{display:block;color:#ffb37a;font-size:11.5px;font-weight:700;letter-spacing:.02em;line-height:1.35;margin-top:2px;white-space:nowrap}
+.mb-brand-tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.jj-slogan-mb{color:#b9d2f7;font-size:9px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
 /* Logo Jun Jun thong nhat hai phan: badge JJ bo tron, nghieng nhe, xanh + cam */
 .jj-badge{background:none!important;box-shadow:none!important;padding:0}
 .jj-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 16px rgba(0,102,255,.35))}
 .mb-badge .jj-badge{width:34px;height:34px;flex-basis:34px}
 .login-brand .jj-badge{width:56px;height:56px;flex-basis:56px}
 .modal-logo .jj-badge{width:56px;height:56px;flex-basis:56px;margin:0 auto}
+/* Hop dang nhap: logo trai + tieu de phai cung mot hang (Tri chot 28/12/2026) */
+.modal-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-right:36px}
+.modal-head .modal-logo{margin:0;flex:0 0 auto;width:56px;height:56px}
+.modal-head h2{margin:0;line-height:1.2;font-size:clamp(19px,5.4vw,24px);white-space:nowrap}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;color:#dbeaff;padding:11px 14px;border-radius:9px;font-size:15px;font-weight:600;transition:transform .15s,background .15s}
 .nav button:hover{background:rgba(255,255,255,.10);color:#fff;transform:translateX(3px)}
@@ -168,3 +176,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0066ff;box-sh
 .lt-ic{display:inline-flex;align-items:center;justify-content:center;color:#0066ff}
 .lt-ic svg{width:28px;height:28px}
 .lt-ic.big svg{width:36px;height:36px}
+/* Khau hieu dien thoai: giu nguyen chieu ngang thuong hieu, rut gon ten tai khoan */
+@media(max-width:820px){
+  .mb-brand{flex:0 0 auto}
+  .mb-user{min-width:0}
+}
+@media(max-width:430px){
+  .mb-name,.who-name{display:none!important}
+}
