@@ -1,10 +1,10 @@
 {
-  "description": "Mot trang hoc ngoai ngu: Kopi English + Jun Jun tieng Trung, chon ngon ngu, dang nhap Google chung.",
+  "description": "Jun Jun - mot trang hoc ngoai ngu: Tieng Anh + Tieng Trung, chon ngon ngu, dang nhap Google chung.",
   "engines": {
     "node": ">=18"
   },
   "main": "server.js",
-  "name": "kopi-junjun-hop-nhat",
+  "name": "jun-jun",
   "private": true,
   "scripts": {
     "start": "node server.js"

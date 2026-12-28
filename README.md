@@ -1,9 +1,9 @@
-# Kopi English + Jun Jun — một trang học ngoại ngữ
+# Jun Jun — một trang học ngoại ngữ (Tiếng Anh + Tiếng Trung)
 
 Trang gộp hai phần trong một server Node thuần (0 dependency):
 
 - `/` — màn hình chọn ngôn ngữ (nhớ lựa chọn gần nhất, nút Đổi ngôn ngữ quay lại)
-- `/en/` — Kopi English: lộ trình CEFR A1–C2 + TOEIC/IELTS, kho từ, luyện thi, SRS, thống kê
+- `/en/` — Tiếng Anh: lộ trình CEFR A1–C2 + TOEIC/IELTS, kho từ, luyện thi, SRS, thống kê
 - `/zh/` — Jun Jun: HSK 1–6, luyện gõ, luyện nghe, thi tính giờ chống gian lận, tài liệu, kết quả, Web Push, deck chủ đề
 
 Đăng nhập Google dùng chung một tài khoản cho cả hai phần (khóa Google của Jun Jun).

@@ -2963,11 +2963,11 @@ async function api(req, res, url) {
     // server.js - deploy ban moi de file len Render la ca hai deu doi, ma
     // nay khac ngay; client tham do de tu tai lai trang sang ban moi.
     let v = '0';
-    try { v = ['index.html','zh/index.html','en/index.html','en/app.js','en/data.js','zh-theme.css','theme.css'].map(f=>{try{return Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)}catch(e){return 0}}).join('-') + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
+    try { v = ['index.html','zh/index.html','en/index.html','en/app.js','en/data.js','zh-theme.css','theme.css','lang-switch.js','icons.js'].map(f=>{try{return Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)}catch(e){return 0}}).join('-') + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
     return sendJSON(res, 200, { v });
   }
 
-  // ===== Trang gop Kopi + Jun Jun (28/12/2026) =====
+  // ===== Trang Jun Jun: Tieng Anh + Tieng Trung (28/12/2026) =====
   if (p === '/api/overview' && method === 'GET') {
     const u = sessionUser(req);
     let en = null, zh = null;
@@ -4090,7 +4090,7 @@ const server = http.createServer(async (req, res) => {
       if (isLevelBlocked(stored, eu)) { send(res, 403, 'level locked'); return; }
       serveFile(req, res, file); return;
     }
-    // static (trang gop: / chon ngon ngu, /en/ Kopi, /zh/ Jun Jun)
+    // static (Jun Jun: / chon ngon ngu, /en/ Tieng Anh, /zh/ Tieng Trung)
     if (p === '/en' || p === '/zh') { res.writeHead(302, { Location: p + '/' }); res.end(); return; }
     let rel = p === '/' ? 'index.html' : p.slice(1);
     if (rel === 'en/' || rel === 'en') rel = 'en/index.html';
@@ -4107,7 +4107,7 @@ const server = http.createServer(async (req, res) => {
     try { send(res, 500, 'server error'); } catch (e2) {}
   }
 });
-server.listen(PORT, () => console.log('Trang gop Kopi + Jun Jun chay tai cong ' + PORT + (DEV_LOGIN ? ' (DEV_LOGIN bat)' : '')));
+server.listen(PORT, () => console.log('Trang Jun Jun chay tai cong ' + PORT + (DEV_LOGIN ? ' (DEV_LOGIN bat)' : '')));
 // Quet dinh ky: phat hien bai dang lam MAT KET NOI (im lang qua nguong)
 // de TAM DUNG + bao giao vien kip thoi ngay ca khi hoc vien chua quay lai
 // va giao vien chua tai trang nao; dong thoi chot cac bai het gio con sot.

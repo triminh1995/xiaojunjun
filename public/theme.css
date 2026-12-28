@@ -1,5 +1,5 @@
 /* ==========================================================================
-   THEME CHUNG Kopi English + Jun Jun — Mẫu 13 Sporty Blue (một nguồn duy nhất)
+   THEME CHUNG Jun Jun (Anh + Trung) — Mẫu 13 Sporty Blue (một nguồn duy nhất)
    --------------------------------------------------------------------------
    QUY TẮC (Trí chốt 28/12/2026): đổi giao diện là đổi CẢ HAI phần Anh + Trung.
    Mọi màu/phông/khung/nút/thẻ dùng chung nằm ở file này; cả /en/ và /zh/
@@ -34,6 +34,12 @@ img,video,canvas,svg{max-width:100%}
 .logo-badge{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
 .logo h1{font-size:21px;color:#fff;line-height:1.2}
 .logo small{color:#93b4e8;font-size:12px}
+/* Logo Jun Jun thong nhat hai phan: badge JJ bo tron, nghieng nhe, xanh + cam */
+.jj-badge{background:none!important;box-shadow:none!important;padding:0}
+.jj-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 16px rgba(0,102,255,.35))}
+.mb-badge .jj-badge{width:34px;height:34px;flex-basis:34px}
+.login-brand .jj-badge{width:56px;height:56px;flex-basis:56px}
+.modal-logo .jj-badge{width:56px;height:56px;flex-basis:56px;margin:0 auto}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;color:#dbeaff;padding:11px 14px;border-radius:9px;font-size:15px;font-weight:600;transition:transform .15s,background .15s}
 .nav button:hover{background:rgba(255,255,255,.10);color:#fff;transform:translateX(3px)}
@@ -53,6 +59,27 @@ img,video,canvas,svg{max-width:100%}
 .account-row .auth-btn{white-space:nowrap;padding:9px 16px;font-size:13.5px}
 .lang-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1.5px solid #bcd4fb;color:#062a66;font-weight:800;font-size:14px;border-radius:999px;padding:11px 16px;white-space:nowrap;text-decoration:none;box-shadow:0 10px 24px rgba(0,60,160,.14);flex:0 0 auto}
 .lang-switch:hover{border-color:#ff6b00;color:#ff6b00}
+/* Dropdown Đổi ngôn ngữ (dùng chung Anh + Trung) */
+.lang-wrap{position:relative;display:inline-flex;flex:0 0 auto}
+.lang-switch{font-family:inherit;cursor:pointer}
+.lang-caret{font-size:11px;opacity:.75;margin-left:1px}
+.lang-wrap.open .lang-switch{border-color:#ff6b00;color:#ff6b00}
+.lang-wrap .lang-menu{position:absolute;white-space:normal;overflow:visible;text-overflow:clip;right:0;top:calc(100% + 10px);z-index:400;width:304px;max-width:min(304px,calc(100vw - 24px));background:#fff;border:1.5px solid #d7e4fb;border-radius:18px;box-shadow:0 24px 54px rgba(0,42,102,.28);padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.lang-wrap .lang-menu[hidden]{display:none}
+.desktopbar{position:relative;z-index:500}
+.lang-menu-head{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5a6f95;padding:4px 8px 2px}
+.lang-item{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid transparent;border-radius:14px;padding:10px;cursor:pointer;font-family:inherit;text-align:left;transition:background .15s,border-color .15s}
+.lang-item:hover{background:#eef4ff;border-color:#bcd4fb}
+.lang-item.on{background:linear-gradient(100deg,#e3eeff,#fff3e8);border-color:#ff6b00}
+.lang-badge{width:46px;height:46px;flex:0 0 46px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-head);font-weight:800;transform:skewX(-6deg);box-shadow:0 8px 18px rgba(0,60,160,.22)}
+.lang-badge.en{background:linear-gradient(135deg,#003da5,#0066ff 60%,#00a3ff);font-size:19px}
+.lang-badge.zh{background:linear-gradient(135deg,#ff8a00,#ff6b00);font-size:16px}
+.lang-item-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.lang-item-tx b{font-size:16px;color:#0a1f44}
+.lang-item-tx small{font-size:12.5px;color:#5a6f95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-check{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#ff6b00;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.lang-arrow{width:26px;flex:0 0 26px;text-align:center;color:#0066ff;font-weight:900;font-size:18px}
+
 .avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border:2.5px solid #0066ff;background:#e3eeff;box-shadow:0 8px 18px rgba(0,60,160,.18)}
 .avatar.letter{font-size:32px;font-weight:900;color:#0066ff}
 .avatar.guest{color:#0066ff}
@@ -126,3 +153,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0066ff;box-sh
   .mb-name{max-width:56px}
   .lang-switch{padding:7px 9px;font-size:12px}
 }
+/* Dropdown ngon ngu nam tren hero/noi dung */
+@media(max-width:820px){.mobilebar{z-index:500}}
+.lang-wrap{overflow:visible}
+.mb-user .lang-wrap,.mb-user .lang-menu span{max-width:none;overflow:visible;white-space:normal;text-overflow:clip}
+/* Bo icon chung Anh + Trung: cung kich thuoc/net/mau */
+.jj-ic{flex:0 0 auto;vertical-align:-4px}
+.nav .ic svg,.nav .tab-ic svg{width:22px;height:22px}
+.bottomnav button .ic svg,.bottomnav button .tab-ic svg{width:24px;height:24px}
+.sec-ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:#e3eeff;color:#0066ff;margin-right:9px;vertical-align:-9px}
+.sec-ic svg{width:20px;height:20px}
+.lv-ic,.pr-ic{display:inline-flex;align-items:center;justify-content:center}
+.lv-ic svg,.pr-ic svg{width:26px;height:26px}
+.lt-ic{display:inline-flex;align-items:center;justify-content:center;color:#0066ff}
+.lt-ic svg{width:28px;height:28px}
+.lt-ic.big svg{width:36px;height:36px}

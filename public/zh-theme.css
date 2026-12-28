@@ -1,7 +1,7 @@
 /* ==========================================================================
    Jun Jun (tiếng Trung) — phần đặc thù, phủ trên THEME CHUNG /theme.css
    Khung trang (sidebar/thanh trên/bottomnav), hero, thẻ, nút, pill, tab,
-   ô nhập lấy từ theme.css dùng chung với Kopi English (sửa một chỗ, cả hai
+   ô nhập lấy từ theme.css dùng chung hai phần Anh + Trung (sửa một chỗ, cả hai
    phần đổi theo — quy tắc Trí chốt 28/12/2026). File này chỉ còn:
    1) remap biến màu cũ của Jun Jun sang token Sporty Blue của theme chung
    2) thành phần riêng tiếng Trung (HSK/luyện gõ/nghe/thi/tài liệu/kết quả)
@@ -18,10 +18,10 @@ body{background-image:none;font-size:16px}
 h2.sec,.level-title,.level-title2,.exam-run-title{font-family:var(--font-head);font-weight:800;color:#0a1f44;text-transform:uppercase;letter-spacing:.01em}
 h2.sec,.level-title{border-left:5px solid #ff6b00;padding-left:11px}
 .brand-name{font-family:var(--font-head);font-weight:800;letter-spacing:.01em}
-.zh-badge{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);color:#fff;font-family:var(--cjk);font-size:26px;font-weight:800;box-shadow:0 10px 22px rgba(0,102,255,.34),inset 0 -3px 0 rgba(0,0,0,.16)}
-.mb-badge .zh-badge{width:34px;height:34px;flex-basis:34px;font-size:18px;border-radius:10px}
+.zh-badge-old{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);color:#fff;font-family:var(--cjk);font-size:26px;font-weight:800;box-shadow:0 10px 22px rgba(0,102,255,.34),inset 0 -3px 0 rgba(0,0,0,.16)}
+.mb-badge .zh-badge-old{width:34px;height:34px;flex-basis:34px;font-size:18px;border-radius:10px}
 
-/* Cụm tài khoản trong account-row (giống Kopi) */
+/* Cụm tài khoản trong account-row (thống nhất hai phần) */
 .who{display:flex;align-items:center;gap:8px;font-size:14.5px;color:#5a6f95;min-width:0}
 .who img{width:42px;height:42px;border-radius:50%;border:2px solid #0066ff;object-fit:cover}
 .who .who-name{cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-weight:800;color:#0a1f44;font-size:16px;max-width:230px}
@@ -43,7 +43,7 @@ h2.sec,.level-title{border-left:5px solid #ff6b00;padding-left:11px}
 .mb-user .role-tag{display:none}
 .mb-user .bell{width:34px;height:34px;flex-basis:34px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff;box-shadow:none}
 
-/* Hero chào học viên: gradient + sọc chéo như Kopi */
+/* Hero chào học viên: gradient + sọc chéo theo theme chung */
 .hero{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);border:none;color:#fff}
 .hero h2{color:#fff;white-space:normal}
 .hero-wish{color:#eaf2ff;white-space:normal}
@@ -56,7 +56,7 @@ h2.sec,.level-title{border-left:5px solid #ff6b00;padding-left:11px}
 .level-badge{background:#e3eeff;border:1.5px solid #c9dcf7;border-radius:14px}
 .level-title2{font-size:26px}
 
-/* Thẻ ô lưới: bài học / cấp độ / đề / luyện tập / tài liệu — như thẻ Kopi */
+/* Thẻ ô lưới: bài học / cấp độ / đề / luyện tập / tài liệu — theo theme chung */
 .lesson-card,.lv-card,.exam-card,.pr-card,.dl-card,.ty-card,.ee-card,.matview,.res-item,.myres-item,.notif-item,.li-item,.hist-stat,.score-box,.fcard-face,.vw-card,.imp-card,.disc-box,.notice,.gate-card{
   background:#fff;border:1.5px solid #d7e4fb;border-radius:16px;box-shadow:0 7px 18px rgba(0,60,160,.08);color:#0a1f44}
 .lesson-card:hover,.lv-card:hover,.exam-card:hover,.pr-card:hover,.dl-card:hover,.ty-card:hover{border-color:#0066ff;transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,60,160,.16)}
@@ -76,7 +76,7 @@ h2.sec,.level-title{border-left:5px solid #ff6b00;padding-left:11px}
 .preview-bar{background:linear-gradient(100deg,#062a66,#0066ff);color:#fff;box-shadow:0 8px 22px rgba(0,42,102,.28)}
 .preview-bar button{background:#ff6b00;color:#fff;border-radius:999px;font-weight:800}
 
-/* Bài thi / câu hỏi: như quiz Kopi */
+/* Bài thi / câu hỏi: theo theme chung */
 .opt,.pic-opt,.match-item,.ord-seq,.pf-pop-opt,.qdd-opt{background:#fff;border:1.5px solid #d7e4fb;border-radius:14px;color:#0a1f44;box-shadow:0 5px 14px rgba(0,60,160,.07)}
 .opt:hover,.pic-opt:hover,.match-item:hover{border-color:#0066ff;background:#eef5ff}
 .opt.picked,.pic-opt.picked,.match-item.picked,.sent-picked{border-color:#ff6b00;background:#fff7f0}
@@ -133,7 +133,7 @@ td{border-bottom:1px solid #e3eeff;color:#0a1f44}
 }
 
 .login-brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:2px 0 6px;text-align:left}
-.login-brand .zh-badge{width:56px;height:56px;flex-basis:56px;font-size:28px;border-radius:16px}
+.login-brand .zh-badge-old{width:56px;height:56px;flex-basis:56px;font-size:28px;border-radius:16px}
 .login-brand-tx{display:flex;flex-direction:column;line-height:1.2}
 .login-brand-tx b{font-family:var(--font-head);font-size:27px;font-weight:800;color:#0a1f44}
 .login-brand-tx small{color:#5a6f95;font-weight:600;font-size:13px}

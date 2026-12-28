@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jun Jun - Chinh Phục Tiếng Trung</title>
+<title>Jun Jun 中文 — Học tiếng Trung HSK</title>
 <meta name="description" content="Jun Jun — lớp học tiếng Trung trực tuyến: giáo trình, đề kiểm tra và luyện tập theo cấp độ HSK.">
 <meta name="application-name" content="Jun Jun">
 <meta name="apple-mobile-web-app-title" content="Jun Jun">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#062a66">
 <link rel="manifest" href="/zh/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="/zh/icons/favicon-32.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e65f00'/%3E%3Cstop offset='.6' stop-color='%23ff6b00'/%3E%3Cstop offset='1' stop-color='%23ff8a00'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23003da5'/%3E%3Cstop offset='1' stop-color='%230066ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='22' fill='url(%23g)'/%3E%3Cg transform='skewX(-6)' fill='none' stroke-linecap='round'%3E%3Cpath d='M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12' stroke='rgba(255,255,255,.88)' stroke-width='10'/%3E%3Cpath d='M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12' stroke='url(%23o)' stroke-width='10'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="/zh/icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jun Jun">
@@ -1077,6 +1077,8 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/zh-theme.css">
+<script src="/icons.js"></script>
+<script src="/lang-switch.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -1158,7 +1160,7 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 <div id="li-mini" aria-label="Trình phát nhỏ">
   <div id="li-mini-media"></div>
   <div class="li-mini-bar">
-    <button type="button" class="li-mini-main" onclick="liMiniBack()"><span class="li-mini-ic">🎧</span><span id="li-mini-title"></span></button>
+    <button type="button" class="li-mini-main" onclick="liMiniBack()"><span class="li-mini-ic">${jjIcon('listen', 20)}</span><span id="li-mini-title"></span></button>
     <button type="button" class="li-mini-btn step" id="li-mini-prev" onclick="liMiniStep(-1)" aria-label="Bài trước" title="Bài trước"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.2v14H6zM20 5v14L9.8 12z"/></svg></button>
     <button type="button" class="li-mini-btn" id="li-mini-play" onclick="liMiniToggle()">❚❚</button>
     <button type="button" class="li-mini-btn step" id="li-mini-next" onclick="liMiniStep(1)" aria-label="Bài sau" title="Bài sau"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4 5v14l10.2-7z"/></svg></button>
@@ -1169,7 +1171,7 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 <div class="notif-overlay" id="notif-panel">
   <div class="notif-card" role="dialog" aria-modal="true" aria-label="Thông báo">
     <button class="pop-x" type="button" onclick="closeNotifs()" aria-label="Đóng" title="Đóng">✕</button>
-    <div class="notif-head"><b>🔔 Thông báo</b></div>
+    <div class="notif-head"><b>${jjIcon('bell', 20)} Thông báo</b></div>
     <div class="notif-list" id="notif-list"></div>
   </div>
 </div>
@@ -1453,7 +1455,8 @@ function renderProfileGate() {
   const hasName = !!String(S.me.displayName || '').trim();
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <div class="login-brand"><span class="logo-badge zh-badge">中</span><span class="login-brand-tx"><b>Jun Jun</b><small>Tiếng Trung · HSK</small></span></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">${langSwitchHtml('zh')}</div>
+    <div class="login-brand"><span class="logo-badge jj-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgZhLogin1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e65f00"/><stop offset=".6" stop-color="#ff6b00"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="jjOrZhLogin1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset="1" stop-color="#0066ff"/></linearGradient><clipPath id="jjClipZhLogin1"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBgZhLogin1)"/><g clip-path="url(#jjClipZhLogin1)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrZhLogin1)" stroke-width="10"/></g></svg></span><span class="login-brand-tx"><b>Jun Jun</b><small>Tiếng Trung · HSK</small></span></div>
     <h1>${hasName ? 'Hoàn tất thông tin của bạn' : 'Bạn tên là gì?'}</h1>
     <input id="gate-name" type="text" maxlength="80" value="${esc(S.me.displayName || '')}" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveProfileGate()" oninput="gateNameErr('')">
     <div id="gate-name-err" class="gate-err" hidden></div>
@@ -2008,7 +2011,8 @@ $('#notif-panel').addEventListener('click', e => { if (e.target.id === 'notif-pa
 function renderLogin() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <div class="login-brand"><span class="logo-badge zh-badge">中</span><span class="login-brand-tx"><b>Jun Jun</b><small>Tiếng Trung · HSK</small></span></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">${langSwitchHtml('zh')}</div>
+    <div class="login-brand"><span class="logo-badge jj-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgZhLogin2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e65f00"/><stop offset=".6" stop-color="#ff6b00"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="jjOrZhLogin2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset="1" stop-color="#0066ff"/></linearGradient><clipPath id="jjClipZhLogin2"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBgZhLogin2)"/><g clip-path="url(#jjClipZhLogin2)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrZhLogin2)" stroke-width="10"/></g></svg></span><span class="login-brand-tx"><b>Jun Jun</b><small>Tiếng Trung · HSK</small></span></div>
     <div class="hanzi-row"><span>你好</span><span>谢谢</span><span>中文</span><span>学习</span></div>
     ${S.googleConfigured ? '<a class="login-btn" href="/auth/google?return=/zh/">Đăng nhập</a>' : '<p class="mut" style="margin-top:16px">Trang chưa được cấu hình khóa Google trên máy chủ.</p>'}
     ${S.devLogin ? `<div class="dev-box">
@@ -2025,34 +2029,12 @@ function devLogin() {
   location.href = '/auth/dev?email=' + encodeURIComponent(email) + '&name=' + encodeURIComponent(name || email);
 }
 /* ---------- khung app ---------- */
-const TAB_ICONS = {
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 3.5h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
-  exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14.8 2.1 2.1 4-4.7"/></svg>',
-  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20v-10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
-  kbd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="6" width="18.8" height="12" rx="2.6"/><path d="M6.2 10h.01"/><path d="M10.1 10h.01"/><path d="M14 10h.01"/><path d="M17.9 10h.01"/><path d="M6.2 14h.01"/><path d="M17.9 14h.01"/><path d="M9.6 14h4.8"/></svg>',
-  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9.7" r="2.9"/><path d="M6.9 18.3c1-2.2 2.9-3.3 5.1-3.3s4.1 1.1 5.1 3.3"/></svg>'
-};
+const TAB_ICONS = { book: jjIcon('book', 22), exam: jjIcon('exam', 22), folder: jjIcon('folder', 22), chart: jjIcon('stats', 22), kbd: jjIcon('practice', 22), user: jjIcon('user', 22) };
 /* Bo icon TIEU DE MUC phong cach C (hai tong mem): glyph ve DAY hai tong
    do #0066ff + vang dong #ff6b00, chi tiet khac mau kem #e3eeff; vong tron
    nen kem vien vang do ham secIc/CSS .sec-ic dam nhiem. */
-const SEC_ICONS = {
-  chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M12 6.4C9.7 4.7 6.3 4.3 3.5 5.2v12.5c2.8-.9 6.2-.5 8.5 1.2z"/><path fill="#0066ff" d="M12 6.4c2.3-1.7 5.7-2.1 8.5-1.2v12.5c-2.8-.9-6.2-.5-8.5 1.2z"/><rect fill="#e3eeff" x="5.3" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#e3eeff" x="5.3" y="11" width="4.3" height="1.15" rx="0.55"/><rect fill="#e3eeff" x="14.4" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#e3eeff" x="14.4" y="11" width="4.3" height="1.15" rx="0.55"/></svg>',
-  vocab: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="5.6" y="3" width="12.8" height="18" rx="2.4"/><rect fill="#e3eeff" x="8.4" y="6.9" width="7.2" height="1.55" rx="0.7"/><rect fill="#e3eeff" x="8.4" y="10.1" width="7.2" height="1.55" rx="0.7"/><rect fill="#e3eeff" x="9.9" y="13.3" width="4.2" height="1.4" rx="0.65"/><circle fill="#ff6b00" cx="12" cy="17.3" r="1.55"/></svg>',
-  grammar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#0066ff" stroke-width="2.1" stroke-linecap="round" fill="none" d="M12 7.4v3.4M12 10.8H7v2.8M12 10.8h5v2.8"/><circle fill="#0066ff" cx="12" cy="5" r="2.5"/><circle fill="#0066ff" cx="7" cy="16.2" r="2.5"/><circle fill="#ff6b00" cx="17" cy="16.2" r="2.5"/></svg>',
-  bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>',
-  hanzi: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><rect fill="#0066ff" x="10.9" y="2.2" width="2.2" height="8.4" rx="1.1"/><rect fill="#ff6b00" x="10.3" y="10.6" width="3.4" height="1.9" rx="0.6"/><path fill="#0066ff" d="M10.3 12.5h3.4c-.3 2.7-.9 5-1.7 6.9-.8-1.9-1.4-4.2-1.7-6.9z"/></g><circle fill="#ff6b00" cx="6.4" cy="18.6" r="1.25"/></svg>',
-  monitor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="3" y="4.4" width="18" height="11.6" rx="1.6"/><path fill="#e3eeff" d="M10.5 7.7l4.4 2.5-4.4 2.5z"/><path stroke="#0066ff" stroke-width="2" stroke-linecap="round" fill="none" d="M12 16v2.5M8.3 20.5L12 18.5l3.7 2"/></svg>',
-  clip: '<svg viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
-  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M16.7 3.9l3.4 3.4L9.4 18l-4.5 1.2 1.2-4.5z"/><path fill="#ff6b00" d="M16.7 3.9l3.4 3.4-1.9 1.9-3.4-3.4z"/><path fill="#e3eeff" d="M9.4 18l-4.5 1.2 1.2-4.5z"/></svg>',
-  film: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="3" y="3" width="18" height="18" rx="2"/><rect fill="#e3eeff" x="5" y="5.4" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="5" y="10.5" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="5" y="15.6" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="16.8" y="5.4" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="16.8" y="10.5" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="16.8" y="15.6" width="2.2" height="3" rx="0.7"/><path fill="#ff6b00" d="M10.3 9.3l4.5 2.7-4.5 2.7z"/></svg>',
-  file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M7 3.4h6.4l4.6 4.6v12.6H7z"/><path fill="#e3eeff" d="M13.4 3.4v4.6H18z"/><rect fill="#e3eeff" x="9.4" y="12.2" width="5.2" height="1.35" rx="0.6"/><rect fill="#e3eeff" x="9.4" y="15.3" width="5.2" height="1.35" rx="0.6"/></svg>',
-  square: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.6" fill="none" stroke="#0066ff" stroke-width="2.2"/><circle fill="#ff6b00" cx="16.9" cy="7.1" r="1.15"/></svg>',
-  cards: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#ff6b00" x="7.2" y="3.4" width="12.6" height="14.6" rx="2.1" transform="rotate(7 13.5 10.7)"/><rect fill="#0066ff" x="4.1" y="6.2" width="13.2" height="14.6" rx="2.1"/><path fill="#e3eeff" d="M10.7 9.7l1.02 2.24 2.44.3-1.8 1.66.48 2.42-2.14-1.2-2.14 1.2.48-2.42-1.8-1.66 2.44-.3z"/></svg>',
-  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="6.5" y="3" width="11.5" height="18" rx="1.4"/><rect fill="#e3eeff" x="9.1" y="3" width="1.7" height="18"/><path fill="#ff6b00" d="M14.6 3v5.6l-1.8-1.4-1.8 1.4V3z"/><rect fill="#e3eeff" x="12.9" y="13.2" width="4.2" height="1.4" rx="0.7"/><rect fill="#e3eeff" x="12.9" y="16.2" width="4.2" height="1.4" rx="0.7"/></svg>',
-  folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path fill="#ff6b00" d="M2 12.8h20V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>'
-};
-function secIc(k) { return '<span class="sec-ic">' + (SEC_ICONS[k] || '') + '</span>'; }
+const SEC_ICONS = { chat: 'chat', vocab: 'vocab', grammar: 'grammar', bulb: 'bulb', hanzi: 'hanzi', monitor: 'monitor', clip: 'clip', pencil: 'write', film: 'film', file: 'file', square: 'cards', cards: 'cards', book: 'book', folder: 'folder' };
+function secIc(k) { return '<span class="sec-ic">' + jjIcon(SEC_ICONS[k] || 'book', 20) + '</span>'; }
 /* ---------- LICH SU TRINH DUYET cho app mot trang (nut Back/Forward) ----------
    Cac nut "Quay lai" trong app da go bo het (theo yeu cau): dieu huong lui/ve
    do nut Back/Forward cua trinh duyet dam nhiem. Moi lan man hinh chinh thay
@@ -2195,12 +2177,12 @@ function renderApp() {
   $('#root').innerHTML = pvBar + `
   <div class="layout">
    <aside class="side">
-    <div class="logo"><div class="logo-badge zh-badge">中</div><div><h1>Jun Jun</h1><small>Tiếng Trung · HSK</small></div></div>
+    <div class="logo"><div class="logo-badge jj-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgZhMobile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e65f00"/><stop offset=".6" stop-color="#ff6b00"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="jjOrZhMobile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset="1" stop-color="#0066ff"/></linearGradient><clipPath id="jjClipZhMobile"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBgZhMobile)"/><g clip-path="url(#jjClipZhMobile)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrZhMobile)" stroke-width="10"/></g></svg></div><div><h1>Jun Jun</h1><small>Tiếng Trung · HSK</small></div></div>
     <nav class="nav">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span></button>`).join('')}</nav>
    </aside>
    <div class="mainwrap">
-    <div class="mobilebar"><div class="mb-brand"><span class="mb-badge"><span class="logo-badge zh-badge">中</span></span><b>Jun Jun</b></div><div class="mb-user"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a><div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : `<span class="avatar sm letter">${esc((myLabel() || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span class="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" style="display:none"></span></button></div></div></div>
-    <div class="desktopbar"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐 Đổi ngôn ngữ</a><div class="account-row"><div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : `<span class="avatar sm letter">${esc((myLabel() || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span class="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" style="display:none"></span></button></div></div></div>
+    <div class="mobilebar"><div class="mb-brand"><span class="mb-badge"><span class="logo-badge jj-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgZhSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e65f00"/><stop offset=".6" stop-color="#ff6b00"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="jjOrZhSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset="1" stop-color="#0066ff"/></linearGradient><clipPath id="jjClipZhSide"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBgZhSide)"/><g clip-path="url(#jjClipZhSide)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrZhSide)" stroke-width="10"/></g></svg></span></span><b>Jun Jun</b></div><div class="mb-user">${langSwitchHtml('zh', true)}<div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : `<span class="avatar sm letter">${esc((myLabel() || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span class="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" style="display:none"></span></button></div></div></div>
+    <div class="desktopbar">${langSwitchHtml('zh')}<div class="account-row"><div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : `<span class="avatar sm letter">${esc((myLabel() || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span class="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" style="display:none"></span></button></div></div></div>
     <main class="main" id="view"></main>
    </div>
   </div>
@@ -2264,8 +2246,8 @@ function lessonCardHTML(l) {
   // chip cap do la thua (yeu cau cua thay 03/12).
   const chips = [
     nv ? `<span class="chip info">🔤 ${nv} từ vựng</span>` : '',
-    nd ? `<span class="chip info">💬 ${nd} câu hội thoại</span>` : '',
-    ng ? `<span class="chip info">📖 ${ng} điểm ngữ pháp</span>` : '',
+    nd ? `<span class="chip info">${jjIcon('chat', 16)} ${nd} câu hội thoại</span>` : '',
+    ng ? `<span class="chip info">${jjIcon('grammar', 16)} ${ng} điểm ngữ pháp</span>` : '',
     nh ? `<span class="chip info">✍️ ${nh} Hán tự</span>` : ''
   ].filter(Boolean).join('');
   return `<button class="lesson-card" onclick="openLesson('${l.id}')">
@@ -2338,7 +2320,7 @@ function viewLessons(v) {
 }
 function openLesson(id) { S.openLesson = S.lessons.find(l => l.id === id); renderView(); window.scrollTo(0, 0); }
 function exLineHTML(e) {
-  const line = `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">🔊</button></div>`;
+  const line = `<div class="ex"><span><span class="zh">${esc(e.zh)}</span><br><span class="py">${esc(e.pinyin)}</span>${e.vi ? `<span class="mut"> — ${esc(e.vi)}</span>` : ''}</span><span class="grow"></span><button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(e.zh).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)}</button></div>`;
   if (!e.img) return line;
   return `<div>${line}<img class="ex-img" src="/uploads/${esc(e.img)}" alt="" loading="lazy" onclick="exImgZoom('/uploads/${esc(e.img)}')"></div>`;
 }
@@ -2372,8 +2354,8 @@ function viewLessonDetail(v, l) {
     <div class="card nosc" id="lesson-content">
       <h3 style="font-size:18px;margin-bottom:4px">${esc(l.title)}</h3>
       ${l.intro ? `<p style="white-space:pre-wrap;margin-top:6px">${esc(l.intro)}</p>` : ''}
-      ${dlgAll.length ? `<h2 class="sec">${secIc('chat')}Hội thoại</h2>` + dlgAll.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">🔊</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
-      ${vocabAll.length ? `<h2 class="sec">${secIc('vocab')}Từ vựng</h2><div class="vocab-grid">` + vocabAll.map((w, wi) => `<div class="vocab" onclick="openVocabWord(${wi})"><span class="han">${esc(w.han)}</span><span class="py">${esc(w.pinyin)}</span><span class="mn">${esc(w.mean)}</span><button class="spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>`).join('') + `</div>` : ''}
+      ${dlgAll.length ? `<h2 class="sec">${secIc('chat')}Hội thoại</h2>` + dlgAll.map(d => `<div class="dlg"><span class="who">${esc(d.who)}:</span><span class="han">${esc(d.han)}</span> <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speak('${esc(d.han).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)}</button><br><span class="mut">${esc(d.pinyin)} — ${esc(d.mean)}</span></div>`).join('') : ''}
+      ${vocabAll.length ? `<h2 class="sec">${secIc('vocab')}Từ vựng</h2><div class="vocab-grid">` + vocabAll.map((w, wi) => `<div class="vocab" onclick="openVocabWord(${wi})"><span class="han">${esc(w.han)}</span><span class="py">${esc(w.pinyin)}</span><span class="mn">${esc(w.mean)}</span><button class="spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)}</button></div>`).join('') + `</div>` : ''}
       ${vocabAll.length ? `<h2 class="sec">${secIc('cards')}Thẻ ghi nhớ</h2><div id="flash-zone"></div>` : ''}
       ${grmAll.length ? `<h2 class="sec">${secIc('grammar')}Ngữ pháp</h2>` + grmAll.map(g => `<div class="grm"><div class="pat">${esc(g.pattern)}</div>${g.explanation ? `<div class="exp">${esc(g.explanation)}</div>` : ''}${(g.examples || []).map(exLineHTML).join('')}</div>`).join('') : ''}
       ${exAll.length ? `<h2 class="sec">${secIc('bulb')}Ví dụ</h2><div class="grm">` + exAll.map(exLineHTML).join('') + `</div>` : ''}
@@ -2391,8 +2373,8 @@ function viewLessonDetail(v, l) {
 function renderFlash(vocab) {
   const z = $('#flash-zone'); if (!z) return;
   const card = w => `<div class="fcard" onclick="this.classList.toggle('flipped')"><div class="fcard-inner">
-    <div class="fcard-face fcard-front"><div class="han">${esc(w.han)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
-    <div class="fcard-face fcard-back"><div class="py">${esc(w.pinyin)}</div><div class="mean">${esc(w.mean)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊</button></div>
+    <div class="fcard-face fcard-front"><div class="han">${esc(w.han)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)}</button></div>
+    <div class="fcard-face fcard-back"><div class="py">${esc(w.pinyin)}</div><div class="mean">${esc(w.mean)}</div><button class="spk fcard-spk" onclick="event.stopPropagation();speak('${esc(w.han).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)}</button></div>
   </div></div>`;
   z.innerHTML = `<div class="flash-grid">${vocab.map(card).join('')}</div>`;
 }
@@ -2469,7 +2451,7 @@ function openVocabWord(i) {
     <div class="vw-big">${esc(w.han)}</div>
     <div class="vw-py">${esc(w.pinyin)}</div>
     <div class="vw-mn">${esc(w.mean)}</div>
-    <button type="button" class="btn teal small" style="margin-top:10px" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">🔊 Nghe phát âm</button>
+    <button type="button" class="btn teal small" style="margin-top:10px" onclick="speak('${esc(w.han).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe phát âm</button>
   </div>`;
   if (!chars.length) {
     html += '<p class="mut" style="text-align:center">Từ này không có chữ Hán để xem hướng dẫn viết.</p>';
@@ -2573,7 +2555,7 @@ function openHanziChar(i) {
     <div class="vw-py">${esc(c.pinyin)}</div>
     <div class="vw-mn">${esc(c.mean)}</div>
     <div class="hz-meta">${c.radical ? `<span class="pill">Bộ thủ: ${esc(c.radical)}</span>` : ''}${c.strokes ? `<span class="pill">${c.strokes} nét</span>` : ''}</div>
-    <button type="button" class="btn teal small" style="margin-top:10px" onclick="speak('${esc(c.han).replace(/'/g, "\\'")}')">🔊 Nghe phát âm</button>
+    <button type="button" class="btn teal small" style="margin-top:10px" onclick="speak('${esc(c.han).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe phát âm</button>
   </div>`;
   if (ch) {
     html += `<div class="vw-char">
@@ -2755,14 +2737,14 @@ function passageIsRepeat(qs, i) {
 function passageBlockHTML(q, repeat) {
   if (!q.passage) return '';
   if (!repeat) return `<div class="passage">${esc(q.passage)}</div>`;
-  return `<div class="passage-ref"><button type="button" class="btn small ghost" onclick="togglePassageRef(this)">📖 Xem lại bài đọc</button><div class="passage" hidden>${esc(q.passage)}</div></div>`;
+  return `<div class="passage-ref"><button type="button" class="btn small ghost" onclick="togglePassageRef(this)">${jjIcon('read', 18)} Xem lại bài đọc</button><div class="passage" hidden>${esc(q.passage)}</div></div>`;
 }
 function togglePassageRef(btn) {
   const box = btn.closest('.passage-ref'); if (!box) return;
   const p = box.querySelector('.passage'); if (!p) return;
   const open = p.hidden;
   p.hidden = !open;
-  btn.textContent = open ? '📖 Thu gọn bài đọc' : '📖 Xem lại bài đọc';
+  btn.innerHTML = jjIcon('read', 18) + (open ? ' Thu gọn bài đọc' : ' Xem lại bài đọc');
 }
 /* Cum passage-fill PHANG (de nhap truoc day): cac cau lien tiep, moi cau
    chi tra loi MOT cho trong (blanks dung 1 phan tu, text chua dung 1 dau
@@ -2848,7 +2830,7 @@ function swHTML(q, i, given) {
     zone = `<p class="mut" style="margin:6px 0">Đã hết thời gian đọc — bài văn đã ẩn và không mở lại được. Hãy viết bài tóm tắt theo trí nhớ.</p>`;
   } else {
     zone = `<div style="margin:6px 0"><p class="mut">Câu này có một bài văn cho sẵn. Khi bấm "Đọc đoạn văn", bạn có <b>${mins} phút</b> để đọc bài văn — chỉ đọc được <b>một lần</b>, hết giờ bài văn sẽ tự ẩn và không mở lại được. Thời gian đọc tính luôn trong tổng thời gian làm bài. <b>Phải đợi hết thời gian đọc</b>, bài văn ẩn đi rồi bạn mới viết được bài tóm tắt.</p>
-    <div class="row"><button type="button" class="btn teal" onclick="swStartRead('${q.id}')">📖 Đọc đoạn văn</button></div></div>`;
+    <div class="row"><button type="button" class="btn teal" onclick="swStartRead('${q.id}')">${jjIcon('read', 18)} Đọc đoạn văn</button></div></div>`;
   }
   const locked = st.phase !== 'done';
   return `<div class="q">${head}${zone}<textarea ${locked ? 'disabled' : ''} oninput="answerQDeb('${q.id}', this.value)" placeholder="${locked ? 'Ô viết sẽ mở sau khi phần đọc kết thúc' : 'Viết bài tóm tắt của bạn'}">${esc(given || '')}</textarea><p class="mut">Câu viết tóm tắt do giáo viên chấm.</p></div>`;
@@ -3182,8 +3164,8 @@ function sharedListenHTML(exam) {
   if (listenOnceMode()) {
     const key = 'exam';
     if (listenLocked(key)) player = listenLockedHTML();
-    else if (exam.listenStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">🎧 Bấm để nghe và trả lời câu hỏi</button><audio preload="auto" src="/uploads/${exam.listenStored}" style="display:none"></audio></div>`;
-    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenSpeak(this, '${key}')">🎧 Bấm để nghe và trả lời câu hỏi</button></div>`;
+    else if (exam.listenStored) player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenPlay(this, '${key}')">${jjIcon('listen', 18)} Bấm để nghe và trả lời câu hỏi</button><audio preload="auto" src="/uploads/${exam.listenStored}" style="display:none"></audio></div>`;
+    else player = `<div data-listen-wrap="${key}"><button type="button" class="btn teal" onclick="examListenSpeak(this, '${key}')">${jjIcon('listen', 18)} Bấm để nghe và trả lời câu hỏi</button></div>`;
   } else {
     player = exam.listenStored
       ? `<audio controls preload="metadata" src="/uploads/${exam.listenStored}"></audio>`
@@ -3206,13 +3188,13 @@ function listeningHTML(q, i, given) {
       : (q.audioText ? `<button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span>` : '<span class="mut">Giáo viên chưa thêm file nghe cho nhóm này.</span>');
   }
   return `<div class="q">${head}
-  <div class="listen-player"><span class="lp-ic">🎧</span>${player}</div>
+  <div class="listen-player"><span class="lp-ic">${jjIcon('listen', 22)}</span>${player}</div>
   ${(q.subs || []).map((sb, j) => listeningSubHTML(q, sb, j, answers[j], examQs() ? startNoOf(examQs(), i) : null)).join('')}
   </div>`;
 }
 function listeningReviewHTML(q, r, showKey, startNo) {
   const subs = (r && r.subs) || [];
-  return `${q.audioStored ? `<p class="mut" style="margin:4px 0">🎧 Nhóm nghe — một file nghe cho cả nhóm</p>` : ''}${(q.subs || []).map((sb, j) => { const sbr = subs[j] || {}; const g = sbr.given;
+  return `${q.audioStored ? `<p class="mut" style="margin:4px 0">${jjIcon('listen', 16)} Nhóm nghe — một file nghe cho cả nhóm</p>` : ''}${(q.subs || []).map((sb, j) => { const sbr = subs[j] || {}; const g = sbr.given;
     const picGrid = sb.type === 'pic' ? `<div class="pic-grid" style="margin-top:6px">${(sb.images || []).map((im, oi) => { const isG = String(oi) === String(g); const isK = showKey && String(oi) === String(sb.answer); return `<div class="pic-opt${isG ? ' sel' : ''}${isK ? ' key' : ''}"><img src="/uploads/${esc(im)}" alt="Hình ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span>${isG ? '<span class="pic-tag">đã chọn</span>' : ''}${isK ? '<span class="pic-tag key">đáp án đúng</span>' : ''}</span></div>`; }).join('')}</div>` : '';
     return `<div style="margin:7px 0"><div>${subNoLabel(sb, j, startNo)} ${esc(sb.text) || '(câu hỏi trong file nghe)'}</div>${picGrid}
     <div class="mut">${showKey ? 'Học viên trả lời' : 'Bạn trả lời'}: <b>${esc(readingSubGivenText(sb, g))}</b>${showKey ? ` • Đáp án đúng: <b>${esc(readingCorrectText(sb))}</b>` : ''}</div>
@@ -3937,7 +3919,7 @@ function rvPicHTML(sb, g, key) {
 function rvReadingHTML(q, r, isListen, startNo) {
   const subs = (r && r.subs) || [];
   const head = isListen
-    ? (q.audioStored ? `<p class="mut" style="margin:4px 0">🎧 Nhóm nghe — một file nghe cho cả nhóm</p>` : '')
+    ? (q.audioStored ? `<p class="mut" style="margin:4px 0">${jjIcon('listen', 16)} Nhóm nghe — một file nghe cho cả nhóm</p>` : '')
     : `${q.passage ? `<div class="passage">${esc(q.passage)}</div>` : ''}`;
   return head + (q.subs || []).map((sb, j) => { const sbr = subs[j] || {}; const g = sbr.given;
     let inner = '';
@@ -4138,7 +4120,7 @@ function viewCurriculumAdmin(v) {
     <span class="lv-meta">Kho từ lũy kế theo cấp</span>
   </button>
   <button type="button" class="lv-folder" onclick="openListenAdmin()">
-    <span class="lv-ic"><span style="font-size:24px;line-height:1">🎧</span></span>
+    <span class="lv-ic">${jjIcon('listen', 26)}</span>
     <span class="lv-name">Luyện nghe</span>
     <span class="lv-meta">Hội thoại • Nghe theo nhạc</span>
   </button></div>`;
@@ -4573,7 +4555,7 @@ function viewPracticeHub(v) {
       <span class="pr-name">Luyện gõ</span>
     </button>
     <button type="button" class="pr-card pr-mini" onclick="openPractice('listening')">
-      <span class="pr-ic">🎧</span>
+      <span class="pr-ic">${jjIcon('listen', 26)}</span>
       <span class="pr-name">Luyện nghe</span>
     </button>
   </div>`;
@@ -4941,7 +4923,7 @@ function viewListening(v) {
   const nd = (S.listenItems || []).filter(it => it.kind === 'dialogue' && (it.sample || it.levelId === lid)).length;
   const ns = (S.listenItems || []).filter(it => it.kind === 'song').length;
   v.innerHTML = `
-  <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Chọn một phần để vào danh sách</span></span></div>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">${jjIcon('listen', 24)}</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Chọn một phần để vào danh sách</span></span></div>
   <div class="pr-grid pr-row2">
     <button type="button" class="pr-card pr-mini" onclick="openListenSection('dialogue')">
       <span class="pr-ic">💬</span>
@@ -5407,7 +5389,7 @@ function viewListenAdmin(v) {
   const items = S.listenItems || [];
   const nd = items.filter(it => it.kind === 'dialogue').length, ns = items.filter(it => it.kind === 'song').length;
   v.innerHTML = `
-  <div class="level-head" style="margin-top:12px"><span class="level-badge">🎧</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Quản lý nội dung nghe — chọn một phần để thêm / sửa / xóa</span></span></div>
+  <div class="level-head" style="margin-top:12px"><span class="level-badge">${jjIcon('listen', 24)}</span><span><span class="level-title2">Luyện nghe</span><br><span class="mut">Quản lý nội dung nghe — chọn một phần để thêm / sửa / xóa</span></span></div>
   <div class="pr-grid">
     <button type="button" class="pr-card" onclick="openListenAdminSection('dialogue')">
       <span class="pr-ic">💬</span>
@@ -6684,7 +6666,7 @@ function matSorted(list, cat) {
   else arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   return arr;
 }
-const KIND_ICON = { pdf: '📑', video: '🎬', image: '🖼', audio: '🎧', file: '📄' };
+const KIND_ICON = { pdf: jjIcon('file', 20), video: jjIcon('film', 20), image: jjIcon('monitor', 20), audio: jjIcon('listen', 20), file: jjIcon('file', 20) };
 const MAT_VIEWABLE = ['pdf', 'image', 'video', 'audio'];
 function matFileHTML(m, title) {
   const f = m.file;
@@ -6695,7 +6677,7 @@ function matFileHTML(m, title) {
   const src = excl ? `/api/materials/${m.id}/file` : `/uploads/${esc(f.stored)}`;
   const isT = !!(S.me && S.me.role === 'teacher');
   const dlBtn = !excl ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : '';
-  const bar = `<div class="matview-bar"><span class="matview-ic">${KIND_ICON[f.kind] || '📄'}</span><span class="matview-name" title="${esc(f.name)}">${esc(f.name)}</span>${dlBtn}</div>`;
+  const bar = `<div class="matview-bar"><span class="matview-ic">${KIND_ICON[f.kind] || jjIcon('file', 20)}</span><span class="matview-name" title="${esc(f.name)}">${esc(f.name)}</span>${dlBtn}</div>`;
   let body = '';
   if (f.kind === 'video') body = `<video class="vid matview-media" controls preload="metadata" src="${src}"></video>`;
   else if (f.kind === 'pdf') {
@@ -6824,7 +6806,7 @@ function catManagerHTML() {
   <div class="row"><input id="new-matcat" placeholder="Tên mục mới, vd: Tài liệu bổ trợ" style="flex:1"><button class="btn" onclick="addMatcat()">+ Thêm mục</button></div></div>`;
 }
 function matRowHTML(m, t) {
-  return `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || '📄'}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${!t && m.downloadable !== false ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`;
+  return `<div class="file-row"><span class="mat-ic">${KIND_ICON[m.file.kind] || jjIcon('file', 20)}</span><span class="nm">${esc(m.title)}${m.lessonNo != null ? ` <span class="pill">Bài ${m.lessonNo}</span>` : ''}${t ? (m.downloadable === false ? ' <span class="pill">🔒 Độc quyền — chỉ xem</span>' : ' <span class="pill">⬇ Được tải về</span>') : ''}<br><span class="mut">${esc(m.file.name)} • ${(m.file.size / 1048576).toFixed(2)} MB</span>${m.note ? `<br><span class="mut">${esc(m.note)}</span>` : ''}</span><button class="btn small teal" onclick="openMaterial('${m.id}')">Xem</button>${!t && m.downloadable !== false ? `<a class="btn small" href="/api/materials/${m.id}/download" download>⬇ Tải về</a>` : ''}${t ? `<button class="btn small ghost" onclick="editMaterialFn('${m.id}')">Sửa</button><button class="btn small ghost" onclick="delMaterial('${m.id}')">Xóa</button>` : ''}</div>`;
 }
 /* Trang Tai lieu: LUOI O CAP DO dung khuon .lv-grid/.lv-folder cua Giao trinh
    (icon TAB_ICONS.folder, meta "N tai lieu"); bam mot o cap vao trang cua cap do,

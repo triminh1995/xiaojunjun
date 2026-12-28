@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#062A66">
-<meta name="description" content="Kopi · Jun Jun — học Tiếng Anh (Kopi English) và Tiếng Trung (Jun Jun) với một tài khoản duy nhất.">
-<title>Kopi · Jun Jun — Chọn ngôn ngữ</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23062A66'/%3E%3Ctext x='30' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' fill='%23fff' text-anchor='middle'%3EK%3C/text%3E%3Ccircle cx='49' cy='15' r='7' fill='%23FF6B00'/%3E%3C/svg%3E">
+<meta name="description" content="Jun Jun — học Tiếng Anh và Tiếng Trung với một tài khoản duy nhất.">
+<title>Jun Jun — Mỗi ngày một bước tiến</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23003da5'/%3E%3Cstop offset='.6' stop-color='%230066ff'/%3E%3Cstop offset='1' stop-color='%23ff6b00'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8a00'/%3E%3Cstop offset='1' stop-color='%23ff6b00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='22' fill='url(%23g)'/%3E%3Cg transform='skewX(-6)' fill='none' stroke-linecap='round'%3E%3Cpath d='M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12' stroke='rgba(255,255,255,.88)' stroke-width='10'/%3E%3Cpath d='M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12' stroke='url(%23o)' stroke-width='10'/%3E%3C/g%3E%3C/svg%3E">
 <script>
 /* Đã chọn ngôn ngữ lần trước -> mở thẳng, trừ khi URL có ?choose=1 (muốn chọn lại).
    Chạy ngay trong <head> để không chớp trang chọn. */
@@ -80,9 +80,9 @@
   header.topbar{padding:20px 0 8px}
   .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
-  .brand-mark{flex:0 0 auto;width:48px;height:48px;border-radius:15px;background:var(--navy);
+  .brand-mark{flex:0 0 auto;width:48px;height:48px;border-radius:15px;background:none;
     display:grid;place-items:center;position:relative;box-shadow:0 10px 22px rgba(6,42,102,.28)}
-  .brand-mark svg{display:block}
+  .brand-mark svg{display:block;width:100%;height:100%}
   .brand-mark::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;
     border-radius:50%;background:var(--orange);border:3px solid var(--bg)}
   .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
@@ -216,15 +216,10 @@
 
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="/?choose=1" aria-label="Kopi · Jun Jun — trang chọn ngôn ngữ">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 20V4h3.4v6.2L14.6 4h4.3l-6.4 6.9L19.4 20h-4.3l-4.9-6.4-2.8 3V20H4Z" fill="#fff"/>
-        </svg>
-      </span>
+    <a class="brand" href="/?choose=1" aria-label="Jun Jun — trang chọn ngôn ngữ">
+      <span class="brand-mark jj-badge" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgChooser" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#ff6b00"/></linearGradient><linearGradient id="jjOrChooser" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062a66"/><stop offset="1" stop-color="#041f4d"/></linearGradient><clipPath id="jjClipChooser"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBgChooser)"/><g clip-path="url(#jjClipChooser)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrChooser)" stroke-width="10"/></g></svg></span>
       <span class="brand-text">
-        <span class="brand-name">Kopi <span class="dot">·</span> Jun Jun</span>
-        <span class="brand-tag">Học ngoại ngữ</span>
+        <span class="brand-name">Jun Jun</span>
       </span>
     </a>
 
@@ -255,13 +250,13 @@
 
     <section class="cards" aria-label="Chọn ngôn ngữ">
       <!-- Tiếng Anh -->
-      <a class="card card-en" href="/en/" data-lang="en" aria-label="Vào học Tiếng Anh — Kopi English">
+      <a class="card card-en" href="/en/" data-lang="en" aria-label="Vào học Tiếng Anh — Jun Jun">
         <span class="last-badge">Lần trước bạn học ở đây</span>
         <span class="card-head">
           <span class="card-icon" aria-hidden="true"><span class="glyph">Aa</span></span>
           <span class="card-head-text">
             <span class="card-kicker">English</span>
-            <h2 class="card-title">Tiếng Anh<span class="sub">Kopi English</span></h2>
+            <h2 class="card-title">Tiếng Anh<span class="sub">Jun Jun</span></h2>
           </span>
         </span>
         <p class="card-desc">Từ mất gốc đến giao tiếp trôi chảy, TOEIC và IELTS — học theo lộ trình
@@ -313,7 +308,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Kopi English <span class="sep">·</span> Jun Jun — tiến độ của cả hai ngôn ngữ dùng chung một tài khoản Google.</p>
+    <p>Jun Jun — tiến độ của cả hai ngôn ngữ dùng chung một tài khoản Google.</p>
   </div>
 </footer>
 

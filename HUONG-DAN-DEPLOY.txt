@@ -1,4 +1,4 @@
-HƯỚNG DẪN DEPLOY TRANG GỘP KOPI ENGLISH + JUN JUN (Render)
+HƯỚNG DẪN DEPLOY TRANG JUN JUN (Render)
 ============================================================
 
 CÁCH KHUYẾN NGHỊ — deploy đè lên dịch vụ Jun Jun hiện tại
@@ -7,7 +7,7 @@ CÁCH KHUYẾN NGHỊ — deploy đè lên dịch vụ Jun Jun hiện tại
 1. Trên GitHub repo của Jun Jun: thay toàn bộ nội dung bằng gói này
    (server.js, package.json, public/, data/.gitkeep, README.md, HUONG-DAN-DEPLOY.txt).
    Thư mục public/ nay gồm: index.html (chọn ngôn ngữ), zh-theme.css,
-   en/ (Kopi English), zh/ (Jun Jun + bank/icons/vendor...).
+   en/ (Tiếng Anh), zh/ (Tiếng Trung + bank/icons/vendor...).
 2. Render → dịch vụ Jun Jun → Manual Deploy → Deploy latest commit.
    (Auto-deploy từ GitHub vẫn hỏng, bắt buộc bấm tay.)
 3. Biến môi trường giữ nguyên như Jun Jun hiện tại:

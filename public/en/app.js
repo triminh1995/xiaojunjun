@@ -30,23 +30,23 @@ function mergeState(incoming) {
   S.settings = Object.assign({}, DEFAULT_STATE.settings, incoming.settings || {});
 }
 
-/* ---------- Logo Kopi English: chu K + hat ca phe, cam tren xanh the thao Mau 13 ---------- */
+/* ---------- Logo Jun Jun: hai chu J bo tron long nhau, nghieng nhe, xanh + cam Sporty Blue ---------- */
 let logoSeq = 0;
 function logoSvg(size) {
   const s = size || 48;
   const uid = ++logoSeq;
   return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true" role="img">
   <defs>
-    <linearGradient id="kopiBg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient>
-    <linearGradient id="kopiGold${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff6b00"/></linearGradient>
+    <linearGradient id="jjBg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient>
+    <linearGradient id="jjOr${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff6b00"/></linearGradient>
+    <clipPath id="jjClip${uid}"><rect x="2" y="2" width="96" height="96" rx="22"/></clipPath>
   </defs>
-  <rect x="2" y="2" width="96" height="96" rx="20" fill="url(#kopiBg${uid})" stroke="rgba(255,255,255,.45)" stroke-width="2"/><g opacity=".18" fill="#ffffff"><path d="M58 100 92 0h10L68 100z"/><path d="M78 100 112 0h10L88 100z"/></g>
-  <path d="M26 20h12v24l21-24h14L50 46l25 34H60L38 56v24H26z" fill="url(#kopiGold${uid})"/>
-  <g transform="rotate(28 74 27)">
-    <ellipse cx="74" cy="27" rx="8.5" ry="11" fill="url(#kopiGold${uid})"/>
-    <path d="M74 17c-4 6 4 14 0 20" fill="none" stroke="#062a66" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="url(#jjBg${uid})"/>
+  <g clip-path="url(#jjClip${uid})" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g>
+  <g transform="skewX(-6)" fill="none" stroke-linecap="round">
+    <path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/>
+    <path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOr${uid})" stroke-width="10"/>
   </g>
-  <path d="M66 8c-2.4 2.6 2.4 4.4 0 7M79 6c-2.4 2.6 2.4 4.4 0 7" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
   </svg>`;
 }
 
@@ -100,7 +100,7 @@ function avatarHtml(size) {
 function renderAuth() {
   const box = $('#welcomeBox');
   if (box) {
-    box.innerHTML = `<a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐 Đổi ngôn ngữ</a>` + (currentUser
+    box.innerHTML = langSwitchHtml('en') + (currentUser
       ? `<div class="account-row">
            <button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml()}</button>
            <div class="account-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản">${esc(currentUser.displayName)}</button></div>
@@ -114,12 +114,12 @@ function renderAuth() {
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><b>Kopi</b></div>` +
+    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><b>Jun Jun</b></div>` +
       (currentUser
-        ? `<div class="mb-user"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
+        ? `<div class="mb-user">${langSwitchHtml('en', true)}<button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
            <button class="auth-btn ghost small" onclick="doLogout()">Đăng xuất</button></div>`
-        : `<div class="mb-user mb-auth"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a>
+        : `<div class="mb-user mb-auth">${langSwitchHtml('en', true)}
            <button class="auth-btn gold small" onclick="openAuth()">Đăng nhập</button></div>`);
   }
 }
@@ -156,7 +156,7 @@ window.openAuth = function () {
     <div class="modal-card" role="dialog" aria-modal="true">
       <button class="modal-x" onclick="closeAuth()" aria-label="Đóng">✕</button>
       <div class="modal-logo">${logoSvg(56)}</div>
-      <h2>Đăng nhập Kopi English</h2>
+      <h2>Đăng nhập Jun Jun</h2>
       <button class="google-btn" type="button" onclick="googleLogin()"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span>Đăng nhập bằng Google</span></button>
       <div class="auth-error" id="authError" style="display:none;margin-top:14px"></div>
     </div>
@@ -452,7 +452,7 @@ const ICON_PATHS = {
   cap: '<path d="M12 5 23 10l-11 5L1 10z" fill="url(#igBlue)"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 2.7z" fill="url(#igGold)"/><path d="M21 11v6" stroke="#e07b00" stroke-width="2.2" stroke-linecap="round"/>'
 };
 function icon(name, size) {
-  return `<svg class="ic3d" width="${size || 24}" height="${size || 24}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
+  return jjIcon(name, size || 22);
 }
 
 /* Icon rieng kho cap do + chu de tu vung (SVG gold dong bo Mau 6) */
@@ -591,7 +591,7 @@ function render() {
   bindSearch();
 }
 function topbar() {
-  return `<div class="topbar"><div class="search"><span>🔍</span><input id="searchBox" name="kopi-search" placeholder="Tìm từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div></div>
+  return `<div class="topbar"><div class="search"><span>${jjIcon('search', 20)}</span><input id="searchBox" name="jj-search" placeholder="Tìm từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div></div>
   <div id="searchResult"></div>`;
 }
 function bindSearch() {
@@ -634,7 +634,7 @@ function wordCard(w) {
   <div class="ipa">${esc(w.ipa)} · ${esc(w.pos)}</div><div><b>${esc(w.vi)}</b></div>
   <div class="ex">“${esc(w.ex)}”</div>${exViHtml(w.ex)}${wordExtraHtml(w)}
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-    <button class="speak-btn" onclick="speak('${esc(w.ex).replace(/'/g, "\\'")}')">🔊 Câu ví dụ</button>
+    <button class="speak-btn" onclick="speak('${esc(w.ex).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Câu ví dụ</button>
     <button class="speak-btn" onclick="toggleKnown('${esc(w.key)}')">${S.topicKnown[w.key] ? '↩ Chưa thuộc' : '✓ Đã thuộc'}</button>
     <button class="speak-btn" onclick="addOneSrs('${esc(w.key)}')">➕ Ôn SRS</button>
   </div><div class="mut" style="margin-top:8px">${esc(w.src)}</div></div>`;
@@ -719,7 +719,7 @@ function viewRoadmap() {
     const badge = levelPassed(lv.id) ? '<span class="pill ok">✓ Đã đậu test cấp</span>'
       : s === 'open' ? '<span class="pill blue">Đang mở</span>'
       : s === 'ready' ? '<span class="pill warn">🔓 Sẵn sàng mở khóa — bấm để làm test</span>'
-      : '<span class="pill grey">🔒 Đang khóa</span>';
+      : '<span class="pill grey">' + jjIcon('lock', 14) + ' Đang khóa</span>';
     return `<div class="level ${s === 'locked' ? 'locked' : ''} ${s === 'ready' ? 'ready' : ''} ${s === 'open' && !levelPassed(lv.id) ? 'current' : ''}">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(lv.name)}</h3>${badge}</div>
       <div class="mut">${esc(lv.desc)}</div>
@@ -728,10 +728,10 @@ function viewRoadmap() {
       <div class="progress" style="margin:12px 0"><i style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></i></div>
       <div class="mut" style="margin-bottom:14px">Đã học ${done}/${items.length} bài${test.best != null ? ` · test cấp cao nhất ${test.best}%` : ''}</div>
       <button class="btn ${s === 'ready' ? '' : 'blue'} small level-btn" onclick="openLevel('${lv.id}')">
-        ${s === 'locked' ? '🔒 Xem mục lục' : s === 'ready' ? '📝 Làm test mở khóa' : 'Vào học →'}</button>
+        ${s === 'locked' ? jjIcon('lock', 16) + ' Xem mục lục' : s === 'ready' ? jjIcon('write', 16) + ' Làm test mở khóa' : 'Vào học →'}</button>
     </div>`;
   }).join('');
-  return topbar() + `<div class="card"><h2>🗺️ Lộ trình đầy đủ A1 → C2</h2></div>
+  return topbar() + `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2></div>
   <div class="levels" style="margin-top:18px">${cards}</div>`;
 }
 /* ---------- Popup muc luc bai hoc theo cap (28/12/2026) ---------- */
@@ -780,11 +780,11 @@ window.openLevel = function (lv) {
   const test = S.levelTests[lv] || {};
   const badge = levelPassed(lv) ? '<span class="pill ok">✓ Đã đậu test cấp</span>'
     : s === 'open' ? '<span class="pill blue">Đang mở</span>'
-    : '<span class="pill grey">🔒 Đang khóa</span>';
+    : '<span class="pill grey">' + jjIcon('lock', 14) + ' Đang khóa</span>';
   const tiles = items.map(({ l, i }, pos) => {
     const st = lessonState(lv, pos); const rec = S.lessons[lessonId(lv, i)] || {};
     const locked = st === 'locked' || s === 'locked';
-    const num = st === 'done' ? '✓' : locked ? '🔒' : (pos + 1);
+    const num = st === 'done' ? '✓' : locked ? jjIcon('lock', 18) : (pos + 1);
     const sub = st === 'done' ? `Đã học · cao nhất ${rec.best}%`
       : locked ? (s === 'locked' ? 'Khóa — đậu test mở khóa cấp trước' : 'Khóa — đậu bài trước (≥80%)')
       : 'Sẵn sàng học';
@@ -807,7 +807,7 @@ window.openLevel = function (lv) {
           <div class="lp-head-row"><h2>${esc(meta.name)}</h2>${badge}</div>
           <div class="lp-head-meta">Đã học ${done}/${items.length} bài · ${levelWords(lv).length.toLocaleString('vi')} từ trong cả cấp${test.best != null ? ` · test cấp cao nhất ${test.best}%` : ''}</div>
           <div class="progress lp-progress"><i style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></i></div>
-          ${s === 'locked' ? '<div class="lp-lock-note">🔒 Cấp này đang khóa — bạn xem được mục lục; học xong cấp trước và đậu bài test mở khóa để vào học.</div>' : ''}
+          ${s === 'locked' ? '<div class="lp-lock-note">' + jjIcon('lock', 18) + ' Cấp này đang khóa — bạn xem được mục lục; học xong cấp trước và đậu bài test mở khóa để vào học.</div>' : ''}
         </div>
         <button class="lp-x" onclick="closeLevelPopup()" aria-label="Đóng mục lục">✕</button>
       </div>
@@ -1024,7 +1024,7 @@ function renderQuiz() {
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn blue small" onclick="answerArrange()">Chấm điểm</button>
       <button class="btn ghost small" onclick="resetArrange()">↩ Làm lại</button></div>`;
   } else {
-    body += `<div class="typebox"><input id="typeAns" name="kopi-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true"
+    body += `<div class="typebox"><input id="typeAns" name="jj-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true"
       onkeydown="if(event.key==='Enter')answerType()"><button class="btn blue" onclick="answerType()">Chấm điểm</button></div>
       <div class="mut">Chấm tự động theo đáp án mẫu (không phân biệt hoa/thường, dấu câu).</div>`;
   }
@@ -1187,10 +1187,10 @@ window.openLesson = function (lv, pos, keepPlace) {
 
   const overviewHtml = `<div class="card lesson-panel">
     <div class="lesson-tiles">
-      <button class="lesson-tile" onclick="lessonGo('vocab')"><span class="lt-ic">📖</span><b>Từ vựng</b><small>${lessonWords.length} từ · ${groupCount} nhóm</small></button>
-      <button class="lesson-tile" onclick="lessonGo('patterns')"><span class="lt-ic">💬</span><b>Mẫu câu & Nghe</b><small>${l.p.length} mẫu câu hội thoại</small></button>
-      <button class="lesson-tile" onclick="lessonGo('grammar')"><span class="lt-ic">🧩</span><b>Ngữ pháp</b><small>${esc(l.g.t)}</small></button>
-      <button class="lesson-tile" onclick="lessonGo('practice')"><span class="lt-ic">📝</span><b>Luyện & Tổng hợp</b><small>${rec.done ? 'Đã học ✓ · điểm cao nhất ' + (rec.best || 0) + '%' : 'Đậu ≥80% để mở bài sau'}</small></button>
+      <button class="lesson-tile" onclick="lessonGo('vocab')"><span class="lt-ic">${jjIcon('vocab', 28)}</span><b>Từ vựng</b><small>${lessonWords.length} từ · ${groupCount} nhóm</small></button>
+      <button class="lesson-tile" onclick="lessonGo('patterns')"><span class="lt-ic">${jjIcon('chat', 28)}</span><b>Mẫu câu & Nghe</b><small>${l.p.length} mẫu câu hội thoại</small></button>
+      <button class="lesson-tile" onclick="lessonGo('grammar')"><span class="lt-ic">${jjIcon('grammar', 28)}</span><b>Ngữ pháp</b><small>${esc(l.g.t)}</small></button>
+      <button class="lesson-tile" onclick="lessonGo('practice')"><span class="lt-ic">${jjIcon('write', 28)}</span><b>Luyện & Tổng hợp</b><small>${rec.done ? 'Đã học ✓ · điểm cao nhất ' + (rec.best || 0) + '%' : 'Đậu ≥80% để mở bài sau'}</small></button>
     </div>
     <div class="lesson-flow">
       <span class="${rec.done ? 'done' : 'now'}">1 · Học từ vựng theo nhóm</span><i>→</i>
@@ -1203,8 +1203,8 @@ window.openLesson = function (lv, pos, keepPlace) {
     return `<button class="lesson-grouptab ${g === gi ? 'on' : ''}" onclick="lessonGroupGo(${g})">Nhóm ${g + 1}<small>từ ${g * GROUP + 1}–${g * GROUP + n}</small></button>`;
   }).join('');
   const vocabHtml = `<div class="card lesson-panel">
-    <div class="lesson-panel-head"><h2>📖 Từ vựng của bài (${lessonWords.length} từ)</h2>
-      <button class="btn blue small" onclick="startLessonGroupQuiz('${lv}',${pos},${gi})">📝 Bài tập nhóm ${gi + 1}</button></div>
+    <div class="lesson-panel-head"><h2>${jjIcon('vocab', 26)} Từ vựng của bài (${lessonWords.length} từ)</h2>
+      <button class="btn blue small" onclick="startLessonGroupQuiz('${lv}',${pos},${gi})">${jjIcon('write', 18)} Bài tập nhóm ${gi + 1}</button></div>
     <div class="lesson-grouptabs">${groupTabs}</div>
     <div class="words lesson-words">${slice.map(wordCard).join('')}</div>
     <div class="lesson-groupfoot">
@@ -1213,24 +1213,24 @@ window.openLesson = function (lv, pos, keepPlace) {
       ${gi < groupCount - 1 ? `<button class="btn blue" onclick="lessonGroupGo(${gi + 1})">Nhóm ${gi + 2} →</button>` : `<button class="btn blue" onclick="lessonGo('patterns')">Tiếp: Mẫu câu & Nghe →</button>`}
     </div>${navBtns}</div>`;
 
-  const patternsHtml = `<div class="card lesson-panel"><h2>💬 Mẫu câu hội thoại</h2>
+  const patternsHtml = `<div class="card lesson-panel"><h2>${jjIcon('chat', 26)} Mẫu câu hội thoại</h2>
     <div class="lesson-patterns">${l.p.map(p => `<div class="lesson-pattern">
       <div class="lp-text"><b>${esc(p[0])}</b><span class="mut">${esc(p[1])}</span></div>
-      <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(p[0]).replace(/'/g, "\\'")}')">🔊 Nghe</button>
+      <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(p[0]).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button>
       <button class="speak-btn" onclick="speak('${esc(p[0]).replace(/'/g, "\\'")}',true)">🐢 Chậm</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
-  const grammarHtml = `<div class="card lesson-panel"><h2>🧩 Ngữ pháp: ${esc(l.g.t)}</h2><p>${esc(l.g.note)}</p>
+  const grammarHtml = `<div class="card lesson-panel"><h2>${jjIcon('grammar', 26)} Ngữ pháp: ${esc(l.g.t)}</h2><p>${esc(l.g.note)}</p>
     <div class="lesson-patterns">${l.g.ex.map(ex => `<div class="lesson-pattern">
       <div class="lp-text"><b>${esc(ex[0])}</b><span class="mut">${esc(ex[1])}</span></div>
-      <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(ex[0]).replace(/'/g, "\\'")}')">🔊 Nghe</button></div></div>`).join('')}</div>${navBtns}</div>`;
+      <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(ex[0]).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
   const practiceHtml = `<div class="lesson-practice-grid">
     <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">⚡</span><h2>Luyện tập nhanh</h2>
       <p class="mut">10 câu trộn các dạng bài của bài này, chấm ngay kèm giải thích. Không tính mở khóa.</p>
       <button class="btn blue" onclick="startLessonPractice('${lv}',${pos})">▶ Luyện nhanh (10 câu)</button>
       <div class="lesson-groupquiz">${Array.from({ length: groupCount }, (_, g) =>
-        `<button class="speak-btn" onclick="startLessonGroupQuiz('${lv}',${pos},${g})">📝 Bài tập nhóm ${g + 1}</button>`).join('')}</div></div>
-    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">📝</span><h2>Bài làm tổng hợp cuối bài</h2>
+        `<button class="speak-btn" onclick="startLessonGroupQuiz('${lv}',${pos},${g})">${jjIcon('write', 18)} Bài tập nhóm ${g + 1}</button>`).join('')}</div></div>
+    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>Bài làm tổng hợp cuối bài</h2>
       <p class="mut">Trộn đủ dạng bài tập: trắc nghiệm, nghe, điền chỗ trống, sắp xếp câu, sửa lỗi, chép chính tả, dịch, hội thoại, đọc hiểu, viết câu… Mỗi câu chấm ngay kèm giải thích và cách sửa lỗi.</p>
       <p><b>Đạt ≥80%</b> mới đánh dấu ĐÃ HỌC và mở bài tiếp theo.${rec.best != null ? `<br><span class="mut">Điểm cao nhất: <b>${rec.best}%</b> · ${rec.attempts || 0} lần làm</span>` : ''}</p>
       <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài tổng hợp</button></div>
@@ -1355,7 +1355,7 @@ window.openLevelWords = function (lv) {
     </div></div>
   <div class="card" style="margin-top:18px">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <div class="search" style="flex:1;min-width:200px"><span>🔍</span><input id="bankSearch" name="kopi-bank-search" placeholder="Tìm từ trong kho ${lv}..." value="${esc(bankFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
+      <div class="search" style="flex:1;min-width:200px"><span>${jjIcon('search', 20)}</span><input id="bankSearch" name="jj-bank-search" placeholder="Tìm từ trong kho ${lv}..." value="${esc(bankFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
       <select id="bankTopic" class="selbox"><option value="ALL">Mọi chủ đề</option>${topicsIn.map(id => { const t = D.topics.find(x => x.id === id); return `<option value="${id}" ${bankFilter.topic === id ? 'selected' : ''}>${t ? esc(t.name) : id}</option>`; }).join('')}</select>
       <select id="bankStatus" class="selbox">${[['ALL','Mọi trạng thái'],['new','Mới'],['learning','Đang học'],['review','Cần ôn'],['mastered','Đã thuộc']].map(([v, n]) => `<option value="${v}" ${bankFilter.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
     </div>
@@ -1430,12 +1430,12 @@ window.openTopic = function (id) {
   <div class="hero"><h2>${topicIcon(t, 32)} ${esc(t.name)}</h2><p>${topicWords(t).length.toLocaleString('vi')} từ · học tự do, không khóa theo cấp</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1">
       <button class="btn" onclick="startFlashcards('${t.id}')">🃏 Thẻ lật học từ</button>
-      <button class="btn blue" onclick="startTopicQuiz('${t.id}')">📝 Bài tập chủ đề</button>
+      <button class="btn blue" onclick="startTopicQuiz('${t.id}')">${jjIcon('write', 18)} Bài tập chủ đề</button>
       <button class="btn ghost" onclick="topicToSrs('${t.id}')">➕ Đưa tất cả vào ôn SRS</button>
     </div></div>
   <div class="card" style="margin-top:18px">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <div class="search" style="flex:1;min-width:200px"><span>🔍</span><input id="topicSearch" name="kopi-topic-search" placeholder="Lọc từ trong chủ đề..." value="${esc(topicFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
+      <div class="search" style="flex:1;min-width:200px"><span>${jjIcon('search', 20)}</span><input id="topicSearch" name="jj-topic-search" placeholder="Lọc từ trong chủ đề..." value="${esc(topicFilter.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div>
       <div class="seg" id="topicLvSeg">${['ALL', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'TOEIC', 'IELTS'].map(lv => `<button class="${topicFilter.lv === lv ? 'on' : ''}" data-lv="${lv}">${lv === 'ALL' ? 'Mọi cấp' : lv}</button>`).join('')}</div>
     </div>
     <div class="mut" id="topicCount" style="margin:12px 0"></div>
@@ -1504,7 +1504,7 @@ function renderFlash() {
         <div class="face back"><div class="big" style="color:var(--navy)">${esc(w.vi)}</div>
           <div style="font-style:italic">“${esc(w.ex)}”</div>
           ${exViHtml(w.ex)}
-          <button class="speak-btn" onclick="event.stopPropagation();speak('${esc(w.ex).replace(/'/g, "\\'")}')">🔊 Nghe câu ví dụ</button></div>
+          <button class="speak-btn" onclick="event.stopPropagation();speak('${esc(w.ex).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe câu ví dụ</button></div>
       </div></div>
     <div class="rate">
       <button style="background:#e02424" onclick="rateWord(0)">Quên</button>
@@ -1541,21 +1541,21 @@ function viewExam() {
   const toeicRead = ['Part 5','Part 6','Part 7'].filter(p => cnt(t,p)).map(p => chip('toeic', p, cnt(t,p))).join('');
   const iListen = [1,2,3,4].map(n => 'Listening Section ' + n).filter(p => cnt(i,p)).map(p => chip('ielts', p, cnt(i,p), 'Section ' + p.slice(-1))).join('');
   const iOther = [...new Set(i.map(q => q.part))].filter(p => !p.startsWith('Listening')).map(p => chip('ielts', p, cnt(i,p))).join('');
-  return topbar() + `<div class="card exam-hero"><h2>🎯 Luyện thi chứng chỉ</h2>
+  return topbar() + `<div class="card exam-hero"><h2>${jjIcon('exam', 26)} Luyện thi chứng chỉ</h2>
 </div>
   <div class="exam-grid">
     <section class="card exam-card">
       <div class="exam-card-head"><h2>TOEIC</h2>${best(S.examBest.toeic)}</div>
       <div class="exam-stats"><span><b>${t.length}</b> câu soạn sẵn</span><span><b>7</b> Part</span><span><b>98</b> câu thi thử</span><span><b>60</b> phút</span></div>
-      ${group('🎧 Listening', toeicListen)}
-      ${group('📖 Reading', toeicRead)}
+      ${group(jjIcon('listen', 20) + ' Listening', toeicListen)}
+      ${group(jjIcon('read', 20) + ' Reading', toeicRead)}
       <button class="btn exam-mock" onclick="startMockExam('toeic')">⏱ Thi thử TOEIC · 98 câu / 60 phút</button>
     </section>
     <section class="card exam-card">
       <div class="exam-card-head"><h2>IELTS</h2>${best(S.examBest.ielts)}</div>
       <div class="exam-stats"><span><b>${i.filter(q => q.part.startsWith('Listening')).length}</b> Listening</span><span><b>${cnt(i,'Reading')}</b> Reading</span><span><b>${writing.length}</b> đề Writing</span><span><b>${speaking.length}</b> Speaking</span></div>
-      ${group('🎧 Listening', iListen)}
-      ${group('📖 Reading · ✍️ Writing · 🎙️ Speaking', iOther)}
+      ${group(jjIcon('listen', 20) + ' Listening', iListen)}
+      ${group(jjIcon('read', 20) + ' Reading · ' + jjIcon('write', 20) + ' Writing · ' + jjIcon('speak', 20) + ' Speaking', iOther)}
       <button class="btn exam-mock" onclick="startMockExam('ielts')">⏱ Thi thử IELTS · 56 câu / 75 phút</button>
     </section>
   </div>
@@ -1564,18 +1564,18 @@ function viewExam() {
     <div class="mut" id="essayPrompt">Chọn một đề bên dưới rồi viết bài của bạn (Task 1 tối thiểu 150 từ, Task 2 tối thiểu 250 từ), sau đó chấm sơ bộ theo tiêu chí.</div>
     <div class="tabs">${writing.map((w, wi) => `<button onclick="pickWriting(${wi})">${esc(w.task)} · ${esc(w.type)}</button>`).join('')}</div>
     <div id="essayGuide"></div>
-    <textarea id="essayBox" name="kopi-essay" rows="7" placeholder="Viết bài tiếng Anh của bạn tại đây..." autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="enter" data-form-type="other"></textarea>
+    <textarea id="essayBox" name="jj-essay" rows="7" placeholder="Viết bài tiếng Anh của bạn tại đây..." autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="enter" data-form-type="other"></textarea>
     <button class="btn blue small" style="margin-top:12px" onclick="checkEssay()">Chấm sơ bộ bài viết</button>
     <div id="essayResult"></div>
   </div>
-  <div class="card exam-speaking"><h2>🎙️ IELTS Speaking Part 1–3 (${speaking.length} câu hỏi)</h2>
+  <div class="card exam-speaking"><h2>${jjIcon('speak', 26)} IELTS Speaking Part 1–3 (${speaking.length} câu hỏi)</h2>
     <div class="exam-speaking-grid">
     ${speaking.map((sp, si) => `<div class="exam-sp-item">
       <span class="pill blue">${esc(sp.part)}</span>
       <div class="exam-sp-q"><b>${esc(sp.q)}</b></div>
       <div class="exam-sp-btns">
-        <button class="speak-btn" onclick="speak(D.exam.speaking[${si}].q)">🔊 Nghe câu hỏi</button>
-        <button class="speak-btn" onclick="speak(D.exam.speaking[${si}].sample)">🔊 Nghe bài mẫu</button>
+        <button class="speak-btn" onclick="speak(D.exam.speaking[${si}].q)">${jjIcon('volume', 18)} Nghe câu hỏi</button>
+        <button class="speak-btn" onclick="speak(D.exam.speaking[${si}].sample)">${jjIcon('volume', 18)} Nghe bài mẫu</button>
       </div>
       <details><summary>Xem câu trả lời mẫu</summary>
       <div class="passage">${esc(sp.sample)}</div></details>
@@ -1661,14 +1661,14 @@ function viewSpeak() {
   const phrases = [];
   D.lessons.forEach(l => l.p.forEach(p => phrases.push({ en: p[0], vi: p[1], lv: l.lv })));
   const p = phrases[speakIdx % phrases.length];
-  return topbar() + `<div class="card" style="text-align:center"><h2>🎙️ Luyện nói theo mẫu</h2>
+  return topbar() + `<div class="card" style="text-align:center"><h2>${jjIcon('speak', 26)} Luyện nói theo mẫu</h2>
     <span class="pill blue">${esc(p.lv)}</span>
     <div style="font-size:26px;font-weight:800;color:var(--navy);margin:16px 0 6px">${esc(p.en)}</div>
     <div class="mut">${esc(p.vi)}</div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
-      <button class="btn blue small" onclick="speak('${esc(p.en).replace(/'/g, "\\'")}')">🔊 Nghe mẫu</button>
+      <button class="btn blue small" onclick="speak('${esc(p.en).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe mẫu</button>
       <button class="btn ghost small" onclick="speak('${esc(p.en).replace(/'/g, "\\'")}',true)">🐢 Nghe chậm</button>
-      <button class="btn small" onclick="recordSpeak('${esc(p.en).replace(/'/g, "\\'")}')">🎙️ Đọc theo bằng micro</button>
+      <button class="btn small" onclick="recordSpeak('${esc(p.en).replace(/'/g, "\\'")}')">${jjIcon('speak', 18)} Đọc theo bằng micro</button>
       <button class="btn ghost small" onclick="speakIdx++;render()">Câu tiếp theo →</button>
     </div>
     <div id="speakResult" style="margin-top:16px"></div>
@@ -1722,7 +1722,7 @@ function viewStats() {
     const avg = bests.length ? Math.round(bests.reduce((a, b) => a + b, 0) / bests.length) : null;
     const test = S.levelTests[lv.id] || {};
     const state = levelPassed(lv.id) ? ['✓ Đã đậu test cấp', 'ok'] : levelState(lv.id) === 'open' ? ['Đang học', 'blue']
-      : levelState(lv.id) === 'ready' ? ['Sẵn sàng test mở khóa', 'gold'] : ['🔒 Đang khóa', 'grey'];
+      : levelState(lv.id) === 'ready' ? ['Sẵn sàng test mở khóa', 'gold'] : [jjIcon('lock', 14) + ' Đang khóa', 'grey'];
     const pct = items.length ? Math.round(done / items.length * 100) : 0;
     return `<div class="stat-card${state[1] === 'grey' ? ' locked' : ''}">
       <div class="stat-card-top"><span class="stat-lv">${esc(lv.id)}</span><span class="pill ${state[1]}">${state[0]}</span></div>
@@ -1795,14 +1795,14 @@ function viewStats() {
       <div class="stat-box"><div class="big">${totalActs.toLocaleString('vi')}</div><div class="lbl">Lượt học<br>từ trước tới nay</div></div>
     </div>
   </div>
-  <div class="card" style="margin-top:18px"><h2>🗺️ Lộ trình đã học</h2><div class="topics stat-grid" style="margin-top:14px">${levelRows}</div></div>
+  <div class="card" style="margin-top:18px"><h2>${jjIcon('roadmap', 26)} Lộ trình đã học</h2><div class="topics stat-grid" style="margin-top:14px">${levelRows}</div></div>
   <div class="card" style="margin-top:18px"><h2>📚 Từ vựng theo cấp</h2><div class="topics stat-grid" style="margin-top:14px">${wordRows}</div></div>
   ${topicRows ? `<div class="card" style="margin-top:18px"><h2>🗂️ Từ vựng theo chủ đề</h2><div class="topics stat-grid" style="margin-top:14px">${topicRows}</div></div>` : ''}
   <div class="stats-two">
   <div class="card"><h2>📅 Lịch học 14 ngày gần đây</h2><div class="act-chart">${chart}</div></div>
   <div class="card"><h2>${icon('stats', 24)} 6 kỹ năng</h2>${bars}</div>
   </div>
-  <div class="card" style="margin-top:18px"><h2>🎯 Thi thử TOEIC / IELTS</h2>
+  <div class="card" style="margin-top:18px"><h2>${jjIcon('exam', 26)} Thi thử TOEIC / IELTS</h2>
     <div class="stats-grid" style="margin:8px 0 4px">
       <div class="stat-box"><div class="big">${S.examBest.toeic != null ? S.examBest.toeic + '%' : '—'}</div><div class="lbl">Điểm tốt nhất TOEIC</div></div>
       <div class="stat-box"><div class="big">${S.examBest.ielts != null ? S.examBest.ielts + '%' : '—'}</div><div class="lbl">Điểm tốt nhất IELTS</div></div>
@@ -1822,7 +1822,7 @@ function viewSettings() {
       <div class="seg">
         <button class="${S.settings.voice === 'us' ? 'on' : ''}" onclick="setVoice('us')">🇺🇸 Giọng Mỹ</button>
         <button class="${S.settings.voice === 'uk' ? 'on' : ''}" onclick="setVoice('uk')">🇬🇧 Giọng Anh</button>
-        <button onclick="speak('Hello, let us learn English together.')">🔊 Nghe thử</button>
+        <button onclick="speak('Hello, let us learn English together.')">${jjIcon('volume', 18)} Nghe thử</button>
       </div></div>
     <div class="setrow"><div><b>Tiến độ</b><div class="mut">Đã học ${Object.values(S.lessons).filter(r => r.done).length}/${D.lessons.length} bài · chuỗi ${streak()} ngày</div></div></div>
   </div>`;
@@ -1912,7 +1912,7 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
     b.type = 'button';
     b.textContent = '✨ Có bản mới — bấm để tải lại';
     b.onclick = () => {
-      try { sessionStorage.setItem('kopi-reloaded-version', pendingVersion || ''); } catch (e) {}
+      try { sessionStorage.setItem('jj-reloaded-version', pendingVersion || ''); } catch (e) {}
       location.reload();
     };
     document.body.appendChild(b);
@@ -1920,9 +1920,9 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
   function onNewVersion(v) {
     pendingVersion = v;
     let already = '';
-    try { already = sessionStorage.getItem('kopi-reloaded-version') || ''; } catch (e) {}
+    try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
     if (already === v || isBusy()) { showUpdateBanner(); return; }
-    try { sessionStorage.setItem('kopi-reloaded-version', v); } catch (e) {}
+    try { sessionStorage.setItem('jj-reloaded-version', v); } catch (e) {}
     location.reload();
   }
   function check() {
