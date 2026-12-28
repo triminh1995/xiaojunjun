@@ -11,6 +11,16 @@ Tiến độ tiếng Anh lưu trong hồ sơ người dùng (`enState`) cùng d�
 vai trò giáo viên/học sinh Jun Jun giữ nguyên. Giao diện thống nhất Mẫu 13 Sporty Blue.
 Trang tự tải lại khi có bản mới (trừ lúc đang làm bài thi/test).
 
+## Quy tắc giao diện (Trí chốt 28/12/2026)
+
+**Đổi giao diện là đổi luôn cả hai phần Anh + Trung** — không sửa một phần rồi để
+phần kia lệch tông. Theme dùng chung một nguồn: `public/theme.css` chứa token màu/
+phông, khung trang (sidebar, thanh trên, thanh điều hướng dưới điện thoại), cụm tài
+khoản + nút Đổi ngôn ngữ cạnh cụm tài khoản, hero, thẻ, nút, pill, tab, ô nhập.
+Cả `/en/` và `/zh/` đều nạp `/theme.css` sau style riêng, nên sửa theme một chỗ là
+cả hai phần đổi theo. `public/zh-theme.css` chỉ còn phần đặc thù tiếng Trung
+(HSK/luyện gõ/nghe/thi/tài liệu/kết quả) phủ trên theme chung.
+
 ## Chạy thử máy tính
 
 ```bash

@@ -19,7 +19,7 @@
 <meta property="og:image" content="/zh/icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Lobster&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--vvb:0px;--red:#9e2b25;--red-d:#7c1f1a;--red-soft:#fdeeec;--teal:#0f766e;--teal-soft:#e6f4f2;--ink:#2b2320;--mut:#8a7a72;--bg:#f6f1e8;--card:#ffffff;--line:#eadfd2;--gold:#d9a441;--gold-soft:#fdf3dd;--shadow:0 2px 10px rgba(124,31,26,.06),0 10px 30px rgba(124,31,26,.05);--shadow-lg:0 18px 50px rgba(124,31,26,.16);--font:'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--cjk:'Noto Sans SC','PingFang SC','Microsoft YaHei','Be Vietnam Pro',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1048,7 +1048,7 @@ body{overflow-wrap:break-word}
   .qedit .subedit>.row:first-child select[data-rs-type]{flex:1 1 calc(100% - 112px)!important}
   .qedit .subedit>.row:first-child input[data-rs-points]{flex:1 1 76px!important}
 }
-.sec-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f8eed9;border:1.5px solid #ecd9ae;box-shadow:0 2px 5px rgba(160,120,40,.15);margin-right:0;flex:none}
+.sec-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e3eeff;border:1.5px solid #ecd9ae;box-shadow:0 2px 5px rgba(160,120,40,.15);margin-right:0;flex:none}
 .sec-ic svg{width:62%;height:62%}
 h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;gap:8px}
 .card h3:has(>.sec-ic){line-height:1.3}
@@ -1075,6 +1075,7 @@ h2.sec:has(>.sec-ic),.card h3:has(>.sec-ic){display:flex;align-items:flex-start;
 .hz-examples .ex .py{color:var(--teal);font-weight:600;font-size:14.5px}
 .hz-examples .ex .vi{color:var(--mut);font-size:14.5px}
 </style>
+<link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/zh-theme.css">
 </head>
 <body>
@@ -1452,7 +1453,7 @@ function renderProfileGate() {
   const hasName = !!String(S.me.displayName || '').trim();
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <img class="gate-logo-img" src="/zh/icons/icon-192.png" alt="Jun Jun">
+    <div class="login-brand"><span class="logo-badge zh-badge">中</span><span class="login-brand-tx"><b>Jun Jun</b><small>Tiếng Trung · HSK</small></span></div>
     <h1>${hasName ? 'Hoàn tất thông tin của bạn' : 'Bạn tên là gì?'}</h1>
     <input id="gate-name" type="text" maxlength="80" value="${esc(S.me.displayName || '')}" style="margin-top:16px;text-align:center" onkeydown="if(event.key==='Enter')saveProfileGate()" oninput="gateNameErr('')">
     <div id="gate-name-err" class="gate-err" hidden></div>
@@ -1516,11 +1517,15 @@ async function renameMyName() {
    truoc khi mo hop doi ten; muc Chuyen tai khoan la lien ket dang xuat). */
 function toggleWhoMenu(ev) {
   if (ev) ev.stopPropagation();
-  const m = $('#who-menu'); if (!m) return;
-  m.hidden = !m.hidden;
+  const wrap = ev && ev.currentTarget ? ev.currentTarget.closest('.who-menu-wrap') : null;
+  const m = wrap ? wrap.querySelector('.who-menu') : $('.who-menu');
+  if (!m) return;
+  const willOpen = m.hidden;
+  closeWhoMenu();
+  m.hidden = !willOpen;
   if (!m.hidden) { pushPaintLabel(); refreshPushState(); }
 }
-function closeWhoMenu() { const m = $('#who-menu'); if (m) m.hidden = true; }
+function closeWhoMenu() { $$('.who-menu').forEach(m => { m.hidden = true; }); }
 function whoMenuRename() { closeWhoMenu(); renameMyName(); }
 /* ---------- THONG BAO DAY (Web Push) ---------- */
 // Service worker toi thieu (public/sw.js) chi xu ly push + bam thong bao,
@@ -1632,7 +1637,7 @@ const pushSetIntent = v => { try { localStorage.setItem('jjPushIntent', v === 'o
    roi cap nhat lai nhan khi xong. */
 let pushKnown = null;
 function pushPaintLabel() {
-  const el = document.getElementById('push-state'); if (!el) return;
+  const els = document.querySelectorAll('.push-state'); if (!els.length) return; const el = { set textContent(v) { els.forEach(e => { e.textContent = v; }); } };
   if (!pushSupported()) { el.textContent = 'Không hỗ trợ'; return; }
   if (pushIntent() !== 'on') { el.textContent = 'Chưa bật'; return; }
   if (pushKnown === 'on') { el.textContent = 'Đã bật'; return; }
@@ -1640,7 +1645,7 @@ function pushPaintLabel() {
   el.textContent = 'Đang kiểm tra…';
 }
 async function refreshPushState() {
-  const el = document.getElementById('push-state'); if (!el) return;
+  const els = document.querySelectorAll('.push-state'); if (!els.length) return; const el = { set textContent(v) { els.forEach(e => { e.textContent = v; }); } };
   if (!pushSupported()) { el.textContent = 'Không hỗ trợ'; return; }
   if (pushIntent() !== 'on') { pushKnown = 'off'; el.textContent = 'Chưa bật'; return; }
   if (await pushVerifiedOn()) { pushKnown = 'on'; pushPaintLabel(); return; }
@@ -1732,6 +1737,8 @@ async function whoMenuPush(ev) {
   } catch (e) { return uiAlert('Chưa bật được thông báo đẩy: ' + (e && e.message ? e.message : e)); }
 }
 document.addEventListener('click', e => { if (!(e.target && e.target.closest && e.target.closest('.who-menu-wrap'))) closeWhoMenu(); });
+document.addEventListener('focusin', e => { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('kb-open'); });
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('kb-open'); }, 60));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWhoMenu(); });
 /* Hoc vien tu doi cap do NGAY TREN BANNER: o chon pill canh nhan cap hien tai,
    doi gia tri la ap dung ngay qua POST /api/me/level (khong can nut Luu rieng).
@@ -1921,9 +1928,10 @@ checkAppVersion();
 
 /* ---------- thong bao cho giao vien ---------- */
 function updateNotifBadge() {
-  const b = $('#notif-badge'); if (!b) return;
-  if (S.notifUnread > 0) { b.textContent = S.notifUnread > 99 ? '99+' : String(S.notifUnread); b.style.display = ''; }
-  else b.style.display = 'none';
+  $$('.bell-badge').forEach(b => {
+    if (S.notifUnread > 0) { b.textContent = S.notifUnread > 99 ? '99+' : String(S.notifUnread); b.style.display = ''; }
+    else b.style.display = 'none';
+  });
 }
 function notifHTML(n) {
   const time = new Date(n.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -1964,7 +1972,7 @@ async function openStudentResult(attemptId) {
   const at = (S.mine || []).find(a => a.id === attemptId);
   if (!at) return uiAlert('Bài làm này đã bị xóa, không xem được nữa.');
   S.tab = 'kq'; S.reviewAttempt = at;
-  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'kq'));
+  $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'kq'));
   renderView();
 }
 async function openNotifs() {
@@ -1993,14 +2001,14 @@ async function gradeFromNotif(attemptId) {
   const at = (S.results || []).find(a => a.id === attemptId);
   if (!at) return uiAlert('Bài làm này đã bị xóa, không mở được nữa.');
   S.tab = 'ketqua'; S.resHistory = null; S.resultDetail = attemptId;
-  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'ketqua'));
+  $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'ketqua'));
   renderView();
 }
 $('#notif-panel').addEventListener('click', e => { if (e.target.id === 'notif-panel') closeNotifs(); });
 function renderLogin() {
   $('#root').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <img class="login-logo-img" src="/zh/icons/logo-junjun.png" alt="Jun Jun">
+    <div class="login-brand"><span class="logo-badge zh-badge">中</span><span class="login-brand-tx"><b>Jun Jun</b><small>Tiếng Trung · HSK</small></span></div>
     <div class="hanzi-row"><span>你好</span><span>谢谢</span><span>中文</span><span>学习</span></div>
     ${S.googleConfigured ? '<a class="login-btn" href="/auth/google?return=/zh/">Đăng nhập</a>' : '<p class="mut" style="margin-top:16px">Trang chưa được cấu hình khóa Google trên máy chủ.</p>'}
     ${S.devLogin ? `<div class="dev-box">
@@ -2026,23 +2034,23 @@ const TAB_ICONS = {
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="9.7" r="2.9"/><path d="M6.9 18.3c1-2.2 2.9-3.3 5.1-3.3s4.1 1.1 5.1 3.3"/></svg>'
 };
 /* Bo icon TIEU DE MUC phong cach C (hai tong mem): glyph ve DAY hai tong
-   do #b3352b + vang dong #c9a227, chi tiet khac mau kem #f8eed9; vong tron
+   do #0066ff + vang dong #ff6b00, chi tiet khac mau kem #e3eeff; vong tron
    nen kem vien vang do ham secIc/CSS .sec-ic dam nhiem. */
 const SEC_ICONS = {
-  chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M12 6.4C9.7 4.7 6.3 4.3 3.5 5.2v12.5c2.8-.9 6.2-.5 8.5 1.2z"/><path fill="#b3352b" d="M12 6.4c2.3-1.7 5.7-2.1 8.5-1.2v12.5c-2.8-.9-6.2-.5-8.5 1.2z"/><rect fill="#f8eed9" x="5.3" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#f8eed9" x="5.3" y="11" width="4.3" height="1.15" rx="0.55"/><rect fill="#f8eed9" x="14.4" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#f8eed9" x="14.4" y="11" width="4.3" height="1.15" rx="0.55"/></svg>',
-  vocab: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="5.6" y="3" width="12.8" height="18" rx="2.4"/><rect fill="#f8eed9" x="8.4" y="6.9" width="7.2" height="1.55" rx="0.7"/><rect fill="#f8eed9" x="8.4" y="10.1" width="7.2" height="1.55" rx="0.7"/><rect fill="#f8eed9" x="9.9" y="13.3" width="4.2" height="1.4" rx="0.65"/><circle fill="#c9a227" cx="12" cy="17.3" r="1.55"/></svg>',
-  grammar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#b3352b" stroke-width="2.1" stroke-linecap="round" fill="none" d="M12 7.4v3.4M12 10.8H7v2.8M12 10.8h5v2.8"/><circle fill="#b3352b" cx="12" cy="5" r="2.5"/><circle fill="#b3352b" cx="7" cy="16.2" r="2.5"/><circle fill="#c9a227" cx="17" cy="16.2" r="2.5"/></svg>',
-  bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>',
-  hanzi: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><rect fill="#b3352b" x="10.9" y="2.2" width="2.2" height="8.4" rx="1.1"/><rect fill="#c9a227" x="10.3" y="10.6" width="3.4" height="1.9" rx="0.6"/><path fill="#b3352b" d="M10.3 12.5h3.4c-.3 2.7-.9 5-1.7 6.9-.8-1.9-1.4-4.2-1.7-6.9z"/></g><circle fill="#c9a227" cx="6.4" cy="18.6" r="1.25"/></svg>',
-  monitor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="3" y="4.4" width="18" height="11.6" rx="1.6"/><path fill="#f8eed9" d="M10.5 7.7l4.4 2.5-4.4 2.5z"/><path stroke="#b3352b" stroke-width="2" stroke-linecap="round" fill="none" d="M12 16v2.5M8.3 20.5L12 18.5l3.7 2"/></svg>',
-  clip: '<svg viewBox="0 0 24 24" fill="none" stroke="#b3352b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
-  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M16.7 3.9l3.4 3.4L9.4 18l-4.5 1.2 1.2-4.5z"/><path fill="#c9a227" d="M16.7 3.9l3.4 3.4-1.9 1.9-3.4-3.4z"/><path fill="#f8eed9" d="M9.4 18l-4.5 1.2 1.2-4.5z"/></svg>',
-  film: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="3" y="3" width="18" height="18" rx="2"/><rect fill="#f8eed9" x="5" y="5.4" width="2.2" height="3" rx="0.7"/><rect fill="#f8eed9" x="5" y="10.5" width="2.2" height="3" rx="0.7"/><rect fill="#f8eed9" x="5" y="15.6" width="2.2" height="3" rx="0.7"/><rect fill="#f8eed9" x="16.8" y="5.4" width="2.2" height="3" rx="0.7"/><rect fill="#f8eed9" x="16.8" y="10.5" width="2.2" height="3" rx="0.7"/><rect fill="#f8eed9" x="16.8" y="15.6" width="2.2" height="3" rx="0.7"/><path fill="#c9a227" d="M10.3 9.3l4.5 2.7-4.5 2.7z"/></svg>',
-  file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M7 3.4h6.4l4.6 4.6v12.6H7z"/><path fill="#f8eed9" d="M13.4 3.4v4.6H18z"/><rect fill="#f8eed9" x="9.4" y="12.2" width="5.2" height="1.35" rx="0.6"/><rect fill="#f8eed9" x="9.4" y="15.3" width="5.2" height="1.35" rx="0.6"/></svg>',
-  square: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.6" fill="none" stroke="#b3352b" stroke-width="2.2"/><circle fill="#c9a227" cx="16.9" cy="7.1" r="1.15"/></svg>',
-  cards: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#c9a227" x="7.2" y="3.4" width="12.6" height="14.6" rx="2.1" transform="rotate(7 13.5 10.7)"/><rect fill="#b3352b" x="4.1" y="6.2" width="13.2" height="14.6" rx="2.1"/><path fill="#f8eed9" d="M10.7 9.7l1.02 2.24 2.44.3-1.8 1.66.48 2.42-2.14-1.2-2.14 1.2.48-2.42-1.8-1.66 2.44-.3z"/></svg>',
-  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="6.5" y="3" width="11.5" height="18" rx="1.4"/><rect fill="#f8eed9" x="9.1" y="3" width="1.7" height="18"/><path fill="#c9a227" d="M14.6 3v5.6l-1.8-1.4-1.8 1.4V3z"/><rect fill="#f8eed9" x="12.9" y="13.2" width="4.2" height="1.4" rx="0.7"/><rect fill="#f8eed9" x="12.9" y="16.2" width="4.2" height="1.4" rx="0.7"/></svg>',
-  folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path fill="#c9a227" d="M2 12.8h20V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>'
+  chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M12 6.4C9.7 4.7 6.3 4.3 3.5 5.2v12.5c2.8-.9 6.2-.5 8.5 1.2z"/><path fill="#0066ff" d="M12 6.4c2.3-1.7 5.7-2.1 8.5-1.2v12.5c-2.8-.9-6.2-.5-8.5 1.2z"/><rect fill="#e3eeff" x="5.3" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#e3eeff" x="5.3" y="11" width="4.3" height="1.15" rx="0.55"/><rect fill="#e3eeff" x="14.4" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#e3eeff" x="14.4" y="11" width="4.3" height="1.15" rx="0.55"/></svg>',
+  vocab: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="5.6" y="3" width="12.8" height="18" rx="2.4"/><rect fill="#e3eeff" x="8.4" y="6.9" width="7.2" height="1.55" rx="0.7"/><rect fill="#e3eeff" x="8.4" y="10.1" width="7.2" height="1.55" rx="0.7"/><rect fill="#e3eeff" x="9.9" y="13.3" width="4.2" height="1.4" rx="0.65"/><circle fill="#ff6b00" cx="12" cy="17.3" r="1.55"/></svg>',
+  grammar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#0066ff" stroke-width="2.1" stroke-linecap="round" fill="none" d="M12 7.4v3.4M12 10.8H7v2.8M12 10.8h5v2.8"/><circle fill="#0066ff" cx="12" cy="5" r="2.5"/><circle fill="#0066ff" cx="7" cy="16.2" r="2.5"/><circle fill="#ff6b00" cx="17" cy="16.2" r="2.5"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>',
+  hanzi: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><rect fill="#0066ff" x="10.9" y="2.2" width="2.2" height="8.4" rx="1.1"/><rect fill="#ff6b00" x="10.3" y="10.6" width="3.4" height="1.9" rx="0.6"/><path fill="#0066ff" d="M10.3 12.5h3.4c-.3 2.7-.9 5-1.7 6.9-.8-1.9-1.4-4.2-1.7-6.9z"/></g><circle fill="#ff6b00" cx="6.4" cy="18.6" r="1.25"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="3" y="4.4" width="18" height="11.6" rx="1.6"/><path fill="#e3eeff" d="M10.5 7.7l4.4 2.5-4.4 2.5z"/><path stroke="#0066ff" stroke-width="2" stroke-linecap="round" fill="none" d="M12 16v2.5M8.3 20.5L12 18.5l3.7 2"/></svg>',
+  clip: '<svg viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M16.7 3.9l3.4 3.4L9.4 18l-4.5 1.2 1.2-4.5z"/><path fill="#ff6b00" d="M16.7 3.9l3.4 3.4-1.9 1.9-3.4-3.4z"/><path fill="#e3eeff" d="M9.4 18l-4.5 1.2 1.2-4.5z"/></svg>',
+  film: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="3" y="3" width="18" height="18" rx="2"/><rect fill="#e3eeff" x="5" y="5.4" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="5" y="10.5" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="5" y="15.6" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="16.8" y="5.4" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="16.8" y="10.5" width="2.2" height="3" rx="0.7"/><rect fill="#e3eeff" x="16.8" y="15.6" width="2.2" height="3" rx="0.7"/><path fill="#ff6b00" d="M10.3 9.3l4.5 2.7-4.5 2.7z"/></svg>',
+  file: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M7 3.4h6.4l4.6 4.6v12.6H7z"/><path fill="#e3eeff" d="M13.4 3.4v4.6H18z"/><rect fill="#e3eeff" x="9.4" y="12.2" width="5.2" height="1.35" rx="0.6"/><rect fill="#e3eeff" x="9.4" y="15.3" width="5.2" height="1.35" rx="0.6"/></svg>',
+  square: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.6" fill="none" stroke="#0066ff" stroke-width="2.2"/><circle fill="#ff6b00" cx="16.9" cy="7.1" r="1.15"/></svg>',
+  cards: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#ff6b00" x="7.2" y="3.4" width="12.6" height="14.6" rx="2.1" transform="rotate(7 13.5 10.7)"/><rect fill="#0066ff" x="4.1" y="6.2" width="13.2" height="14.6" rx="2.1"/><path fill="#e3eeff" d="M10.7 9.7l1.02 2.24 2.44.3-1.8 1.66.48 2.42-2.14-1.2-2.14 1.2.48-2.42-1.8-1.66 2.44-.3z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#0066ff" x="6.5" y="3" width="11.5" height="18" rx="1.4"/><rect fill="#e3eeff" x="9.1" y="3" width="1.7" height="18"/><path fill="#ff6b00" d="M14.6 3v5.6l-1.8-1.4-1.8 1.4V3z"/><rect fill="#e3eeff" x="12.9" y="13.2" width="4.2" height="1.4" rx="0.7"/><rect fill="#e3eeff" x="12.9" y="16.2" width="4.2" height="1.4" rx="0.7"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0066ff" d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path fill="#ff6b00" d="M2 12.8h20V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>'
 };
 function secIc(k) { return '<span class="sec-ic">' + (SEC_ICONS[k] || '') + '</span>'; }
 /* ---------- LICH SU TRINH DUYET cho app mot trang (nut Back/Forward) ----------
@@ -2129,7 +2137,7 @@ function navRestore(snap) {
     S.practice = snap.practice; S.liSection = snap.liSection; S.liOpen = snap.liOpen;
     S.liAdmin = !!snap.liAdmin; S.liAdminSection = snap.liAdminSection; S.liEditId = snap.liEditId;
     S.liSolo = !!snap.liSolo; S.liSoloSection = snap.liSoloSection; S.liSoloLevel = snap.liSoloLevel; S.liAdminLevel = snap.liAdminLevel;
-    $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+    $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
     ensureActiveTabVisible();
     renderView();
     navCurKey = navKeyOf(navSnap());
@@ -2154,7 +2162,7 @@ window.addEventListener('popstate', e => {
 // Khi dai tab desktop phai cuon ngang (1025-1279px), dam bao tab dang chon
 // luon nam trong vung nhin thay: tu dich scrollLeft cua nav vua du.
 function ensureActiveTabVisible() {
-  const nav = document.querySelector('header.app nav.tabs');
+  const nav = document.querySelector('.bottomnav');
   const on = nav ? nav.querySelector('button.on') : null;
   if (!nav || !on) return;
   const nr = nav.getBoundingClientRect(), br = on.getBoundingClientRect();
@@ -2185,11 +2193,18 @@ function renderApp() {
     S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.resultDetail = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null; S.matOpen = null; S.matCatOpen = null;
   }
   $('#root').innerHTML = pvBar + `
-  <header class="app"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐 Đổi ngôn ngữ</a><img class="brand-logo" src="/zh/icons/logo-junjun.png" alt="Jun Jun">
-  <nav class="tabs">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}${vs ? ' has-short' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span>${vs ? `<span class="tab-tx-short">${vs}</span>` : ''}</button>`).join('')}</nav>
-    <div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : ''}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" id="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" id="push-menu-btn" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span id="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}${'<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" id="notif-badge" style="display:none"></span></button>'}</div>
-  </header>
-  <main id="view"></main>`;
+  <div class="layout">
+   <aside class="side">
+    <div class="logo"><div class="logo-badge zh-badge">中</div><div><h1>Jun Jun</h1><small>Tiếng Trung · HSK</small></div></div>
+    <nav class="nav">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span class="tab-tx">${v}</span></button>`).join('')}</nav>
+   </aside>
+   <div class="mainwrap">
+    <div class="mobilebar"><div class="mb-brand"><span class="mb-badge"><span class="logo-badge zh-badge">中</span></span><b>Jun Jun</b></div><div class="mb-user"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a><div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : `<span class="avatar sm letter">${esc((myLabel() || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span class="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" style="display:none"></span></button></div></div></div>
+    <div class="desktopbar"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐 Đổi ngôn ngữ</a><div class="account-row"><div class="who">${S.me.picture ? `<img src="${esc(S.me.picture)}" alt="">` : `<span class="avatar sm letter">${esc((myLabel() || '?').trim().charAt(0).toUpperCase())}</span>`}<span class="who-menu-wrap"><span class="who-name" role="button" tabindex="0" aria-haspopup="true" title="Tài khoản" onclick="toggleWhoMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWhoMenu(event);}"><span class="who-name-tx">${esc(myLabel())}</span><span class="who-caret">▾</span></span><span class="who-menu" hidden>${t ? '' : '<button type="button" onclick="whoMenuRename()">Đổi tên</button>'}<button type="button" onclick="whoMenuPush(event)">🔔 Thông báo đẩy: <span class="push-state">…</span></button><a href="/auth/logout?next=google">Chuyển tài khoản</a></span></span>${t ? '<span class="role-tag">Giáo viên</span>' : ''}<button type="button" class="bell" onclick="openNotifs()" aria-label="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="bell-badge" style="display:none"></span></button></div></div></div>
+    <main class="main" id="view"></main>
+   </div>
+  </div>
+  <nav class="bottomnav">${tabs.map(([k, ic, v, vs]) => `<button data-tab="${k}" class="${(S.tab === k || (t && S.tab === 'luyen' && k === 'giaotrinh')) ? 'on' : ''}" onclick="goTab('${k}')"><span class="tab-ic">${ic}</span><span>${vs || v}</span></button>`).join('')}</nav>`;
   if (S.preview) { const bar = document.querySelector('.preview-bar'); if (bar) $('#root').style.paddingTop = bar.offsetHeight + 'px'; }
   updateNotifBadge();
   ensureActiveTabVisible();
@@ -2199,7 +2214,7 @@ function renderApp() {
 function goTab(k) {
   if (S.examRun) return exitExamConfirm(() => { S.tab = k; renderApp(); });
   S.tab = k; S.openLesson = null; S.reviewAttempt = null; S.openMaterial = null; S.editMaterial = null; S.resHistory = null; S.practice = null; S.liSection = null; S.liOpen = null; S.liAdmin = false; S.liAdminSection = null; S.liEditId = null; S.liSolo = false; S.liSoloSection = null; S.liSoloLevel = null; S.liAdminLevel = null;
-  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
+  $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   ensureActiveTabVisible();
   renderView();
 }
@@ -5225,7 +5240,7 @@ function liMiniBack() {
   const it = (S.listenItems || []).find(x => x.id === play.id);
   if (!it) { liMiniClose(); return; }
   S.tab = 'giaotrinh';
-  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'giaotrinh'));
+  $$('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'giaotrinh'));
   ensureActiveTabVisible();
   S.liSolo = true; S.liSoloSection = it.kind;
   if (it.kind === 'song') {

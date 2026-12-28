@@ -147,7 +147,9 @@
     padding:5px 11px;border-radius:999px;display:none}
   .card.is-last .last-badge{display:inline-block}
 
-  .card-icon{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;margin-bottom:20px;color:#fff}
+  .card-head{display:flex;align-items:center;gap:18px;margin-bottom:18px;min-width:0}
+  .card-head-text{min-width:0}
+  .card-icon{width:76px;height:76px;flex:0 0 76px;border-radius:22px;display:grid;place-items:center;color:#fff}
   .card-en .card-icon{background:linear-gradient(140deg,var(--blue),var(--navy));box-shadow:0 14px 28px rgba(0,102,255,.34)}
   .card-zh .card-icon{background:linear-gradient(140deg,#FF8A2A,var(--orange-dark));box-shadow:0 14px 28px rgba(255,107,0,.34)}
   .card-icon .glyph{font-family:"Sora","Be Vietnam Pro",sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
@@ -190,7 +192,8 @@
   /* ---------- điện thoại: 2 thẻ xếp dọc ---------- */
   @media (max-width:720px){
     .cards{grid-template-columns:minmax(0,1fr)}
-    .card-icon{width:64px;height:64px;border-radius:19px;margin-bottom:16px}
+    .card-head{gap:14px;margin-bottom:14px}
+    .card-icon{width:60px;height:60px;flex-basis:60px;border-radius:18px}
     .card-icon .glyph{font-size:25px}
     .card-zh .card-icon .glyph{font-size:23px}
     .brand-mark{width:42px;height:42px;border-radius:13px}
@@ -254,9 +257,13 @@
       <!-- Tiếng Anh -->
       <a class="card card-en" href="/en/" data-lang="en" aria-label="Vào học Tiếng Anh — Kopi English">
         <span class="last-badge">Lần trước bạn học ở đây</span>
-        <span class="card-icon" aria-hidden="true"><span class="glyph">Aa</span></span>
-        <span class="card-kicker">English</span>
-        <h2 class="card-title">Tiếng Anh<span class="sub">Kopi English</span></h2>
+        <span class="card-head">
+          <span class="card-icon" aria-hidden="true"><span class="glyph">Aa</span></span>
+          <span class="card-head-text">
+            <span class="card-kicker">English</span>
+            <h2 class="card-title">Tiếng Anh<span class="sub">Kopi English</span></h2>
+          </span>
+        </span>
         <p class="card-desc">Từ mất gốc đến giao tiếp trôi chảy, TOEIC và IELTS — học theo lộ trình
            từng bước, có luyện từ vựng và bài kiểm tra sau mỗi bài.</p>
         <span class="chips" aria-hidden="true">
@@ -277,9 +284,13 @@
       <!-- Tiếng Trung -->
       <a class="card card-zh" href="/zh/" data-lang="zh" aria-label="Vào học Tiếng Trung — Jun Jun">
         <span class="last-badge">Lần trước bạn học ở đây</span>
-        <span class="card-icon" aria-hidden="true"><span class="glyph">中文</span></span>
-        <span class="card-kicker">Chinese</span>
-        <h2 class="card-title">Tiếng Trung<span class="sub">Jun Jun</span></h2>
+        <span class="card-head">
+          <span class="card-icon" aria-hidden="true"><span class="glyph">中文</span></span>
+          <span class="card-head-text">
+            <span class="card-kicker">Chinese</span>
+            <h2 class="card-title">Tiếng Trung<span class="sub">Jun Jun</span></h2>
+          </span>
+        </span>
         <p class="card-desc">Học tiếng Trung từ nền tảng: phát âm, từ vựng, ngữ pháp và luyện tập
            theo cấp độ, từng bước chắc chắn mỗi ngày.</p>
         <span class="chips" aria-hidden="true">

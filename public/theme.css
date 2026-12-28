@@ -1,0 +1,128 @@
+/* ==========================================================================
+   THEME CHUNG Kopi English + Jun Jun — Mẫu 13 Sporty Blue (một nguồn duy nhất)
+   --------------------------------------------------------------------------
+   QUY TẮC (Trí chốt 28/12/2026): đổi giao diện là đổi CẢ HAI phần Anh + Trung.
+   Mọi màu/phông/khung/nút/thẻ dùng chung nằm ở file này; cả /en/ và /zh/
+   đều nạp /theme.css SAU style riêng, nên sửa một chỗ áp dụng cả hai.
+   Style riêng từng phần chỉ giữ bố cục/nội dung đặc thù của phần đó.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap");
+
+:root{
+  --navy:#0a1f44;--navy2:#062a66;--blue:#0066ff;--sky:#e3eeff;
+  --gold:#ff6b00;--gold2:#ff8a00;--bg:#eef4ff;--card:#fff;--ink:#0a1f44;
+  --mut:#5a6f95;--line:#d7e4fb;--ok:#15803d;--okbg:#dcfce7;
+  --bad:#dc2626;--badbg:#fee2e2;--warn:#92400e;--warnbg:#fef3c7;
+  --r:14px;--sh:0 8px 22px rgba(0,60,160,.12);
+  --side:#062a66;--primary:#ff6b00;--accent:#0066ff;--soft:#e3eeff;
+  --font:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --font-head:"Sora","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+}
+html{background:#eef4ff}
+body{font-family:var(--font);background:radial-gradient(900px 460px at 92% -8%,rgba(0,163,255,.18),transparent 60%),radial-gradient(760px 420px at -8% 108%,rgba(255,107,0,.12),transparent 55%),#eef4ff;background-attachment:fixed;color:var(--ink);font-size:16px;line-height:1.55;min-height:100dvh;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-head);font-weight:800;letter-spacing:.01em;color:var(--navy)}
+a{color:#0066ff}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px}
+::selection{background:#0066ff;color:#fff}
+img,video,canvas,svg{max-width:100%}
+
+/* ---------- Khung trang: sidebar + thanh trên + nội dung (giống hệt 2 phần) ---------- */
+.layout{display:flex;min-height:100dvh}
+.side{width:264px;flex:0 0 264px;background:linear-gradient(180deg,#073173 0%,#062a66 48%,#041f4d 100%);border-right:1px solid rgba(255,255,255,.12);color:#eaf2ff;box-shadow:10px 0 30px rgba(0,42,102,.20);padding:22px 16px;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:12px;padding:4px 6px 18px}
+.logo-badge{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:flex;align-items:center;justify-content:center;transform:skewX(-6deg)}
+.logo h1{font-size:21px;color:#fff;line-height:1.2}
+.logo small{color:#93b4e8;font-size:12px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;color:#dbeaff;padding:11px 14px;border-radius:9px;font-size:15px;font-weight:600;transition:transform .15s,background .15s}
+.nav button:hover{background:rgba(255,255,255,.10);color:#fff;transform:translateX(3px)}
+.nav button.on{background:linear-gradient(100deg,#ff8a00,#ff6b00);color:#fff;font-weight:800;box-shadow:0 10px 22px rgba(255,107,0,.34),inset 0 -3px 0 rgba(0,0,0,.16)}
+.nav .ic,.nav .tab-ic{display:inline-flex;width:28px;justify-content:center;flex:0 0 28px}
+.nav .tab-ic svg{width:20px;height:20px}
+.mainwrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;min-width:0;padding:26px 28px 90px;max-width:1180px;margin:0 auto;width:100%}
+.mobilebar{display:none}
+.desktopbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;width:100%;max-width:1180px;margin:0 auto;padding:16px 28px 0}
+.bottomnav{display:none}
+
+/* Cụm tài khoản một hàng + nút Đổi ngôn ngữ nằm cạnh (Trí chốt 28/12/2026) */
+.account-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;max-width:100%;background:#fff;border:1px solid #d7e4fb;border-radius:999px;padding:7px 8px 7px 10px;box-shadow:0 10px 24px rgba(0,60,160,.14)}
+.account-row .avatar{width:42px;height:42px;border-width:2px}
+.account-row .account-name{font-size:16px;font-weight:800;color:#0a1f44;line-height:1.2;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-row .auth-btn{white-space:nowrap;padding:9px 16px;font-size:13.5px}
+.lang-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1.5px solid #bcd4fb;color:#062a66;font-weight:800;font-size:14px;border-radius:999px;padding:11px 16px;white-space:nowrap;text-decoration:none;box-shadow:0 10px 24px rgba(0,60,160,.14);flex:0 0 auto}
+.lang-switch:hover{border-color:#ff6b00;color:#ff6b00}
+.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border:2.5px solid #0066ff;background:#e3eeff;box-shadow:0 8px 18px rgba(0,60,160,.18)}
+.avatar.letter{font-size:32px;font-weight:900;color:#0066ff}
+.avatar.guest{color:#0066ff}
+.avatar.sm{width:36px;height:36px;border-width:2px}
+.avatar.sm.letter{font-size:17px}
+.auth-btn{border:none;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13.5px;transition:transform .15s,filter .15s}
+.auth-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.auth-btn.gold{background:linear-gradient(100deg,#ff8a00,#ff6b00);color:#fff;box-shadow:0 8px 18px rgba(255,107,0,.28),inset 0 -3px 0 rgba(0,0,0,.14)}
+.auth-btn.ghost{background:#fff;color:#0066ff;border:1.5px solid #bcd4fb}
+.auth-btn.small{padding:7px 13px;font-size:13px}
+
+/* ---------- Thành phần dùng chung ---------- */
+.card{background:#fff;border:1px solid #d7e4fb;box-shadow:var(--sh);color:var(--ink);border-radius:14px;padding:22px}
+.card h2{font-size:25px;margin-bottom:6px;text-transform:uppercase}
+.card h3{font-size:20px;margin-bottom:8px}
+.mut{color:var(--mut);font-size:14px}
+.hero{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);border:none;box-shadow:0 16px 34px rgba(0,60,160,.28);color:#fff;border-radius:14px;padding:26px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;top:-24px;bottom:-24px;right:-34px;width:170px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.17) 0 12px,transparent 12px 26px);transform:skewX(-12deg);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero h2{color:#fff;font-size:29px;text-transform:uppercase}
+.hero p{color:#eaf2ff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;background:linear-gradient(100deg,#ff8a00,#ff6b00);color:#fff;font-weight:800;padding:13px 22px;border-radius:9px;font-size:16px;transform:skewX(-8deg);text-transform:uppercase;letter-spacing:.03em;box-shadow:0 10px 22px rgba(255,107,0,.30),inset 0 -3px 0 rgba(0,0,0,.16);transition:filter .15s}
+.btn:hover{filter:brightness(1.05)}
+.btn.blue,.btn.teal{background:linear-gradient(100deg,#0066ff,#00a3ff);color:#fff;box-shadow:0 10px 22px rgba(0,102,255,.28),inset 0 -3px 0 rgba(0,0,0,.14)}
+.btn.ghost{background:#fff;color:#0066ff;border:1.5px solid #bcd4fb;box-shadow:0 6px 16px rgba(0,60,160,.10)}
+.hero .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.55)}
+.btn.small{padding:8px 16px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.25;min-height:24px}
+.pill.blue{background:#e3eeff;color:#0066ff}.pill.gold{background:#ff6b00;color:#fff}
+.pill.ok{background:#dcfce7;color:#15803d}.pill.bad{background:#fee2e2;color:#b91c1c}
+.pill.grey{background:#eef2f8;color:#5a6f95}.pill.warn{background:#fef3c7;color:#92400e}
+.progress{height:10px;background:#e3eeff;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#0066ff,#ff6b00);border-radius:999px;transition:width .4s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border-radius:999px;background:#fff;border:1.5px solid #d7e4fb;font-weight:700;color:#5a6f95;line-height:1.25}
+.tabs button.on{background:#ff6b00;color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(255,107,0,.28)}
+input,select,textarea{background:#fff;color:#0a1f44;border:1.5px solid #c9dcf7;border-radius:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0066ff;box-shadow:0 0 0 4px rgba(0,102,255,.14)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#062a66;color:#fff;padding:13px 22px;border-radius:18px;font-weight:700;box-shadow:0 14px 30px rgba(0,42,102,.35);z-index:300;display:none;max-width:92vw;text-align:center}
+.grid{display:grid;gap:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:#ff6b00;color:#fff;font-weight:700;padding:7px 16px;border-radius:999px;font-size:14px;line-height:1.25}
+@media(max-width:820px){
+  .side{display:none}
+  .desktopbar{display:none}
+  .main{padding:16px 14px 96px}
+  .mobilebar{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:60;padding:10px 12px;background:rgba(6,42,102,.97);border-bottom:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:0 8px 22px rgba(0,42,102,.22);flex-wrap:nowrap}
+  .mb-brand{display:flex;align-items:center;gap:7px;font-size:15px;flex:0 1 auto;min-width:0;white-space:nowrap}
+  .mb-badge{flex:0 0 auto;display:inline-flex;align-items:center}
+  .mb-user{display:flex;align-items:center;gap:6px;font-size:13.5px;min-width:0;flex:0 0 auto;margin-left:auto}
+  .mb-user .auth-btn.small{padding:7px 11px;font-size:12.5px;white-space:nowrap}
+  .mb-user .avatar.sm{width:32px;height:32px}
+  .mb-name{max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lang-switch{padding:8px 11px;font-size:13px;box-shadow:none}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(6,42,102,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -8px 24px rgba(0,42,102,.24);z-index:50;padding:8px 4px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;transition:transform .22s ease,opacity .22s ease}
+  .bottomnav button{background:none;border:none;color:#b9d2f7;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;border-radius:14px}
+  .bottomnav button .ic,.bottomnav button .tab-ic{display:inline-flex;font-size:20px}
+  .bottomnav button .tab-ic svg{width:22px;height:22px}
+  .bottomnav button.on{color:#fff;background:linear-gradient(100deg,#ff8a00,#ff6b00);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+  body.kb-open .bottomnav{transform:translateY(115%);opacity:0;pointer-events:none}
+  .card{padding:18px}
+  .hero h2{font-size:24px}
+  .card h2{font-size:23px}
+}
+@media(max-width:380px){
+  .mb-brand{font-size:14px;gap:6px}
+  .mb-user{gap:5px}
+  .mb-user .auth-btn.small{padding:6px 9px;font-size:12px}
+  .mb-name{max-width:56px}
+  .lang-switch{padding:7px 9px;font-size:12px}
+}

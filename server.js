@@ -2963,7 +2963,7 @@ async function api(req, res, url) {
     // server.js - deploy ban moi de file len Render la ca hai deu doi, ma
     // nay khac ngay; client tham do de tu tai lai trang sang ban moi.
     let v = '0';
-    try { v = ['index.html','zh/index.html','en/index.html','en/app.js','en/data.js','zh-theme.css'].map(f=>{try{return Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)}catch(e){return 0}}).join('-') + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
+    try { v = ['index.html','zh/index.html','en/index.html','en/app.js','en/data.js','zh-theme.css','theme.css'].map(f=>{try{return Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)}catch(e){return 0}}).join('-') + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
     return sendJSON(res, 200, { v });
   }
 

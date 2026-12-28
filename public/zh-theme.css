@@ -1,714 +1,143 @@
 /* ==========================================================================
-   Jun Jun (tiếng Trung) — lớp phủ giao diện Mẫu 13 Sporty Blue
-   --------------------------------------------------------------------------
-   File này được chèn SAU style gốc của Jun Jun (link rel=stylesheet cuối
-   <head>) trong trang gộp Kopi + Jun Jun, để thống nhất với Kopi English:
-     nền #EEF4FF · xanh đậm #062A66 · xanh #0066FF · cam #FF6B00
-     thẻ trắng bo tròn · Sora cho tiêu đề + Be Vietnam Pro cho nội dung
-   Chỉ đổi màu / phông / bo góc / bóng đổ. Giữ nguyên bố cục và chức năng,
-   không ẩn phần tử nào. Dùng specificity cao hơn / !important ở những chỗ
-   style gốc có thể thắng, còn lại để cascade tự nhiên (file này load sau).
+   Jun Jun (tiếng Trung) — phần đặc thù, phủ trên THEME CHUNG /theme.css
+   Khung trang (sidebar/thanh trên/bottomnav), hero, thẻ, nút, pill, tab,
+   ô nhập lấy từ theme.css dùng chung với Kopi English (sửa một chỗ, cả hai
+   phần đổi theo — quy tắc Trí chốt 28/12/2026). File này chỉ còn:
+   1) remap biến màu cũ của Jun Jun sang token Sporty Blue của theme chung
+   2) thành phần riêng tiếng Trung (HSK/luyện gõ/nghe/thi/tài liệu/kết quả)
    ========================================================================== */
-
-@import url("https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap");
-
-/* --------------------------------------------------------------------------
-   1. Biến màu: remap tông đỏ trầm / vàng kem của Jun Jun sang Sporty Blue.
-      Mọi chỗ trong style gốc dùng var(--red), var(--gold)... sẽ tự đổi màu.
-   -------------------------------------------------------------------------- */
-:root {
-  /* --- remap biến gốc --- */
-  --red: #0066ff;          /* đỏ trầm   -> xanh chính */
-  --red-d: #062a66;        /* đỏ đậm    -> xanh đậm */
-  --red-soft: #e3edff;     /* đỏ nhạt   -> xanh nhạt */
-  --teal: #0066ff;         /* teal      -> xanh chính */
-  --ink: #0b2447;          /* mực nâu   -> xanh đen */
-  --mut: #5b6b85;          /* chữ phụ   -> xám xanh */
-  --bg: #eef4ff;           /* nền kem   -> nền xanh nhạt */
-  --card: #ffffff;
-  --line: #d6e4ff;         /* viền kem  -> viền xanh nhạt */
-  --gold: #ff6b00;         /* vàng      -> cam nhấn */
-  --gold-soft: #fff0e6;    /* vàng nhạt -> cam nhạt */
-
-  /* --- biến Sporty Blue dùng trong file này --- */
-  --sb-bg: #eef4ff;
-  --sb-navy: #062a66;
-  --sb-blue: #0066ff;
-  --sb-blue-d: #0052cc;
-  --sb-blue-soft: #e3edff;
-  --sb-orange: #ff6b00;
-  --sb-orange-d: #e65c00;
-  --sb-orange-soft: #fff0e6;
-  --sb-ink: #0b2447;
-  --sb-mut: #5b6b85;
-  --sb-line: #d6e4ff;
-  --sb-card: #ffffff;
-  --sb-radius: 20px;
-  --sb-radius-sm: 14px;
-  --sb-shadow: 0 8px 24px rgba(6, 42, 102, 0.08);
-  --sb-shadow-lg: 0 16px 40px rgba(6, 42, 102, 0.14);
-  --sb-font: "Be Vietnam Pro", "Noto Sans SC", "PingFang SC",
-    "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --sb-font-head: "Sora", "Be Vietnam Pro", "Noto Sans SC", "PingFang SC",
-    "Microsoft YaHei", system-ui, sans-serif;
-}
-
-/* --------------------------------------------------------------------------
-   2. Nền trang + phông chữ + chống tràn ngang
-   -------------------------------------------------------------------------- */
-html,
-body {
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-body {
-  background: var(--sb-bg) !important;
-  color: var(--sb-ink);
-  font-family: var(--sb-font);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--sb-font-head);
-  color: var(--sb-navy);
-  letter-spacing: -0.01em;
-}
-
-a {
-  color: var(--sb-blue);
-}
-a:hover {
-  color: var(--sb-orange);
-}
-
-::selection {
-  background: var(--sb-blue);
-  color: #fff;
-}
-
-img,
-video,
-canvas,
-svg {
-  max-width: 100%;
-}
-
-/* --------------------------------------------------------------------------
-   3. Header ứng dụng
-   -------------------------------------------------------------------------- */
-header.app {
-  background: linear-gradient(120deg, var(--sb-navy) 0%, var(--sb-blue) 100%) !important;
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(6, 42, 102, 0.22);
-  border-bottom: 3px solid var(--sb-orange);
-}
-
-header.app h1,
-header.app h2,
-header.app h3,
-header.app .logo,
-header.app .brand,
-header.app .title {
-  color: #fff !important;
-  font-family: var(--sb-font-head);
-}
-
-header.app a {
-  color: #fff;
-}
-header.app a:hover {
-  color: #ffd9bd;
-}
-
-header.app .sub,
-header.app .subtitle,
-header.app small {
-  color: #c7dbff;
-}
-
-/* --------------------------------------------------------------------------
-   4. Nút đổi ngôn ngữ (chèn vào header): pill trắng, viền xanh,
-      chữ xanh đậm, hover cam. Áp cho cả container lẫn nút/link bên trong.
-   -------------------------------------------------------------------------- */
-.lang-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: #fff;
-  border: 1.5px solid var(--sb-blue);
-  border-radius: 999px;
-  color: var(--sb-navy);
-  font-family: var(--sb-font);
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1;
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(6, 42, 102, 0.12);
-  transition: background 0.18s ease, border-color 0.18s ease,
-    color 0.18s ease, transform 0.18s ease;
-}
-
-.lang-switch:hover,
-.lang-switch:focus-visible {
-  background: var(--sb-orange);
-  border-color: var(--sb-orange);
-  color: #fff;
-}
-
-.lang-switch:active {
-  transform: translateY(1px);
-}
-
-/* Khi .lang-switch là container chứa các lựa chọn ngôn ngữ */
-.lang-switch > a,
-.lang-switch > button,
-.lang-switch > span {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--sb-navy);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.lang-switch > a:hover,
-.lang-switch > button:hover {
-  background: var(--sb-orange-soft);
-  color: var(--sb-orange-d);
-}
-
-.lang-switch > .on,
-.lang-switch > .active,
-.lang-switch > [aria-current="true"] {
-  background: var(--sb-blue);
-  color: #fff;
-}
-
-.lang-switch > .on:hover,
-.lang-switch > .active:hover {
-  background: var(--sb-orange);
-  color: #fff;
-}
-
-/* --------------------------------------------------------------------------
-   5. Thanh tab điều hướng
-   -------------------------------------------------------------------------- */
-nav.tabs {
-  background: #fff;
-  border: 1px solid var(--sb-line);
-  border-radius: 999px;
-  box-shadow: var(--sb-shadow);
-  padding: 4px;
-  max-width: 100%;
-}
-
-nav.tabs button,
-nav.tabs a,
-nav.tabs .tab {
-  font-family: var(--sb-font);
-  font-weight: 600;
-  color: var(--sb-mut);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-nav.tabs button:hover,
-nav.tabs a:hover,
-nav.tabs .tab:hover {
-  color: var(--sb-blue);
-  background: var(--sb-blue-soft);
-}
-
-nav.tabs button.on,
-nav.tabs a.on,
-nav.tabs .tab.on,
-nav.tabs button.active,
-nav.tabs a.active {
-  background: var(--sb-blue) !important;
-  color: #fff !important;
-  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.35),
-    inset 0 -3px 0 var(--sb-orange);
-}
-
-/* --------------------------------------------------------------------------
-   6. Nút bấm
-   -------------------------------------------------------------------------- */
-.btn {
-  font-family: var(--sb-font);
-  font-weight: 700;
-  background: var(--sb-blue);
-  color: #fff;
-  border: 1.5px solid var(--sb-blue);
-  border-radius: var(--sb-radius-sm);
-  box-shadow: 0 6px 16px rgba(0, 102, 255, 0.28);
-  cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease,
-    box-shadow 0.18s ease, transform 0.18s ease;
-}
-
-.btn:hover {
-  background: var(--sb-blue-d);
-  border-color: var(--sb-blue-d);
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-.btn:active {
-  transform: translateY(0);
-}
-
-.btn:focus-visible {
-  outline: 3px solid rgba(255, 107, 0, 0.45);
-  outline-offset: 2px;
-}
-
-.btn:disabled,
-.btn[disabled] {
-  background: #b9cdf2;
-  border-color: #b9cdf2;
-  box-shadow: none;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Nút phụ: trắng, viền + chữ xanh */
-.btn.ghost {
-  background: #fff;
-  color: var(--sb-blue);
-  border: 1.5px solid var(--sb-blue);
-  box-shadow: none;
-}
-
-.btn.ghost:hover {
-  background: var(--sb-blue-soft);
-  color: var(--sb-navy);
-  border-color: var(--sb-navy);
-}
-
-/* Biến thể teal cũ -> gradient xanh Sporty */
-.btn.teal {
-  background: linear-gradient(120deg, var(--sb-blue) 0%, #0094ff 100%);
-  border-color: var(--sb-blue);
-  color: #fff;
-}
-
-.btn.teal:hover {
-  background: linear-gradient(120deg, var(--sb-blue-d) 0%, var(--sb-blue) 100%);
-  border-color: var(--sb-blue-d);
-  color: #fff;
-}
-
-/* --------------------------------------------------------------------------
-   7. Thẻ nội dung + hero
-   -------------------------------------------------------------------------- */
-.card {
-  background: var(--sb-card) !important;
-  border: 1px solid var(--sb-line);
-  border-radius: var(--sb-radius);
-  box-shadow: var(--sb-shadow);
-  color: var(--sb-ink);
-}
-
-.hero {
-  background:
-    radial-gradient(560px 280px at 110% -40%, rgba(255, 107, 0, 0.45), transparent 60%),
-    linear-gradient(125deg, var(--sb-navy) 0%, var(--sb-blue) 100%) !important;
-  color: #fff;
-  border-radius: 24px;
-  box-shadow: var(--sb-shadow-lg);
-  overflow: hidden;
-}
-
-.hero h1,
-.hero h2,
-.hero h3,
-.hero .title {
-  color: #fff !important;
-  font-family: var(--sb-font-head);
-}
-
-.hero p,
-.hero .sub,
-.hero .subtitle {
-  color: #d7e6ff;
-}
-
-.hero a {
-  color: #ffd9bd;
-}
-
-.hero .btn {
-  background: var(--sb-orange);
-  border-color: var(--sb-orange);
-  box-shadow: 0 8px 20px rgba(255, 107, 0, 0.4);
-}
-
-.hero .btn:hover {
-  background: var(--sb-orange-d);
-  border-color: var(--sb-orange-d);
-}
-
-.hero .btn.ghost {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.7);
-  box-shadow: none;
-}
-
-.hero .btn.ghost:hover {
-  background: #fff;
-  color: var(--sb-navy);
-  border-color: #fff;
-}
-
-/* --------------------------------------------------------------------------
-   8. Màn hình đăng nhập
-   -------------------------------------------------------------------------- */
-.login-wrap {
-  background:
-    radial-gradient(720px 420px at 50% -10%, rgba(0, 102, 255, 0.22), transparent 65%),
-    radial-gradient(520px 320px at 105% 110%, rgba(255, 107, 0, 0.18), transparent 60%),
-    var(--sb-bg) !important;
-  max-width: 100%;
-}
-
-.login-card {
-  background: #fff !important;
-  border: 1px solid var(--sb-line);
-  border-top: 5px solid var(--sb-blue);
-  border-radius: 24px;
-  box-shadow: var(--sb-shadow-lg);
-  color: var(--sb-ink);
-  max-width: min(440px, calc(100vw - 32px));
-}
-
-.login-card h1,
-.login-card h2,
-.login-card h3 {
-  color: var(--sb-navy);
-  font-family: var(--sb-font-head);
-}
-
-.login-btn {
-  font-family: var(--sb-font);
-  font-weight: 800;
-  background: var(--sb-blue) !important;
-  color: #fff !important;
-  border: 1.5px solid var(--sb-blue);
-  border-radius: var(--sb-radius-sm);
-  box-shadow: 0 8px 20px rgba(0, 102, 255, 0.32);
-  cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.login-btn:hover {
-  background: var(--sb-orange) !important;
-  border-color: var(--sb-orange);
-  transform: translateY(-1px);
-}
-
-.login-btn:active {
-  transform: translateY(0);
-}
-
-.login-btn:focus-visible {
-  outline: 3px solid rgba(255, 107, 0, 0.45);
-  outline-offset: 2px;
-}
-
-/* --------------------------------------------------------------------------
-   9. Thẻ bài học
-   -------------------------------------------------------------------------- */
-.lesson-card {
-  background: #fff !important;
-  border: 1.5px solid var(--sb-line);
-  border-radius: 18px;
-  box-shadow: var(--sb-shadow);
-  color: var(--sb-ink);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease,
-    transform 0.18s ease;
-}
-
-.lesson-card:hover {
-  border-color: var(--sb-blue);
-  box-shadow: 0 14px 32px rgba(0, 102, 255, 0.16);
-  transform: translateY(-2px);
-}
-
-.lesson-card h3,
-.lesson-card h4,
-.lesson-card .title {
-  color: var(--sb-navy);
-  font-family: var(--sb-font-head);
-}
-
-.lesson-card .desc,
-.lesson-card .sub,
-.lesson-card p {
-  color: var(--sb-mut);
-}
-
-.lesson-badge {
-  display: inline-flex;
-  align-items: center;
-  background: var(--sb-orange) !important;
-  color: #fff !important;
-  font-family: var(--sb-font);
-  font-weight: 800;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  border-radius: 999px;
-  padding: 3px 10px;
-  box-shadow: 0 4px 10px rgba(255, 107, 0, 0.32);
-}
-
-/* --------------------------------------------------------------------------
-   10. Tiêu đề mục / cấp độ
-   -------------------------------------------------------------------------- */
-h2.sec,
-.level-title {
-  font-family: var(--sb-font-head);
-  font-weight: 800;
-  color: var(--sb-navy) !important;
-  border-left: 5px solid var(--sb-orange);
-  padding-left: 12px;
-  line-height: 1.25;
-}
-
-.level-title .sub,
-h2.sec .sub,
-.level-title small,
-h2.sec small {
-  color: var(--sb-mut);
-  font-family: var(--sb-font);
-  font-weight: 500;
-}
-
-/* --------------------------------------------------------------------------
-   11. Ô nhập liệu
-   -------------------------------------------------------------------------- */
-input,
-select,
-textarea {
-  font-family: var(--sb-font);
-  color: var(--sb-ink);
-  background: #fff;
-  border: 1.5px solid var(--sb-line);
-  border-radius: var(--sb-radius-sm);
-  max-width: 100%;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #93a5c4;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--sb-blue) !important;
-  box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.18) !important;
-}
-
-/* --------------------------------------------------------------------------
-   12. Pill / chip / nhãn vai trò
-   -------------------------------------------------------------------------- */
-.pill,
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--sb-blue-soft);
-  color: var(--sb-navy);
-  border: 1px solid var(--sb-line);
-  border-radius: 999px;
-  font-family: var(--sb-font);
-  font-weight: 600;
-  transition: background 0.18s ease, color 0.18s ease,
-    border-color 0.18s ease;
-}
-
-button.pill,
-button.chip,
-a.pill,
-a.chip {
-  cursor: pointer;
-  text-decoration: none;
-}
-
-button.pill:hover,
-button.chip:hover,
-a.pill:hover,
-a.chip:hover {
-  border-color: var(--sb-blue);
-  color: var(--sb-blue);
-}
-
-.pill.on,
-.chip.on,
-.pill.active,
-.chip.active {
-  background: var(--sb-blue) !important;
-  border-color: var(--sb-blue);
-  color: #fff !important;
-}
-
-.role-tag {
-  display: inline-flex;
-  align-items: center;
-  background: var(--sb-orange-soft);
-  color: var(--sb-orange-d);
-  border: 1px solid #ffd9bd;
-  border-radius: 999px;
-  font-family: var(--sb-font);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  padding: 2px 10px;
-}
-
-/* --------------------------------------------------------------------------
-   13. Thanh xem trước (preview-bar)
-   -------------------------------------------------------------------------- */
-.preview-bar {
-  background: var(--sb-navy) !important;
-  color: #fff;
-  border-top: 3px solid var(--sb-orange);
-  box-shadow: 0 -8px 24px rgba(6, 42, 102, 0.22);
-  font-family: var(--sb-font);
-  max-width: 100%;
-}
-
-.preview-bar a {
-  color: #ffd9bd;
-}
-
-.preview-bar .btn {
-  background: var(--sb-orange);
-  border-color: var(--sb-orange);
-  box-shadow: 0 6px 16px rgba(255, 107, 0, 0.38);
-}
-
-.preview-bar .btn:hover {
-  background: var(--sb-orange-d);
-  border-color: var(--sb-orange-d);
-}
-
-.preview-bar .btn.ghost {
-  background: transparent;
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.65);
-  box-shadow: none;
-}
-
-.preview-bar .btn.ghost:hover {
-  background: #fff;
-  color: var(--sb-navy);
-  border-color: #fff;
-}
-
-/* --------------------------------------------------------------------------
-   14. Responsive: không tràn ngang trên điện thoại
-   -------------------------------------------------------------------------- */
-@media (max-width: 720px) {
-  header.app {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-
-  /* Tab dài thì cuộn ngang trong chính thanh tab, trang không tràn */
-  nav.tabs {
-    display: flex;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  nav.tabs button,
-  nav.tabs a,
-  nav.tabs .tab {
-    flex: 0 0 auto;
-  }
-
-  .hero {
-    border-radius: 20px;
-  }
-
-  .card,
-  .lesson-card {
-    border-radius: 16px;
-  }
-
-  .login-card {
-    border-radius: 20px;
-  }
-
-  h2.sec,
-  .level-title {
-    font-size: 1.25rem;
-    padding-left: 10px;
-  }
-
-  .lang-switch {
-    font-size: 0.8125rem;
-  }
-
-  .lang-switch > a,
-  .lang-switch > button,
-  .lang-switch > span {
-    padding: 5px 10px;
-  }
-
-  .preview-bar {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn,
-  .login-btn,
-  .lesson-card,
-  .lang-switch,
-  nav.tabs button,
-  nav.tabs a {
-    transition: none;
-  }
-
-  .btn:hover,
-  .login-btn:hover,
-  .lesson-card:hover {
-    transform: none;
-  }
-}
-
-/* Chinh tuong phan thanh tren sau khi xem anh that (28/12/2026) */
-header.app .lang-switch{flex:none;color:#062a66!important;background:#fff!important;white-space:nowrap;font-weight:800}
-header.app nav.tabs{background:transparent!important;border-bottom:none!important;position:static;box-shadow:none}
-header.app nav.tabs button{color:#dbeafe!important;background:transparent}
-header.app nav.tabs button:hover{color:#fff!important;background:rgba(255,255,255,.14)}
-header.app nav.tabs button.on{color:#fff!important;background:rgba(255,255,255,.18)!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 -3px 0 #ff6b00}
-header.app .who,header.app .who a,header.app .who .who-name{color:#fff!important}
-header.app .brand-logo{filter:brightness(0) invert(1);opacity:.95}
-@media(max-width:900px){header.app{flex-wrap:wrap}header.app nav.tabs{order:3;flex-basis:100%;overflow-x:auto}}
+:root{
+  --red:#0066ff;--red-d:#062a66;--red-soft:#e3eeff;
+  --teal:#0066ff;--teal-soft:#e3eeff;
+  --ink:#0a1f44;--mut:#5a6f95;--bg:#eef4ff;--card:#fff;--line:#d7e4fb;
+  --gold:#ff6b00;--gold-soft:#fff0e6;
+  --shadow:0 8px 22px rgba(0,60,160,.12);--shadow-lg:0 18px 44px rgba(0,42,102,.22);
+  --font:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Arial,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+body{background-image:none;font-size:16px}
+h2.sec,.level-title,.level-title2,.exam-run-title{font-family:var(--font-head);font-weight:800;color:#0a1f44;text-transform:uppercase;letter-spacing:.01em}
+h2.sec,.level-title{border-left:5px solid #ff6b00;padding-left:11px}
+.brand-name{font-family:var(--font-head);font-weight:800;letter-spacing:.01em}
+.zh-badge{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);color:#fff;font-family:var(--cjk);font-size:26px;font-weight:800;box-shadow:0 10px 22px rgba(0,102,255,.34),inset 0 -3px 0 rgba(0,0,0,.16)}
+.mb-badge .zh-badge{width:34px;height:34px;flex-basis:34px;font-size:18px;border-radius:10px}
+
+/* Cụm tài khoản trong account-row (giống Kopi) */
+.who{display:flex;align-items:center;gap:8px;font-size:14.5px;color:#5a6f95;min-width:0}
+.who img{width:42px;height:42px;border-radius:50%;border:2px solid #0066ff;object-fit:cover}
+.who .who-name{cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-weight:800;color:#0a1f44;font-size:16px;max-width:230px}
+.who .who-name-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .who-caret{font-size:10px;color:#5a6f95}
+.who-menu-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
+.who .who-menu{position:absolute;top:calc(100% + 12px);right:0;min-width:210px;background:#fff;border:1px solid #d7e4fb;border-radius:14px;box-shadow:0 18px 44px rgba(0,42,102,.22);padding:6px;z-index:80;display:flex;flex-direction:column;gap:2px}
+.who .who-menu[hidden]{display:none}
+.who .who-menu button,.who .who-menu a{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:none;font:inherit;font-size:15px;font-weight:600;color:#0a1f44;padding:10px 12px;border-radius:9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.who .who-menu button:hover,.who .who-menu a:hover{background:#e3eeff;color:#0066ff}
+.role-tag{background:#ff6b00;color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.bell{position:relative;width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1.5px solid #bcd4fb;background:#fff;color:#0066ff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,60,160,.10)}
+.bell svg{width:20px;height:20px;fill:currentColor}
+.bell:hover{border-color:#ff6b00;color:#ff6b00}
+.bell-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff6b00;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mb-user .who img{width:32px;height:32px}
+.mb-user .who .who-name{color:#fff;font-size:14px;max-width:86px}
+.mb-user .who .who-caret{color:#b9d2f7}
+.mb-user .role-tag{display:none}
+.mb-user .bell{width:34px;height:34px;flex-basis:34px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff;box-shadow:none}
+
+/* Hero chào học viên: gradient + sọc chéo như Kopi */
+.hero{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);border:none;color:#fff}
+.hero h2{color:#fff;white-space:normal}
+.hero-wish{color:#eaf2ff;white-space:normal}
+.hero-wish .wz{color:#fff}
+.hero-wish .wp{color:#ffd9bd}
+.hero-pill{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.hero-pill i{background:#ff6b00}
+.hero-deco{color:rgba(255,255,255,.22)}
+.level-head{align-items:flex-start;text-align:left}
+.level-badge{background:#e3eeff;border:1.5px solid #c9dcf7;border-radius:14px}
+.level-title2{font-size:26px}
+
+/* Thẻ ô lưới: bài học / cấp độ / đề / luyện tập / tài liệu — như thẻ Kopi */
+.lesson-card,.lv-card,.exam-card,.pr-card,.dl-card,.ty-card,.ee-card,.matview,.res-item,.myres-item,.notif-item,.li-item,.hist-stat,.score-box,.fcard-face,.vw-card,.imp-card,.disc-box,.notice,.gate-card{
+  background:#fff;border:1.5px solid #d7e4fb;border-radius:16px;box-shadow:0 7px 18px rgba(0,60,160,.08);color:#0a1f44}
+.lesson-card:hover,.lv-card:hover,.exam-card:hover,.pr-card:hover,.dl-card:hover,.ty-card:hover{border-color:#0066ff;transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,60,160,.16)}
+.lesson-card,.lv-card,.exam-card,.pr-card{transition:transform .18s,border-color .18s,box-shadow .18s}
+.lesson-name,.lv-name,.exam-card h3,.pr-name,.dl-title,.matview-name,.res-name,.myres-title{font-family:var(--font-head);font-weight:800;color:#0a1f44}
+.lesson-meta,.lv-meta,.exam-desc,.pr-desc,.exam-info,.res-sub,.myres-sub{color:#5a6f95}
+.lesson-badge,.new-badge,.exam-new-badge,.imp-badge{background:#ff6b00;color:#fff;border-radius:999px;font-weight:800;box-shadow:0 6px 14px rgba(255,107,0,.28)}
+.lv-ic,.pr-ic,.mat-ic,.sec-ic,.ep-ic,.li-mini-ic,.lv-folder .lv-ic{background:#e3eeff;border:1.5px solid #c9dcf7;border-radius:16px;color:#0066ff}
+.notice{border-style:solid;color:#062a66}
+.chip,.disc-pill,.info-chips span,.imp-chip,.hand-chip,.ft-pill,.sum-pill,.viol-pill,.li-on-tag,.ty-idxpill,.ty-twpill,.pf-chip{
+  background:#e3eeff;color:#0052cc;border:1px solid #bcd4fb;border-radius:999px;font-weight:700}
+.chip.on,.disc-pill.on{background:#ff6b00;color:#fff;border-color:transparent}
+.seg button{background:#fff;border:1.5px solid #d7e4fb;color:#5a6f95;border-radius:999px;font-weight:700}
+.seg button.on{background:#ff6b00;color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(255,107,0,.28)}
+.btn.big-btn{border-radius:12px;padding:15px 22px}
+.save-fab{background:linear-gradient(100deg,#ff8a00,#ff6b00);color:#fff;border-radius:12px;box-shadow:0 12px 26px rgba(255,107,0,.36);font-weight:800;text-transform:uppercase;transform:skewX(-8deg)}
+.preview-bar{background:linear-gradient(100deg,#062a66,#0066ff);color:#fff;box-shadow:0 8px 22px rgba(0,42,102,.28)}
+.preview-bar button{background:#ff6b00;color:#fff;border-radius:999px;font-weight:800}
+
+/* Bài thi / câu hỏi: như quiz Kopi */
+.opt,.pic-opt,.match-item,.ord-seq,.pf-pop-opt,.qdd-opt{background:#fff;border:1.5px solid #d7e4fb;border-radius:14px;color:#0a1f44;box-shadow:0 5px 14px rgba(0,60,160,.07)}
+.opt:hover,.pic-opt:hover,.match-item:hover{border-color:#0066ff;background:#eef5ff}
+.opt.picked,.pic-opt.picked,.match-item.picked,.sent-picked{border-color:#ff6b00;background:#fff7f0}
+.opt.cor,.pic-opt.cor{border-color:#15803d;background:#eafff1}
+.opt.bad,.pic-opt.bad{border-color:#dc2626;background:#fff1f1}
+.opt-lt,.pic-letter,.ord-lt{background:linear-gradient(145deg,#00a3ff,#0066ff);color:#fff;border-radius:50%;font-weight:800}
+.passage,.rd-passage,.pf-passage,.sent-block,.grm-block,.passage-ref{background:#f2f7ff;border:1.5px solid #d7e4fb;border-radius:14px;color:#0a1f44}
+.qnum,.qtype-native,.pts{color:#0066ff;font-weight:800}
+.ep-clock,.ft-clock,.sw-cdbox{background:#fef3c7;border:1.5px solid #f5c451;color:#92400e;border-radius:999px;font-weight:800}
+.score-big,.score-total,.myres-score,.res-score{font-family:var(--font-head);color:#0066ff;font-weight:800}
+.exam-pause-ov,.notif-overlay,.ui-modal,.dlg{background:rgba(4,31,77,.62)}
+.ui-card,.imp-card,.notif-card,.li-pop-card{background:#fff;border:1px solid #d7e4fb;border-radius:18px;box-shadow:0 30px 64px rgba(0,42,102,.35);color:#0a1f44}
+.ui-card h3,.imp-card h3{font-family:var(--font-head);text-transform:uppercase;color:#0a1f44}
+.pop-x,.close{background:#e3eeff;color:#0052cc;border-radius:50%}
+
+/* Bảng kết quả / tài khoản */
+table{border-collapse:separate;border-spacing:0}
+th,.acct-tb th,.res-tb th{background:#e3eeff;color:#062a66;font-family:var(--font-head);text-transform:uppercase;font-size:13px;letter-spacing:.03em}
+td{border-bottom:1px solid #e3eeff;color:#0a1f44}
+.acct-ava{background:linear-gradient(145deg,#00a3ff,#0066ff);color:#fff;border:2px solid #0066ff}
+.acct-you{background:#fff0e6;color:#e65c00;border:1px solid #ffd9bd;border-radius:999px;font-weight:800}
+.switch .knob{background:#fff}
+.switch.on{background:#ff6b00}
+
+/* Luyện gõ / nghe / chữ Hán */
+.ty-hero,.li-head{background:linear-gradient(115deg,#003da5,#0066ff 60%,#00a3ff);color:#fff;border-radius:14px;position:relative;overflow:hidden}
+.ty-hero h2,.ty-hero h3,.li-head h2,.li-head h3{color:#fff;text-transform:uppercase}
+.hanzi-cell,.vw-char{background:#fff;border:1.5px solid #d7e4fb;border-radius:14px;box-shadow:0 5px 14px rgba(0,60,160,.07)}
+.hanzi-cell:hover,.vw-char:hover{border-color:#0066ff}
+.hz-han,.vw-char-han,.ty-han{color:#0a1f44}
+.hz-py,.vw-py,.ty-mean .py,.pf-py{color:#0066ff;font-weight:700}
+.listen-player,.ap{background:#fff;border:1.5px solid #d7e4fb;border-radius:16px;box-shadow:0 7px 18px rgba(0,60,160,.08)}
+.ap-play,.spk,.fcard-spk,.ty-spk,.li-txbtn{background:#e3eeff;color:#0052cc;border:1.5px solid #c9dcf7;border-radius:12px}
+.ap-play:hover,.spk:hover{background:#d3e4ff}
+.ap-seek,.li-mini-bar,.ty-prog{background:#e3eeff;border-radius:999px}
+.ap-seek i,.li-mini-bar i,.ty-prog i{background:linear-gradient(90deg,#0066ff,#ff6b00);border-radius:999px}
+.fcard-front,.fcard-face.front{background:linear-gradient(135deg,#003da5,#0066ff 60%,#00a3ff);color:#fff;border:none}
+.fcard-back{background:#fff;border:1.5px solid #d7e4fb;color:#0a1f44}
+.wordbank .wf-chip,.given-words span{background:#e3eeff;color:#0052cc;border-radius:999px;font-weight:700}
+.yt-cover-play{background:#ff6b00;color:#fff;box-shadow:0 10px 22px rgba(255,107,0,.36)}
+
+/* Đăng nhập / cổng tên hiển thị */
+.login-wrap{background:radial-gradient(900px 460px at 92% -8%,rgba(0,163,255,.22),transparent 60%),radial-gradient(760px 420px at -8% 108%,rgba(255,107,0,.16),transparent 55%),#eef4ff}
+.login-wrap::before,.login-wrap::after{color:rgba(0,102,255,.06)}
+.login-card{background:#fff;border:1px solid #d7e4fb;border-radius:18px;box-shadow:0 30px 64px rgba(0,42,102,.22);color:#0a1f44}
+.login-card h1,.login-card h2{font-family:var(--font-head);text-transform:uppercase;color:#0a1f44}
+.login-btn{background:linear-gradient(100deg,#ff8a00,#ff6b00);color:#fff;border:none;border-radius:12px;font-weight:800;text-transform:uppercase;transform:skewX(-8deg);box-shadow:0 10px 22px rgba(255,107,0,.30)}
+.gate-err,.err{color:#b91c1c}
+
+@media(max-width:820px){
+  .who .who-name{max-width:86px}
+  .hero{padding:20px}
+  .lesson-grid,.lv-grid,.exam-grid,.pr-grid,.ty-wgrid,.vocab-grid,.flash-grid,.hanzi-grid{gap:12px}
+}
+
+.login-brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:2px 0 6px;text-align:left}
+.login-brand .zh-badge{width:56px;height:56px;flex-basis:56px;font-size:28px;border-radius:16px}
+.login-brand-tx{display:flex;flex-direction:column;line-height:1.2}
+.login-brand-tx b{font-family:var(--font-head);font-size:27px;font-weight:800;color:#0a1f44}
+.login-brand-tx small{color:#5a6f95;font-weight:600;font-size:13px}
+.hanzi-row span{background:#e3eeff;color:#0052cc;border:1px solid #bcd4fb}
+.sec-ic{background:#e3eeff;border:1.5px solid #c9dcf7;border-radius:14px}
+.level-head{flex-direction:row;align-items:center;text-align:left;gap:13px}
+.hero .hero-deco{position:absolute;right:16px;bottom:14px;left:auto;top:auto}

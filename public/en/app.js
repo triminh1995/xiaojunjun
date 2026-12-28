@@ -100,7 +100,7 @@ function avatarHtml(size) {
 function renderAuth() {
   const box = $('#welcomeBox');
   if (box) {
-    box.innerHTML = currentUser
+    box.innerHTML = `<a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐 Đổi ngôn ngữ</a>` + (currentUser
       ? `<div class="account-row">
            <button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml()}</button>
            <div class="account-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản">${esc(currentUser.displayName)}</button></div>
@@ -110,16 +110,16 @@ function renderAuth() {
            ${avatarHtml()}
            <div class="account-name">Khách</div>
            <button class="auth-btn gold" onclick="openAuth()">Đăng nhập</button>
-         </div>`;
+         </div>`);
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><b>Kopi English</b><a class="lang-switch mb-lang" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a></div>` +
+    bar.innerHTML = `<div class="mb-brand"><span class="mb-badge">${logoSvg(34)}</span><b>Kopi</b></div>` +
       (currentUser
-        ? `<div class="mb-user"><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
+        ? `<div class="mb-user"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
            <button class="auth-btn ghost small" onclick="doLogout()">Đăng xuất</button></div>`
-        : `<div class="mb-user mb-auth">
+        : `<div class="mb-user mb-auth"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐</a>
            <button class="auth-btn gold small" onclick="openAuth()">Đăng nhập</button></div>`);
   }
 }
@@ -515,7 +515,7 @@ function renderNav() {
   renderAuth();
   const due = dueWords().length;
   $('#sideNav').innerHTML = VIEWS.map(([id, ic, name]) =>
-    `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic)}</span>${name}${id === 'review' && due ? ` <span class="pill gold">${due}</span>` : ''}</button>`).join('') + `<a class="lang-switch nav-lang" href="/?choose=1">🌐 Đổi ngôn ngữ</a>`;
+    `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic)}</span>${name}${id === 'review' && due ? ` <span class="pill gold">${due}</span>` : ''}</button>`).join('');
   $('#bottomNav').innerHTML = VIEWS.filter(v => ['home', 'roadmap', 'vocab', 'exam', 'review'].includes(v[0])).map(([id, ic, name]) =>
     `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic, 30)}</span>${name.replace(' chủ đề', '').replace(' SRS', '')}</button>`).join('');
   const done = Object.values(S.lessons).filter(r => r.done).length;
@@ -591,7 +591,7 @@ function render() {
   bindSearch();
 }
 function topbar() {
-  return `<div class="topbar"><a class="lang-switch" href="/?choose=1" title="Đổi ngôn ngữ">🌐 Đổi ngôn ngữ</a><div class="search"><span>🔍</span><input id="searchBox" name="kopi-search" placeholder="Tìm từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div></div>
+  return `<div class="topbar"><div class="search"><span>🔍</span><input id="searchBox" name="kopi-search" placeholder="Tìm từ vựng tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-form-type="other"></div></div>
   <div id="searchResult"></div>`;
 }
 function bindSearch() {
