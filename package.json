@@ -1,1 +1,13 @@
-{"description":"Trang web day hoc tieng Trung: giao vien dua giao trinh + de kiem tra, hoc vien dang nhap Google, lam bai tinh gio, tu cham.","engines":{"node":">=18"},"main":"server.js","name":"lop-hoc-tieng-trung","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
+{
+  "description": "Mot trang hoc ngoai ngu: Kopi English + Jun Jun tieng Trung, chon ngon ngu, dang nhap Google chung.",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "kopi-junjun-hop-nhat",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,43 @@
+HƯỚNG DẪN DEPLOY TRANG GỘP KOPI ENGLISH + JUN JUN (Render)
+============================================================
+
+CÁCH KHUYẾN NGHỊ — deploy đè lên dịch vụ Jun Jun hiện tại
+(xiaojunjun.onrender.com) để giữ nguyên tên miền, khóa Google và dữ liệu học sinh:
+
+1. Trên GitHub repo của Jun Jun: thay toàn bộ nội dung bằng gói này
+   (server.js, package.json, public/, data/.gitkeep, README.md, HUONG-DAN-DEPLOY.txt).
+   Thư mục public/ nay gồm: index.html (chọn ngôn ngữ), zh-theme.css,
+   en/ (Kopi English), zh/ (Jun Jun + bank/icons/vendor...).
+2. Render → dịch vụ Jun Jun → Manual Deploy → Deploy latest commit.
+   (Auto-deploy từ GitHub vẫn hỏng, bắt buộc bấm tay.)
+3. Biến môi trường giữ nguyên như Jun Jun hiện tại:
+   - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (khóa Google Jun Jun)
+   - BASE_URL = https://xiaojunjun.onrender.com
+   - TEACHER_EMAILS (nếu đang dùng)
+   - TUYỆT ĐỐI KHÔNG đặt DEV_LOGIN trên Render.
+4. Redirect URI Google giữ nguyên: https://xiaojunjun.onrender.com/auth/google/callback
+   (đã khai sẵn cho Jun Jun, không phải sửa gì).
+5. Học sinh vào link cũ xiaojunjun.onrender.com sẽ thấy màn hình chọn ngôn ngữ,
+   bấm Tiếng Trung là vào Jun Jun như cũ; lần sau trang tự nhớ lựa chọn.
+   Link thẳng phần tiếng Trung: https://xiaojunjun.onrender.com/zh/
+   Link thẳng phần tiếng Anh:  https://xiaojunjun.onrender.com/en/
+6. Dữ liệu cũ (data/db.json, uploads, private, vapid.json) giữ nguyên cấu trúc,
+   tiến độ tiếng Anh lưu thêm vào hồ sơ người dùng trong cùng db.json.
+   LƯU Ý: Render Free không có Disk thì deploy lại có thể mất dữ liệu như trước;
+   muốn bền: Render Starter + Persistent Disk gắn vào thư mục data
+   (Mount Path: /opt/render/project/src/data).
+
+NẾU DEPLOY THÀNH DỊCH VỤ MỚI (tên miền khác):
+- Tạo Web Service mới từ repo chứa gói này, Start Command: node server.js
+- Đặt GOOGLE_CLIENT_ID/SECRET (dùng lại khóa Jun Jun được),
+  BASE_URL = https://<tên-app>.onrender.com, TEACHER_EMAILS.
+- Google Cloud Console → OAuth Client của Jun Jun → Authorized redirect URIs
+  THÊM dòng: https://<tên-app>.onrender.com/auth/google/callback
+  (giữ dòng cũ của Jun Jun).
+- Học sinh phải đổi sang link mới; dữ liệu cũ không tự chuyển theo.
+
+KIỂM TRA SAU DEPLOY:
+- Mở trang: thấy màn hình chọn ngôn ngữ; đăng nhập Google; vào Tiếng Anh học thử;
+  vào Tiếng Trung mở HSK/luyện gõ/thi; nút Đổi ngôn ngữ quay lại màn hình chọn.
+- Thông báo đẩy: học sinh/giáo viên bật lại trong menu tài khoản phần tiếng Trung
+  nếu trình duyệt hỏi (đăng ký cũ theo tên miền cũ vẫn dùng được nếu giữ tên miền).

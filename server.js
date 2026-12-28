@@ -122,420 +122,6 @@ function cleanExamples(g) {
     return { zh: s(e.zh, 300), pinyin: s(e.pinyin, 300), vi: s(e.vi, 300), img: cleanStoredName(e.img) };
   }).filter(e => e.zh.trim());
 }
-// ----- Bai giang SLIDE (deck) soan truc tiep tren web -----
-// Deck gan vao mot bai hoc; moi slide khung 16:9, nen mau/anh va cac PHAN TU
-// tu do. Toa do/kich thuoc phan tu luu theo TI LE (0..1) so voi khung slide
-// de trinh chieu co gian dung moi man hinh; thu tu mang elements = thu tu lop.
-// Hieu ung HIEN (entrance) theo TUNG PHAN TU: giao vien chon trong thanh mini
-// cua trinh soan; phan tu khong co fx -> hien ngay khi vao slide, co fx ->
-// an luc vao slide va hien dan tung muc moi lan giao vien bam Tiep.
-const DE_EL_FX_S = ['fade', 'up', 'down', 'left', 'right', 'zoom', 'spin', 'bounce', 'flip', 'fadezoom'];
-function cleanDeckSlide(sl) {
-  sl = sl || {};
-  const num = (x, d) => { const n = Number(x); return isFinite(n) ? n : d; };
-  const cl = (x, a, b) => Math.max(a, Math.min(b, x));
-  const s = (x, n) => String(x == null ? '' : x).slice(0, n);
-  const bg = (sl.bg && typeof sl.bg === 'object') ? sl.bg : {};
-  const els = (Array.isArray(sl.elements) ? sl.elements : []).slice(0, 60).map(el => {
-    el = el || {};
-    const base = {
-      id: s(el.id, 40) || uid(),
-      x: cl(num(el.x, 0.1), -0.5, 1), y: cl(num(el.y, 0.1), -0.5, 1),
-      w: cl(num(el.w, 0.3), 0.01, 1.5), h: cl(num(el.h, 0.15), 0.005, 1.5)
-    };
-    // role: vai tro theo chu de (h/a/b/s cho chu; line/cell/box cho hinh) —
-    // phuc vu thay ao slide khi doi chu de; phan tu tu do khong co role.
-    const role = ['h', 'a', 'b', 's', 'line', 'cell', 'box'].includes(el.role) ? el.role : '';
-    // grp/part: phan tu thuoc mot MUC noi dung cua slide mau (de them/bot muc
-    // va tu sap lai bo cuc trong trinh soan). fg: hinh hoc thay the (chi x/w)
-    // dung khi trinh chieu ma khung anh minh hoa chua co anh.
-    const grp = s(el.grp, 40);
-    const part = ['cell', 'han', 'sub', 'meta', 'main', 'ex', 'box', 'zh', 'q', 'line', 'xlabel'].includes(el.part) ? el.part : '';
-    const fgv = (el.fg && typeof el.fg === 'object') ? el.fg : null;
-    const fg = fgv && (fgv.x != null || fgv.w != null) ? { ...(fgv.x != null ? { x: cl(num(fgv.x, base.x), -0.5, 1) } : {}), ...(fgv.w != null ? { w: cl(num(fgv.w, base.w), 0.01, 1.5) } : {}) } : null;
-    const fx = DE_EL_FX_S.includes(el.fx) ? el.fx : '';
-    const hzv = (el.hz && typeof el.hz === 'object') ? { radical: s(el.hz.radical, 60), strokes: Math.max(0, Math.min(64, parseInt(el.hz.strokes, 10) || 0)), examples: Array.isArray(el.hz.examples) ? el.hz.examples.slice(0, 8).map(x => s(x, 40)).filter(Boolean) : [] } : null;
-    const extra = { ...(role ? { role } : {}), ...(grp ? { grp, part } : {}), ...(fg ? { fg } : {}), ...(fx ? { fx } : {}), ...(hzv ? { hz: hzv } : {}) };
-    // ill: khung ANH MINH HOA co dinh theo mau slide — duoc giu lai ke ca khi
-    // chua gan anh (stored rong); anh thuong khong co stored thi loai bo.
-    if (el.type === 'image') return { ...base, type: 'image', stored: s(el.stored, 200), ...(el.ill ? { ill: true } : {}), ...extra };
-    if (el.type === 'icon') return { ...base, type: 'icon', ic: DE_ICON_KEYS.includes(el.ic) ? el.ic : 'monitor', ...extra };
-    if (el.type === 'shape') return { ...base, type: 'shape', shape: ['rect', 'round', 'ellipse', 'line'].includes(el.shape) ? el.shape : 'rect', fill: s(el.fill, 40) || '#9e2b25', stroke: s(el.stroke, 40), sw: cl(num(el.sw, 0), 0, 40), ...extra };
-    return { ...base, type: 'text', text: s(el.text, 4000), fs: cl(num(el.fs, 0.055), 0.015, 0.4), bold: !!el.bold, color: s(el.color, 40) || '#2b2320', align: ['left', 'center', 'right'].includes(el.align) ? el.align : 'left', ...extra };
-  }).filter(el => el.type !== 'image' || el.stored || el.ill);
-  return {
-    id: s(sl.id, 40) || uid(),
-    bg: bg.t === 'i' && bg.v ? { t: 'i', v: s(bg.v, 200) } : { t: 'c', v: s(bg.v, 40) || '#ffffff' },
-    // bgk: loai nen theo chu de (main/alt/cover) de doi chu de thay dung nen.
-    ...(['main', 'alt', 'cover'].includes(sl.bgk) ? { bgk: sl.bgk } : {}),
-    // tpl: khoa mau slide (cover/dialogue/vocab/grammar/examples/hanzi/practice)
-    // de trinh soan biet nhom noi dung them/bot duoc; pat: khoa chu de
-    // (hinh nen + bo mau gan lien bo chu de da chon cho deck).
-    ...(['cover', 'dialogue', 'vocab', 'grammar', 'examples', 'hanzi', 'practice'].includes(sl.tpl) ? { tpl: sl.tpl } : {}),
-    ...(DECK_THEME_KEYS.includes(sl.pat) ? { pat: sl.pat } : {}),
-    elements: els
-  };
-}
-function cleanDeckSlides(slides) {
-  if (!Array.isArray(slides) || !slides.length) return [cleanDeckSlide({})];
-  return slides.slice(0, 100).map(cleanDeckSlide);
-}
-// Hieu ung chuyen slide cua deck: giao vien chon trong man soan, luu cung deck.
-// Danh sach cho phep co dinh; gia tri la -> mac dinh 'fade' (mo dan).
-const DECK_TRANSITIONS = ['none', 'fade', 'slide', 'zoom', 'slideup', 'slidedown', 'zoomin', 'zoomout', 'spin', 'flip', 'push', 'fadezoom'];
-const cleanDeckTransition = t => DECK_TRANSITIONS.includes(t) ? t : 'fade';
-// Chu de bai giang (bo mau phoi san): khoa hop le co dinh, mac dinh do-son.
-const DECK_THEME_KEYS = ['do-son', 'thanh-hoa', 'muc-tau', 'ngoc-luc', 'truc-xanh', 'tra-am', 'hong-dao', 'dem-vang', 'son-mai', 'sen-teal', 'thuy-mac-lam', 'hoa-dao-xuan', 'truc-vang-nang', 'dem-trang'];
-const cleanDeckTheme = t => DECK_THEME_KEYS.includes(t) ? t : 'do-son';
-// Khoa icon phong cach C dat truoc tieu de slide mau (phan tu type 'icon').
-const DE_ICON_KEYS = ['chat', 'vocab', 'grammar', 'bulb', 'hanzi', 'monitor', 'pencil', 'book', 'cards', 'square', 'film', 'file', 'folder', 'clip'];
-const DE_HEAD_ICONS_S = { cover: 'monitor', dialogue: 'chat', vocab: 'vocab', grammar: 'grammar', examples: 'bulb', hanzi: 'hanzi', practice: 'pencil' };
-const DE_HEAD_GLYPHS_S = ['课', '词', '法', '例', '字', '练'];
-/* Deck mau luu tu truoc con huy hieu chu Han + chua co phan tu icon: khi
-   PHUC VU (phien truc tiep / file xuat) bo huy hieu cu + chen icon phong
-   cach C — hoc vien thay icon ngay ca khi giao vien chua mo lai trinh soan
-   de luu lai. Idempotent, khong sua du lieu goc trong DB. */
-function slideHeadIcon(sl) {
-  if (!sl || !DE_HEAD_ICONS_S[sl.tpl]) return sl;
-  let els = Array.isArray(sl.elements) ? sl.elements.slice() : [];
-  const isBadgeShape = e => e.type === 'shape' && e.shape === 'round' && !e.grp && Math.abs(e.x - 0.05) < 0.012 && Math.abs(e.y - 0.042) < 0.012 && Math.abs(e.w - 0.046) < 0.012;
-  const isBadgeGlyph = e => e.type === 'text' && !e.grp && DE_HEAD_GLYPHS_S.indexOf(String(e.text || '').trim()) >= 0 && Math.abs(e.x - 0.05) < 0.012 && Math.abs(e.y - 0.044) < 0.012 && Math.abs(e.w - 0.046) < 0.012;
-  if (els.some(isBadgeShape) || els.some(isBadgeGlyph)) els = els.filter(e => !isBadgeShape(e) && !isBadgeGlyph(e));
-  if (!els.some(e => e.type === 'icon')) {
-    const icon = sl.tpl === 'cover'
-      ? { id: uid(), type: 'icon', ic: 'monitor', x: 0.3283, y: 0.036, w: 0.0534, h: 0.095, fg: { x: 0.4733 } }
-      : { id: uid(), type: 'icon', ic: DE_HEAD_ICONS_S[sl.tpl], x: 0.05, y: 0.040, w: 0.046, h: 0.082 };
-    els.unshift(icon);
-  }
-  // Doi nhan: slide mau cu con tieu de MAC DINH nguyen ban "BÀI KHÓA" (chua
-  // bi giao vien sua) -> phuc vu thanh "HỘI THOẠI"; tieu de da sua tay thi
-  // giu nguyen. Chi doi tren ban sao phuc vu, khong sua du lieu goc.
-  if (sl.tpl === 'dialogue') {
-    els = els.map(e => {
-      if (e.type === 'text' && !e.grp && e.role === 'h' && Math.abs(e.x - 0.112) < 0.02 && Math.abs(e.y - 0.045) < 0.02) {
-        const t = String(e.text || '').trim();
-        if (t === 'BÀI KHÓA' || t === 'Bài khóa') return { ...e, text: 'HỘI THOẠI' };
-      }
-      return e;
-    });
-  }
-  return { ...sl, elements: els };
-}
-// Mau wash (R,G,B) phu tren HINH NEN chu de khi hien thi/export — giua manh
-// de chu doc ro, nhe dan ra goc. Khop voi truong wash trong DECK_THEMES (client).
-const DECK_THEME_WASH = { 'do-son': '255,252,244', 'thanh-hoa': '255,255,255', 'muc-tau': '247,243,232', 'ngoc-luc': '255,255,255', 'truc-xanh': '251,253,246', 'tra-am': '255,250,242', 'hong-dao': '255,250,250', 'dem-vang': '20,22,26', 'son-mai': '255,248,234', 'sen-teal': '14,42,48', 'thuy-mac-lam': '244,248,251', 'hoa-dao-xuan': '255,250,243', 'truc-vang-nang': '253,250,240', 'dem-trang': '19,26,46' };
-// Bang mau ICON tren slide theo CHU DE cho FILE XUAT (khop DECK_THEMES phia
-// client): p = mau tieu de (glyph chinh), a = mau diem nhan (glyph phu),
-// d = mau o mem (chi tiet khoet), c = mau o mem (nen vong tron),
-// b = mau duong ke o (vien vong tron). Mac dinh = phong cach C co dinh cu.
-const DECK_THEME_ICON = {
-  'do-son': { p: '#9e2b25', a: '#d9a441', d: '#fdeeec', c: '#fdeeec', b: '#d9a441' },
-  'thanh-hoa': { p: '#274b73', a: '#3f6ea5', d: '#e3edf6', c: '#e3edf6', b: '#9db8d2' },
-  'muc-tau': { p: '#26313b', a: '#40536b', d: '#e9e2cf', c: '#e9e2cf', b: '#b3a684' },
-  'ngoc-luc': { p: '#0e5b3f', a: '#a37f27', d: '#e2efe4', c: '#e2efe4', b: '#9dc3a5' },
-  'truc-xanh': { p: '#3d6b1f', a: '#58832f', d: '#e8f3da', c: '#e8f3da', b: '#a9c98b' },
-  'tra-am': { p: '#7a4e2d', a: '#bc5c26', d: '#f7e8d2', c: '#f7e8d2', b: '#d9b98c' },
-  'hong-dao': { p: '#b23a48', a: '#d9738f', d: '#fde8ec', c: '#fde8ec', b: '#f0b7c3' },
-  'dem-vang': { p: '#c9a227', a: '#c9a227', d: '#23262e', c: '#23262e', b: '#8a6d1f' },
-  'son-mai': { p: '#8f1d22', a: '#c9962e', d: '#faecd9', c: '#faecd9', b: '#d9a441' },
-  'sen-teal': { p: '#e3b94e', a: '#d4af37', d: '#16393f', c: '#16393f', b: '#4a7a6a' },
-  'thuy-mac-lam': { p: '#1d4e6b', a: '#2e7ea6', d: '#e2eef5', c: '#e2eef5', b: '#a8c6d8' },
-  'hoa-dao-xuan': { p: '#c2533a', a: '#e2708a', d: '#fdeee2', c: '#fdeee2', b: '#f0bfae' },
-  'truc-vang-nang': { p: '#7a5a10', a: '#c9962e', d: '#f8eed3', c: '#f8eed3', b: '#ddc078' },
-  'dem-trang': { p: '#dfe6f2', a: '#b9c4d6', d: '#1d2947', c: '#1d2947', b: '#5a6c8f' }
-};
-const DE_ICON_PAL_DEFAULT = { p: '#b3352b', a: '#c9a227', d: '#f8eed9', c: '#f8eed9', b: '#ecd9ae' };
-function deRecolorIcon(svg, P) {
-  return String(svg || '').split('#b3352b').join('\u0001').split('#c9a227').join('\u0002').split('#f8eed9').join('\u0003')
-    .split('\u0001').join(P.p).split('\u0002').join(P.a).split('\u0003').join(P.d);
-}
-// Glyph SVG phong cach C cho phan tu icon trong FILE XUAT (khop bo SEC_ICONS
-// phia client): vong tron kem + glyph hai tong do/vang do CSS .del-ic ve.
-const DE_EXPORT_ICONS = {
-  chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M12 6.4C9.7 4.7 6.3 4.3 3.5 5.2v12.5c2.8-.9 6.2-.5 8.5 1.2z"/><path fill="#b3352b" d="M12 6.4c2.3-1.7 5.7-2.1 8.5-1.2v12.5c-2.8-.9-6.2-.5-8.5 1.2z"/><rect fill="#f8eed9" x="5.3" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#f8eed9" x="5.3" y="11" width="4.3" height="1.15" rx="0.55"/><rect fill="#f8eed9" x="14.4" y="8.4" width="4.3" height="1.15" rx="0.55"/><rect fill="#f8eed9" x="14.4" y="11" width="4.3" height="1.15" rx="0.55"/></svg>',
-  vocab: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="5.6" y="3" width="12.8" height="18" rx="2.4"/><rect fill="#f8eed9" x="8.4" y="6.9" width="7.2" height="1.55" rx="0.7"/><rect fill="#f8eed9" x="8.4" y="10.1" width="7.2" height="1.55" rx="0.7"/><rect fill="#f8eed9" x="9.9" y="13.3" width="4.2" height="1.4" rx="0.65"/><circle fill="#c9a227" cx="12" cy="17.3" r="1.55"/></svg>',
-  grammar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#b3352b" stroke-width="2.1" stroke-linecap="round" fill="none" d="M12 7.4v3.4M12 10.8H7v2.8M12 10.8h5v2.8"/><circle fill="#b3352b" cx="12" cy="5" r="2.5"/><circle fill="#b3352b" cx="7" cy="16.2" r="2.5"/><circle fill="#c9a227" cx="17" cy="16.2" r="2.5"/></svg>',
-  bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z"/></svg>',
-  hanzi: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(38 12 12)"><rect fill="#b3352b" x="10.9" y="2.2" width="2.2" height="8.4" rx="1.1"/><rect fill="#c9a227" x="10.3" y="10.6" width="3.4" height="1.9" rx="0.6"/><path fill="#b3352b" d="M10.3 12.5h3.4c-.3 2.7-.9 5-1.7 6.9-.8-1.9-1.4-4.2-1.7-6.9z"/></g><circle fill="#c9a227" cx="6.4" cy="18.6" r="1.25"/></svg>',
-  monitor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="#b3352b" x="3" y="4.4" width="18" height="11.6" rx="1.6"/><path fill="#f8eed9" d="M10.5 7.7l4.4 2.5-4.4 2.5z"/><path stroke="#b3352b" stroke-width="2" stroke-linecap="round" fill="none" d="M12 16v2.5M8.3 20.5L12 18.5l3.7 2"/></svg>',
-  pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b3352b" d="M16.7 3.9l3.4 3.4L9.4 18l-4.5 1.2 1.2-4.5z"/><path fill="#c9a227" d="M16.7 3.9l3.4 3.4-1.9 1.9-3.4-3.4z"/><path fill="#f8eed9" d="M9.4 18l-4.5 1.2 1.2-4.5z"/></svg>'
-};
-// Sinh FILE HTML TU CHUA cua mot deck de hoc vien tai ve xem offline:
-// anh (phan tu + nen) duoc nhung base64 ngay trong file; bo cuc slide giu
-// nguyen ti le 16:9 va toa do %, chuyen slide bang phim mui ten / nut bam.
-function deckExportHTML(deck) {
-  const mimeOf = ext => ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp' }[ext] || 'application/octet-stream');
-  const dataUri = stored => {
-    try {
-      const fp = path.join(UPL, path.basename(String(stored || '')));
-      if (!stored || !fs.existsSync(fp)) return '';
-      const ext = (fp.split('.').pop() || '').toLowerCase();
-      return 'data:' + mimeOf(ext) + ';base64,' + fs.readFileSync(fp).toString('base64');
-    } catch (e) { return ''; }
-  };
-  // Cung quy tac hien thi nhu app: khung anh minh hoa CHUA co anh thi an han
-  // (phan tu mang fg chuyen sang hinh hoc lap day); anh minh hoa cat phu khung.
-  const slideForShow = sl => {
-    const els = sl.elements || [];
-    const ills = els.filter(e => e.ill);
-    if (!ills.length || ills.some(e => e.stored)) return els;
-    return els.filter(e => !e.ill).map(e => {
-      if (!e.fg) return e;
-      const n2 = { ...e };
-      if (e.fg.x != null) n2.x = e.fg.x;
-      if (e.fg.w != null) n2.w = e.fg.w;
-      delete n2.fg;
-      return n2;
-    });
-  };
-  // Hinh nen theo CHU DE: nhung base64 ANH NEN (public/theme-bg/<khoa>.jpg)
-  // cua cac chu de thuc su dung trong deck (moi deck thuong chi 1 chu de).
-  const themeBg = {};
-  for (const sl of deck.slides) {
-    const k = sl.pat;
-    if (k && DECK_THEME_KEYS.includes(k) && !themeBg[k]) {
-      try { const fp = path.join(PUB, 'theme-bg', k + '.jpg'); if (fs.existsSync(fp)) themeBg[k] = 'data:image/jpeg;base64,' + fs.readFileSync(fp).toString('base64'); } catch (e) {}
-    }
-  }
-  const slides = deck.slides.map(raw => {
-    const sl = slideHeadIcon(raw);
-    return {
-      bg: sl.bg && sl.bg.t === 'i' ? { t: 'i', v: dataUri(sl.bg.v) } : (sl.bg || { t: 'c', v: '#ffffff' }),
-      pat: sl.pat || '', bgk: sl.bgk || '',
-      elements: slideForShow(sl).map(el => el.type === 'image' ? { ...el, stored: dataUri(el.stored) } : el).filter(el => el.type !== 'image' || el.stored)
-    };
-  });
-  // Icon theo CHU DE cho file xuat: moi chu de deck thuc su dung co mot bo
-  // glyph da doi mau san + bang mau vong tron (ICOALL); slide khong co chu
-  // de thi dung bo mac dinh phong cach C.
-  const icoThemes = { default: { icons: DE_EXPORT_ICONS, pal: DE_ICON_PAL_DEFAULT } };
-  for (const sl of deck.slides) {
-    const k = sl.pat;
-    if (k && DECK_THEME_ICON[k] && !icoThemes[k]) {
-      const P = DECK_THEME_ICON[k];
-      const set = {};
-      for (const ic of Object.keys(DE_EXPORT_ICONS)) set[ic] = deRecolorIcon(DE_EXPORT_ICONS[ic], P);
-      icoThemes[k] = { icons: set, pal: P };
-    }
-  }
-  const title = String(deck.title || 'Bài giảng');
-  const json = JSON.stringify({ title, slides, transition: deck.transition || 'fade' }).replace(/</g, '\\u003c');
-  return '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="utf-8">' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>' + title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title>' +
-    '<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#111;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}' +
-    '#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0}' +
-    '.dwrap{position:relative;aspect-ratio:16/9;perspective:1400px}' +
-    '.dslide{position:absolute;inset:0;overflow:hidden;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
-    '.del{position:absolute;box-sizing:border-box}.del-text{white-space:pre-wrap;word-break:break-word;line-height:1.25;padding:.004em .01em;overflow:hidden}' +
-    '.del-img{width:100%;height:100%;object-fit:fill;display:block}' +
-    '.del-ic{border-radius:50%;background:#f8eed9;border:.004em solid #ecd9ae;display:flex;align-items:center;justify-content:center}.del-ic svg{width:64%;height:64%;display:block}' +
-    '.del-wait{visibility:hidden}' +
-    '@keyframes delIn-fade{from{opacity:0}to{opacity:1}}' +
-    '@keyframes delIn-up{from{opacity:0;transform:translateY(28%)}to{opacity:1;transform:none}}' +
-    '@keyframes delIn-down{from{opacity:0;transform:translateY(-28%)}to{opacity:1;transform:none}}' +
-    '@keyframes delIn-left{from{opacity:0;transform:translateX(-32%)}to{opacity:1;transform:none}}' +
-    '@keyframes delIn-right{from{opacity:0;transform:translateX(32%)}to{opacity:1;transform:none}}' +
-    '@keyframes delIn-zoom{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}' +
-    '@keyframes delIn-spin{from{opacity:0;transform:rotate(-16deg) scale(.75)}to{opacity:1;transform:none}}' +
-    '@keyframes delIn-bounce{0%{opacity:0;transform:translateY(36%) scale(.94)}55%{opacity:1;transform:translateY(-5%) scale(1.02)}78%{transform:translateY(2.5%) scale(.995)}100%{opacity:1;transform:none}}' +
-    '@keyframes delIn-flip{from{opacity:0;transform:perspective(700px) rotateX(68deg)}to{opacity:1;transform:perspective(700px) rotateX(0deg)}}' +
-    '@keyframes delIn-fadezoom{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}' +
-    '.del-anim{animation-duration:.55s;animation-timing-function:cubic-bezier(.25,.6,.3,1);animation-fill-mode:both}' +
-    '.del-anim-fade{animation-name:delIn-fade}.del-anim-up{animation-name:delIn-up}.del-anim-down{animation-name:delIn-down}.del-anim-left{animation-name:delIn-left}.del-anim-right{animation-name:delIn-right}.del-anim-zoom{animation-name:delIn-zoom}.del-anim-spin{animation-name:delIn-spin}.del-anim-bounce{animation-name:delIn-bounce}.del-anim-flip{animation-name:delIn-flip}.del-anim-fadezoom{animation-name:delIn-fadezoom}' +
-    '#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}#bar button{font:inherit;font-weight:700;border:1.5px solid #d9a441;background:transparent;color:#ffd98a;border-radius:999px;padding:8px 18px;cursor:pointer}#bar button:disabled{opacity:.35}#cnt{font-weight:800}</style></head><body>' +
-    '<div id="stage"></div><div id="bar"><button id="prev" type="button">‹ Trước</button><span id="cnt"></span><button id="next" type="button">Tiếp ›</button><span style="flex:1"></span><span id="ttl"></span></div>' +
-    '<script>var BGI=' + JSON.stringify(themeBg) + ';var BGW=' + JSON.stringify(DECK_THEME_WASH) + ';var D=' + json + ';var ICOALL=' + JSON.stringify(icoThemes).replace(/</g, '\\u003c') + ';' +
-    'var ICO=ICOALL.default.icons;var RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);' +
-    'var i=0,s=0,cur=null,wrap=null;' +
-    'var ANIMCLS=["del-anim","del-anim-fade","del-anim-up","del-anim-down","del-anim-left","del-anim-right","del-anim-zoom","del-anim-spin","del-anim-bounce","del-anim-flip","del-anim-fadezoom"];' +
-    'function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}' +
-    'function elH(el){var st="left:"+(el.x*100)+"%;top:"+(el.y*100)+"%;width:"+(el.w*100)+"%;height:"+(el.h*100)+"%";var da=" data-el=\\""+el.id+"\\"";' +
-    'if(el.type==="image")return "<div class=\\"del\\""+da+" style=\\""+st+"\\"><img class=\\"del-img\\" src=\\""+el.stored+"\\""+(el.ill?" style=\\"object-fit:cover\\"":"")+"></div>";' +
-    'if(el.type==="shape"){var ex=el.shape==="ellipse"?"border-radius:50%":el.shape==="round"?"border-radius:.05em":"";var bd=el.sw>0&&el.stroke?"border:"+((el.sw/720))+"em solid "+el.stroke+";":"";return "<div class=\\"del\\""+da+" style=\\""+st+";background:"+esc(el.fill||"transparent")+";"+bd+ex+"\\"></div>";}' +
-    'if(el.type==="icon")return "<div class=\\"del del-ic\\""+da+" style=\\""+st+"\\">"+(ICO[el.ic]||"")+"</div>";' +
-    'return "<div class=\\"del del-text\\""+da+" style=\\""+st+";font-size:"+el.fs+"em;color:"+esc(el.color)+";font-weight:"+(el.bold?800:400)+";text-align:"+el.align+"\\">"+esc(el.text)+"</div>";}' +
-    'function unitsOf(sl){var units=[],seen={};(sl.elements||[]).forEach(function(el){var key=el.grp?("g:"+el.grp):("e:"+el.id);if(!seen[key]){seen[key]={fx:"",ids:[]};units.push(seen[key]);}seen[key].ids.push(el.id);if(el.fx&&!seen[key].fx)seen[key].fx=el.fx;});return units.filter(function(u){return !!u.fx;});}' +
-    'function bgOf(sl){if(sl.bg&&sl.bg.t==="i"&&sl.bg.v)return "background-image:url("+sl.bg.v+");background-size:cover;background-position:center";var bg="background-color:"+((sl.bg&&sl.bg.v)||"#ffffff");var im=sl.pat&&BGI[sl.pat];if(im){var w=BGW[sl.pat]||"255,255,255";var a=sl.bgk==="cover"?0.5:0.78;var ae=Math.max(0.08,Math.round((a-0.42)*100)/100);bg+=";background-image:radial-gradient(115% 92% at 50% 45%, rgba("+w+","+a+") 0%, rgba("+w+","+a+") 52%, rgba("+w+","+ae+") 100%),url("+im+");background-size:cover;background-position:center";}return bg;}' +
-    'function mkSlide(idx){var sl=D.slides[idx];var d=document.createElement("div");d.className="dslide";d.setAttribute("style",bgOf(sl));ICO=(ICOALL[sl.pat]||ICOALL.default).icons;d.innerHTML=sl.elements.map(elH).join("");var THP=(ICOALL[sl.pat]||ICOALL.default).pal;d.querySelectorAll(".del-ic").forEach(function(n){n.style.background=THP.c;n.style.borderColor=THP.b;});d.style.fontSize=(wrap.clientWidth*9/16)+"px";return d;}' +
-    'function applyStep(node,idx,anim){var sl=D.slides[idx];var us=unitsOf(sl);var fxOf={};(sl.elements||[]).forEach(function(el){fxOf[el.id]=el.fx||"";});var byId={};node.querySelectorAll(".del").forEach(function(ch){byId[ch.getAttribute("data-el")]=ch;});us.forEach(function(u,ui){u.ids.forEach(function(id){var ch=byId[id];if(!ch)return;ANIMCLS.forEach(function(c){ch.classList.remove(c);});if(ui<s){ch.classList.remove("del-wait");if(ui===anim&&!RM&&fxOf[id]){void ch.offsetWidth;ch.classList.add("del-anim","del-anim-"+fxOf[id]);}}else ch.classList.add("del-wait");});});}' +
-    'function fxStates(fx,dir){var f=dir>0;switch(fx){' +
-    'case "fade":return{nF:{opacity:"0"},nT:{opacity:"1"},oF:{opacity:"1"},oT:{opacity:"0"}};' +
-    'case "slide":return f?{nF:{transform:"translateX(103%)"},nT:{transform:"translateX(0px)"},oF:{transform:"translateX(0px)"},oT:{transform:"translateX(-103%)"}}:{nF:{transform:"translateX(-103%)"},nT:{transform:"translateX(0px)"},oF:{transform:"translateX(0px)"},oT:{transform:"translateX(103%)"}};' +
-    'case "slideup":return f?{nF:{transform:"translateY(103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(-103%)"}}:{nF:{transform:"translateY(-103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(103%)"}};' +
-    'case "slidedown":return f?{nF:{transform:"translateY(-103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(103%)"}}:{nF:{transform:"translateY(103%)"},nT:{transform:"translateY(0px)"},oF:{transform:"translateY(0px)"},oT:{transform:"translateY(-103%)"}};' +
-    'case "zoom":return{nF:{transform:"scale(.92)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(1.05)",opacity:"0"}};' +
-    'case "zoomin":return{nF:{transform:"scale(.55)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(1.12)",opacity:"0"}};' +
-    'case "zoomout":return{nF:{transform:"scale(1.3)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(.9)",opacity:"0"}};' +
-    'case "spin":return{nF:{transform:"rotate(5deg) scale(.93)",opacity:"0"},nT:{transform:"rotate(0deg) scale(1)",opacity:"1"},oF:{transform:"rotate(0deg)",opacity:"1"},oT:{transform:"rotate(-4deg) scale(.97)",opacity:"0"}};' +
-    'case "flip":return{nF:{transform:"rotateY(72deg)",opacity:"0"},nT:{transform:"rotateY(0deg)",opacity:"1"},oF:{transform:"rotateY(0deg)",opacity:"1"},oT:{transform:"rotateY(-52deg)",opacity:"0"}};' +
-    'case "push":return f?{nF:{transform:"translateX(103%)"},nT:{transform:"translateX(0px)"},oF:{},oT:{}}:{nF:{transform:"translateX(-103%)"},nT:{transform:"translateX(0px)"},oF:{},oT:{}};' +
-    'case "fadezoom":return{nF:{transform:"scale(.88)",opacity:"0"},nT:{transform:"scale(1)",opacity:"1"},oF:{transform:"scale(1)",opacity:"1"},oT:{transform:"scale(1.07)",opacity:"0"}};' +
-    '}return null;}' +
-    'function applySt(elm,st){if(!st)return;if(st.transform!==undefined)elm.style.transform=st.transform;if(st.opacity!==undefined)elm.style.opacity=st.opacity;}' +
-    'function upd(){document.getElementById("cnt").textContent=(i+1)+" / "+D.slides.length;document.getElementById("prev").disabled=(i===0&&s===0);document.getElementById("next").disabled=(i===D.slides.length-1&&s>=unitsOf(D.slides[i]).length);}' +
-    'function show(idx,dir){var old=cur;var node=mkSlide(idx);i=idx;s=dir<0?unitsOf(D.slides[idx]).length:0;applyStep(node,idx,-1);cur=node;' +
-    'var fx=RM?"none":(D.transition||"fade");var st=(old&&dir&&fx!=="none")?fxStates(fx,dir):null;' +
-    'if(st){node.style.zIndex="2";applySt(node,st.nF);applySt(old,st.oF);wrap.appendChild(node);var done=false;var fin=function(){if(done)return;done=true;clearTimeout(tm);if(old.parentNode)old.remove();node.style.transition="";node.style.transform="";node.style.opacity="";node.style.zIndex="";old.style.transition="";old.style.transform="";old.style.opacity="";};node.addEventListener("transitionend",function(e){if(e.target===node)fin();});var tm=setTimeout(fin,640);requestAnimationFrame(function(){requestAnimationFrame(function(){if(done)return;var tr="transform .45s cubic-bezier(.25,.6,.25,1), opacity .45s cubic-bezier(.25,.6,.25,1)";node.style.transition=tr;old.style.transition=tr;applySt(node,st.nT);applySt(old,st.oT);});});}' +
-    'else{if(old)old.remove();wrap.appendChild(node);}' +
-    'upd();}' +
-    'function go(d){var us=unitsOf(D.slides[i]);if(d>0){if(s<us.length){s++;applyStep(cur,i,s-1);upd();return;}if(i>=D.slides.length-1)return;show(i+1,1);}else{if(s>0){s--;applyStep(cur,i,-1);upd();return;}if(i<=0)return;show(i-1,-1);}}' +
-    'function layout(){var st=document.getElementById("stage");if(!wrap){wrap=document.createElement("div");wrap.className="dwrap";st.appendChild(wrap);wrap.addEventListener("click",function(e){var r=wrap.getBoundingClientRect();go(e.clientX-r.left>r.width/2?1:-1);});}var aw=st.clientWidth-20,ah=st.clientHeight-20;var w=Math.max(200,Math.min(aw,ah*16/9));wrap.style.width=w+"px";wrap.querySelectorAll(".dslide").forEach(function(n){n.style.fontSize=(w*9/16)+"px";});}' +
-    'document.getElementById("prev").onclick=function(){go(-1)};document.getElementById("next").onclick=function(){go(1)};' +
-    'document.getElementById("ttl").textContent=D.title;' +
-    'document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();go(1);}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(-1);}});' +
-    'window.addEventListener("resize",layout);layout();show(0,0);</' + 'script></body></html>';
-}
-
-// ----- Phien TRINH CHIEU TRUC TIEP (chi giu trong bo nho, khong luu DB) -----
-// Moi giao vien toi da MOT phien: { email, name, lessonId, deckId, idx, ts }.
-// Client giao vien nhip tim ~5s/lan (ke ca khi chuyen slide); qua LIVE_TTL_MS
-// khong nhip tim -> phien tu het han (giao vien dong tab / mat mang).
-const LIVE_TTL_MS = 30000;
-const liveSessions = {};
-function liveActive(ls) { return !!ls && (Date.now() - ls.ts) < LIVE_TTL_MS; }
-// Danh sach bai hoc dang co phien truc tiep (cho hoc vien): chi bai DA
-// XUAT BAN thuoc dung cap cua hoc vien — cung quy tac nhu buildLivePayload.
-function liveLessonIdsFor(eu) {
-  const out = [];
-  for (const k of Object.keys(liveSessions)) {
-    const ls = liveSessions[k];
-    if (!liveActive(ls)) continue;
-    const lesson = db.lessons.find(x => x.id === ls.lessonId);
-    if (!lesson || !lesson.published) continue;
-    if (!isTeacher(eu) && lesson.levelId !== (eu.levelId || '')) continue;
-    if (!out.includes(ls.lessonId)) out.push(ls.lessonId);
-  }
-  return out;
-}
-function liveForLesson(lessonId) {
-  for (const k of Object.keys(liveSessions)) {
-    const ls = liveSessions[k];
-    if (ls.lessonId === lessonId && liveActive(ls)) return ls;
-  }
-  return null;
-}
-
-// Payload phien truc tiep dung chung cho GET /api/live va long-poll
-// GET /api/live/wait. Slide HIEN TAI chi phat qua kenh phien nay; hoc vien
-// (ke ca giao vien o che do xem thu) chi nhan duoc phien cua bai hoc DA XUAT
-// BAN thuoc DUNG cap cua minh — cung quy tac nhu curriculum.
-function buildLivePayload(eu, lessonId) {
-  const ls = lessonId ? liveForLesson(lessonId) : null;
-  if (!ls) return { live: null };
-  const deck = db.decks.find(x => x.id === ls.deckId);
-  if (!isTeacher(eu)) {
-    const lesson = db.lessons.find(x => x.id === ls.lessonId);
-    if (!lesson || !lesson.published || lesson.levelId !== (eu.levelId || '')) return { live: null };
-  }
-  return { live: { lessonId: ls.lessonId, deckId: ls.deckId, idx: ls.idx, step: ls.step || 0, teacher: ls.name, title: deck ? deck.title : '', transition: deck ? (deck.transition || 'fade') : 'fade', slide: deck ? slideHeadIcon(deck.slides[ls.idx] || null) : null, prev: deck ? slideHeadIcon(deck.slides[ls.idx - 1] || null) : null, next: deck ? slideHeadIcon(deck.slides[ls.idx + 1] || null) : null, slides: deck ? deck.slides.length : 0, voice: !!(ls.voice && ls.voice.on), listeners: voiceListenerCount(ls), viewers: liveViewerNames(ls) } };
-}
-// ----- Long-polling dong bo slide truc tiep cho hoc vien -----
-// Hoc vien gui kem idx/deckId/voice dang xem; server GIU yeu cau va tra loi
-// NGAY khi trang thai phien thay doi (giao vien chuyen slide, bat/tat tieng,
-// bat dau phien moi, ket thuc phien) nho wakeLiveWaiters() goi tu cac
-// endpoint do. Qua LIVE_WAIT_MS khong doi thi tra { timeout: true } de
-// client noi lai ngay. Hoc vien thoat (ket noi dong) thi waiter bi don sach
-// — khong de ket noi treo tren server.
-const LIVE_WAIT_MS = 25000;
-const liveWaiters = new Set();
-function liveWaiterSettle(w, payload) {
-  if (w.settled) return;
-  w.settled = true;
-  if (w.timer) clearTimeout(w.timer);
-  liveWaiters.delete(w);
-  try { sendJSON(w.res, 200, payload); } catch (e) {}
-}
-function liveWaiterCheck(w) {
-  if (w.settled) return true;
-  const payload = buildLivePayload(w.u, w.lessonId);
-  if (!payload.live || payload.live.idx !== w.idx || (payload.live.step || 0) !== w.step || payload.live.deckId !== w.deckId || !!payload.live.voice !== w.voice) { liveWaiterSettle(w, payload); return true; }
-  return false;
-}
-function wakeLiveWaiters() { for (const w of Array.from(liveWaiters)) liveWaiterCheck(w); }
-// ----- CHAT trong phien TRUC TIEP -----
-// Tin nhan luu ngay tren phien (ls.chat), CHI trong bo nho — phien ket thuc
-// la mat, khong ghi DB. Tin: { n, email, name, teacher, text, ts }; n la so
-// thu tu tang dan trong phien, client dung lam moc "since" de nhan tin moi.
-const CHAT_MAX = 200;
-function liveChat(ls) {
-  if (!Array.isArray(ls.chat)) { ls.chat = []; ls.chatSeq = 0; }
-  return ls.chat;
-}
-// Quyen doc/gui chat: chu phien (giao vien dang trinh chieu) HOAC hoc vien
-// DANG XEM phien (da ghi danh nguoi xem, con tuoi) cua bai hoc DA XUAT BAN
-// dung cap cua minh — cung quy tac nhu buildLivePayload. Nguoi ngoai phien
-// (ke ca hoc vien cung cap nhung khong xem) khong doc/gui duoc.
-function chatAccessFor(u, eu, lessonId) {
-  const own = liveSessions[u.email];
-  if (own && liveActive(own) && (!lessonId || own.lessonId === lessonId)) return { ls: own, teacher: true };
-  const ls = lessonId ? liveForLesson(lessonId) : null;
-  if (!ls) return null;
-  if (ls.email === u.email) return { ls, teacher: true };
-  if (isTeacher(eu)) return null;
-  const lesson = db.lessons.find(x => x.id === ls.lessonId);
-  if (!lesson || !lesson.published || lesson.levelId !== (eu.levelId || '')) return null;
-  const vw = ls.viewers && ls.viewers[u.email];
-  if (!vw || Date.now() - vw.ts > VIEWER_TTL_MS) return null;
-  return { ls, teacher: false };
-}
-// Long-poll chat: server GIU yeu cau, tra loi NGAY khi co tin moi hoac khi
-// phien ket thuc; het LIVE_WAIT_MS khong doi -> { timeout: true } de client
-// noi lai ngay. Client thoat (dong ket noi) thi waiter duoc don sach.
-const chatWaiters = new Set();
-function chatWaiterSettle(w, payload) {
-  if (w.settled) return;
-  w.settled = true;
-  if (w.timer) clearTimeout(w.timer);
-  chatWaiters.delete(w);
-  try { sendJSON(w.res, 200, payload); } catch (e) {}
-}
-function chatWaiterCheck(w) {
-  if (w.settled) return true;
-  const ls = liveSessions[w.sessionEmail];
-  if (!ls || !liveActive(ls) || ls.lessonId !== w.lessonId) { chatWaiterSettle(w, { ended: true }); return true; }
-  const chat = liveChat(ls);
-  // Client dang giu moc cao hon server (phien vua khoi dong lai, seq ve 0):
-  // tra TOAN BO tin hien co kem co reset de client dung lai danh sach.
-  if (w.since > (ls.chatSeq || 0)) { chatWaiterSettle(w, { messages: chat.slice(), last: ls.chatSeq || 0, reset: true }); return true; }
-  const msgs = chat.filter(m => m.n > w.since);
-  if (msgs.length) { chatWaiterSettle(w, { messages: msgs, last: ls.chatSeq || 0 }); return true; }
-  return false;
-}
-function wakeChatWaiters() { for (const w of Array.from(chatWaiters)) chatWaiterCheck(w); }
-// ----- Tieng noi TRUC TIEP (WebRTC): server chi lam TRUNG GIAN TIN HIEU -----
-// Trang thai tin hieu giu ngay tren phien live: ls.voice = { on, peers: {
-//   [emailHocVien]: { name, offer, answer, answered, iceT: [], iceS: [], ts } } }.
-// Hoc vien tao offer (join) -> giao vien poll lay offer, tao answer -> hoc vien
-// poll lay answer; ICE hai chieu cung qua poll (iceT: cua giao vien cho hoc
-// vien do; iceS: cua hoc vien). Peer khong hoat dong qua VOICE_PEER_TTL_MS bi
-// don sach (hoc vien da thoat / mat mang). Phien live ket thuc thi toan bo
-// trang thai tieng cung bien mat theo doi tuong phien.
-const VOICE_PEER_TTL_MS = 20000;
-function liveVoice(ls) {
-  if (!ls.voice) ls.voice = { on: false, peers: {} };
-  return ls.voice;
-}
-function voiceSweepPeers(ls) {
-  const v = liveVoice(ls); const t = Date.now();
-  for (const k of Object.keys(v.peers)) if (t - v.peers[k].ts > VOICE_PEER_TTL_MS) delete v.peers[k];
-}
-function voiceListenerCount(ls) {
-  const v = liveVoice(ls);
-  return Object.keys(v.peers).filter(k => v.peers[k].answered).length;
-}
-// ----- Danh sach HOC VIEN DANG XEM trinh chieu truc tiep -----
-// Luu tren phien live: ls.viewers = { [email]: { name, ts } }. Hoc vien dang
-// xem truc tiep goi POST /api/live/view theo chu ky tham do san co cua man
-// xem (2s/lan) de lam nhip tim; qua VIEWER_TTL_MS khong nhip tim -> coi nhu
-// da roi. Giao vien doc danh sach qua GET /api/live (truong viewers).
-const VIEWER_TTL_MS = 15000;
-function liveViewerNames(ls) {
-  if (!ls.viewers) ls.viewers = {};
-  const t = Date.now();
-  for (const k of Object.keys(ls.viewers)) if (t - ls.viewers[k].ts > VIEWER_TTL_MS) delete ls.viewers[k];
-  return Object.values(ls.viewers).map(v => v.name);
-}
 function cleanGrammar(g) {
   if (!Array.isArray(g)) return [];
   const s = (x, n) => String(x == null ? '' : x).slice(0, n);
@@ -567,7 +153,6 @@ function loadDB() {
     saveDB();
   }
   if (!Array.isArray(db.materials)) db.materials = [];
-  if (!Array.isArray(db.decks)) db.decks = [];
   if (!Array.isArray(db.typeWords)) db.typeWords = [];
   if (!Array.isArray(db.listenItems)) db.listenItems = [];
   if (!Array.isArray(db.notifications)) db.notifications = [];
@@ -609,7 +194,7 @@ loadDB();
 })();
 
 // Quyen TAI FILE chi do TUNG FILE quyet dinh luc tai len (downloadable cua
-// tai lieu tham khao, allowDownload cua bai giang) — khong con lop quyen
+// tai lieu tham khao) — khong con lop quyen
 // theo tai khoan (user.canDownload / settings.downloadsLocked da go bo han:
 // du lieu cu con truong nay trong db thi chi nam im, khong con code nao doc).
 function storedFileInfo(stored) {
@@ -719,7 +304,7 @@ function bankKeysForLevel(level) {
   if (!bankKeyCache[n]) {
     const set = new Set();
     try {
-      const arr = JSON.parse(fs.readFileSync(path.join(PUB, 'bank', 'hsk' + n + '.json'), 'utf8'));
+      const arr = JSON.parse(fs.readFileSync(path.join(PUB, 'zh', 'bank', 'hsk' + n + '.json'), 'utf8'));
       for (const w of arr) if (w && w.h && w.p) set.add(String(w.h) + '|' + String(w.p));
     } catch (e) {}
     bankKeyCache[n] = set;
@@ -733,7 +318,7 @@ function bankEntriesForLevel(n) {
   if (!bankEntriesCache[n]) {
     const arr = [];
     try {
-      const raw = JSON.parse(fs.readFileSync(path.join(PUB, 'bank', 'hsk' + n + '.json'), 'utf8'));
+      const raw = JSON.parse(fs.readFileSync(path.join(PUB, 'zh', 'bank', 'hsk' + n + '.json'), 'utf8'));
       for (const w of raw) if (w && w.h && w.p) arr.push({ h: String(w.h), p: String(w.p) });
     } catch (e) {}
     bankEntriesCache[n] = arr;
@@ -1410,7 +995,8 @@ async function googleCallback(req, res, url) {
     const u = upsertUser(ui);
     if (!u) throw new Error('no email');
     makeSession(res, u.email);
-    res.writeHead(302, { Location: '/' }); res.end();
+    const ret = ['/','/en/','/zh/'].includes(cookies(req).oauth_return) ? cookies(req).oauth_return : '/';
+    res.writeHead(302, { Location: ret }); res.end();
   } catch (e) { send(res, 502, 'Dang nhap Google that bai, vui long thu lai.'); }
 }
 
@@ -1439,7 +1025,7 @@ function parseMultipart(buf, boundary) {
 const kindOf = name => {
   const ext = (name.split('.').pop() || '').toLowerCase();
   if (ext === 'pdf') return 'pdf';
-  if (['ppt', 'pptx', 'odp', 'key'].includes(ext)) return 'slide';
+  if (['ppt', 'pptx', 'odp', 'key'].includes(ext)) return 'file';
   if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return 'video';
   if (['mp3', 'wav', 'ogg', 'm4a', 'aac'].includes(ext)) return 'audio';
   if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image';
@@ -3377,8 +2963,32 @@ async function api(req, res, url) {
     // server.js - deploy ban moi de file len Render la ca hai deu doi, ma
     // nay khac ngay; client tham do de tu tai lai trang sang ban moi.
     let v = '0';
-    try { v = String(Math.floor(fs.statSync(path.join(PUB, 'index.html')).mtimeMs)) + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
+    try { v = ['index.html','zh/index.html','en/index.html','en/app.js','en/data.js','zh-theme.css'].map(f=>{try{return Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)}catch(e){return 0}}).join('-') + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
     return sendJSON(res, 200, { v });
+  }
+
+  // ===== Trang gop Kopi + Jun Jun (28/12/2026) =====
+  if (p === '/api/overview' && method === 'GET') {
+    const u = sessionUser(req);
+    let en = null, zh = null;
+    if (u) {
+      const st = u.enState || {};
+      const cnt = o => (o && typeof o === 'object') ? Object.keys(o).length : 0;
+      en = { lessonsDone: Object.values(st.lessons || {}).filter(r => r && r.done).length, lessonsTotal: 100, wordsKnown: cnt(st.topicKnown) };
+      const lv = db.levels.find(l => l.id === u.levelId);
+      zh = { role: u.role, levelTitle: lv ? lv.title : '', attemptsDone: (db.attempts || []).filter(a => a.email === u.email && a.finishedAt).length };
+    }
+    return sendJSON(res, 200, { user: u ? { name: u.displayName || u.name, picture: u.picture || '', role: u.role } : null, en, zh, googleConfigured: !!(GID && GSECRET && BASE_URL) });
+  }
+  if (p.startsWith('/api/en/')) {
+    const u = sessionUser(req);
+    if (p === '/api/en/version') { let v='0'; try{ v=['en/index.html','en/app.js','en/data.js'].map(f=>Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)).join('-'); }catch(e){} return sendJSON(res,200,{version:v}); }
+    if (p === '/api/en/me') return sendJSON(res, 200, { user: u ? { username: u.email, displayName: u.displayName || u.name, avatar: u.enAvatar || u.picture || null, email: u.email, provider: 'google' } : null, googleAuth: !!(GID && GSECRET && BASE_URL) });
+    if (p === '/api/en/logout' && method === 'POST') { const tok = cookies(req).lt_session; if (tok) { delete db.sessions[tok]; saveDB(); } res.setHeader('Set-Cookie','lt_session=; HttpOnly; Path=/; Max-Age=0'); return sendJSON(res,200,{ok:true}); }
+    if (p === '/api/en/state' && method === 'GET') return sendJSON(res, 200, u ? (u.enState || {}) : {});
+    if (p === '/api/en/state' && method === 'POST') { const b = await readJSON(req); if (u && (!u.enState || (b.updatedAt||0) >= (u.enState.updatedAt||0))) { u.enState = b; saveDB(); } return sendJSON(res,200,{ok:true}); }
+    if (p === '/api/en/avatar' && method === 'POST') { const b = await readJSON(req); if (!u) return sendJSON(res,401,{ok:false,error:'Bạn cần đăng nhập trước.'}); const av=String(b.avatar||''); if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(av)||av.length>200000) return sendJSON(res,400,{ok:false,error:'Ảnh đại diện không hợp lệ hoặc quá lớn.'}); u.enAvatar=av; saveDB(); return sendJSON(res,200,{ok:true,user:{username:u.email,displayName:u.displayName||u.name,avatar:u.enAvatar,email:u.email,provider:'google'}}); }
+    return sendJSON(res, 404, { error: 'not found' });
   }
   const reqUser = sessionUser(req);
   const reqPreview = reqUser ? previewOf(req) : null;
@@ -3394,7 +3004,7 @@ async function api(req, res, url) {
   if (p === '/api/sync') {
     if (!reqUser) return sendJSON(res, 401, { error: 'login' });
     const u = effOf(reqUser);
-    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '' }, unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), mineRev: (!isTeacher(reqUser) && !reqPreview) ? mineSig(reqUser.email) : null, preview: reqPreview ? { levelId: reqPreview.levelId } : null, liveLessons: reqPreview ? [] : liveLessonIdsFor(u) });
+    return sendJSON(res, 200, { rev: dataRev, me: { email: u.email, name: u.name, displayName: u.displayName || '', picture: u.picture, role: u.role, levelId: u.levelId || '' }, unreadCount: reqPreview ? 0 : (isTeacher(reqUser) ? (db.notifications || []).filter(n => !n.read && !n.forEmail).length : (db.notifications || []).filter(n => !n.read && n.forEmail === reqUser.email).length), mineRev: (!isTeacher(reqUser) && !reqPreview) ? mineSig(reqUser.email) : null, preview: reqPreview ? { levelId: reqPreview.levelId } : null });
   }
   // Dang XEM THU: chan moi thao tac ghi/quan tri (che do chi doc) — tru chinh hai
   // endpoint bat/tat xem thu. Chan that o server, khong chi an nut phia client.
@@ -3687,173 +3297,18 @@ function flattenImported(parsed) {
   const u = needLogin(req, res); if (!u) return;
 
 
-// ----- Noi dung doc tinh SUY RA TU SLIDE cua bai hoc -----
-// Khi phat curriculum, server trich noi dung chu tu cac deck DA LUU cua bai
-// hoc va chia vao dung cac phan san co (Hoi thoai / Tu vung / Ngu phap /
-// Vi du / Han tu / Luyen tap) theo loai slide mau (truong tpl), gan vao
-// lesson.fromSlides
-// de client hoa vao sau noi dung giao vien nhap truc tiep. Vi suy ra tai thoi
-// diem phat tu du lieu deck da luu nen luon khop ban luu moi nhat: giao vien
-// sua slide + luu la hoc vien thay ngay; xoa deck la noi dung bien mat.
-// Slide khong thuoc phan nao (bia bai, slide trang/tu do) thi bo qua,
-// khong ep chia. KHU TRUNG voi noi dung bai hoc san co (deck von sinh
-// tu du lieu bai hoc nen chia nguoc ve se nhan doi neu khong khu): hoi thoai
-// theo cau chu, tu vung theo chu Han + pinyin, ngu phap theo tieu de mau,
-// vi du theo cau chu, Han tu theo chu, luyen tap theo tung dong bai tap.
-function slideHeadEl(els) {
-  return els.find(e => e && e.type === 'text' && !e.grp && e.role === 'h' && typeof e.x === 'number' && Math.abs(e.x - 0.112) < 0.03 && typeof e.y === 'number' && Math.abs(e.y - 0.045) < 0.03) || null;
-}
-function slideGrpItems(els) {
-  const order = [], byKey = {};
-  for (const e of els) {
-    if (!e || !e.grp) continue;
-    if (!byKey[e.grp]) { byKey[e.grp] = []; order.push(e.grp); }
-    byKey[e.grp].push(e);
-  }
-  return order.map(k => byKey[k]);
-}
-function slideSplitPair(t, sep) {
-  const s = String(t || '');
-  const i = s.indexOf(sep);
-  if (i < 0) return [s.trim(), ''];
-  return [s.slice(0, i).trim(), s.slice(i + sep.length).trim()];
-}
-function deriveLessonSlides(lesson, decks) {
-  const out = { dialogue: [], vocab: [], grammar: [], examples: [], hanzi: [], practice: [] };
-  const seen = { dialogue: new Set(), vocab: new Set(), grammar: new Set(), examples: new Set(), hanzi: new Set(), practice: new Set() };
-  const norm = s => String(s || '').trim();
-  for (const d of (lesson.dialogue || [])) seen.dialogue.add(norm(d.han));
-  for (const w of (lesson.vocab || [])) seen.vocab.add(norm(w.han) + '|' + norm(w.pinyin));
-  for (const g of (lesson.grammar || [])) seen.grammar.add(norm(g.pattern));
-  for (const e of (lesson.examples || [])) seen.examples.add(norm(e.zh));
-  for (const c of (lesson.hanzi || [])) seen.hanzi.add(norm(c.han));
-  const junk = t => !t || t.includes('\u2026\u2026');
-  for (const deck of (decks || [])) {
-    if (!deck || deck.lessonId !== lesson.id) continue;
-    for (const sl of (deck.slides || [])) {
-      const els = (sl.elements || []).filter(e => e && e.type === 'text');
-      if (sl.tpl === 'dialogue') {
-        for (const g of slideGrpItems(els)) {
-          const main = g.find(e => e.part === 'main'); if (!main) continue;
-          const sub = g.find(e => e.part === 'sub');
-          let who = '', han = norm(main.text);
-          const ci = han.indexOf('\uFF1A') >= 0 ? han.indexOf('\uFF1A') : han.indexOf(':');
-          if (ci > 0 && ci < 6) { who = han.slice(0, ci).trim(); han = han.slice(ci + 1).trim(); }
-          if (junk(han) || seen.dialogue.has(han)) continue;
-          seen.dialogue.add(han);
-          const pr = sub ? slideSplitPair(sub.text, ' \u2014 ') : ['', ''];
-          out.dialogue.push({ who, han, pinyin: pr[0], mean: pr[1] });
-        }
-      } else if (sl.tpl === 'vocab') {
-        for (const g of slideGrpItems(els)) {
-          const hanEl = g.find(e => e.part === 'han'); if (!hanEl) continue;
-          const sub = g.find(e => e.part === 'sub');
-          const han = norm(hanEl.text);
-          const pr = sub ? slideSplitPair(sub.text, ' \u00B7 ') : ['', ''];
-          const key = han + '|' + pr[0];
-          if (junk(han) || seen.vocab.has(key)) continue;
-          seen.vocab.add(key);
-          out.vocab.push({ han, pinyin: pr[0], mean: pr[1] });
-        }
-      } else if (sl.tpl === 'grammar') {
-        const head = slideHeadEl(els);
-        const pat = els.find(e => e.role === 'h' && !e.grp && e !== head);
-        const pattern = pat ? norm(pat.text) : '';
-        if (junk(pattern) || seen.grammar.has(pattern)) continue;
-        const expl = els.find(e => !e.grp && e.part !== 'xlabel' && e.role === 'b');
-        const exs = [];
-        for (const g of slideGrpItems(els)) {
-          const ex = g.find(e => e.part === 'ex'); if (!ex) continue;
-          const lines = String(ex.text || '').split('\n');
-          const zh = norm(lines[0]);
-          if (junk(zh)) continue;
-          const pr = slideSplitPair(lines.slice(1).join(' ').trim(), ' \u2014 ');
-          exs.push({ zh, pinyin: pr[0], vi: pr[1] });
-        }
-        seen.grammar.add(pattern);
-        out.grammar.push({ pattern, explanation: expl ? norm(expl.text) : '', examples: exs });
-      } else if (sl.tpl === 'examples') {
-        for (const g of slideGrpItems(els)) {
-          const zhEl = g.find(e => e.part === 'zh'); if (!zhEl) continue;
-          const sub = g.find(e => e.part === 'sub');
-          const zh = norm(zhEl.text);
-          if (junk(zh) || seen.examples.has(zh)) continue;
-          seen.examples.add(zh);
-          const pr = sub ? slideSplitPair(sub.text, ' \u2014 ') : ['', ''];
-          out.examples.push({ zh, pinyin: pr[0], vi: pr[1] });
-        }
-      } else if (sl.tpl === 'hanzi') {
-        const gridItems = slideGrpItems(els).filter(g => g.some(e => e.part === 'han'));
-        if (gridItems.length) {
-          for (const g of gridItems) {
-            const hanEl = g.find(e => e.part === 'han');
-            const han = hanEl ? norm(hanEl.text) : '';
-            if (junk(han) || seen.hanzi.has(han)) continue;
-            const subEl = g.find(e => e.part === 'sub');
-            const sub = subEl ? norm(subEl.text) : '';
-            const cut = sub.indexOf(' · ');
-            const hzv = (hanEl && hanEl.hz) || {};
-            seen.hanzi.add(han);
-            out.hanzi.push({ han, pinyin: cut >= 0 ? sub.slice(0, cut).trim() : sub, radical: hzv.radical || '', strokes: hzv.strokes || 0, mean: cut >= 0 ? sub.slice(cut + 3).trim() : '', examples: Array.isArray(hzv.examples) ? hzv.examples : [] });
-          }
-          continue;
-        }
-        const head = slideHeadEl(els);
-        const hanEl = els.filter(e => e.role === 'h' && !e.grp && e !== head).sort((a, b) => (b.fs || 0) - (a.fs || 0))[0];
-        const han = hanEl ? norm(hanEl.text) : '';
-        if (junk(han) || seen.hanzi.has(han)) continue;
-        const py = els.find(e => !e.grp && e.role === 'a');
-        const c = { han, pinyin: py ? norm(py.text) : '', radical: '', strokes: 0, mean: '', examples: [] };
-        for (const g of slideGrpItems(els)) {
-          const line = g.find(e => e.part === 'line'); if (!line) continue;
-          const t = norm(line.text);
-          if (t.startsWith('Bộ thủ:')) { const r = t.slice(7).trim(); c.radical = (r === '\u2014') ? '' : r; }
-          else if (t.startsWith('Số nét:')) { const n = parseInt(t.slice(7), 10); c.strokes = isNaN(n) ? 0 : n; }
-          else if (t.startsWith('Nghĩa:')) c.mean = t.slice(6).trim();
-          else if (t.startsWith('Từ ghép:')) c.examples = t.slice(8).split('\u00B7').map(s => s.trim()).filter(Boolean);
-        }
-        seen.hanzi.add(han);
-        out.hanzi.push(c);
-      } else if (sl.tpl === 'practice') {
-        // Moi muc luyen tap la mot nhom co phan tu part 'q' (dong bai tap).
-        // Tieu de slide (khong grp, khong part 'q') va phan tu trang tri bi
-        // bo qua; dong mau chua sua (sau nhan "Cau N:" khong con noi dung
-        // that) cung bo qua nhu quy uoc placeholder cua cac phan khac.
-        const qs = [];
-        for (const g of slideGrpItems(els)) {
-          const q = g.find(e => e.part === 'q'); if (q) qs.push(q);
-        }
-        for (const e of els) if (!e.grp && e.part === 'q') qs.push(e);
-        for (const q of qs) {
-          const t = norm(q.text);
-          const body = t.replace(/^Câu\s*\d+\s*[:：.]\s*/i, '');
-          if (junk(t) || (!/[\p{L}\p{N}]/u.test(body) && !/_{2,}/.test(body)) || seen.practice.has(t)) continue;
-          seen.practice.add(t);
-          out.practice.push(t);
-        }
-      }
-      // cover / slide trang / slide tu do (tpl khac): bo qua.
-    }
-  }
-  return out;
-}
   // ----- curriculum -----
   if (p === '/api/curriculum' && method === 'GET') {
     const levels = [...db.levels].sort((a, b) => a.order - b.order);
-    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order).map(l => ({ ...l, fromSlides: deriveLessonSlides(l, db.decks) })), typeWords: db.typeWords, listenItems: allListenItems(), decks: db.decks });
+    if (isTeacher(u) && !reqPreview) return sendJSON(res, 200, { levels, lessons: [...db.lessons].sort((a, b) => a.order - b.order), typeWords: db.typeWords, listenItems: allListenItems() });
     // Hoc vien: chi thay bai hoc da xuat ban thuoc DUNG cap do cua minh (chi tiet bai hoc
     // cung lay tu danh sach nay nen cap khac khong lo du lieu); chua xep cap -> rong het.
     // Dang xem thu: loc theo cap xem thu nhu hoc vien that cua cap do.
     const lid = reqPreview ? reqPreview.levelId : (u.levelId || '');
     const visLessons = lid ? db.lessons.filter(l => l.published && l.levelId === lid).sort((a, b) => a.order - b.order) : [];
-    const visIds = new Set(visLessons.map(l => l.id));
     return sendJSON(res, 200, {
       levels: lid ? levels.filter(l => l.id === lid) : [],
-      lessons: visLessons.map(l => ({ ...l, fromSlides: deriveLessonSlides(l, db.decks) })),
-      // KHOA XEM SLIDE: hoc vien chi nhan METADATA cua deck (ten, so slide,
-      // quyen tai ve) — KHONG nhan noi dung slide. Noi dung slide chi chay
-      // qua kenh phien truc tiep GET /api/live khi giao vien dang trinh chieu.
-      decks: db.decks.filter(d => visIds.has(d.lessonId)).map(d => ({ id: d.id, lessonId: d.lessonId, title: d.title, allowDownload: !!d.allowDownload, transition: d.transition || 'fade', theme: d.theme || 'do-son', slideCount: (d.slides || []).length, slides: [] })),
+      lessons: visLessons,
       typeWords: db.typeWords,
       listenItems: allListenItems().filter(it => it.kind === 'song' || it.sample || (lid && it.levelId === lid))
     });
@@ -4007,9 +3462,6 @@ function deriveLessonSlides(lesson, decks) {
     const l = db.lessons.find(x => x.id === seg[2]);
     if (l) for (const f of l.files) { try { fs.unlinkSync(path.join(UPL, f.stored)); } catch (e) {} }
     db.lessons = db.lessons.filter(x => x.id !== seg[2]);
-    db.decks = db.decks.filter(d => d.lessonId !== seg[2]);
-    for (const k of Object.keys(liveSessions)) if (liveSessions[k].lessonId === seg[2]) delete liveSessions[k];
-    wakeChatWaiters();
     saveDB(); return sendJSON(res, 200, { ok: true });
   }
   if (seg[1] === 'lessons' && seg[3] === 'files' && method === 'POST') {
@@ -4034,263 +3486,6 @@ function deriveLessonSlides(lesson, decks) {
     if (f) { try { fs.unlinkSync(path.join(UPL, f.stored)); } catch (e) {} }
     l.files = l.files.filter(x => x.id !== seg[4]);
     saveDB(); return sendJSON(res, 200, { ok: true });
-  }
-
-  // ----- Bai giang SLIDE (deck): giao vien tao/sua/xoa; noi dung deck phat
-  // cho hoc vien qua /api/curriculum (da loc theo bai hoc thay duoc). -----
-  if (p === '/api/decks' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const b = await readJSON(req);
-    const lesson = db.lessons.find(x => x.id === b.lessonId);
-    if (!lesson) return sendJSON(res, 404, { error: 'Bài học không tồn tại.' });
-    const d = { id: uid(), lessonId: lesson.id, title: String(b.title || 'Bài giảng mới').slice(0, 160), slides: cleanDeckSlides(b.slides), allowDownload: false, transition: cleanDeckTransition(b.transition), theme: cleanDeckTheme(b.theme), createdAt: now(), updatedAt: now() };
-    db.decks.push(d); saveDB(); return sendJSON(res, 200, d);
-  }
-  if (seg[1] === 'decks' && seg[2] && !seg[3] && method === 'PUT') {
-    if (!needTeacher(req, res)) return;
-    const d = db.decks.find(x => x.id === seg[2]); if (!d) return sendJSON(res, 404, { error: 'not found' });
-    const b = await readJSON(req);
-    if (b.title !== undefined) d.title = String(b.title).slice(0, 160);
-    if (b.lessonId !== undefined && db.lessons.some(x => x.id === b.lessonId)) d.lessonId = b.lessonId;
-    if (Array.isArray(b.slides)) d.slides = cleanDeckSlides(b.slides);
-    if (b.allowDownload !== undefined) d.allowDownload = !!b.allowDownload;
-    if (b.transition !== undefined) d.transition = cleanDeckTransition(b.transition);
-    if (b.theme !== undefined) d.theme = cleanDeckTheme(b.theme);
-    d.updatedAt = now();
-    saveDB(); return sendJSON(res, 200, d);
-  }
-  // Tai deck ve dang file HTML tu chua: MAC DINH KHOA — chi khi giao vien
-  // bat allowDownload cho deck do hoc vien moi tai duoc; giao vien tai tu do.
-  // Hoc vien cung chi tai duoc deck thuoc bai hoc da xuat ban cua cap minh.
-  if (seg[1] === 'decks' && seg[2] && seg[3] === 'download' && method === 'GET') {
-    const d = db.decks.find(x => x.id === seg[2]); if (!d) return sendJSON(res, 404, { error: 'not found' });
-    const eu = effOf(u);
-    if (!isTeacher(eu)) {
-      if (!d.allowDownload) return sendJSON(res, 403, { error: 'Giáo viên chưa cho phép tải bài giảng này.' });
-      const lesson = db.lessons.find(x => x.id === d.lessonId);
-      if (!lesson || !lesson.published || lesson.levelId !== (eu.levelId || '')) return sendJSON(res, 403, { error: 'Bài giảng không thuộc cấp độ của bạn.' });
-    }
-    const html = deckExportHTML(d);
-    const fname = (String(d.title || 'bai-giang').replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim() || 'bai-giang') + '.html';
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': 'attachment; filename="deck.html"; filename*=UTF-8\'\'' + encodeURIComponent(fname), 'Content-Length': Buffer.byteLength(html) });
-    res.end(html);
-    return;
-  }
-  if (seg[1] === 'decks' && seg[2] && !seg[3] && method === 'DELETE') {
-    if (!needTeacher(req, res)) return;
-    db.decks = db.decks.filter(x => x.id !== seg[2]);
-    for (const k of Object.keys(liveSessions)) if (liveSessions[k].deckId === seg[2]) delete liveSessions[k];
-    wakeLiveWaiters();
-    wakeChatWaiters();
-    saveDB(); return sendJSON(res, 200, { ok: true });
-  }
-  // ----- Trinh chieu TRUC TIEP: giao vien dang ky phien khi trinh chieu,
-  // hoc vien doc trang thai phien cua bai hoc de xem dung slide dang chieu. --
-  if (p === '/api/live/start' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const b = await readJSON(req);
-    const lesson = db.lessons.find(x => x.id === b.lessonId);
-    const deck = db.decks.find(x => x.id === b.deckId && x.lessonId === (lesson || {}).id);
-    if (!lesson || !deck) return sendJSON(res, 404, { error: 'Bài học / bài giảng không tồn tại.' });
-    // Bat dau phien moi = phien cu cua chinh giao vien nay ket thuc ngay.
-    liveSessions[u.email] = { email: u.email, name: u.displayName || u.name || u.email, lessonId: lesson.id, deckId: deck.id, idx: Math.max(0, Math.min(deck.slides.length - 1, Number(b.idx) || 0)), step: Math.max(0, Number(b.step) || 0), ts: now(), viewers: {}, chat: [], chatSeq: 0 };
-    wakeLiveWaiters();
-    wakeChatWaiters();
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live/slide' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const ls = liveSessions[u.email];
-    if (!ls || !liveActive(ls)) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    const b = await readJSON(req);
-    const deck = db.decks.find(x => x.id === ls.deckId);
-    const n = deck ? deck.slides.length : 1;
-    ls.idx = Math.max(0, Math.min(n - 1, Number(b.idx) || 0));
-    ls.step = Math.max(0, Number(b.step) || 0);
-    ls.ts = now();
-    wakeLiveWaiters();
-    return sendJSON(res, 200, { ok: true, idx: ls.idx, step: ls.step });
-  }
-  if (p === '/api/live/ping' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const ls = liveSessions[u.email];
-    if (!ls || !liveActive(ls)) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    ls.ts = now();
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live/stop' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    delete liveSessions[u.email];
-    wakeLiveWaiters();
-    wakeChatWaiters();
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live' && method === 'GET') {
-    return sendJSON(res, 200, buildLivePayload(effOf(u), String(url.searchParams.get('lessonId') || '')));
-  }
-  // Long-poll: hoc vien dang xem truc tiep gui kem trang thai slide dang
-  // xem; server giu yeu cau toi da LIVE_WAIT_MS va tra loi ngay khi phien
-  // thay doi (xem wakeLiveWaiters). Het gio khong doi -> { timeout: true }.
-  if (p === '/api/live/wait' && method === 'GET') {
-    const w = { u: effOf(u), res, lessonId: String(url.searchParams.get('lessonId') || ''), idx: Number(url.searchParams.get('idx') || 0), step: Number(url.searchParams.get('step') || 0), deckId: String(url.searchParams.get('deckId') || ''), voice: url.searchParams.get('voice') === '1', settled: false, timer: null };
-    if (!liveWaiterCheck(w)) {
-      liveWaiters.add(w);
-      w.timer = setTimeout(() => liveWaiterSettle(w, { timeout: true }), LIVE_WAIT_MS);
-      const drop = () => { if (!w.settled) { w.settled = true; clearTimeout(w.timer); liveWaiters.delete(w); } };
-      req.on('close', drop);
-      res.on('close', drop);
-    }
-    return;
-  }
-  // ----- Tieng noi TRUC TIEP: signaling WebRTC qua polling HTTP -----
-  // Chi giao vien cua phien moi bat/tat + phat tieng duoc; chi hoc vien da
-  // dang nhap moi noi nghe duoc (moi endpoint deu qua needLogin o tren).
-  if (p === '/api/live/voice/state' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const ls = liveSessions[u.email];
-    if (!ls || !liveActive(ls)) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    const b = await readJSON(req);
-    const v = liveVoice(ls);
-    v.on = !!b.on;
-    if (!v.on) v.peers = {}; // tat micro = ngat moi ket noi tieng dang co
-    ls.ts = now();
-    wakeLiveWaiters();
-    return sendJSON(res, 200, { ok: true, on: v.on });
-  }
-  if (p === '/api/live/voice/teacher-poll' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const ls = liveSessions[u.email];
-    if (!ls || !liveActive(ls)) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    const v = liveVoice(ls);
-    voiceSweepPeers(ls);
-    const offers = [], ice = {};
-    for (const em of Object.keys(v.peers)) {
-      const pr = v.peers[em];
-      if (pr.offer && !pr.answered) offers.push({ student: em, name: pr.name, offer: pr.offer });
-      if (pr.iceS.length) ice[em] = pr.iceS.splice(0, pr.iceS.length);
-    }
-    return sendJSON(res, 200, { ok: true, on: v.on, offers, ice, peers: Object.keys(v.peers), listeners: voiceListenerCount(ls) });
-  }
-  if (p === '/api/live/voice/answer' && method === 'POST') {
-    if (!needTeacher(req, res)) return;
-    const ls = liveSessions[u.email];
-    if (!ls || !liveActive(ls)) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    const b = await readJSON(req);
-    const pr = liveVoice(ls).peers[String(b.student || '')];
-    if (!pr) return sendJSON(res, 404, { error: 'Học viên đã thoát.' });
-    if (b.answer && b.answer.sdp) { pr.answer = { type: 'answer', sdp: String(b.answer.sdp) }; pr.answered = true; }
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live/voice/ice' && method === 'POST') {
-    const b = await readJSON(req);
-    const cand = b.candidate;
-    // Candidate rong/null = dau hieu da het danh sach ICE, bo qua.
-    if (!cand || typeof cand.candidate !== 'string' || !cand.candidate) return sendJSON(res, 200, { ok: true });
-    const item = { candidate: cand.candidate, sdpMid: cand.sdpMid == null ? null : String(cand.sdpMid), sdpMLineIndex: cand.sdpMLineIndex == null ? null : Number(cand.sdpMLineIndex), usernameFragment: cand.usernameFragment == null ? null : String(cand.usernameFragment) };
-    if (isTeacher(u)) {
-      const ls = liveSessions[u.email];
-      if (!ls || !liveActive(ls)) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-      const pr = liveVoice(ls).peers[String(b.student || '')];
-      if (pr) { pr.iceT.push(item); if (pr.iceT.length > 200) pr.iceT.splice(0, pr.iceT.length - 200); }
-      return sendJSON(res, 200, { ok: true });
-    }
-    const ls = liveForLesson(String(b.lessonId || ''));
-    if (!ls) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    const pr = liveVoice(ls).peers[u.email];
-    if (pr) { pr.iceS.push(item); if (pr.iceS.length > 200) pr.iceS.splice(0, pr.iceS.length - 200); pr.ts = Date.now(); }
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live/voice/join' && method === 'POST') {
-    const b = await readJSON(req);
-    const ls = liveForLesson(String(b.lessonId || ''));
-    if (!ls) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    if (ls.email === u.email) return sendJSON(res, 400, { error: 'Giáo viên không cần nối tiếng.' });
-    const v = liveVoice(ls);
-    if (!v.on) return sendJSON(res, 409, { error: 'Giáo viên chưa bật micro.' });
-    if (!b.offer || !b.offer.sdp) return sendJSON(res, 400, { error: 'Thiếu offer.' });
-    // Join lai = thay the hoan toan ket noi cu cua chinh hoc vien nay.
-    v.peers[u.email] = { name: u.displayName || u.name || u.email, offer: { type: 'offer', sdp: String(b.offer.sdp) }, answer: null, answered: false, iceT: [], iceS: [], ts: Date.now() };
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live/voice/poll' && method === 'POST') {
-    const b = await readJSON(req);
-    const ls = liveForLesson(String(b.lessonId || ''));
-    if (!ls) return sendJSON(res, 200, { live: false, on: false });
-    const v = liveVoice(ls);
-    voiceSweepPeers(ls);
-    const pr = v.peers[u.email];
-    if (!v.on) return sendJSON(res, 200, { live: true, on: false, gone: !pr });
-    if (!pr) return sendJSON(res, 200, { live: true, on: true, gone: true });
-    pr.ts = Date.now();
-    const out = { live: true, on: true, gone: false, answer: pr.answer || null, ice: pr.iceT.splice(0, pr.iceT.length) };
-    if (pr.answer) pr.answer = null; // answer chi can gui mot lan
-    return sendJSON(res, 200, out);
-  }
-  if (p === '/api/live/voice/leave' && method === 'POST') {
-    const b = await readJSON(req);
-    const ls = liveForLesson(String(b.lessonId || ''));
-    if (ls) { const v = liveVoice(ls); if (v.peers[u.email]) delete v.peers[u.email]; }
-    return sendJSON(res, 200, { ok: true });
-  }
-  // Hoc vien ghi danh dang xem truc tiep (nhip tim 2s tu man xem) / bao roi xem.
-  // Chu phien (giao vien) khong tu ghi danh vao danh sach nguoi xem cua minh.
-  if (p === '/api/live/view' && method === 'POST') {
-    const b = await readJSON(req);
-    const ls = liveForLesson(String(b.lessonId || ''));
-    if (!ls) return sendJSON(res, 410, { error: 'Phiên trực tiếp đã kết thúc.' });
-    if (ls.email !== u.email) {
-      if (!ls.viewers) ls.viewers = {};
-      ls.viewers[u.email] = { name: u.displayName || u.name || u.email, ts: Date.now() };
-    }
-    return sendJSON(res, 200, { ok: true });
-  }
-  if (p === '/api/live/view-leave' && method === 'POST') {
-    const b = await readJSON(req);
-    const ls = liveForLesson(String(b.lessonId || ''));
-    if (ls && ls.viewers) delete ls.viewers[u.email];
-    return sendJSON(res, 200, { ok: true });
-  }
-
-  // ----- CHAT trong phien truc tiep: gui tin / doc tin / cho tin moi
-  // (long-poll). Chi nguoi dang trong phien moi dung duoc (chatAccessFor).
-  if (p === '/api/live/chat' && method === 'POST') {
-    const b = await readJSON(req);
-    const acc = chatAccessFor(u, effOf(u), String(b.lessonId || ''));
-    if (!acc) return sendJSON(res, 403, { error: 'Bạn không ở trong phiên trực tiếp này.' });
-    const text = String(b.text == null ? '' : b.text).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
-    if (!text) return sendJSON(res, 400, { error: 'Tin nhắn trống.' });
-    const ls = acc.ls;
-    liveChat(ls);
-    const msg = { n: (ls.chatSeq = (ls.chatSeq || 0) + 1), email: u.email, name: u.displayName || u.name || u.email, teacher: acc.teacher, text, ts: now() };
-    ls.chat.push(msg);
-    if (ls.chat.length > CHAT_MAX) ls.chat.splice(0, ls.chat.length - CHAT_MAX);
-    wakeChatWaiters();
-    return sendJSON(res, 200, { ok: true, msg });
-  }
-  if (p === '/api/live/chat' && method === 'GET') {
-    const lessonId = String(url.searchParams.get('lessonId') || '');
-    const since = Number(url.searchParams.get('since') || 0) || 0;
-    const acc = chatAccessFor(u, effOf(u), lessonId);
-    if (!acc) return sendJSON(res, 403, { error: 'Bạn không ở trong phiên trực tiếp này.' });
-    const ls = acc.ls;
-    const chat = liveChat(ls);
-    if (since > (ls.chatSeq || 0)) return sendJSON(res, 200, { messages: chat.slice(), last: ls.chatSeq || 0, reset: true });
-    return sendJSON(res, 200, { messages: chat.filter(m => m.n > since), last: ls.chatSeq || 0 });
-  }
-  if (p === '/api/live/chat/wait' && method === 'GET') {
-    const lessonId = String(url.searchParams.get('lessonId') || '');
-    const since = Number(url.searchParams.get('since') || 0) || 0;
-    const acc = chatAccessFor(u, effOf(u), lessonId);
-    if (!acc) return sendJSON(res, 403, { error: 'Bạn không ở trong phiên trực tiếp này.' });
-    const w = { u, eu: effOf(u), res, lessonId, sessionEmail: acc.ls.email, since, settled: false, timer: null };
-    if (!chatWaiterCheck(w)) {
-      chatWaiters.add(w);
-      w.timer = setTimeout(() => chatWaiterSettle(w, { timeout: true }), LIVE_WAIT_MS);
-      const drop = () => { if (!w.settled) { w.settled = true; clearTimeout(w.timer); chatWaiters.delete(w); } };
-      req.on('close', drop);
-      res.on('close', drop);
-    }
-    return;
   }
 
   // ----- exams -----
@@ -4857,6 +4052,8 @@ const server = http.createServer(async (req, res) => {
     const p = url.pathname;
     if (p === '/auth/google') {
       if (!GID || !BASE_URL) { send(res, 200, '<meta charset="utf-8"><p style="font-family:sans-serif;padding:24px">Trang chưa được cấu hình đăng nhập Google (thiếu GOOGLE_CLIENT_ID hoặc BASE_URL trên máy chủ).</p>'); return; }
+      const ret = ['/','/en/','/zh/'].includes(url.searchParams.get('return')) ? url.searchParams.get('return') : '/';
+      res.setHeader('Set-Cookie', 'oauth_return=' + encodeURIComponent(ret) + '; HttpOnly; Path=/; Max-Age=600; SameSite=Lax');
       const q = new URLSearchParams({ client_id: GID, redirect_uri: BASE_URL + '/auth/google/callback', response_type: 'code', scope: 'openid email profile', access_type: 'online', prompt: 'select_account' });
       res.writeHead(302, { Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + q.toString() }); res.end(); return;
     }
@@ -4867,7 +4064,8 @@ const server = http.createServer(async (req, res) => {
       if (!email) { send(res, 400, 'thieu email'); return; }
       const u = upsertUser({ email, name, picture: '' });
       makeSession(res, u.email);
-      res.writeHead(302, { Location: '/' }); res.end(); return;
+      const ret = ['/','/en/','/zh/'].includes(url.searchParams.get('return')) ? url.searchParams.get('return') : '/';
+      res.writeHead(302, { Location: ret }); res.end(); return;
     }
     if (p === '/auth/logout') {
       const tok = cookies(req).lt_session;
@@ -4892,21 +4090,24 @@ const server = http.createServer(async (req, res) => {
       if (isLevelBlocked(stored, eu)) { send(res, 403, 'level locked'); return; }
       serveFile(req, res, file); return;
     }
-    // static
+    // static (trang gop: / chon ngon ngu, /en/ Kopi, /zh/ Jun Jun)
+    if (p === '/en' || p === '/zh') { res.writeHead(302, { Location: p + '/' }); res.end(); return; }
     let rel = p === '/' ? 'index.html' : p.slice(1);
+    if (rel === 'en/' || rel === 'en') rel = 'en/index.html';
+    if (rel === 'zh/' || rel === 'zh') rel = 'zh/index.html';
     const file = path.join(PUB, rel);
     if (!file.startsWith(PUB) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      const idx = path.join(PUB, 'index.html');
+      const idx = path.join(PUB, rel.startsWith('en/') ? 'en/index.html' : rel.startsWith('zh/') ? 'zh/index.html' : 'index.html');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       fs.createReadStream(idx).pipe(res); return;
     }
-    if (rel === 'index.html') res.setHeader('Cache-Control', 'no-store');
+    if (/\.html$/.test(rel) || /\.js$/.test(rel) || /\.css$/.test(rel)) res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     serveFile(req, res, file);
   } catch (e) {
     try { send(res, 500, 'server error'); } catch (e2) {}
   }
 });
-server.listen(PORT, () => console.log('Lop Tieng Trung chay tai cong ' + PORT + (DEV_LOGIN ? ' (DEV_LOGIN bat)' : '')));
+server.listen(PORT, () => console.log('Trang gop Kopi + Jun Jun chay tai cong ' + PORT + (DEV_LOGIN ? ' (DEV_LOGIN bat)' : '')));
 // Quet dinh ky: phat hien bai dang lam MAT KET NOI (im lang qua nguong)
 // de TAM DUNG + bao giao vien kip thoi ngay ca khi hoc vien chua quay lai
 // va giao vien chua tai trang nao; dong thoi chot cac bai het gio con sot.
