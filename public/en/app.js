@@ -4891,13 +4891,13 @@ function unitDeepHtml(u, part) {
    Bai hoc chi tiet. */
 const UNIT_BOOK_RICH = {
 1:{tables:[
- {h:'Những cấu trúc câu cơ bản a–f',cols:['Mẫu','Ví dụ phân tích từng thành phần','Dịch nghĩa'],rows:[
-  ['a. S – V','[It]S [is raining]V. · [He]S [smiled]V.','Trời đang mưa. · Anh ấy đã mỉm cười.'],
-  ['b. S – V – O','[I]S [like]V [listening to music]O. · [They]S [are playing]V [football]O.','Tôi thích nghe nhạc. · Họ đang chơi bóng đá.'],
-  ['c. S – V – O – O','[She]S [gave]V [me]O gián tiếp [a lift]O trực tiếp. · [He]S [teaches]V [us]O gián tiếp [English]O trực tiếp.','Cô ấy đã cho tôi đi nhờ. · Thầy ấy dạy chúng tôi môn tiếng Anh.'],
-  ['d. S – V – O – C','[He]S [considers]V [himself]O [an artist]C. · [We]S [painted]V [the door]O [green]C.','Anh ta tự coi mình là nghệ sĩ. · Chúng tôi sơn cửa thành màu xanh.'],
-  ['e. S – V – C','[She]S [looks]V [tired]C. · [The soup]S [tastes]V [delicious]C.','Trông cô ấy khá mệt. · Món súp có vị ngon.'],
-  ['f. S – V – O – A','[We]S [have known]V [each other]O [for a long time]A. · [Lan]S [reads]V [a book]O [at home every evening]A.','Chúng tôi biết nhau lâu rồi. · Lan đọc sách ở nhà mỗi tối.']]},
+ {h:'Những cấu trúc câu cơ bản',cols:['Mẫu','Ví dụ phân tích từng thành phần','Dịch nghĩa'],rows:[
+  ['S – V','[It]S [is raining]V. · [He]S [smiled]V.','Trời đang mưa. · Anh ấy đã mỉm cười.'],
+  ['S – V – O','[I]S [like]V [listening to music]O. · [They]S [are playing]V [football]O.','Tôi thích nghe nhạc. · Họ đang chơi bóng đá.'],
+  ['S – V – O – O','[She]S [gave]V [me]O gián tiếp [a lift]O trực tiếp. · [He]S [teaches]V [us]O gián tiếp [English]O trực tiếp.','Cô ấy đã cho tôi đi nhờ. · Thầy ấy dạy chúng tôi môn tiếng Anh.'],
+  ['S – V – O – C','[He]S [considers]V [himself]O [an artist]C. · [We]S [painted]V [the door]O [green]C.','Anh ta tự coi mình là nghệ sĩ. · Chúng tôi sơn cửa thành màu xanh.'],
+  ['S – V – C','[She]S [looks]V [tired]C. · [The soup]S [tastes]V [delicious]C.','Trông cô ấy khá mệt. · Món súp có vị ngon.'],
+  ['S – V – O – A','[We]S [have known]V [each other]O [for a long time]A. · [Lan]S [reads]V [a book]O [at home every evening]A.','Chúng tôi biết nhau lâu rồi. · Lan đọc sách ở nhà mỗi tối.']]},
  {h:'Trạng ngữ theo dạng và theo ý nghĩa',cols:['Dạng trạng ngữ','Ví dụ','Ý nghĩa / vị trí'],rows:[
   ['Một trạng từ','Yesterday a new shop opened. · She speaks slowly.','Thời gian (đầu câu) · cách thức (cuối câu)'],
   ['Cụm giới từ','I live in the city. · He arrived at noon.','Địa điểm · thời gian'],
@@ -5360,6 +5360,44 @@ const UNIT_BOOK_RICH = {
   ['Bộ phận cơ thể','cost an arm and a leg; learn by heart; keep an eye on; break a leg','rất đắt; học thuộc; trông chừng; chúc may mắn'],
   ['Tục ngữ','practice makes perfect; better late than never; actions speak louder than words','có công mài sắt; muộn còn hơn không; hành động hơn lời nói']]}]}
 };
+function unitPartCellHtml(c) {
+  return String(c).split(' · ').map(ex => {
+    let out = '', last = 0, m;
+    const re = /\[([^\]]+)\](S|V|O|C|A)( gián tiếp| trực tiếp)?/g;
+    while ((m = re.exec(ex)) !== null) {
+      out += esc(ex.slice(last, m.index));
+      out += '<span class="part-chip part-' + m[2] + '"><b>' + esc(m[1]) + '</b><i>' + m[2] + (m[3] ? esc(m[3]) : '') + '</i></span>';
+      last = re.lastIndex;
+    }
+    out += esc(ex.slice(last));
+    return '<div class="part-ex">' + out + '</div>';
+  }).join('');
+}
+function unitRichCellHtml(c, row) {
+  if (/\[[^\]]+\][SVOCA]/.test(String(c))) return unitPartCellHtml(c);
+  return esc(c);
+}
+/* Bang cau truc cau Unit 1 (29/12/2026): moi vi du mot hang rieng de
+   dich nghia nam dung vi tri cua cau vi du do; cot Mau rowspan, khong
+   xuong hang. */
+function unitRichRowsHtml(t) {
+  return t.rows.map(r => {
+    const chipIdx = r.findIndex(c => /\[[^\]]+\][SVOCA]/.test(String(c)));
+    if (chipIdx > 0 && r.length === chipIdx + 2) {
+      const exs = String(r[chipIdx]).split(' · ');
+      const trans = String(r[chipIdx + 1]).split(' · ');
+      if (exs.length > 1 && trans.length === exs.length) {
+        return exs.map((ex, i) => '<tr class="part-subrow' + (i ? ' part-subrow-next' : '') + '">'
+          + (i === 0 ? '<td class="part-pattern" rowspan="' + exs.length + '">' + esc(r[0]) + '</td>' : '')
+          + '<td>' + unitPartCellHtml(ex) + '</td>'
+          + '<td class="part-trans">' + esc(trans[i]) + '</td></tr>').join('');
+      }
+    }
+    return '<tr>' + r.map((c, ci) => ci === t.listenCol
+      ? '<td class="unit-listen-cell" style="text-align:center;vertical-align:middle"><button type="button" class="speak-btn" style="min-width:44px;min-height:44px;padding:8px 12px" aria-label="Nghe phát âm: ' + esc(c) + '" data-text="' + esc(c) + '" onclick="speak(this.dataset.text)">' + jjIcon('volume', 17) + ' Nghe</button></td>'
+      : '<td>' + unitRichCellHtml(c, r) + '</td>').join('') + '</tr>';
+  }).join('');
+}
 function unitRichHtml(u) {
   const rich = UNIT_BOOK_RICH[u[0]];
   let tables = rich && rich.tables ? rich.tables.slice() : [];
@@ -5387,9 +5425,7 @@ function unitRichHtml(u) {
   return '<div class="unit-rich" id="unit-rich">'
     + tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
       + t.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
-      + t.rows.map(r => '<tr>' + r.map((c, ci) => ci === t.listenCol
-        ? '<td class="unit-listen-cell" style="text-align:center;vertical-align:middle"><button type="button" class="speak-btn" style="min-width:44px;min-height:44px;padding:8px 12px" aria-label="Nghe phát âm: ' + esc(c) + '" data-text="' + esc(c) + '" onclick="speak(this.dataset.text)">' + jjIcon('volume', 17) + ' Nghe</button></td>'
-        : '<td>' + esc(c) + '</td>').join('') + '</tr>').join('')
+      + unitRichRowsHtml(t)
       + '</tbody></table></div>').join('') + '</div>';
 }
 
