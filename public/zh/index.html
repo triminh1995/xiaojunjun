@@ -7,6 +7,7 @@
 <meta name="description" content="Jun Jun 中文 — Học tiếng Trung theo cấp độ HSK: giáo trình, đề kiểm tra và luyện tập.">
 <meta name="application-name" content="Jun Jun">
 <meta name="apple-mobile-web-app-title" content="Jun Jun">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ff6b00">
@@ -4344,7 +4345,7 @@ async function tyLoadBank(levelId) {
     if (tyBankCache[k]) continue;
     jobs.push((async () => {
       try {
-        const r = await fetch('/bank/hsk' + k + '.json', { cache: 'no-store' });
+        const r = await fetch('/zh/bank/hsk' + k + '.json', { cache: 'no-store' });
         if (!r.ok) throw new Error('no bank');
         const j = await r.json();
         tyBankCache[k] = (Array.isArray(j) ? j : []).filter(w => w && w.h && String(w.p || '').trim()).map(w => ({ h: String(w.h), p: String(w.p || ''), v: String(w.v || ''), bank: true, src: 'bank' }));
@@ -4364,7 +4365,11 @@ function tyPool(levelId) {
   const pool = [];
   const seenHP = new Set();
   const seenFull = new Set();
-  const note = w => { seenHP.add(w.h + '|' + w.p); seenFull.add(w.h + '|' + w.p + '|' + (w.v || '')); };
+  // Khoa chong trung CHUAN HOA pinyin (bo khoang trang, thuong hoa): bank viet
+  // cach am tiet ("pián yi") con tu bai hoc viet lien ("piányi") la CUNG mot tu,
+  // khong cong thanh hai the. Chi chuan hoa khoa so khop, hien thi/cham diem giu nguyen.
+  const tyKeyP = p => String(p || '').toLowerCase().replace(/\s+/g, '');
+  const note = w => { seenHP.add(w.h + '|' + tyKeyP(w.p)); seenFull.add(w.h + '|' + tyKeyP(w.p) + '|' + (w.v || '')); };
   // Bank chuan HSK 3.0 gop LUY KE: pool cua cap N gom moi muc cua cac cap 1..N
   // (hoc cap N phai thuoc tu cac cap duoi). Moi muc trong danh sach chuan la mot
   // muc rieng: chuan liet ke cac muc dong tu khac cach doc/nghia (vd Dia de/di o
@@ -4379,7 +4384,7 @@ function tyPool(levelId) {
   for (const w of (S.typeWords || [])) {
     const wn = tyLevelNum(w.levelId);
     if (wn && n) { if (wn > n) continue; } else if (w.levelId !== levelId) continue;
-    const fk = w.h + '|' + w.p + '|' + (w.v || '');
+    const fk = w.h + '|' + tyKeyP(w.p) + '|' + (w.v || '');
     if (seenFull.has(fk)) continue;
     note({ h: w.h, p: w.p, v: w.v || '' });
     pool.push({ h: w.h, p: w.p, v: w.v || '', bank: false, tw: true, src: 'teacher' });
@@ -4391,7 +4396,7 @@ function tyPool(levelId) {
     if (l.levelId !== levelId) continue;
     for (const w of (l.vocab || [])) {
       if (!w.han || !String(w.pinyin || '').trim()) continue;
-      const k = w.han + '|' + String(w.pinyin || '');
+      const k = w.han + '|' + tyKeyP(w.pinyin);
       if (seenHP.has(k)) continue;
       seenHP.add(k); seenFull.add(k + '|' + (w.mean || ''));
       pool.push({ h: w.han, p: w.pinyin || '', v: w.mean || '', bank: false, src: 'lesson' });

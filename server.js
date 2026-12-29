@@ -156,7 +156,8 @@ function loadDB() {
   // 3 bai HSK 1 nen HSK 2-6 hien "0 bai hoc / Chua co bai hoc" tren dien
   // thoai du kho tu HSK van du. Cap nao chua co bai nao thi bo sung 3 bai
   // khoi dau da xuat ban; cap da co bai (giao vien soan) giu nguyen, khong
-  // chen them. Chay mot lan: sau khi bo sung cap khong con trong nua.
+  // chen them. Cap da gieo/duoc ghi dau vet (starterSeededLevelIds ben duoi)
+  // thi du bi xoa het bai cung khong gieo lai.
   {
     const STARTER = {
       'HSK 2': [
@@ -185,16 +186,30 @@ function loadDB() {
         ['Bài 3: Môi trường và tương lai', 'Biến đổi khí hậu và phát triển bền vững.', [['气候', 'qìhòu', 'Khí hậu'], ['资源', 'zīyuán', 'Tài nguyên'], ['能源', 'néngyuán', 'Năng lượng'], ['可持续', 'kě chíxù', 'Bền vững'], ['未来', 'wèilái', 'Tương lai'], ['挑战', 'tiǎozhàn', 'Thách thức']], [['A', '气候变化是全球的挑战。', 'Qìhòu biànhuà shì quánqiú de tiǎozhàn.', 'Biến đổi khí hậu là thách thức toàn cầu.'], ['B', '我们要走可持续发展的道路。', 'Wǒmen yào zǒu kě chíxù fāzhǎn de dàolù.', 'Chúng ta phải đi con đường phát triển bền vững.']]]
       ]
     };
+    // Dau vet da gieo (theo mau db.deletedSampleIds cua hoi thoai mau): cap nao
+    // da tung co bai hoc (bai khoi dau da gieo, hoac giao vien tu soan) thi ghi
+    // id cap vao db.starterSeededLevelIds — giao vien xoa het bai cua cap do thi
+    // khoi dong lai KHONG gieo lai bai mau (xoa la xoa that). Cap trong chua tung
+    // co bai (db moi) van duoc gieo lan dau nhu cu.
+    if (!Array.isArray(db.starterSeededLevelIds)) db.starterSeededLevelIds = [];
     let seededLessons = false;
+    for (const lv of db.levels) {
+      if (db.lessons.some(l => l.levelId === lv.id) && !db.starterSeededLevelIds.includes(lv.id)) {
+        db.starterSeededLevelIds.push(lv.id);
+        seededLessons = true;
+      }
+    }
     for (const lv of db.levels) {
       const pack = STARTER[lv.title];
       if (!pack || db.lessons.some(l => l.levelId === lv.id)) continue;
+      if (db.starterSeededLevelIds.includes(lv.id)) continue;
       pack.forEach(([title, intro, vocab, dialogue], i) => {
         db.lessons.push({ id: uid(), levelId: lv.id, title, order: i + 1, published: true, intro,
           vocab: vocab.map(([han, pinyin, mean]) => ({ han, pinyin, mean })),
           dialogue: dialogue.map(([who, han, pinyin, mean]) => ({ who, han, pinyin, mean })),
           grammar: [], files: [] });
       });
+      db.starterSeededLevelIds.push(lv.id);
       seededLessons = true;
     }
     if (seededLessons) saveDB();
@@ -341,7 +356,7 @@ function previewOf(req) {
   return { levelId: pv.levelId };
 }
 const allLevelsJSON = () => [...db.levels].sort((a, b) => a.order - b.order).map(l => ({ id: l.id, title: l.title }));
-// Khoa Han|pinyin cua bank chuan HSK 3.0 theo cap (doc tu public/bank/hskN.json,
+// Khoa Han|pinyin cua bank chuan HSK 3.0 theo cap (doc tu public/zh/bank/hskN.json,
 // cache trong bo nho): dung de chan tu giao vien them trung voi bank chuan cua cap.
 const bankKeyCache = {};
 function bankKeysForLevel(level) {
@@ -2907,14 +2922,14 @@ function cleanListenItem(b, existing) {
 }
 // ---------- HOI THOAI MAU (ban goc trong code, gieo vao db lan dau) ----------
 // 3 doan hoi thoai mau cua muc Luyen nghe: file am thanh nam trong
-// public/audio-samples/ (di kem ban giao), loi thoai + phien am pinyin
+// public/zh/audio-samples/ (di kem ban giao), loi thoai + phien am pinyin
 // o ngay duoi day. Khi server chay, cac doan mau duoc GIEO VAO db.listenItems
 // nhu muc hoi thoai that (xem seedSampleDialogues ben duoi) — tu do giao vien
 // SUA / XOA duoc nhu muc thuong: ban da sua nam trong db nen khong bi ban goc
 // nay de len, doan da xoa duoc ghi vao db.deletedSampleIds nen khong tu moc
 // lai sau khi khoi dong lai. Hoc vien MOI cap deu thay muc mau (co sample).
 const SAMPLE_DIALOGUES = [
-  { id: 'sample-dlg-1', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-1.mp3', url: '', title: 'Hội thoại mẫu 1 — Chào hỏi 你好！', transcript: `小红：你好！我叫小红。你叫什么名字？
+  { id: 'sample-dlg-1', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/zh/audio-samples/hoi-thoai-mau-1.mp3', url: '', title: 'Hội thoại mẫu 1 — Chào hỏi 你好！', transcript: `小红：你好！我叫小红。你叫什么名字？
 Xiǎohóng: Nǐ hǎo! Wǒ jiào Xiǎohóng. Nǐ jiào shénme míngzi?
 
 小明：你好，小红！我叫小明。很高兴认识你。
@@ -2937,7 +2952,7 @@ Xiǎohóng: Wǒ shì lǎoshī, wǒ jiào Yīngyǔ.
 
 小明：太好了！以后我们一起学习吧。
 Xiǎomíng: Tài hǎo le! Yǐhòu wǒmen yìqǐ xuéxí ba.` },
-  { id: 'sample-dlg-2', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-2.mp3', url: '', title: 'Hội thoại mẫu 2 — Ở quán trà sữa 奶茶店', transcript: `小红：欢迎光临！你想喝点儿什么？
+  { id: 'sample-dlg-2', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/zh/audio-samples/hoi-thoai-mau-2.mp3', url: '', title: 'Hội thoại mẫu 2 — Ở quán trà sữa 奶茶店', transcript: `小红：欢迎光临！你想喝点儿什么？
 Xiǎohóng: Huānyíng guānglín! Nǐ xiǎng hē diǎnr shénme?
 
 小明：我想喝一杯珍珠奶茶。
@@ -2960,7 +2975,7 @@ Xiǎohóng: Yígòng sānshíwǔ kuài qián. Qǐng zhè biān fù qián.
 
 小明：好的，给你。谢谢！
 Xiǎomíng: Hǎo de, gěi nǐ. Xièxie!` },
-  { id: 'sample-dlg-3', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/audio-samples/hoi-thoai-mau-3.mp3', url: '', title: 'Hội thoại mẫu 3 — Mua quần áo 买衣服', transcript: `小明：你好！这件衣服多少钱？
+  { id: 'sample-dlg-3', kind: 'dialogue', sample: true, levelId: '', source: 'file', audio: '/zh/audio-samples/hoi-thoai-mau-3.mp3', url: '', title: 'Hội thoại mẫu 3 — Mua quần áo 买衣服', transcript: `小明：你好！这件衣服多少钱？
 Xiǎomíng: Nǐ hǎo! Zhè jiàn yīfu duōshao qián?
 
 小红：这件二百五十块。
@@ -2995,7 +3010,13 @@ function seedSampleDialogues() {
   let changed = false;
   for (const s of SAMPLE_DIALOGUES) {
     if (db.deletedSampleIds.includes(s.id)) continue;
-    if (!db.listenItems.some(x => x.id === s.id)) { db.listenItems.push({ createdAt: now(), ...s }); changed = true; }
+    const existing = db.listenItems.find(x => x.id === s.id);
+    if (!existing) { db.listenItems.push({ createdAt: now(), ...s }); changed = true; }
+    // DB gieo truoc khi gop site luu duong dan cu '/audio-samples/...' (file that
+    // nam o public/zh/audio-samples) -> sua sang '/zh/audio-samples/...'.
+    else if (typeof existing.audio === 'string' && existing.audio.startsWith('/audio-samples/')) {
+      existing.audio = '/zh' + existing.audio; changed = true;
+    }
   }
   if (changed) saveDB();
 }
@@ -3376,8 +3397,11 @@ function flattenImported(parsed) {
     const K = levelNumOf(lv);
     const exactIdx = new Map();
     const hanIdx = new Map();
+    // Khoa so khop chuan hoa pinyin (bo khoang trang, thuong hoa): bank viet
+    // "pián yi", giao vien go "piányi" van la cung mot tu.
+    const normP = p => String(p || '').toLowerCase().replace(/\s+/g, '');
     const noteHit = (h, p, n, loc, lid) => {
-      const k = h + '|' + p;
+      const k = h + '|' + normP(p);
       if (!exactIdx.has(k)) exactIdx.set(k, []);
       exactIdx.get(k).push({ n, loc, lid });
       if (!hanIdx.has(h)) hanIdx.set(h, []);
@@ -3394,7 +3418,7 @@ function flattenImported(parsed) {
       const py = String((it && it.p) || '').trim().slice(0, 120);
       const v = String((it && it.v) || '').trim().slice(0, 300);
       if (!h || !py) { skipped.push({ h, p: py, reason: 'Thiếu chữ Hán hoặc pinyin' }); continue; }
-      const k = h + '|' + py;
+      const k = h + '|' + normP(py);
       const hits = exactIdx.get(k) || [];
       const hitLow = hits.filter(x => (x.lid && x.lid === lv.id) || (x.n > 0 && K > 0 && x.n <= K));
       if (hitLow.length) {
@@ -3407,7 +3431,7 @@ function flattenImported(parsed) {
         const locs = [...new Set(hits.map(x => x.loc))].join(', ');
         notes.push('Từ này đã có ở ' + locs + ' — khi lên cấp đó, kho luyện lũy kế sẽ có từ trùng');
       }
-      const sameHan = (hanIdx.get(h) || []).filter(x => x.p !== py);
+      const sameHan = (hanIdx.get(h) || []).filter(x => normP(x.p) !== normP(py));
       if (sameHan.length) {
         const locs = [...new Set(sameHan.map(x => h + ' (' + x.p + ') ở ' + x.loc))].join(', ');
         notes.push('Chữ Hán này đã có với cách đọc khác: ' + locs);
@@ -4148,7 +4172,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       fs.createReadStream(idx).pipe(res); return;
     }
-    if (/\.html$/.test(rel) || /\.js$/.test(rel) || /\.css$/.test(rel)) res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
+    if (/\.html$/.test(rel) || /\.js$/.test(rel) || /\.css$/.test(rel) || /\.webmanifest$/.test(rel)) res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     serveFile(req, res, file);
   } catch (e) {
     try { send(res, 500, 'server error'); } catch (e2) {}

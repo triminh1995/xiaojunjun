@@ -137,6 +137,7 @@ const DEFAULT_STATE = {
   topicKnown: {},     // wordKey: true
   skills: {},         // skill: {correct, total}
   activity: {},       // date: minutes-ish count
+  units: {},          // "1": {best, attempts, done, sections:{}}
   examBest: {},
   examHistory: []     // [{kind, pct, at}]
 };
@@ -176,7 +177,7 @@ function displayName() { return currentUser ? currentUser.displayName : 'bạn';
 function hasProgress(st) {
   if (!st || typeof st !== 'object') return false;
   const c = o => (o && typeof o === 'object') ? Object.keys(o).length : 0;
-  return c(st.lessons) + c(st.levelTests) + c(st.srs) + c(st.topicKnown) + c(st.activity) + c(st.examBest) > 0;
+  return c(st.lessons) + c(st.units) + c(st.levelTests) + c(st.srs) + c(st.topicKnown) + c(st.activity) + c(st.examBest) > 0;
 }
 function readLocal(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
 let saveTimer = null;
@@ -357,7 +358,7 @@ function speak(text, slow) {
       const picked = pickVoice(turn.gender);
       const u = new SpeechSynthesisUtterance(turn.text);
       u.lang = picked.lang;
-      u.rate = slow ? 0.62 : 0.92;
+      u.rate = typeof slow === 'number' ? slow : slow ? 0.62 : 0.92;
       u.pitch = picked.pitch;
       if (picked.voice) u.voice = picked.voice;
       log.push({ role: turn.role, gender: turn.gender, voice: picked.voice ? picked.voice.name : null, lang: u.lang, pitch: u.pitch, rate: u.rate, text: turn.text });
@@ -630,7 +631,7 @@ function topicIcon(t, size) {
 
 /* ---------- Dieu huong ---------- */
 const VIEWS = [
-  ['home', 'home', 'Trang chủ'], ['roadmap', 'roadmap', 'Lộ trình'], ['vocab', 'vocab', 'Từ vựng chủ đề'],
+  ['home', 'home', 'Trang chủ'], ['roadmap', 'roadmap', 'Lộ trình'], ['units', 'grammar', 'Unit ngữ pháp'], ['vocab', 'vocab', 'Từ vựng chủ đề'],
   ['verbs', 'grammar', 'Động từ bất quy tắc'],
   ['exam', 'exam', 'Luyện thi'], ['review', 'review', 'Ôn từ SRS'],
   ['speak', 'speak', 'Luyện nói'], ['settings', 'settings', 'Cài đặt']
@@ -674,7 +675,7 @@ function applyRoute(route) {
     const parts = route.split('/');
     const head = parts[0];
     if (head !== 'level') closeLevelPopupDom();
-    if (['home', 'roadmap', 'vocab', 'verbs', 'exam', 'review', 'stats', 'speak', 'settings'].includes(head)) {
+    if (['home', 'roadmap', 'units', 'vocab', 'verbs', 'exam', 'review', 'stats', 'speak', 'settings'].includes(head)) {
       view = head; render(); window.scrollTo(0, 0);
     } else if (head === 'level' && parts[1] && levelIndex(decodeURIComponent(parts[1])) >= 0) {
       view = 'roadmap'; render(); openLevel(decodeURIComponent(parts[1])); window.scrollTo(0, 0);
@@ -683,6 +684,8 @@ function applyRoute(route) {
         && Number.isInteger(Number(parts[2])) && Number(parts[2]) >= 0
         && Number(parts[2]) < lessonsOf(decodeURIComponent(parts[1])).length) {
       view = 'roadmap'; openLesson(decodeURIComponent(parts[1]), Number(parts[2]));
+    } else if (head === 'unit' && parts[1] && unitByNo(Number(parts[1]))) {
+      view = 'units'; openUnit(Number(parts[1]), parts[2] || 'grammar', true);
     } else if (head === 'bank' && parts[1]) {
       view = 'vocab'; openLevelWords(decodeURIComponent(parts[1]));
     } else if (head === 'topic' && parts[1]) {
@@ -719,6 +722,7 @@ function render() {
   const m = $('#main');
   if (view === 'home') m.innerHTML = viewHome();
   else if (view === 'roadmap') m.innerHTML = viewRoadmap();
+  else if (view === 'units') m.innerHTML = viewUnits();
   else if (view === 'vocab') m.innerHTML = viewVocab();
   else if (view === 'verbs') m.innerHTML = viewVerbs();
   else if (view === 'exam') m.innerHTML = viewExam();
@@ -974,7 +978,8 @@ function viewRoadmap() {
         ${s === 'locked' ? jjIcon('lock', 16) + ' Xem mục lục' : s === 'ready' ? jjIcon('write', 16) + ' Làm test mở khóa' : 'Vào học →'}</button>
     </div>`;
   }).join('');
-  return `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2></div>
+  return `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2>
+    <div class="unit-banner"><div><b>${jjIcon('grammar', 22)} Lộ trình Unit ngữ pháp 1–30</b><div class="mut">Mỗi Unit: Grammar · Listening and speaking · Reading · Writing</div></div><button class="btn blue small" onclick="go('units')">Vào học →</button></div></div>
   <div class="levels" style="margin-top:18px">${cards}</div>`;
 }
 /* ---------- Popup muc luc bai hoc theo cap (28/12/2026) ---------- */
@@ -1066,6 +1071,823 @@ window.openLevel = function (lv) {
   const x = wrap.querySelector('.lp-x'); if (x) x.focus();
 };
 
+
+/* ---------- Lo trinh Unit ngu phap 1-30 (29/12/2026) ---------- */
+const UNITS_A=[
+[1,"Cấu trúc câu trong tiếng Anh","S + V + (O) + (phụ ngữ)",
+["Câu tiếng Anh cơ bản cần chủ ngữ (S) và động từ (V); tân ngữ (O) xuất hiện khi động từ cần đối tượng.","Trật tự thường là S-V-O, ví dụ I read books; không đảo tân ngữ lên trước động từ như tiếng Việt đôi khi vẫn hiểu được.","Phụ ngữ chỉ nơi chốn, thời gian thường đặt cuối câu: at school, every day, yesterday.","Câu hỏi đảo trợ động từ lên trước chủ ngữ: Do you like tea?; câu phủ định thêm not sau trợ động từ."],
+[["Tri reads a book every evening.","Tri đọc một cuốn sách mỗi buổi tối."],["She is a kind teacher.","Cô ấy là một giáo viên tốt bụng."],["We live in a small city.","Chúng tôi sống trong một thành phố nhỏ."],["Do you speak English?","Bạn có nói tiếng Anh không?"]],
+[["Alphabet and phonemic chart",[["A","How do you spell your name?","Bạn đánh vần tên mình thế nào?"],["B","T-R-I. It is Tri.","T-R-I. Đó là Tri."],["A","What sound is in the word cat?","Âm nào có trong từ cat?"],["B","It starts with the /k/ sound.","Nó bắt đầu bằng âm /k/."]],"How does B spell the name?",["T-R-I","T-I-R","R-T-I","T-R-E"],0,"B đánh vần T-R-I."],
+["Numbers",[["A","What is your phone number?","Số điện thoại của bạn là gì?"],["B","It is zero nine zero, one two three.","Đó là 090, 123."],["A","How many students are here?","Có bao nhiêu học sinh ở đây?"],["B","There are twenty students.","Có hai mươi học sinh."]],"How many students are there?",["Twelve","Twenty","Two","Ten"],1,"B nói twenty, tức hai mươi."]],
+["A Small Classroom","Tri studies in a small classroom near his home. Every morning, he opens his notebook and writes new English words. His teacher speaks slowly and uses clear examples. Tri listens carefully, repeats the sentences, and asks questions when he does not understand. After class, he reviews the lesson for fifteen minutes. He believes small steps every day can build strong language skills over time. He also writes one short paragraph about his day before going to bed.","Tri học trong một lớp học nhỏ gần nhà. Mỗi buổi sáng, anh mở vở và viết các từ tiếng Anh mới. Giáo viên nói chậm và dùng ví dụ rõ ràng. Tri lắng nghe cẩn thận, lặp lại các câu và đặt câu hỏi khi chưa hiểu. Sau giờ học, anh ôn bài mười lăm phút. Anh tin những bước nhỏ mỗi ngày có thể xây dựng kỹ năng ngôn ngữ vững chắc theo thời gian. Anh cũng viết một đoạn ngắn về ngày của mình trước khi đi ngủ.","What does Tri do after class?",["He sleeps immediately.","He reviews the lesson.","He buys a new phone.","He leaves the city."],1,"Bài đọc nói sau giờ học Tri ôn bài mười lăm phút."],
+["Viết 2-3 câu giới thiệu bản thân, nơi ở và một thói quen học tập.","My name is Tri. I live in Kyoto and I study English every evening.","Tên tôi là Tri. Tôi sống ở Kyoto và học tiếng Anh mỗi buổi tối."],
+[["She _____ a student.",["is","are","am","be"],0,"Chủ ngữ she đi với is. Câu đúng: She is a student. (Cô ấy là học sinh.)"],["I _____ English every day.",["studies","study","studying","studied yesterday"],1,"Chủ ngữ I dùng động từ nguyên mẫu study. Câu đúng: I study English every day. (Tôi học tiếng Anh mỗi ngày.)"],["_____ you like coffee?",["Does","Do","Is","Are"],1,"Câu hỏi với you dùng Do. Câu đúng: Do you like coffee? (Bạn có thích cà phê không?)"],["They _____ in Hanoi.",["lives","live","living","is live"],1,"Chủ ngữ số nhiều they đi với live. Câu đúng: They live in Hanoi. (Họ sống ở Hà Nội.)"],["He does not _____ football.",["plays","play","playing","played"],1,"Sau does not dùng động từ nguyên mẫu play. Câu đúng: He does not play football. (Anh ấy không chơi bóng đá.)"],["We _____ happy today.",["is","am","are","be"],2,"Chủ ngữ we đi với are. Câu đúng: We are happy today. (Hôm nay chúng tôi vui.)"]]],
+
+[2,"Danh từ & đại từ","Danh từ đếm được / không đếm được; đại từ nhân xưng",
+["Danh từ đếm được có số ít và số nhiều: a book, two books; đa số thêm -s hoặc -es.","Danh từ không đếm được như water, rice, information thường không thêm -s và dùng động từ số ít.","Đại từ chủ ngữ: I, you, he, she, it, we, they; đại từ tân ngữ: me, you, him, her, it, us, them.","Tính từ sở hữu đứng trước danh từ (my book), còn đại từ sở hữu đứng một mình (mine)."],
+[["Tri has two notebooks.","Tri có hai cuốn vở."],["This water is cold.","Nước này lạnh."],["She gave him a pen.","Cô ấy đưa cho anh ấy một cây bút."],["Our house is near the river.","Nhà của chúng tôi gần sông."]],
+[["Saying hello",[["A","Hello, I am Anna. Nice to meet you.","Xin chào, tôi là Anna. Rất vui được gặp bạn."],["B","Hi Anna, I am Tri. Nice to meet you too.","Chào Anna, tôi là Tri. Tôi cũng rất vui được gặp bạn."],["A","Where are you from?","Bạn đến từ đâu?"],["B","I am from Vietnam.","Tôi đến từ Việt Nam."]],"Where is Tri from?",["Japan","Vietnam","Korea","Thailand"],1,"Tri nói anh đến từ Việt Nam."],
+["Goodbye",[["A","I have to go now. Goodbye!","Tôi phải đi bây giờ. Tạm biệt!"],["B","Goodbye. See you tomorrow.","Tạm biệt. Hẹn gặp bạn ngày mai."],["A","Have a nice evening.","Chúc bạn buổi tối vui vẻ."],["B","Thank you. You too.","Cảm ơn bạn. Bạn cũng vậy."]],"When will they meet again?",["Tonight","Tomorrow","Next year","Never"],1,"B nói hẹn gặp ngày mai."]],
+["My Family Photo","In this photo, Tri stands beside his mother and his younger sister. His mother holds a small bag, and his sister smiles at the camera. Behind them, there is a green garden with many flowers. Tri likes this photo because everyone looks relaxed and happy. He keeps a copy on his desk and shows it to his friends when they ask about his family. The photo always reminds him of a warm and peaceful afternoon at home.","Trong bức ảnh này, Tri đứng cạnh mẹ và em gái. Mẹ anh cầm một chiếc túi nhỏ, còn em gái mỉm cười trước máy ảnh. Phía sau họ là khu vườn xanh với nhiều hoa. Tri thích bức ảnh này vì mọi người trông thoải mái và hạnh phúc. Anh giữ một bản trên bàn và cho bạn bè xem khi họ hỏi về gia đình anh. Bức ảnh luôn nhắc anh nhớ về một buổi chiều ấm áp và bình yên ở nhà.","Who is beside Tri in the photo?",["His father and brother","His mother and sister","His teacher and friend","His neighbours"],1,"Bài đọc nói Tri đứng cạnh mẹ và em gái."],
+["Viết 2-3 câu về hai đồ vật của bạn và một thành viên trong gia đình.","I have a blue bag and two pens. My mother is kind and she cooks very well.","Tôi có một chiếc túi màu xanh và hai cây bút. Mẹ tôi tốt bụng và nấu ăn rất ngon."],
+[["There are three _____ on the table.",["book","books","bookes","a book"],1,"Số ba cần danh từ số nhiều books. Câu đúng: There are three books on the table. (Có ba cuốn sách trên bàn.)"],["_____ is my sister.",["Her","She","Hers","Him"],1,"Đại từ chủ ngữ she đứng đầu câu. Câu đúng: She is my sister. (Cô ấy là chị/em gái của tôi.)"],["Please give _____ the key.",["I","me","my","mine"],1,"Sau động từ give dùng đại từ tân ngữ me. Câu đúng: Please give me the key. (Hãy đưa tôi chìa khóa.)"],["This bag is _____.",["my","me","mine","I"],2,"Đại từ sở hữu mine đứng một mình. Câu đúng: This bag is mine. (Chiếc túi này là của tôi.)"],["_____ information is useful.",["These","This","Those","Many"],1,"Information không đếm được, dùng this. Câu đúng: This information is useful. (Thông tin này hữu ích.)"],["The children are playing with _____ toys.",["their","them","theirs","they"],0,"Tính từ sở hữu their đứng trước toys. Câu đúng: The children are playing with their toys. (Bọn trẻ đang chơi với đồ chơi của chúng.)"]]],
+
+[3,"Mạo từ","a/an + danh từ số ít; the + danh từ xác định; không mạo từ",
+["Dùng a trước âm phụ âm và an trước âm nguyên âm: a book, an apple, an hour.","Dùng the khi người nghe biết rõ đối tượng nào, hoặc khi vật là duy nhất: the sun, the book on the table.","Không dùng mạo từ trước danh từ số nhiều/không đếm được nói chung: I like music; Dogs are friendly.","Không dùng a/an với danh từ không đếm được; dùng some hoặc lượng từ: some water, a glass of water."],
+[["Tri bought an umbrella yesterday.","Tri đã mua một chiếc ô hôm qua."],["The sun rises in the east.","Mặt trời mọc ở phía đông."],["She is a doctor.","Cô ấy là bác sĩ."],["I drink water every morning.","Tôi uống nước mỗi buổi sáng."]],
+[["Myself",[["A","Tell me about yourself.","Hãy kể về bản thân bạn."],["B","I am Tri. I am a worker in Japan.","Tôi là Tri. Tôi là công nhân ở Nhật Bản."],["A","What do you do in your free time?","Bạn làm gì lúc rảnh?"],["B","I study English and take photos.","Tôi học tiếng Anh và chụp ảnh."]],"What does Tri do in his free time?",["He only sleeps.","He studies English and takes photos.","He drives a bus.","He teaches music."],1,"Tri học tiếng Anh và chụp ảnh lúc rảnh."],
+["Hobbies",[["A","What is your hobby?","Sở thích của bạn là gì?"],["B","I like playing the guitar.","Tôi thích chơi ghi-ta."],["A","How often do you practise?","Bạn luyện tập bao lâu một lần?"],["B","I practise three times a week.","Tôi luyện tập ba lần một tuần."]],"How often does B practise?",["Every day","Once a month","Three times a week","Never"],2,"B luyện tập ba lần một tuần."]],
+["A New Umbrella","On a rainy afternoon, Tri went to a small shop near the station. He bought a blue umbrella because he did not want to get wet. The shopkeeper smiled and put the umbrella in a paper bag. When Tri walked outside, the rain became heavier, but he stayed dry. At home, he placed the umbrella by the door so he could find it easily the next morning. He was glad that he had made a wise choice at the shop.","Vào một buổi chiều mưa, Tri đến một cửa hàng nhỏ gần ga. Anh mua một chiếc ô màu xanh vì không muốn bị ướt. Chủ cửa hàng mỉm cười và đặt chiếc ô vào túi giấy. Khi Tri bước ra ngoài, mưa nặng hạt hơn nhưng anh vẫn khô ráo. Về nhà, anh đặt chiếc ô cạnh cửa để sáng hôm sau dễ tìm. Anh vui vì đã lựa chọn khôn ngoan ở cửa hàng.","Why did Tri buy an umbrella?",["He liked the colour only.","He did not want to get wet.","It was a gift for his friend.","The shop was closing."],1,"Tri mua ô vì không muốn bị ướt."],
+["Viết 2-3 câu về một đồ vật bạn mua gần đây, dùng a/an và the.","I bought a notebook yesterday. The notebook has a green cover and many pages.","Tôi đã mua một cuốn vở hôm qua. Cuốn vở có bìa xanh và nhiều trang."],
+[["She eats _____ apple every day.",["a","an","the apples","some apple"],1,"Apple bắt đầu bằng âm nguyên âm nên dùng an. Câu đúng: She eats an apple every day. (Cô ấy ăn một quả táo mỗi ngày.)"],["_____ moon is bright tonight.",["A","An","The","No article"],2,"Mặt trăng là duy nhất nên dùng the. Câu đúng: The moon is bright tonight. (Tối nay trăng sáng.)"],["He is _____ honest man.",["a","an","the man","some"],1,"Honest bắt đầu bằng âm nguyên âm /ɒ/ nên dùng an. Câu đúng: He is an honest man. (Anh ấy là người trung thực.)"],["I like _____ music.",["a","an","the a","no article"],3,"Music nói chung không dùng mạo từ. Câu đúng: I like music. (Tôi thích âm nhạc.)"],["Please close _____ door.",["a","an","the","some"],2,"Cửa được xác định trong ngữ cảnh nên dùng the. Câu đúng: Please close the door. (Hãy đóng cửa lại.)"],["She wants to be _____ engineer.",["a","an","the engineers","some"],1,"Engineer bắt đầu bằng âm nguyên âm nên dùng an. Câu đúng: She wants to be an engineer. (Cô ấy muốn trở thành kỹ sư.)"]]],
+
+[4,"Lượng từ","some/any, much/many, a lot of, few/little, each/every",
+["Many dùng với danh từ đếm được số nhiều; much dùng với danh từ không đếm được, thường trong câu hỏi/phủ định.","Some thường dùng trong câu khẳng định và lời mời; any dùng trong câu hỏi và phủ định.","A few = một ít (đếm được, nghĩa tích cực); few = rất ít; a little = một ít (không đếm được); little = rất ít.","Each nhấn mạnh từng cá thể, every nhấn mạnh toàn bộ nhóm; cả hai đi với danh từ số ít."],
+[["Tri has a few close friends.","Tri có một vài người bạn thân."],["There is not much time left.","Không còn nhiều thời gian."],["Would you like some tea?","Bạn có muốn uống chút trà không?"],["Every student has a notebook.","Mỗi học sinh đều có một cuốn vở."]],
+[["Price and money",[["A","How much is this shirt?","Chiếc áo này giá bao nhiêu?"],["B","It is two thousand yen.","Nó giá hai nghìn yên."],["A","That is a little expensive.","Hơi đắt một chút."],["B","But it is good quality.","Nhưng chất lượng của nó tốt."]],"How much is the shirt?",["Two hundred yen","Two thousand yen","Twenty thousand yen","Five thousand yen"],1,"Áo giá hai nghìn yên."],
+["Shopping",[["A","Can I help you?","Tôi có thể giúp bạn không?"],["B","Yes, I am looking for a warm jacket.","Vâng, tôi đang tìm một chiếc áo khoác ấm."],["A","What size do you need?","Bạn cần cỡ nào?"],["B","Medium, please.","Cỡ trung bình, làm ơn."]],"What is B looking for?",["A pair of shoes","A warm jacket","A hat","A bag"],1,"B đang tìm áo khoác ấm."]],
+["At the Market","Tri went to the market on Sunday morning to buy food for the week. He bought some rice, a few eggs, and many fresh vegetables. He did not buy much meat because it was expensive that day. The seller gave him a small discount, so Tri smiled and thanked her. At home, he put everything in the kitchen and planned simple, healthy meals for the next few days. Careful shopping helped him save money and avoid wasting good food.","Tri đi chợ sáng Chủ nhật để mua thực phẩm cho tuần. Anh mua một ít gạo, vài quả trứng và nhiều rau tươi. Anh không mua nhiều thịt vì hôm đó thịt đắt. Người bán giảm giá một chút nên Tri mỉm cười và cảm ơn bà. Về nhà, anh cất mọi thứ vào bếp và lên kế hoạch các bữa ăn đơn giản, lành mạnh cho vài ngày tới. Mua sắm cẩn thận giúp anh tiết kiệm tiền và tránh lãng phí thực phẩm ngon.","Why did Tri buy little meat?",["He forgot his money.","Meat was expensive.","He does not eat meat.","The market had no meat."],1,"Bài đọc nói thịt đắt hôm đó."],
+["Viết 2-3 câu về đồ bạn mua ở chợ, dùng some, a few và many.","I bought some fruit and a few eggs. There were many people at the market.","Tôi đã mua một ít trái cây và vài quả trứng. Có nhiều người ở chợ."],
+[["How _____ books do you have?",["much","many","little","a little"],1,"Books đếm được số nhiều nên dùng many. Câu đúng: How many books do you have? (Bạn có bao nhiêu cuốn sách?)"],["There is not _____ sugar in the jar.",["many","much","a few","each"],1,"Sugar không đếm được nên dùng much. Câu đúng: There is not much sugar in the jar. (Không có nhiều đường trong lọ.)"],["Would you like _____ coffee?",["any","some","many","few"],1,"Lời mời dùng some. Câu đúng: Would you like some coffee? (Bạn có muốn uống cà phê không?)"],["She has _____ friends, so she often feels lonely.",["a few","few","a little","much"],1,"Few nghĩa rất ít, hợp với cảm giác cô đơn. Câu đúng: She has few friends, so she often feels lonely. (Cô ấy có rất ít bạn nên thường cảm thấy cô đơn.)"],["_____ student must bring a pen.",["Many","Every","Much","Some students"],1,"Every đi với danh từ số ít student. Câu đúng: Every student must bring a pen. (Mỗi học sinh phải mang một cây bút.)"],["I do not have _____ money today.",["some","any","many","a few"],1,"Câu phủ định dùng any với money. Câu đúng: I do not have any money today. (Hôm nay tôi không có tiền.)"]]],
+
+[5,"Thì hiện tại đơn","S + V(s/es); do/does + S + V?",
+["Hiện tại đơn diễn tả thói quen, sự thật hiển nhiên và lịch trình cố định.","He/she/it đi với động từ thêm -s/-es: works, watches; I/you/we/they dùng động từ nguyên mẫu.","Câu hỏi và phủ định dùng do/does; sau does, động từ chính trở về nguyên mẫu.","Trạng từ tần suất (always, usually, often, sometimes, never) thường đứng trước động từ chính."],
+[["Tri gets up at six every day.","Tri dậy lúc sáu giờ mỗi ngày."],["Water boils at 100 degrees Celsius.","Nước sôi ở 100 độ C."],["She does not work on Sundays.","Cô ấy không làm việc vào Chủ nhật."],["Does he speak Japanese well?","Anh ấy nói tiếng Nhật giỏi không?"]],
+[["Greetings",[["A","Good morning, Mrs Lee.","Chào buổi sáng, bà Lee."],["B","Good morning, Tri. How are you?","Chào buổi sáng, Tri. Bạn khỏe không?"],["A","I am fine, thank you.","Tôi khỏe, cảm ơn bà."],["B","Have a good day.","Chúc bạn một ngày tốt lành."]],"How is Tri?",["Tired","Fine","Sick","Busy"],1,"Tri nói anh khỏe."],
+["Family",[["A","How many people are in your family?","Gia đình bạn có bao nhiêu người?"],["B","There are four people in my family.","Gia đình tôi có bốn người."],["A","What does your father do?","Bố bạn làm nghề gì?"],["B","He is a farmer.","Ông là nông dân."]],"What does B's father do?",["He is a teacher.","He is a farmer.","He is a driver.","He is a doctor."],1,"Bố của B là nông dân."]],
+["Tri's Daily Routine","Tri usually wakes up at six in the morning. He drinks a glass of water, exercises for ten minutes, and eats a simple breakfast. Then he takes the train to work. In the evening, he cooks dinner, studies English, and calls his family. He goes to bed before eleven because he wants enough sleep. His routine is simple, but it helps him stay healthy and focused. On weekends, he relaxes with friends but still keeps his sleeping time regular.","Tri thường thức dậy lúc sáu giờ sáng. Anh uống một cốc nước, tập thể dục mười phút và ăn bữa sáng đơn giản. Sau đó anh đi tàu đến nơi làm việc. Buổi tối, anh nấu bữa tối, học tiếng Anh và gọi cho gia đình. Anh đi ngủ trước mười một giờ vì muốn ngủ đủ. Thói quen của anh đơn giản nhưng giúp anh khỏe mạnh và tập trung. Vào cuối tuần, anh thư giãn với bạn bè nhưng vẫn giữ giờ ngủ đều đặn.","Why does Tri go to bed before eleven?",["He wants enough sleep.","He has no work.","He watches television.","He visits friends."],0,"Tri đi ngủ sớm vì muốn ngủ đủ."],
+["Viết 2-3 câu về thói quen hằng ngày của bạn ở hiện tại đơn.","I wake up early and go to work by train. In the evening, I study English for thirty minutes.","Tôi dậy sớm và đi làm bằng tàu. Buổi tối, tôi học tiếng Anh ba mươi phút."],
+[["He _____ to work by bus.",["go","goes","going","gone"],1,"He đi với goes. Câu đúng: He goes to work by bus. (Anh ấy đi làm bằng xe buýt.)"],["They _____ football on Sundays.",["plays","play","playing","is play"],1,"They dùng động từ nguyên mẫu play. Câu đúng: They play football on Sundays. (Họ chơi bóng đá vào Chủ nhật.)"],["_____ she like spicy food?",["Do","Does","Is","Are"],1,"She dùng trợ động từ does. Câu đúng: Does she like spicy food? (Cô ấy có thích đồ ăn cay không?)"],["My father does not _____ coffee.",["drinks","drink","drinking","drank"],1,"Sau does not dùng drink nguyên mẫu. Câu đúng: My father does not drink coffee. (Bố tôi không uống cà phê.)"],["The train _____ at seven every morning.",["leave","leaves","leaving","left"],1,"The train số ít nên dùng leaves. Câu đúng: The train leaves at seven every morning. (Tàu khởi hành lúc bảy giờ mỗi sáng.)"],["I always _____ my homework after dinner.",["does","do","doing","done"],1,"I dùng do. Câu đúng: I always do my homework after dinner. (Tôi luôn làm bài tập sau bữa tối.)"]]],
+
+[6,"Thì hiện tại tiếp diễn","S + am/is/are + V-ing",
+["Hiện tại tiếp diễn diễn tả hành động đang xảy ra lúc nói hoặc quanh thời điểm hiện tại.","Công thức: am/is/are + động từ thêm -ing; bỏ e cuối trước -ing: make → making.","Một số động từ trạng thái như know, like, want, believe thường không dùng dạng tiếp diễn.","Dấu hiệu thường gặp: now, right now, at the moment, Look!, Listen!"],
+[["Tri is studying English now.","Tri đang học tiếng Anh bây giờ."],["Look! The baby is smiling.","Nhìn kìa! Em bé đang mỉm cười."],["They are not working today.","Hôm nay họ không làm việc."],["Is she cooking dinner at the moment?","Hiện tại cô ấy có đang nấu bữa tối không?"]],
+[["Habits",[["A","What are you doing these days?","Dạo này bạn đang làm gì?"],["B","I am learning to cook healthy food.","Tôi đang học nấu món ăn lành mạnh."],["A","That sounds great. Is it difficult?","Nghe hay đấy. Có khó không?"],["B","A little, but I enjoy it.","Hơi khó, nhưng tôi thích."]],"What is B learning?",["To drive","To cook healthy food","To sing","To paint"],1,"B đang học nấu món ăn lành mạnh."],
+["Outdoor activities",[["A","It is sunny today. Shall we go cycling?","Hôm nay trời nắng. Chúng ta đi đạp xe nhé?"],["B","Good idea. I am putting on my shoes now.","Ý hay. Tôi đang mang giày bây giờ."],["A","Do not forget your water bottle.","Đừng quên bình nước."],["B","Thanks, I have it in my bag.","Cảm ơn, tôi có nó trong túi rồi."]],"What are they going to do?",["Go swimming","Go cycling","Play tennis","Climb a mountain"],1,"Họ sẽ đi đạp xe."]],
+["A Busy Kitchen","It is Sunday evening, and Tri is cooking dinner in his small kitchen. He is cutting vegetables while rice is cooking in the pot. His friend is setting the table and pouring tea into two cups. Outside, rain is falling softly against the window. The kitchen smells warm and pleasant. Tri is smiling because cooking with a friend makes an ordinary evening feel special and relaxing. Soon, they will sit down together and enjoy the hot, delicious meal.","Đó là tối Chủ nhật, và Tri đang nấu bữa tối trong căn bếp nhỏ. Anh đang cắt rau trong khi cơm đang nấu trong nồi. Bạn anh đang dọn bàn và rót trà vào hai chiếc cốc. Bên ngoài, mưa đang rơi nhẹ vào cửa sổ. Căn bếp có mùi ấm áp dễ chịu. Tri đang mỉm cười vì nấu ăn cùng bạn khiến buổi tối bình thường trở nên đặc biệt và thư giãn. Chẳng mấy chốc, họ sẽ ngồi cùng nhau và thưởng thức bữa ăn nóng hổi, ngon miệng.","What is Tri's friend doing?",["Cutting vegetables","Setting the table and pouring tea","Washing the car","Reading a book"],1,"Bạn của Tri đang dọn bàn và rót trà."],
+["Viết 2-3 câu tả điều bạn và người thân đang làm lúc này.","I am writing English sentences now. My sister is listening to music in her room.","Tôi đang viết các câu tiếng Anh bây giờ. Em gái tôi đang nghe nhạc trong phòng."],
+[["She _____ a letter now.",["write","writes","is writing","wrote"],2,"Now cần hiện tại tiếp diễn is writing. Câu đúng: She is writing a letter now. (Cô ấy đang viết thư bây giờ.)"],["Listen! Someone _____ at the door.",["knock","knocks","is knocking","knocked yesterday"],2,"Listen! báo hiệu hành động đang xảy ra. Câu đúng: Listen! Someone is knocking at the door. (Nghe kìa! Ai đó đang gõ cửa.)"],["They _____ football at the moment.",["is playing","are playing","plays","play yesterday"],1,"They đi với are playing. Câu đúng: They are playing football at the moment. (Họ đang chơi bóng đá lúc này.)"],["I _____ the answer.",["am knowing","know","is knowing","knowing"],1,"Know là động từ trạng thái, dùng hiện tại đơn. Câu đúng: I know the answer. (Tôi biết câu trả lời.)"],["_____ he sleeping now?",["Do","Does","Is","Are"],2,"Câu hỏi tiếp diễn với he dùng Is. Câu đúng: Is he sleeping now? (Anh ấy đang ngủ phải không?)"],["We are _____ for the bus.",["wait","waits","waiting","waited"],2,"Sau are dùng waiting. Câu đúng: We are waiting for the bus. (Chúng tôi đang chờ xe buýt.)"]]],
+
+[7,"Thì hiện tại hoàn thành","S + have/has + V3 (past participle)",
+["Hiện tại hoàn thành nối quá khứ với hiện tại: hành động vừa xảy ra, kinh nghiệm, hoặc kết quả còn liên quan.","He/she/it dùng has, các chủ ngữ còn lại dùng have; động từ chính ở dạng quá khứ phân từ (V3).","For + khoảng thời gian (for two years); since + mốc thời gian (since 2020).","Already, just, ever, never, yet là dấu hiệu thường gặp; yet dùng trong câu hỏi và phủ định."],
+[["Tri has lived in Japan for three years.","Tri đã sống ở Nhật Bản được ba năm."],["I have just finished my homework.","Tôi vừa làm xong bài tập."],["Have you ever visited Kyoto?","Bạn đã từng đến Kyoto chưa?"],["She has not called me yet.","Cô ấy vẫn chưa gọi cho tôi."]],
+[["Jobs",[["A","What job do you want in the future?","Tương lai bạn muốn làm nghề gì?"],["B","I want to be a teacher.","Tôi muốn trở thành giáo viên."],["A","Have you worked with children before?","Bạn đã từng làm việc với trẻ em chưa?"],["B","Yes, I have helped at a summer class.","Rồi, tôi đã hỗ trợ ở một lớp hè."]],"What job does B want?",["A doctor","A teacher","A cook","An engineer"],1,"B muốn trở thành giáo viên."],
+["School",[["A","Have you finished the English homework?","Bạn đã làm xong bài tập tiếng Anh chưa?"],["B","Yes, I have just finished it.","Rồi, tôi vừa làm xong."],["A","Was it difficult?","Bài có khó không?"],["B","A little, but the examples helped me.","Hơi khó, nhưng các ví dụ đã giúp tôi."]],"Has B finished the homework?",["No, not yet.","Yes, just now.","Yes, last week.","No, never."],1,"B vừa làm xong bài tập."]],
+["Learning a New Skill","Tri has studied English for two years. At first, he could only say a few simple sentences. Since then, he has learned many useful words and has practised speaking with friends. He has not become perfect, but he feels more confident now. Last week, he helped a visitor at the station in English. That small success showed him that steady practice really works. Now he plans to join a speaking club to improve even faster.","Tri đã học tiếng Anh được hai năm. Ban đầu, anh chỉ nói được vài câu đơn giản. Từ đó, anh đã học nhiều từ hữu ích và luyện nói với bạn bè. Anh chưa trở nên hoàn hảo nhưng giờ cảm thấy tự tin hơn. Tuần trước, anh đã giúp một du khách ở ga bằng tiếng Anh. Thành công nhỏ đó cho anh thấy luyện tập đều đặn thật sự hiệu quả. Giờ anh dự định tham gia câu lạc bộ nói để tiến bộ nhanh hơn nữa.","How long has Tri studied English?",["For two months","For two years","For ten years","Since yesterday"],1,"Tri đã học tiếng Anh được hai năm."],
+["Viết 2-3 câu về một kỹ năng bạn đã học và thời gian học.","I have learned Japanese for three years. I have just passed a speaking test.","Tôi đã học tiếng Nhật được ba năm. Tôi vừa đậu một bài kiểm tra nói."],
+[["She _____ finished her work.",["have","has","is","does"],1,"She dùng has trong hiện tại hoàn thành. Câu đúng: She has finished her work. (Cô ấy đã hoàn thành công việc.)"],["I have lived here _____ 2021.",["for","since","from yesterday","at"],1,"Since đi với mốc thời gian 2021. Câu đúng: I have lived here since 2021. (Tôi đã sống ở đây từ năm 2021.)"],["Have you _____ eaten sushi?",["ever","yet yesterday","for","since"],0,"Ever dùng trong câu hỏi kinh nghiệm. Câu đúng: Have you ever eaten sushi? (Bạn đã từng ăn sushi chưa?)"],["They have not arrived _____.",["already","yet","ever","just now yesterday"],1,"Yet dùng trong câu phủ định. Câu đúng: They have not arrived yet. (Họ vẫn chưa đến.)"],["He has _____ his keys, so he cannot open the door.",["lose","lost","loses","losing"],1,"Sau has dùng V3 lost. Câu đúng: He has lost his keys, so he cannot open the door. (Anh ấy đã mất chìa khóa nên không mở được cửa.)"],["We have known each other _____ five years.",["since","for","at","in yesterday"],1,"For đi với khoảng thời gian five years. Câu đúng: We have known each other for five years. (Chúng tôi đã quen nhau được năm năm.)"]]],
+
+[8,"Thì quá khứ đơn","S + V2/ed; did + S + V?",
+["Quá khứ đơn diễn tả hành động đã kết thúc tại thời điểm xác định trong quá khứ.","Động từ có quy tắc thêm -ed: worked, watched; nhiều động từ bất quy tắc: go → went, see → saw.","Câu hỏi và phủ định dùng did/did not, động từ chính trở về nguyên mẫu.","Dấu hiệu: yesterday, last night/week/year, ago, in 2020."],
+[["Tri visited his hometown last year.","Tri đã về thăm quê năm ngoái."],["She cooked dinner yesterday evening.","Cô ấy đã nấu bữa tối tối qua."],["Did you watch the film last night?","Tối qua bạn có xem phim không?"],["We did not go out because it rained.","Chúng tôi đã không ra ngoài vì trời mưa."]],
+[["Holiday",[["A","Where did you go on holiday?","Bạn đã đi đâu vào kỳ nghỉ?"],["B","I went to the beach with my family.","Tôi đã đi biển với gia đình."],["A","Did you swim in the sea?","Bạn có bơi ở biển không?"],["B","Yes, we swam every morning.","Có, chúng tôi bơi mỗi buổi sáng."]],"Where did B go on holiday?",["To the mountains","To the beach","To a museum","To school"],1,"B đã đi biển."],
+["Past life",[["A","Where did you live when you were a child?","Khi còn nhỏ bạn sống ở đâu?"],["B","I lived in a village near a river.","Tôi sống ở một ngôi làng gần sông."],["A","Did you walk to school?","Bạn có đi bộ đến trường không?"],["B","Yes, I walked with my friends.","Có, tôi đi bộ với bạn bè."]],"How did B go to school?",["By bus","By bicycle","On foot","By train"],2,"B đi bộ đến trường."]],
+["A Trip to the Sea","Last summer, Tri travelled to the sea with two friends. They left early in the morning and arrived before noon. The water was clear, and the sky was bright blue. They swam, ate fresh seafood, and took many photos near the shore. In the evening, they watched the sunset together. Tri felt tired but happy because the short trip gave him wonderful memories. He promised himself that he would return to that beach again one day.","Mùa hè năm ngoái, Tri đi biển với hai người bạn. Họ khởi hành sớm vào buổi sáng và đến trước buổi trưa. Nước trong và bầu trời xanh sáng. Họ bơi, ăn hải sản tươi và chụp nhiều ảnh gần bờ. Buổi tối, họ cùng ngắm hoàng hôn. Tri cảm thấy mệt nhưng hạnh phúc vì chuyến đi ngắn đã cho anh những kỷ niệm tuyệt vời. Anh tự hứa một ngày nào đó sẽ quay lại bãi biển ấy.","When did Tri travel to the sea?",["Last winter","Last summer","Yesterday morning","Next year"],1,"Tri đi biển vào mùa hè năm ngoái."],
+["Viết 2-3 câu về một chuyến đi hoặc kỷ niệm trong quá khứ.","Last year, I visited my hometown. I met old friends and ate delicious food.","Năm ngoái, tôi đã về thăm quê. Tôi gặp bạn cũ và ăn món ngon."],
+[["She _____ to school yesterday.",["go","goes","went","gone"],2,"Quá khứ của go là went. Câu đúng: She went to school yesterday. (Hôm qua cô ấy đã đi học.)"],["_____ you see him last night?",["Do","Does","Did","Are"],2,"Câu hỏi quá khứ dùng Did. Câu đúng: Did you see him last night? (Tối qua bạn có gặp anh ấy không?)"],["They did not _____ the match.",["won","win","wins","winning"],1,"Sau did not dùng win nguyên mẫu. Câu đúng: They did not win the match. (Họ đã không thắng trận đấu.)"],["He _____ a new bike two days ago.",["buy","buys","bought","buying"],2,"Quá khứ của buy là bought. Câu đúng: He bought a new bike two days ago. (Anh ấy đã mua xe đạp mới hai ngày trước.)"],["I _____ very happy at the party.",["was","were","am","be"],0,"I trong quá khứ đi với was. Câu đúng: I was very happy at the party. (Tôi đã rất vui ở bữa tiệc.)"],["We _____ television last evening.",["watch","watched","watches","watching now"],1,"Last evening cần quá khứ watched. Câu đúng: We watched television last evening. (Tối qua chúng tôi đã xem ti-vi.)"]]],
+
+[9,"Thì quá khứ tiếp diễn","S + was/were + V-ing",
+["Quá khứ tiếp diễn diễn tả hành động đang diễn ra tại một thời điểm trong quá khứ.","I/he/she/it dùng was, you/we/they dùng were, theo sau là động từ thêm -ing.","Hành động dài đang diễn ra thường bị một hành động ngắn xen vào: I was cooking when he called.","While thường đi với hành động dài; when thường đi với hành động ngắn hoặc thời điểm."],
+[["Tri was reading when I called him.","Tri đang đọc sách khi tôi gọi cho anh ấy."],["At eight last night, we were eating dinner.","Lúc tám giờ tối qua, chúng tôi đang ăn tối."],["She was not sleeping at midnight.","Lúc nửa đêm cô ấy không ngủ."],["Were they playing football at that time?","Lúc đó họ có đang chơi bóng đá không?"]],
+[["Weather",[["A","What was the weather like yesterday?","Thời tiết hôm qua thế nào?"],["B","It was raining all afternoon.","Trời mưa suốt buổi chiều."],["A","Were you at home then?","Lúc đó bạn ở nhà phải không?"],["B","Yes, I was reading a book.","Đúng, tôi đang đọc sách."]],"What was B doing yesterday afternoon?",["Playing outside","Reading a book at home","Driving to work","Shopping"],1,"B ở nhà đọc sách khi trời mưa."],
+["Restaurant",[["A","Good evening. Are you ready to order?","Chào buổi tối. Quý khách sẵn sàng gọi món chưa?"],["B","Yes, I would like grilled fish, please.","Vâng, tôi muốn cá nướng."],["A","Would you like rice with it?","Quý khách có muốn cơm kèm theo không?"],["B","Yes, a small bowl of rice, please.","Vâng, cho tôi một bát cơm nhỏ."]],"What does B order?",["Grilled fish and rice","Chicken soup","A salad only","Noodles"],0,"B gọi cá nướng và một bát cơm nhỏ."]],
+["Rainy Evening","At seven last night, rain was falling heavily outside Tri's window. He was making hot tea when his friend knocked on the door. His friend was carrying a wet umbrella and smiling. They sat together, drank tea, and talked about their plans for the weekend. While they were talking, the rain slowly stopped. Tri opened the window and enjoyed the fresh, cool air. The quiet street outside looked clean and bright under the street lights.","Lúc bảy giờ tối qua, mưa đang rơi nặng hạt ngoài cửa sổ của Tri. Anh đang pha trà nóng khi bạn anh gõ cửa. Bạn anh đang cầm một chiếc ô ướt và mỉm cười. Họ ngồi cùng nhau, uống trà và nói về kế hoạch cuối tuần. Trong lúc họ đang trò chuyện, mưa dần tạnh. Tri mở cửa sổ và tận hưởng không khí trong lành, mát mẻ. Con phố yên tĩnh bên ngoài trông sạch sẽ và sáng dưới ánh đèn đường.","What was Tri doing when his friend knocked?",["Sleeping","Making hot tea","Cooking rice","Watching television"],1,"Tri đang pha trà nóng khi bạn gõ cửa."],
+["Viết 2-3 câu tả một việc đang diễn ra tối qua và một việc xen vào.","At nine last night, I was studying English. My phone rang while I was writing new words.","Lúc chín giờ tối qua, tôi đang học tiếng Anh. Điện thoại reo trong khi tôi đang viết từ mới."],
+[["At 8 p.m. yesterday, I _____ dinner.",["cook","cooked now","was cooking","am cooking"],2,"Thời điểm quá khứ cụ thể dùng was cooking. Câu đúng: At 8 p.m. yesterday, I was cooking dinner. (Lúc 8 giờ tối qua, tôi đang nấu bữa tối.)"],["They _____ football when it started to rain.",["was playing","were playing","plays","play"],1,"They dùng were playing. Câu đúng: They were playing football when it started to rain. (Họ đang chơi bóng đá khi trời bắt đầu mưa.)"],["She was sleeping _____ I came home.",["while yesterday","when","for","since"],1,"When đi với hành động ngắn xen vào. Câu đúng: She was sleeping when I came home. (Cô ấy đang ngủ khi tôi về nhà.)"],["_____ you studying at midnight?",["Was","Were","Did be","Are"],1,"You dùng were. Câu đúng: Were you studying at midnight? (Lúc nửa đêm bạn có đang học không?)"],["While he _____ , the phone rang.",["drives","was driving","drive","driven"],1,"While đi với hành động dài was driving. Câu đúng: While he was driving, the phone rang. (Trong lúc anh ấy đang lái xe, điện thoại reo.)"],["We were not _____ TV at that time.",["watch","watched","watching","watches"],2,"Sau were not dùng watching. Câu đúng: We were not watching TV at that time. (Lúc đó chúng tôi không xem ti-vi.)"]]],
+
+[10,"Thì quá khứ hoàn thành","S + had + V3 (past participle)",
+["Quá khứ hoàn thành diễn tả hành động xảy ra trước một hành động hoặc thời điểm khác trong quá khứ.","Mọi chủ ngữ đều dùng had + quá khứ phân từ (V3): had finished, had gone.","Before, after, by the time thường giúp làm rõ thứ tự hai hành động quá khứ.","Không lạm dụng thì này khi thứ tự đã rõ bằng before/after và cả hai đều là quá khứ đơn trong kể chuyện đơn giản."],
+[["Tri had finished work before he went home.","Tri đã hoàn thành công việc trước khi về nhà."],["The train had left when we arrived.","Tàu đã rời đi khi chúng tôi đến."],["She had never seen snow before that winter.","Cô ấy chưa từng thấy tuyết trước mùa đông đó."],["Had you eaten before the meeting started?","Bạn đã ăn trước khi cuộc họp bắt đầu chưa?"]],
+[["Celebrity",[["A","Who is your favourite singer?","Ca sĩ yêu thích của bạn là ai?"],["B","I like a singer from my country.","Tôi thích một ca sĩ từ đất nước của tôi."],["A","Have you seen her concert?","Bạn đã xem buổi hòa nhạc của cô ấy chưa?"],["B","Yes, I saw her last year. It was amazing.","Rồi, tôi đã xem năm ngoái. Thật tuyệt vời."]],"When did B see the singer?",["Last year","Yesterday","Next month","Never"],0,"B đã xem ca sĩ vào năm ngoái."],
+["City life",[["A","Do you like living in the city?","Bạn có thích sống ở thành phố không?"],["B","Yes, it is convenient, but sometimes noisy.","Có, tiện lợi nhưng đôi khi ồn ào."],["A","What do you like most?","Bạn thích điều gì nhất?"],["B","I like the trains and the many shops.","Tôi thích tàu điện và nhiều cửa hàng."]],"What does B like most about the city?",["The quiet streets","The trains and shops","The farms","The mountains"],1,"B thích tàu điện và nhiều cửa hàng."]],
+["Too Late for the Train","Tri ran to the station early in the morning, but he was too late. The train had already left five minutes before he arrived. He had woken up late because his alarm clock had not rung. Feeling disappointed, he bought a cup of coffee and checked the next train time. Fortunately, another train came twenty minutes later, so he still reached work on time. That evening, he set two alarms to avoid the same problem.","Tri chạy đến ga vào sáng sớm nhưng đã quá muộn. Tàu đã rời đi năm phút trước khi anh đến. Anh đã dậy muộn vì đồng hồ báo thức không reo. Cảm thấy thất vọng, anh mua một cốc cà phê và kiểm tra giờ tàu tiếp theo. May mắn thay, một chuyến tàu khác đến hai mươi phút sau nên anh vẫn đến nơi làm việc đúng giờ. Tối hôm đó, anh đặt hai chuông báo để tránh lặp lại vấn đề.","Why had Tri woken up late?",["His alarm clock had not rung.","The station was closed.","He missed the bus.","It was raining."],0,"Đồng hồ báo thức của Tri đã không reo."],
+["Viết 2-3 câu kể hai việc trong quá khứ, việc xảy ra trước dùng quá khứ hoàn thành.","I had finished my homework before dinner. Then I watched a short film with my family.","Tôi đã làm xong bài tập trước bữa tối. Sau đó tôi xem một bộ phim ngắn với gia đình."],
+[["The film had started before we _____.",["arrive","arrived","arrives","arriving"],1,"Hành động sau dùng quá khứ đơn arrived. Câu đúng: The film had started before we arrived. (Phim đã bắt đầu trước khi chúng tôi đến.)"],["She had _____ her homework before dinner.",["finish","finished","finishes","finishing"],1,"Sau had dùng V3 finished. Câu đúng: She had finished her homework before dinner. (Cô ấy đã làm xong bài tập trước bữa tối.)"],["By the time he called, I _____ home.",["had left","leave","leaves","am leaving"],0,"Việc rời nhà xảy ra trước cuộc gọi. Câu đúng: By the time he called, I had left home. (Đến lúc anh ấy gọi, tôi đã rời nhà.)"],["They had never _____ abroad before 2020.",["travel","travelled","travels","travelling"],1,"Sau had never dùng V3 travelled. Câu đúng: They had never travelled abroad before 2020. (Họ chưa từng đi nước ngoài trước năm 2020.)"],["_____ you eaten before the class began?",["Have yesterday","Had","Did had","Was"],1,"Quá khứ hoàn thành dùng Had ở đầu câu hỏi. Câu đúng: Had you eaten before the class began? (Bạn đã ăn trước khi lớp bắt đầu chưa?)"],["He was tired because he _____ all day.",["had worked","works now","work","working"],0,"Làm việc cả ngày xảy ra trước cảm giác mệt. Câu đúng: He was tired because he had worked all day. (Anh ấy mệt vì đã làm việc cả ngày.)"]]]
+];
+const UNITS_B=[
+[11,"Thì tương lai đơn","S + will + V (nguyên mẫu); S + will not/won't + V; Will + S + V?",
+["Dùng will cho quyết định ngay lúc nói, lời hứa, lời đề nghị giúp đỡ và dự đoán không có căn cứ chắc chắn.",
+"Sau will luôn dùng động từ nguyên mẫu không to: will go, will help, will be. Phủ định là will not, viết tắt won't.",
+"Câu hỏi: Will you come tomorrow? Trả lời ngắn: Yes, I will. / No, I won't.",
+"Dấu hiệu thường gặp: tomorrow, next week, soon, I think, I promise, probably. Phân biệt với kế hoạch đã định sẵn ở Unit 12."],
+[["I will help you with your bag.","Tôi sẽ giúp bạn xách túi."],
+["Tri will call his mother tonight.","Tri sẽ gọi cho mẹ tối nay."],
+["It will probably rain tomorrow.","Ngày mai có lẽ trời sẽ mưa."],
+["We won't be late, I promise.","Chúng ta sẽ không đến muộn, tôi hứa đấy."]],
+[["Future life",
+[["A","What will homes be like in the future?","Nhà ở trong tương lai sẽ như thế nào?"],
+["B","I think robots will clean the rooms.","Tôi nghĩ robot sẽ dọn phòng."],
+["A","Will people work from home more?","Mọi người sẽ làm việc ở nhà nhiều hơn chứ?"],
+["B","Yes, and cars will drive themselves.","Đúng vậy, và ô tô sẽ tự lái."]],
+"What does B think robots will do?",["Cook every meal","Clean the rooms","Build schools","Drive buses"],1,"B nói robot sẽ dọn phòng: I think robots will clean the rooms."],
+["Travelling",
+[["A","The train leaves in ten minutes!","Tàu sẽ khởi hành trong mười phút nữa!"],
+["B","Don't worry. I will buy the tickets quickly.","Đừng lo. Tôi sẽ mua vé nhanh thôi."],
+["A","Will you carry this suitcase for me?","Bạn xách giúp tôi chiếc va li này được không?"],
+["B","Of course. We will catch the train.","Tất nhiên. Chúng ta sẽ kịp tàu."]],
+"What will B buy quickly?",["A suitcase","The tickets","A map","Some food"],1,"B hứa mua vé nhanh: I will buy the tickets quickly."]],
+["A Small Promise","Tri had a busy week at work, but he noticed that his neighbour, an old lady, carried heavy bags up the stairs every evening. One day he stopped and said, \"I will help you tomorrow and every day this week.\" She smiled with surprise. The next evening, Tri arrived on time with a small trolley. They talked about her garden and his hometown while he carried the bags. At the end of the week, she gave him warm soup and said, \"Kindness will always come back to you.\"",
+"Tri có một tuần bận rộn ở chỗ làm, nhưng anh để ý bà hàng xóm lớn tuổi tối nào cũng xách túi nặng lên cầu thang. Một hôm anh dừng lại và nói: \"Ngày mai và mỗi ngày tuần này cháu sẽ giúp bà.\" Bà mỉm cười ngạc nhiên. Tối hôm sau, Tri đến đúng giờ với một chiếc xe đẩy nhỏ. Họ trò chuyện về khu vườn của bà và quê hương của anh trong lúc anh xách túi. Cuối tuần, bà cho anh súp nóng và nói: \"Lòng tốt sẽ luôn quay lại với cháu.\"",
+"What did Tri promise to do?",["Cook soup for his neighbour","Help his neighbour with her bags","Plant a garden for her","Visit his hometown"],1,"Tri hứa giúp bà xách túi: I will help you tomorrow and every day this week."],
+["Viết 2-3 câu về một lời hứa của bạn với gia đình, dùng will.","I will call my parents every Sunday evening. I will also save money and visit them next spring.","Tôi sẽ gọi cho bố mẹ vào mỗi tối Chủ nhật. Tôi cũng sẽ tiết kiệm tiền và về thăm họ vào mùa xuân tới."],
+[["I think our team _____ the match tomorrow.",["will win","wins yesterday","won last week","winning now"],0,"Câu đúng: I think our team will win the match tomorrow. — Tôi nghĩ đội của chúng ta sẽ thắng trận đấu ngày mai."],
+["A: This box is heavy. B: I _____ you.",["help yesterday","will help","helps last night","am help"],1,"Câu đúng: I will help you. — Tôi sẽ giúp bạn (quyết định ngay lúc nói)."],
+["She _____ come to the party because she is ill. She told me so.",["will","won't","doesn't will","is will"],1,"Câu đúng: She won't come to the party because she is ill. — Cô ấy sẽ không đến bữa tiệc vì bị ốm."],
+["_____ you open the window, please?",["Will","Does","Are","Did yesterday"],0,"Câu đúng: Will you open the window, please? — Bạn mở cửa sổ giúp tôi được không?"],
+["Tri promises he _____ late again.",["won't be","isn't be","doesn't be","not will"],0,"Câu đúng: Tri promises he won't be late again. — Tri hứa anh ấy sẽ không đến muộn nữa."],
+["Next year, they _____ a new house near the river.",["builds","will build","built yesterday","building now"],1,"Câu đúng: Next year, they will build a new house near the river. — Năm tới, họ sẽ xây một ngôi nhà mới gần sông."]]],
+
+[12,"Tương lai gần","S + am/is/are + going to + V (nguyên mẫu)",
+["Dùng be going to cho kế hoạch, ý định đã quyết định trước lúc nói: I'm going to study tonight.",
+"Dùng be going to cho dự đoán có dấu hiệu rõ ràng trước mắt: Look at the clouds! It's going to rain.",
+"Chia be theo chủ ngữ: I am, he/she/it is, we/you/they are. Sau going to là động từ nguyên mẫu.",
+"Phủ định thêm not sau be; câu hỏi đưa be lên trước chủ ngữ: Are you going to travel?"],
+[["We are going to visit Kyoto this weekend.","Cuối tuần này chúng tôi sẽ đi thăm Kyoto."],
+["Tri is going to buy a new bicycle.","Tri sắp mua một chiếc xe đạp mới."],
+["Watch out! The glass is going to fall.","Coi chừng! Chiếc ly sắp rơi đấy."],
+["I'm not going to stay up late tonight.","Tối nay tôi sẽ không thức khuya."]],
+[["Party",
+[["A","Are you going to have a birthday party?","Bạn sắp tổ chức tiệc sinh nhật à?"],
+["B","Yes. I'm going to invite twenty friends.","Đúng vậy. Tôi sẽ mời hai mươi người bạn."],
+["A","Who is going to make the cake?","Ai sẽ làm bánh?"],
+["B","My sister is going to bake it.","Chị tôi sẽ nướng bánh."]],
+"How many friends is B going to invite?",["Ten","Twelve","Twenty","Two"],2,"B sẽ mời hai mươi người bạn: I'm going to invite twenty friends."],
+["Tourism",
+[["A","We are going to visit a waterfall tomorrow.","Ngày mai chúng tôi sẽ đi thăm một thác nước."],
+["B","Are you going to take a bus there?","Các bạn sẽ đi xe buýt tới đó à?"],
+["A","No, we are going to rent bicycles.","Không, chúng tôi sẽ thuê xe đạp."],
+["B","Great. The weather is going to be sunny.","Tuyệt. Thời tiết sắp nắng đẹp."]],
+"How are they going to travel to the waterfall?",["By bus","By bicycle","By train","On foot"],1,"Họ sẽ thuê xe đạp: we are going to rent bicycles."]],
+["A Weekend Plan","On Friday evening, Tri and his friends made a clear plan for Saturday. They were going to leave the city early, take a bus to the lake, and rent small boats. Tri was going to bring sandwiches, while Lan was going to prepare fruit and cold tea. They checked the weather together and saw dark clouds on the screen. \"It is going to rain in the afternoon,\" Lan said. So they decided to start at seven and return before lunch. Their plan was simple, but everyone felt excited.",
+"Vào tối thứ Sáu, Tri và bạn bè lập kế hoạch rõ ràng cho ngày thứ Bảy. Họ sẽ rời thành phố sớm, đi xe buýt tới hồ và thuê thuyền nhỏ. Tri sẽ mang bánh mì kẹp, còn Lan sẽ chuẩn bị trái cây và trà lạnh. Họ cùng xem thời tiết và thấy mây đen trên màn hình. Lan nói: \"Chiều nay trời sắp mưa.\" Vì vậy họ quyết định khởi hành lúc bảy giờ và trở về trước bữa trưa. Kế hoạch đơn giản nhưng ai cũng hào hứng.",
+"Why did they decide to return before lunch?",["The bus was expensive","It was going to rain in the afternoon","The boats were closed","Lan was tired"],1,"Vì chiều trời sắp mưa: It is going to rain in the afternoon."],
+["Viết 2-3 câu về kế hoạch cuối tuần của bạn, dùng be going to.","I am going to clean my room on Saturday morning. In the afternoon, I am going to meet my friends at the park.","Sáng thứ Bảy tôi sẽ dọn phòng. Buổi chiều, tôi sẽ gặp bạn bè ở công viên."],
+[["Look at those black clouds! It _____ rain.",["is going to","go yesterday","goes last night","going"],0,"Câu đúng: It is going to rain. — Trời sắp mưa (có dấu hiệu mây đen)."],
+["We _____ visit our grandparents next Sunday. We have already bought the tickets.",["are going to","is going to","am going to","be going"],0,"Câu đúng: We are going to visit our grandparents next Sunday. — Chủ nhật tới chúng tôi sẽ thăm ông bà."],
+["Tri _____ study Japanese after dinner. That is his plan.",["are going to","is going to","am going to","is go to"],1,"Câu đúng: Tri is going to study Japanese after dinner. — Tri sẽ học tiếng Nhật sau bữa tối."],
+["_____ you going to join the football team?",["Is","Am","Are","Does"],2,"Câu đúng: Are you going to join the football team? — Bạn sắp tham gia đội bóng đá à?"],
+["She isn't going to _____ a dress. She prefers trousers.",["wears","wearing","wear","wore"],2,"Câu đúng: She isn't going to wear a dress. — Cô ấy sẽ không mặc váy."],
+["Careful! You _____ drop your phone.",["are going to","is going to","am going","goes to"],0,"Câu đúng: You are going to drop your phone. — Bạn sắp làm rơi điện thoại đấy."]]],
+
+[13,"Sự hòa hợp giữa chủ ngữ và động từ","Chủ ngữ số ít → động từ số ít (is/has/V-s); chủ ngữ số nhiều → động từ số nhiều (are/have/V)",
+["Chủ ngữ số ít đi với is, was, has và động từ thêm -s/-es ở hiện tại đơn: She works hard.",
+"Chủ ngữ số nhiều và I/you đi với are, were, have và động từ nguyên mẫu: They work hard.",
+"Hai chủ ngữ nối bằng and thường là số nhiều; nhưng each, every, everyone, somebody là số ít: Everyone is here.",
+"Với there is/are, động từ theo danh từ ngay sau nó: There is a book; There are two books. Cụm giới từ không đổi chủ ngữ chính."],
+[["My brother lives near the station.","Anh trai tôi sống gần nhà ga."],
+["The students are ready for the test.","Các học sinh đã sẵn sàng cho bài kiểm tra."],
+["Everyone in the class likes Tri.","Mọi người trong lớp đều quý Tri."],
+["There are three chairs in the kitchen.","Có ba chiếc ghế trong bếp."]],
+[["Weekend plan",
+[["A","What are your friends doing this weekend?","Cuối tuần này bạn bè của bạn làm gì?"],
+["B","They are going camping near the river.","Họ sẽ đi cắm trại gần sông."],
+["A","Is your sister going with them?","Chị gái bạn có đi cùng họ không?"],
+["B","Yes, she loves camping very much.","Có, chị ấy rất thích cắm trại."]],
+"Who loves camping very much?",["A","B's sister","B's friends only","Nobody"],1,"Chị của B rất thích cắm trại: she loves camping very much."],
+["Friendship",
+[["A","Tri and Nam are close friends, aren't they?","Tri và Nam là bạn thân, đúng không?"],
+["B","Yes. They help each other every day.","Đúng vậy. Họ giúp đỡ nhau mỗi ngày."],
+["A","Everyone in our group trusts them.","Mọi người trong nhóm đều tin tưởng họ."],
+["B","That is because they are honest.","Đó là vì họ trung thực."]],
+"Why does everyone trust Tri and Nam?",["They are rich","They are honest","They are famous","They are quiet"],1,"Vì họ trung thực: they are honest."]],
+["The Library Club","The library club at our school has twelve members, and each member has a small job. Mai checks the new books, while two boys repair old covers. Everyone arrives early on Friday because the room is quiet and bright. There is a long table near the window, and there are colourful posters on the wall. The teacher says, \"A good team works together, but each person matters.\" When a new student joins, the members smile and show her around. Reading feels easier when friends share it.",
+"Câu lạc bộ thư viện ở trường chúng tôi có mười hai thành viên, và mỗi thành viên có một nhiệm vụ nhỏ. Mai kiểm tra sách mới, còn hai bạn nam sửa bìa sách cũ. Mọi người đến sớm vào thứ Sáu vì căn phòng yên tĩnh và sáng sủa. Có một chiếc bàn dài gần cửa sổ và có những tấm áp phích nhiều màu trên tường. Giáo viên nói: \"Một đội tốt làm việc cùng nhau, nhưng mỗi người đều quan trọng.\" Khi một học sinh mới tham gia, các thành viên mỉm cười và dẫn bạn ấy đi xem. Đọc sách trở nên dễ dàng hơn khi bạn bè cùng chia sẻ.",
+"How many members does the club have?",["Ten","Twelve","Two","Twenty"],1,"Câu lạc bộ có mười hai thành viên: has twelve members."],
+["Viết 2-3 câu giới thiệu gia đình bạn, chú ý hòa hợp chủ ngữ và động từ.","My father works in a hospital, and my mother teaches children. My sisters are students, and everyone in my family loves music.","Bố tôi làm việc ở bệnh viện, còn mẹ tôi dạy trẻ em. Các chị tôi là học sinh, và mọi người trong gia đình tôi đều yêu âm nhạc."],
+[["My sister _____ English very well.",["speak","speaks","speaking","are speak"],1,"Câu đúng: My sister speaks English very well. — Chị tôi nói tiếng Anh rất tốt."],
+["The children _____ in the garden now.",["is","am","are","be"],2,"Câu đúng: The children are in the garden now. — Bọn trẻ đang ở trong vườn."],
+["Everyone _____ a ticket for the concert.",["have","has","are having tickets","haves"],1,"Câu đúng: Everyone has a ticket for the concert. — Mọi người đều có vé xem hòa nhạc."],
+["There _____ two bottles of water on the table.",["is","are","am","be"],1,"Câu đúng: There are two bottles of water on the table. — Có hai chai nước trên bàn."],
+["Tri and his friend _____ to school by bus every day.",["goes","go","is go","going"],1,"Câu đúng: Tri and his friend go to school by bus every day. — Tri và bạn anh ấy đi học bằng xe buýt mỗi ngày."],
+["Each student _____ a notebook.",["need","needs","are need","needing"],1,"Câu đúng: Each student needs a notebook. — Mỗi học sinh cần một cuốn vở."]]],
+
+[14,"Trật tự của tính từ trước danh từ","Ý kiến → Kích thước → Tuổi → Hình dạng → Màu sắc → Nguồn gốc → Chất liệu → Mục đích + danh từ",
+["Khi nhiều tính từ đứng trước danh từ, xếp theo thứ tự: ý kiến, kích thước, tuổi, hình dạng, màu sắc, nguồn gốc, chất liệu, mục đích.",
+"Ví dụ: a beautiful small old round red Japanese wooden box — đẹp, nhỏ, cũ, tròn, đỏ, Nhật Bản, gỗ.",
+"Trong thực tế chỉ nên dùng hai hoặc ba tính từ để câu tự nhiên: a lovely new blue dress.",
+"Tính từ chỉ ý kiến (lovely, terrible) đứng trước tính từ mô tả sự thật (big, red, wooden)."],
+[["She bought a beautiful long red dress.","Cô ấy mua một chiếc váy đỏ dài xinh đẹp."],
+["Tri lives in a small old wooden house.","Tri sống trong một ngôi nhà gỗ cũ nhỏ."],
+["We saw a big black Japanese car.","Chúng tôi thấy một chiếc ô tô Nhật Bản màu đen lớn."],
+["He gave me a lovely round silver ring.","Anh ấy tặng tôi một chiếc nhẫn bạc tròn xinh xắn."]],
+[["People around you",
+[["A","Who is that tall young man over there?","Người đàn ông trẻ cao ráo đằng kia là ai?"],
+["B","He is Tri, my kind new neighbour.","Đó là Tri, người hàng xóm mới tốt bụng của tôi."],
+["A","He has a friendly warm smile.","Anh ấy có nụ cười thân thiện ấm áp."],
+["B","Yes, everyone likes him.","Đúng vậy, mọi người đều quý anh ấy."]],
+"Who is the tall young man?",["A's brother","Tri, B's neighbour","A teacher","A visitor"],1,"Đó là Tri, hàng xóm mới của B: He is Tri, my kind new neighbour."],
+["Wedding",
+[["A","What did the bride wear at the wedding?","Cô dâu mặc gì trong lễ cưới?"],
+["B","She wore a beautiful long white dress.","Cô ấy mặc một chiếc váy trắng dài xinh đẹp."],
+["A","And the groom wore a smart black suit.","Còn chú rể mặc bộ vest đen lịch lãm."],
+["B","They looked so happy together.","Họ trông thật hạnh phúc bên nhau."]],
+"What colour was the bride's dress?",["Red","Black","White","Blue"],2,"Váy cô dâu màu trắng: a beautiful long white dress."]],
+["A Gift for Grandma","For Grandma's birthday, Tri wanted something special. In a quiet shop, he found a lovely small round blue ceramic vase. The shopkeeper told him it was handmade, so no two vases were exactly the same. Tri also bought fresh yellow flowers from the market near his house. When he arrived, Grandma opened the box slowly and smiled. \"What a beautiful gift!\" she said. She put the vase on the wooden table by the window. All afternoon, the bright flowers made the little room feel warm and alive.",
+"Nhân sinh nhật bà, Tri muốn một món quà đặc biệt. Trong một cửa hàng yên tĩnh, anh tìm thấy một chiếc bình gốm xanh tròn nhỏ xinh xắn. Chủ cửa hàng nói bình được làm thủ công nên không có hai chiếc nào giống hệt nhau. Tri cũng mua hoa vàng tươi ở chợ gần nhà. Khi anh đến, bà mở hộp chậm rãi và mỉm cười. Bà nói: \"Món quà đẹp quá!\" Bà đặt bình lên bàn gỗ cạnh cửa sổ. Suốt buổi chiều, những bông hoa rực rỡ khiến căn phòng nhỏ trở nên ấm áp và tràn đầy sức sống.",
+"What did Tri buy for Grandma?",["A wooden table","A ceramic vase","A blue dress","A round mirror"],1,"Tri mua một chiếc bình gốm: a lovely small round blue ceramic vase."],
+["Viết 2-3 câu mô tả một món đồ bạn yêu thích, dùng ít nhất hai tính từ đúng trật tự.","I have a beautiful small brown leather bag. I carry it every day because it is light and strong.","Tôi có một chiếc túi da màu nâu nhỏ xinh đẹp. Tôi mang nó mỗi ngày vì nó nhẹ và bền."],
+[["She wore a _____ dress to the party.",["red long beautiful","beautiful long red","long red beautiful","red beautiful long"],1,"Câu đúng: She wore a beautiful long red dress to the party. — Cô ấy mặc chiếc váy đỏ dài xinh đẹp đến bữa tiệc."],
+["Tri bought a _____ table.",["wooden small round","small round wooden","round wooden small","wooden round small"],1,"Câu đúng: Tri bought a small round wooden table. — Tri mua một chiếc bàn gỗ tròn nhỏ."],
+["They live in a _____ house.",["old big lovely","lovely big old","big lovely old","old lovely big"],1,"Câu đúng: They live in a lovely big old house. — Họ sống trong một ngôi nhà cũ lớn xinh đẹp."],
+["He drives a _____ car.",["Japanese black new","new black Japanese","black new Japanese","Japanese new black"],1,"Câu đúng: He drives a new black Japanese car. — Anh ấy lái một chiếc ô tô Nhật Bản màu đen mới."],
+["I found a _____ ring in the garden.",["silver small shiny","shiny small silver","small silver shiny","silver shiny small"],1,"Câu đúng: I found a shiny small silver ring in the garden. — Tôi tìm thấy một chiếc nhẫn bạc nhỏ sáng bóng trong vườn."],
+["We stayed in a _____ hotel.",["modern tall nice","nice tall modern","tall nice modern","modern nice tall"],1,"Câu đúng: We stayed in a nice tall modern hotel. — Chúng tôi ở trong một khách sạn hiện đại cao đẹp."]]],
+
+[15,"Giới từ","in/on/at (thời gian, nơi chốn); by, with, for, about, of...",
+["Thời gian: at + giờ (at seven), on + ngày/thứ (on Monday), in + tháng/năm/mùa/buổi (in June, in the morning).",
+"Nơi chốn: at + điểm cụ thể (at school, at the door), on + bề mặt/đường (on the table), in + không gian kín/thành phố (in the room, in Kyoto).",
+"Phương tiện: by bus/train/car, nhưng on foot. Đi cùng ai dùng with; dành cho ai dùng for.",
+"Nhiều cụm cố định cần học thuộc: interested in, good at, afraid of, look after, wait for, depend on."],
+[["The meeting starts at nine on Monday.","Cuộc họp bắt đầu lúc chín giờ vào thứ Hai."],
+["Tri was born in June and lives in Kyoto.","Tri sinh vào tháng Sáu và sống ở Kyoto."],
+["We go to work by train every day.","Chúng tôi đi làm bằng tàu mỗi ngày."],
+["She is interested in traditional music.","Cô ấy quan tâm đến âm nhạc truyền thống."]],
+[["Festivals",
+[["A","When is the lantern festival in your town?","Lễ hội đèn lồng ở thị trấn của bạn diễn ra khi nào?"],
+["B","It is in August, on the fifteenth.","Vào tháng Tám, ngày mười lăm."],
+["A","Where do people gather in the evening?","Buổi tối mọi người tập trung ở đâu?"],
+["B","They meet at the river and float lanterns on the water.","Họ gặp nhau ở bờ sông và thả đèn lồng trên mặt nước."]],
+"When is the lantern festival?",["In June","On the fifteenth of August","At nine in the morning","In winter"],1,"Lễ hội vào ngày mười lăm tháng Tám: in August, on the fifteenth."],
+["Memorable event",
+[["A","Tell me about a day you will never forget.","Kể cho tôi nghe về một ngày bạn không bao giờ quên."],
+["B","On my graduation day, I stood on the stage with my friends.","Vào ngày tốt nghiệp, tôi đứng trên sân khấu cùng bạn bè."],
+["A","Were your parents there at that moment?","Bố mẹ bạn có ở đó vào lúc đó không?"],
+["B","Yes, they sat in the front row and smiled at me.","Có, họ ngồi ở hàng ghế đầu và mỉm cười với tôi."]],
+"Where did B's parents sit?",["On the stage","In the front row","At home","Behind the door"],1,"Họ ngồi ở hàng ghế đầu: they sat in the front row."]],
+["The Morning Market","Every Saturday, Tri wakes up at six and walks to the market near his house. The market is on a narrow street between the river and the old temple. Farmers put fresh vegetables on wooden tables, and the smell of herbs fills the air. Tri usually buys eggs, fruit, and flowers for his mother. He talks with the sellers about the weather and their gardens. In spring, the market is full of colour; in winter, people drink hot tea and wear warm coats. For Tri, Saturday morning at the market is a small, happy tradition.",
+"Mỗi thứ Bảy, Tri thức dậy lúc sáu giờ và đi bộ tới chợ gần nhà. Chợ nằm trên một con phố hẹp giữa sông và ngôi đền cổ. Nông dân bày rau tươi trên bàn gỗ, và mùi thảo mộc lan tỏa trong không khí. Tri thường mua trứng, trái cây và hoa cho mẹ. Anh trò chuyện với người bán về thời tiết và khu vườn của họ. Vào mùa xuân, chợ tràn ngập màu sắc; vào mùa đông, mọi người uống trà nóng và mặc áo ấm. Với Tri, sáng thứ Bảy ở chợ là một truyền thống nhỏ hạnh phúc.",
+"What time does Tri wake up on Saturday?",["At five","At six","At seven","At eight"],1,"Tri thức dậy lúc sáu giờ: wakes up at six."],
+["Viết 2-3 câu về lịch trình một ngày của bạn, dùng at, on và in.","On weekdays, I get up at six in the morning. I leave home at seven and arrive at work by train.","Vào các ngày trong tuần, tôi dậy lúc sáu giờ sáng. Tôi rời nhà lúc bảy giờ và đến chỗ làm bằng tàu."],
+[["The class begins _____ eight o'clock.",["in","on","at","by"],2,"Câu đúng: The class begins at eight o'clock. — Lớp học bắt đầu lúc tám giờ."],
+["We have a holiday _____ July.",["at","in","on","of"],1,"Câu đúng: We have a holiday in July. — Chúng tôi có kỳ nghỉ vào tháng Bảy."],
+["Tri's birthday is _____ Sunday this year.",["in","at","on","by"],2,"Câu đúng: Tri's birthday is on Sunday this year. — Sinh nhật Tri năm nay vào Chủ nhật."],
+["The keys are _____ the table.",["on","at seven","in June","by"],0,"Câu đúng: The keys are on the table. — Chìa khóa ở trên bàn."],
+["She goes to school _____ bus.",["with","by","for","about"],1,"Câu đúng: She goes to school by bus. — Cô ấy đi học bằng xe buýt."],
+["He is good _____ playing the piano.",["in","of","at","for"],2,"Câu đúng: He is good at playing the piano. — Anh ấy chơi piano giỏi."]]],
+
+[16,"Danh động từ và động từ nguyên mẫu","V-ing (danh động từ) / to + V (nguyên mẫu có to)",
+["Sau các động từ enjoy, finish, avoid, mind, practise, suggest, keep thường dùng V-ing: I enjoy reading.",
+"Sau want, hope, decide, plan, promise, learn, need thường dùng to + V: She decided to leave.",
+"Một số động từ dùng được cả hai với nghĩa gần giống nhau: like, love, hate, start, begin + V-ing/to V.",
+"Sau giới từ luôn dùng V-ing: Thank you for helping. Tính từ + to V: It is easy to learn."],
+[["Tri enjoys cooking for his friends.","Tri thích nấu ăn cho bạn bè."],
+["We decided to stay at home tonight.","Chúng tôi quyết định ở nhà tối nay."],
+["Thank you for helping me today.","Cảm ơn bạn đã giúp tôi hôm nay."],
+["She hopes to visit Vietnam next year.","Cô ấy hy vọng sẽ thăm Việt Nam năm tới."]],
+[["Climate",
+[["A","What can we do to protect the climate?","Chúng ta có thể làm gì để bảo vệ khí hậu?"],
+["B","We should avoid wasting water and electricity.","Chúng ta nên tránh lãng phí nước và điện."],
+["A","I plan to plant trees near my school.","Tôi dự định trồng cây gần trường."],
+["B","Great. Trees help to clean the air.","Tuyệt. Cây giúp làm sạch không khí."]],
+"What does A plan to do?",["Waste water","Plant trees","Cut trees","Use more electricity"],1,"A dự định trồng cây: I plan to plant trees near my school."],
+["Competitions",
+[["A","Are you going to join the singing competition?","Bạn sắp tham gia cuộc thi hát à?"],
+["B","Yes. I practise singing every evening.","Đúng vậy. Tôi luyện hát mỗi tối."],
+["A","Do you hope to win a prize?","Bạn hy vọng giành giải không?"],
+["B","I just want to enjoy the stage.","Tôi chỉ muốn tận hưởng sân khấu."]],
+"How often does B practise singing?",["Every morning","Every evening","Once a week","Never"],1,"B luyện hát mỗi tối: I practise singing every evening."]],
+["Learning to Swim","Tri had always been afraid of deep water, so he decided to take swimming lessons at the local pool. At first, he avoided putting his face in the water and kept holding the side of the pool. His teacher was patient and told him to practise breathing slowly. After two weeks, Tri began to enjoy floating on his back. He promised himself to swim twice a week. By the end of summer, he could swim across the pool without stopping. He smiled and said, \"Learning something new is hard, but finishing it feels wonderful.\"",
+"Tri luôn sợ nước sâu nên anh quyết định học bơi ở bể bơi địa phương. Ban đầu, anh tránh úp mặt xuống nước và cứ bám vào thành bể. Giáo viên kiên nhẫn và bảo anh luyện thở chậm rãi. Sau hai tuần, Tri bắt đầu thích nổi ngửa trên mặt nước. Anh tự hứa bơi hai lần một tuần. Đến cuối mùa hè, anh có thể bơi qua bể mà không dừng lại. Anh mỉm cười và nói: \"Học điều mới thì khó, nhưng hoàn thành nó thật tuyệt vời.\"",
+"What was Tri afraid of at first?",["Cold weather","Deep water","His teacher","The local pool"],1,"Tri sợ nước sâu: afraid of deep water."],
+["Viết 2-3 câu về một sở thích và một kế hoạch học tập của bạn.","I enjoy listening to music after work. This year, I want to learn photography and take better pictures.","Tôi thích nghe nhạc sau giờ làm. Năm nay, tôi muốn học nhiếp ảnh và chụp những bức ảnh đẹp hơn."],
+[["She enjoys _____ in the morning.",["run","running","to runs","ran"],1,"Câu đúng: She enjoys running in the morning. — Cô ấy thích chạy bộ vào buổi sáng."],
+["We decided _____ a taxi because it was raining.",["take","taking","to take","took"],2,"Câu đúng: We decided to take a taxi because it was raining. — Chúng tôi quyết định đi taxi vì trời mưa."],
+["Tri finished _____ his homework at nine.",["do","doing","to does","done"],1,"Câu đúng: Tri finished doing his homework at nine. — Tri làm xong bài tập lúc chín giờ."],
+["He hopes _____ his family soon.",["see","seeing","to see","saw"],2,"Câu đúng: He hopes to see his family soon. — Anh ấy hy vọng sớm gặp gia đình."],
+["Thank you for _____ me with the bags.",["help","helping","to helps","helped yesterday"],1,"Câu đúng: Thank you for helping me with the bags. — Cảm ơn bạn đã giúp tôi xách túi."],
+["It is important _____ enough sleep.",["get","getting","to get","gets"],2,"Câu đúng: It is important to get enough sleep. — Ngủ đủ giấc là điều quan trọng."]]],
+
+[17,"Cấu tạo từ","Tiền tố (un-, re-, dis-) + gốc từ; gốc từ + hậu tố (-er, -ness, -ful, -less, -ly, -tion)",
+["Tiền tố đổi nghĩa: un- (unhappy), re- (rewrite), dis- (disagree), im-/in- (impossible, incorrect).",
+"Hậu tố đổi loại từ: teach → teacher (danh từ), happy → happiness, careful → carefully (trạng từ).",
+"-ful nghĩa là đầy/có: careful, helpful, beautiful. -less nghĩa là không có: careless, homeless, useless.",
+"Đoán nghĩa từ gốc quen thuộc và ngữ cảnh; chú ý đổi chính tả: happy → happiness, create → creation."],
+[["This exercise is not difficult; it is easy and useful.","Bài tập này không khó; nó dễ và hữu ích."],
+["Tri is a careful driver, so he drives carefully.","Tri là tài xế cẩn thận nên anh lái xe cẩn thận."],
+["Please rewrite your name clearly.","Hãy viết lại tên của bạn cho rõ ràng."],
+["Her kindness makes everyone feel welcome.","Lòng tốt của cô ấy khiến mọi người cảm thấy được chào đón."]],
+[["Animals",
+[["A","Look at that homeless dog near the park.","Nhìn chú chó vô gia cư gần công viên kìa."],
+["B","It looks hungry and unhappy.","Nó trông đói và buồn."],
+["A","Let's give it some food carefully.","Hãy cho nó ăn một cách cẩn thận."],
+["B","Good idea. Kindness is important for animals too.","Ý hay. Lòng tốt cũng quan trọng với động vật."]],
+"How does the dog look?",["Happy and full","Hungry and unhappy","Angry and loud","Clean and strong"],1,"Chú chó trông đói và buồn: It looks hungry and unhappy."],
+["Sports",
+[["A","Our football team played badly yesterday.","Đội bóng của chúng ta chơi tệ hôm qua."],
+["B","The players were careless in the second half.","Các cầu thủ đã bất cẩn trong hiệp hai."],
+["A","The coach will retrain them this week.","Huấn luyện viên sẽ huấn luyện lại họ tuần này."],
+["B","I hope they become stronger and more careful.","Tôi hy vọng họ trở nên mạnh hơn và cẩn thận hơn."]],
+"When were the players careless?",["In the first half","In the second half","Before the match","After the match"],1,"Họ bất cẩn trong hiệp hai: careless in the second half."]],
+["The Helpful Neighbour","Mrs Hoa was famous in our street for her kindness. She was a retired teacher, and she happily helped children with their homework after school. If someone was unhappy, she listened patiently and made warm tea. One winter evening, the electricity suddenly went out. Mrs Hoa carefully carried candles to each house and told funny stories so the children would not feel afraid. When the lights returned, everyone thanked her. She only smiled and said, \"A helpful neighbour makes a street feel like a family.\"",
+"Bà Hoa nổi tiếng trong phố chúng tôi vì lòng tốt. Bà là giáo viên đã nghỉ hưu và vui vẻ giúp trẻ em làm bài tập sau giờ học. Nếu ai đó buồn, bà kiên nhẫn lắng nghe và pha trà nóng. Một buổi tối mùa đông, điện đột ngột mất. Bà Hoa cẩn thận mang nến tới từng nhà và kể chuyện vui để trẻ em không sợ. Khi điện trở lại, mọi người cảm ơn bà. Bà chỉ mỉm cười và nói: \"Một người hàng xóm hay giúp đỡ khiến con phố cảm thấy như một gia đình.\"",
+"What was Mrs Hoa's job before?",["A doctor","A retired teacher","A shopkeeper","A driver"],1,"Bà là giáo viên đã nghỉ hưu: a retired teacher."],
+["Viết 2-3 câu mô tả một người tốt bụng, dùng kindness hoặc helpful.","My neighbour is very helpful and kind. Her kindness makes our street a happier place.","Hàng xóm của tôi rất hay giúp đỡ và tốt bụng. Lòng tốt của bà khiến con phố của chúng tôi hạnh phúc hơn."],
+[["The opposite of happy is _____.",["happiness","unhappy","happily","happier"],1,"Câu đúng: The opposite of happy is unhappy. — Từ trái nghĩa của happy là unhappy (không vui)."],
+["A person who teaches is a _____.",["teachness","teacher","teachingly","teachful"],1,"Câu đúng: A person who teaches is a teacher. — Người dạy học là giáo viên."],
+["Be _____ when you cross the street.",["careful","care","careless of","carefully driver"],0,"Câu đúng: Be careful when you cross the street. — Hãy cẩn thận khi qua đường."],
+["Tri speaks English _____ and clearly.",["slow","slowly","slowness","slower person"],1,"Câu đúng: Tri speaks English slowly and clearly. — Tri nói tiếng Anh chậm rãi và rõ ràng."],
+["Please _____ this letter. There are many mistakes.",["rewrite","unwrite","diswrite","writer"],0,"Câu đúng: Please rewrite this letter. — Hãy viết lại bức thư này."],
+["Her _____ made the children smile.",["kind","kindness","kindly person","unkind"],1,"Câu đúng: Her kindness made the children smile. — Lòng tốt của cô ấy khiến bọn trẻ mỉm cười."]]],
+
+[18,"Liên từ","and, but, or, so, because, although, when, if, before, after",
+["and nối ý thêm vào; but nối ý trái ngược; or đưa lựa chọn; so chỉ kết quả.",
+"because chỉ lý do: I stayed home because I was tired. Although chỉ nhượng bộ: Although it rained, we went out.",
+"when, before, after, while chỉ thời gian; if chỉ điều kiện. Sau although/because không thêm but/so trong cùng câu theo kiểu thừa.",
+"Đặt dấu phẩy khi mệnh đề phụ đứng trước: If it rains, we will stay home."],
+[["Tri likes tea, but he drinks coffee at work.","Tri thích trà nhưng anh uống cà phê ở chỗ làm."],
+["We stayed home because it rained heavily.","Chúng tôi ở nhà vì trời mưa to."],
+["Although she was tired, she finished the report.","Mặc dù mệt, cô ấy vẫn hoàn thành báo cáo."],
+["If you study hard, you will pass the exam.","Nếu bạn học chăm chỉ, bạn sẽ đậu kỳ thi."]],
+[["Technology",
+[["A","Do you like using a smartphone or a computer?","Bạn thích dùng điện thoại thông minh hay máy tính?"],
+["B","I use a phone for messages, but I write reports on a computer.","Tôi dùng điện thoại để nhắn tin nhưng viết báo cáo trên máy tính."],
+["A","Technology helps us, although it can waste our time.","Công nghệ giúp chúng ta, mặc dù nó có thể làm lãng phí thời gian."],
+["B","So we should use it wisely.","Vì vậy chúng ta nên dùng nó một cách khôn ngoan."]],
+"What does B use a computer for?",["Messages","Writing reports","Playing games only","Taking photos"],1,"B viết báo cáo trên máy tính: I write reports on a computer."],
+["Transport",
+[["A","Shall we take a bus or walk to the station?","Chúng ta đi xe buýt hay đi bộ tới nhà ga?"],
+["B","Let's walk because the weather is nice.","Hãy đi bộ vì thời tiết đẹp."],
+["A","But my bag is heavy, so I need help.","Nhưng túi của tôi nặng nên tôi cần giúp đỡ."],
+["B","I will carry it, and we can enjoy the fresh air.","Tôi sẽ xách nó, và chúng ta có thể tận hưởng không khí trong lành."]],
+"Why does B want to walk?",["The bus is full","The weather is nice","The station is far","A's bag is light"],1,"Vì thời tiết đẹp: because the weather is nice."]],
+["A Rainy Picnic","Last Sunday, Tri and his friends planned a picnic by the river. Although the sky was grey, they packed sandwiches, fruit, and a big umbrella. When they arrived, rain began to fall, so they moved under a large tree. They ate, laughed, and played cards while the rain sang on the leaves. After the rain stopped, a rainbow appeared over the water. Nobody was disappointed because the day had become a funny story. On the way home, Tri said, \"A good day does not need perfect weather; it only needs good friends.\"",
+"Chủ nhật tuần trước, Tri và bạn bè lên kế hoạch dã ngoại bên sông. Mặc dù trời xám, họ gói bánh mì kẹp, trái cây và một chiếc ô lớn. Khi họ đến nơi, mưa bắt đầu rơi nên họ chuyển vào dưới một cây lớn. Họ ăn uống, cười đùa và chơi bài trong khi mưa hát trên lá. Sau khi mưa tạnh, cầu vồng xuất hiện trên mặt nước. Không ai thất vọng vì ngày hôm đó đã trở thành một câu chuyện vui. Trên đường về, Tri nói: \"Một ngày đẹp không cần thời tiết hoàn hảo; nó chỉ cần những người bạn tốt.\"",
+"What appeared after the rain stopped?",["A boat","A rainbow","A big umbrella","A large tree"],1,"Cầu vồng xuất hiện: a rainbow appeared over the water."],
+["Viết 2-3 câu về một ngày mưa, dùng although và because.","Although it rained all morning, I went to the market. I bought hot soup because I felt cold.","Mặc dù mưa suốt buổi sáng, tôi vẫn đi chợ. Tôi mua súp nóng vì tôi cảm thấy lạnh."],
+[["I wanted to go out, _____ it was raining heavily.",["but","or","and so happy","because of"],0,"Câu đúng: I wanted to go out, but it was raining heavily. — Tôi muốn ra ngoài nhưng trời mưa to."],
+["She studied hard, _____ she passed the exam.",["so","but","or","although"],0,"Câu đúng: She studied hard, so she passed the exam. — Cô ấy học chăm chỉ nên đã đậu kỳ thi."],
+["Tri stayed home _____ he was ill.",["because","but","or","so"],0,"Câu đúng: Tri stayed home because he was ill. — Tri ở nhà vì anh ấy bị ốm."],
+["_____ it was cold, they went swimming.",["Because","Although","So","Or"],1,"Câu đúng: Although it was cold, they went swimming. — Mặc dù trời lạnh, họ vẫn đi bơi."],
+["Would you like tea _____ coffee?",["but","so","or","because"],2,"Câu đúng: Would you like tea or coffee? — Bạn muốn trà hay cà phê?"],
+["_____ you finish your homework, you can watch TV.",["If","But","Or","So"],0,"Câu đúng: If you finish your homework, you can watch TV. — Nếu bạn làm xong bài tập, bạn có thể xem TV."]]],
+
+[19,"Động từ khuyết thiếu","can, could, must, have to, should, may, might + V (nguyên mẫu)",
+["can chỉ khả năng hoặc xin phép thân mật; could lịch sự hơn hoặc khả năng trong quá khứ.",
+"must chỉ bắt buộc từ người nói/quy định mạnh; have to chỉ nghĩa vụ do hoàn cảnh bên ngoài. Mustn't là cấm, don't have to là không cần.",
+"should dùng để khuyên: You should rest. May/might chỉ khả năng có thể xảy ra hoặc xin phép lịch sự.",
+"Sau động từ khuyết thiếu dùng động từ nguyên mẫu không to và không chia theo chủ ngữ: She can swim."],
+[["Tri can speak Vietnamese and some Japanese.","Tri có thể nói tiếng Việt và một chút tiếng Nhật."],
+["You must wear a helmet when you ride a motorbike.","Bạn phải đội mũ bảo hiểm khi đi xe máy."],
+["You should drink more water in summer.","Bạn nên uống nhiều nước hơn vào mùa hè."],
+["It might rain this afternoon, so take an umbrella.","Chiều nay trời có thể mưa nên hãy mang ô."]],
+[["Clothes",
+[["A","Can I try on this blue jacket?","Tôi thử chiếc áo khoác xanh này được không?"],
+["B","Of course. The changing room is over there.","Tất nhiên. Phòng thử đồ ở đằng kia."],
+["A","It is a little small. Should I take a larger size?","Nó hơi nhỏ. Tôi nên lấy cỡ lớn hơn không?"],
+["B","Yes, you should feel comfortable in it.","Đúng vậy, bạn nên cảm thấy thoải mái khi mặc."]],
+"Why does A ask about a larger size?",["The jacket is expensive","The jacket is a little small","The colour is wrong","The shop is closing"],1,"Áo hơi nhỏ: It is a little small."],
+["In the kitchen",
+[["A","You must wash your hands before cooking.","Bạn phải rửa tay trước khi nấu ăn."],
+["B","I know. Can you pass me the salt?","Tôi biết. Bạn đưa giúp tôi muối được không?"],
+["A","Here you are. You shouldn't add too much.","Đây. Bạn không nên cho quá nhiều."],
+["B","Don't worry. I can cook this soup well.","Đừng lo. Tôi có thể nấu món súp này ngon."]],
+"What must B do before cooking?",["Add salt","Wash hands","Pass the salt","Taste the soup"],1,"Phải rửa tay trước khi nấu: You must wash your hands before cooking."]],
+["Rules at the Pool","Tri took his younger cousin to the swimming pool on a hot Saturday. At the entrance, a sign listed the rules clearly. Children must stay with an adult, and nobody could run on the wet floor. Swimmers had to shower before entering the water, and they should not swim alone. Tri's cousin asked, \"Can I jump from the side?\" Tri shook his head and said, \"You mustn't. It might hurt you or someone else.\" They swam slowly, laughed a lot, and followed every rule. Safety made the afternoon more relaxing.",
+"Tri đưa em họ tới bể bơi vào một ngày thứ Bảy nóng bức. Ở lối vào, một tấm biển ghi rõ các quy định. Trẻ em phải ở cùng người lớn và không ai được chạy trên sàn ướt. Người bơi phải tắm trước khi xuống nước và không nên bơi một mình. Em họ của Tri hỏi: \"Em nhảy từ thành bể được không?\" Tri lắc đầu và nói: \"Không được. Nó có thể làm em hoặc người khác bị thương.\" Họ bơi chậm rãi, cười rất nhiều và tuân theo mọi quy định. Sự an toàn khiến buổi chiều thư giãn hơn.",
+"What must children do at the pool?",["Run on the floor","Stay with an adult","Jump from the side","Swim alone"],1,"Trẻ em phải ở cùng người lớn: Children must stay with an adult."],
+["Viết 2-3 câu khuyên một người bạn bị mệt, dùng should và mustn't.","You should rest and drink warm water. You mustn't work too late tonight.","Bạn nên nghỉ ngơi và uống nước ấm. Tối nay bạn không được làm việc quá khuya."],
+[["She _____ swim very well when she was ten.",["can","could","must","should to"],1,"Câu đúng: She could swim very well when she was ten. — Cô ấy có thể bơi rất giỏi khi mười tuổi."],
+["You _____ stop when the light is red.",["must","might to","can to","shoulds"],0,"Câu đúng: You must stop when the light is red. — Bạn phải dừng khi đèn đỏ."],
+["Tri has a headache. He _____ rest.",["should","mustn't to","cans","may to"],0,"Câu đúng: He should rest. — Anh ấy nên nghỉ ngơi."],
+["You _____ smoke in the hospital. It is forbidden.",["don't have to","mustn't","should","might"],1,"Câu đúng: You mustn't smoke in the hospital. — Bạn không được hút thuốc trong bệnh viện."],
+["It is cloudy. It _____ rain later.",["might","must to","cans","shoulds"],0,"Câu đúng: It might rain later. — Lát nữa trời có thể mưa."],
+["_____ I borrow your pen, please?",["May","Must to","Shoulds","Have"],0,"Câu đúng: May I borrow your pen, please? — Tôi mượn bút của bạn được không?"]]],
+
+[20,"Câu tường thuật (phần 1)","S + said (that) + mệnh đề lùi thì; told + O + (that) + mệnh đề",
+["Câu tường thuật kể lại lời người khác: \"I am tired.\" → She said (that) she was tired.",
+"Lùi thì khi động từ tường thuật ở quá khứ: hiện tại đơn → quá khứ đơn, hiện tại tiếp diễn → quá khứ tiếp diễn, will → would, can → could.",
+"Đổi đại từ và trạng ngữ theo người kể: I → he/she, my → his/her, today → that day, tomorrow → the next day, here → there.",
+"say không có tân ngữ người ngay sau; tell phải có tân ngữ: He told me that... Không lùi thì nếu sự thật luôn đúng."],
+[["\"I am busy today.\" → Tri said that he was busy that day.","\"Hôm nay tôi bận.\" → Tri nói rằng hôm đó anh ấy bận."],
+["\"We will come tomorrow.\" → They said they would come the next day.","\"Ngày mai chúng tôi sẽ đến.\" → Họ nói họ sẽ đến vào ngày hôm sau."],
+["\"I can help you.\" → She told me that she could help me.","\"Tôi có thể giúp bạn.\" → Cô ấy nói với tôi rằng cô ấy có thể giúp tôi."],
+["\"The earth goes around the sun.\" → The teacher said the earth goes around the sun.","\"Trái Đất quay quanh Mặt Trời.\" → Giáo viên nói Trái Đất quay quanh Mặt Trời."]],
+[["Health problems",
+[["A","What did the doctor say yesterday?","Hôm qua bác sĩ nói gì?"],
+["B","He said that I needed more rest.","Ông ấy nói rằng tôi cần nghỉ ngơi nhiều hơn."],
+["A","Did he tell you to drink more water?","Ông ấy có bảo bạn uống nhiều nước hơn không?"],
+["B","Yes, and he said I would feel better soon.","Có, và ông ấy nói tôi sẽ sớm cảm thấy tốt hơn."]],
+"What did the doctor say B needed?",["More work","More rest","Less water","A new job"],1,"Bác sĩ nói B cần nghỉ ngơi nhiều hơn: He said that I needed more rest."],
+["Life stories",
+[["A","Tell me about your grandfather's story.","Kể cho tôi nghe câu chuyện của ông bạn."],
+["B","He told me that he had walked to school every day.","Ông kể với tôi rằng ông đã đi bộ tới trường mỗi ngày."],
+["A","Did he say he was happy then?","Ông có nói lúc đó ông hạnh phúc không?"],
+["B","Yes. He said life was simple but warm.","Có. Ông nói cuộc sống đơn giản nhưng ấm áp."]],
+"How did B's grandfather go to school?",["By bus","On foot","By bicycle","By train"],1,"Ông đi bộ tới trường: he had walked to school every day."]],
+["A Message from Lan","Yesterday, Tri received a message from his friend Lan. She said that she was working in a small town near the sea. She told him that the people there were friendly and that she would visit the city the next month. Lan also said she could bring some dried fish for Tri's family. Tri smiled when he read the message because he had not seen Lan for a long time. He replied at once and said that he would cook dinner for her. Old friends, he thought, always find their way back.",
+"Hôm qua, Tri nhận được tin nhắn từ bạn Lan. Cô nói rằng cô đang làm việc ở một thị trấn nhỏ gần biển. Cô kể với anh rằng mọi người ở đó thân thiện và cô sẽ thăm thành phố vào tháng tới. Lan cũng nói cô có thể mang ít cá khô cho gia đình Tri. Tri mỉm cười khi đọc tin nhắn vì anh đã lâu không gặp Lan. Anh trả lời ngay và nói rằng anh sẽ nấu bữa tối cho cô. Anh nghĩ, bạn cũ luôn tìm được đường quay lại với nhau.",
+"Where was Lan working?",["In a big city","In a small town near the sea","At Tri's house","In a school"],1,"Lan làm việc ở thị trấn nhỏ gần biển: she was working in a small town near the sea."],
+["Viết 2-3 câu tường thuật lời một người bạn đã nói với bạn.","My friend said that she was learning English. She told me that she would practise speaking every day.","Bạn tôi nói rằng cô ấy đang học tiếng Anh. Cô ấy nói với tôi rằng cô ấy sẽ luyện nói mỗi ngày."],
+[["\"I am tired.\" → She said that she _____ tired.",["is","was","am","be"],1,"Câu đúng: She said that she was tired. — Cô ấy nói rằng cô ấy mệt."],
+["\"We will come tomorrow.\" → They said they _____ come the next day.",["will","would","can","are"],1,"Câu đúng: They said they would come the next day. — Họ nói họ sẽ đến vào ngày hôm sau."],
+["\"I can swim.\" → Tri said that he _____ swim.",["can","could","will","is"],1,"Câu đúng: Tri said that he could swim. — Tri nói rằng anh ấy có thể bơi."],
+["He _____ me that he was busy.",["said","told","spoke to say","talked that"],1,"Câu đúng: He told me that he was busy. — Anh ấy nói với tôi rằng anh ấy bận."],
+["\"I live here.\" → She said that she lived _____.",["here","there","today","tomorrow"],1,"Câu đúng: She said that she lived there. — Cô ấy nói rằng cô ấy sống ở đó."],
+["\"I am studying now.\" → He said he _____ studying then.",["is","was","am","will"],1,"Câu đúng: He said he was studying then. — Anh ấy nói lúc đó anh ấy đang học."]]]
+];
+const UNITS_C=[
+[21,"Câu tường thuật (phần 2)","asked + if/whether/wh- + S + V (lùi thì); told/asked + O + (not) to V",
+["Câu hỏi Yes/No khi tường thuật dùng asked + if/whether, bỏ trợ động từ đảo ngữ và lùi thì: Are you ready? → He asked if I was ready.",
+"Câu hỏi có từ để hỏi giữ nguyên wh-word rồi theo sau là trật tự câu khẳng định: Where do you live? → She asked where I lived.",
+"Mệnh lệnh, yêu cầu dùng told/asked + tân ngữ + to V; phủ định là not to V: Please wait. → She asked me to wait. Don't go. → He told me not to go.",
+"Đổi đại từ, tính từ sở hữu và trạng từ thời gian/nơi chốn cho hợp người thuật lại: today → that day, tomorrow → the next day, here → there, this → that."],
+[["Tri asked me if I had finished the report.","Tri hỏi tôi đã làm xong bản báo cáo chưa."],
+["The teacher asked where we had put the dictionaries.","Cô giáo hỏi chúng tôi đã để từ điển ở đâu."],
+["My mother told me not to stay up too late.","Mẹ bảo tôi đừng thức quá khuya."],
+["She asked Tri to send the email that evening.","Cô ấy nhờ Tri gửi email vào tối hôm đó."]],
+[["University",[["A","Excuse me, could you tell me where the library is?","Xin lỗi, bạn cho tôi hỏi thư viện ở đâu?"],["B","It is next to the main hall. Have you got a student card?","Nó ở cạnh hội trường chính. Bạn có thẻ sinh viên chưa?"],["A","Yes, I got it yesterday. The officer asked me to show it at the door.","Rồi, tôi nhận hôm qua. Nhân viên bảo tôi xuất trình thẻ ở cửa."],["B","Then you can borrow up to five books at a time.","Vậy bạn mượn được tối đa năm cuốn mỗi lần."]],"What did the officer ask the student to do?",["Show his student card at the door","Borrow five books every day","Go to the main hall","Register online again"],0,"Đoạn hội thoại nói nhân viên bảo xuất trình thẻ ở cửa: asked me to show it at the door."],
+["Everyday problems",[["A","My phone battery died and I missed your call.","Pin điện thoại của tôi hết nên tôi lỡ cuộc gọi của bạn."],["B","I wondered why you did not answer. Did you get my message?","Tôi thắc mắc sao bạn không nghe máy. Bạn nhận được tin nhắn của tôi chưa?"],["A","Yes, my sister told me to call you back at once.","Rồi, chị tôi bảo tôi gọi lại cho bạn ngay."],["B","No problem. Please charge your phone before we leave.","Không sao. Hãy sạc điện thoại trước khi chúng ta đi nhé."]],"Why did A miss B's call?",["A was in a meeting","A's phone battery died","A lost the phone","B called the wrong number"],1,"A nói pin điện thoại hết: My phone battery died, nên lỡ cuộc gọi."]],
+["A Morning at the University Office","Last Monday, Tri went to the university office to ask about his timetable. The secretary asked if he had registered online. Tri said that he had tried, but the website had not worked. She told him to fill in a paper form and to bring his student card the next day. She also asked where he lived, because the office needed his new address. Tri thanked her and promised to return early. The next morning, everything was finished in ten minutes.","Sáng thứ Hai tuần trước, Tri đến văn phòng trường đại học để hỏi về thời khóa biểu. Cô thư ký hỏi anh đã đăng ký trực tuyến chưa. Tri nói anh đã thử nhưng trang web không hoạt động. Cô bảo anh điền mẫu giấy và hôm sau mang thẻ sinh viên đến. Cô cũng hỏi anh sống ở đâu vì văn phòng cần địa chỉ mới. Tri cảm ơn và hứa quay lại sớm. Sáng hôm sau, mọi việc xong trong mười phút.","Why did the secretary ask where Tri lived?",["To visit his house","Because the office needed his new address","To send him a timetable by taxi","Because he had lost his card"],1,"Bài đọc nói văn phòng cần địa chỉ mới: the office needed his new address."],
+["Viết 2-3 câu thuật lại một lời nhờ và một câu hỏi mà bạn nhận được hôm qua.","Yesterday, my teacher asked me if I could help a new student. She told me to show him the library and the canteen. I promised to meet him after class.","Hôm qua, cô giáo hỏi tôi có thể giúp một học sinh mới không. Cô bảo tôi chỉ cho bạn ấy thư viện và căng tin. Tôi hứa gặp bạn ấy sau giờ học."],
+[["She asked me _____ I was free on Sunday.",["that","if","what","to"],1,"Câu hỏi Yes/No tường thuật dùng if/whether: Cô ấy hỏi tôi có rảnh vào Chủ nhật không."],
+["He asked where _____ the keys.",["did I put","I had put","do I put","I put yesterday"],1,"Sau wh-word dùng trật tự khẳng định và lùi thì: Anh ấy hỏi tôi đã để chìa khóa ở đâu."],
+["The doctor told Tri _____ more water.",["drink","drinks","to drink","drinking"],2,"told + O + to V: Bác sĩ bảo Tri uống nhiều nước hơn."],
+["She told us _____ noise in the library.",["not make","not to make","to not making","no make"],1,"Mệnh lệnh phủ định: told us not to make noise = bảo chúng tôi đừng gây ồn trong thư viện."],
+["He asked me _____ I lived near the station.",["whether","where","which","whom"],0,"whether dùng cho câu hỏi Yes/No: Anh ấy hỏi tôi có sống gần ga không."],
+["My boss asked me _____ the report that day.",["finish","finished","to finish","finishes"],2,"asked + O + to V: Sếp nhờ tôi hoàn thành báo cáo hôm đó."]]],
+
+[22,"Câu bị động","S + be (chia theo thì) + V3/ed (+ by O)",
+["Câu bị động nhấn mạnh đối tượng chịu tác động; động từ luôn là be + quá khứ phân từ, be chia theo thì của câu chủ động.",
+"Hiện tại đơn: is/are + V3; quá khứ đơn: was/were + V3; tương lai: will be + V3; hiện tại hoàn thành: has/have been + V3.",
+"Động từ khuyết thiếu: can/must/should + be + V3. Thể tiếp diễn: is/are being + V3; was/were being + V3.",
+"Chỉ thêm by + tác nhân khi thông tin đó quan trọng; bỏ by + đại từ mơ hồ như people, someone. Trạng từ nơi chốn đứng trước by, thời gian đứng sau by."],
+[["English is spoken in many countries.","Tiếng Anh được nói ở nhiều quốc gia."],
+["This bridge was built in 1998.","Cây cầu này được xây vào năm 1998."],
+["Tri's report has been checked by his teacher.","Bản báo cáo của Tri đã được cô giáo kiểm tra."],
+["The room must be cleaned before the guests arrive.","Căn phòng phải được dọn sạch trước khi khách đến."]],
+[["Education",[["A","Our new library was opened last week.","Thư viện mới của trường được khai trương tuần trước."],["B","Really? How many books are kept there?","Thật sao? Ở đó có bao nhiêu sách?"],["A","About twenty thousand. Computers can also be used for free.","Khoảng hai mươi nghìn cuốn. Máy tính cũng được dùng miễn phí."],["B","Great. I will borrow a grammar book tomorrow.","Tuyệt. Mai tôi sẽ mượn một cuốn sách ngữ pháp."]],"What can be used for free in the library?",["Bicycles","Computers","Printers only","Coffee"],1,"Hội thoại nói máy tính được dùng miễn phí: Computers can also be used for free."],
+["Ways of learning",[["A","How is vocabulary taught in your class?","Từ vựng được dạy thế nào trong lớp của bạn?"],["B","New words are written on cards and reviewed every day.","Từ mới được viết lên thẻ và ôn lại mỗi ngày."],["A","Are mistakes corrected at once?","Lỗi có được sửa ngay không?"],["B","Usually yes, but we are encouraged to speak first.","Thường là có, nhưng chúng tôi được khuyến khích nói trước đã."]],"How are new words learned in B's class?",["They are only translated once","They are written on cards and reviewed daily","They are never corrected","They are learned by singing"],1,"Từ mới được viết lên thẻ và ôn hằng ngày: written on cards and reviewed every day."]],
+["A Library for Everyone","The small library in Tri's town was built by local volunteers ten years ago. At first, only a few hundred books were kept on wooden shelves. Today, more than fifteen thousand books are offered to readers of all ages. Free classes are held every weekend, and children are taught to read through stories and games. Last month, new computers were given by a company in the city. Because of this help, the library is visited by hundreds of people every week.","Thư viện nhỏ ở thị trấn của Tri được các tình nguyện viên địa phương xây mười năm trước. Ban đầu chỉ vài trăm cuốn sách được để trên kệ gỗ. Nay hơn mười lăm nghìn cuốn được phục vụ độc giả mọi lứa tuổi. Lớp miễn phí được tổ chức mỗi cuối tuần, trẻ em được dạy đọc qua truyện và trò chơi. Tháng trước, máy tính mới được một công ty ở thành phố tặng. Nhờ sự giúp đỡ ấy, hàng trăm người đến thư viện mỗi tuần.","Who built the library?",["A company in the city","Local volunteers","The children","Tri alone"],1,"Bài đọc: thư viện được xây bởi tình nguyện viên địa phương (was built by local volunteers)."],
+["Viết 2-3 câu bị động giới thiệu một nơi quen thuộc với bạn.","My school was built near a quiet park. English and computer skills are taught there every day. The classrooms are cleaned by students after lessons.","Trường của tôi được xây gần một công viên yên tĩnh. Tiếng Anh và tin học được dạy ở đó mỗi ngày. Lớp học được học sinh dọn dẹp sau giờ học."],
+[["This song _____ by a famous singer in 2020.",["sang","was sung","is sing","sings"],1,"Quá khứ bị động was + V3: Bài hát này được một ca sĩ nổi tiếng hát năm 2020."],
+["Homework _____ every evening in our class.",["checks","is checked","checking","check"],1,"Hiện tại bị động is checked: Bài tập về nhà được kiểm tra mỗi tối."],
+["The letter has _____ sent already.",["be","been","being","was"],1,"Hiện tại hoàn thành bị động: has been sent = đã được gửi rồi."],
+["These rules must _____ carefully.",["follow","be followed","followed","following"],1,"must be + V3: Những quy tắc này phải được tuân thủ cẩn thận."],
+["A new hospital will _____ next year.",["build","be built","built","building"],1,"will be built: Một bệnh viện mới sẽ được xây vào năm tới."],
+["The windows are _____ now, so please wait.",["clean","cleaned","being cleaned","cleans"],2,"Tiếp diễn bị động are being cleaned: Cửa sổ đang được lau, xin hãy đợi."]]],
+
+[23,"Câu điều kiện","Loại 0: If + HTĐ, HTĐ | Loại 1: If + HTĐ, will V | Loại 2: If + QKĐ, would V | Loại 3: If + had V3, would have V3",
+["Loại 0 diễn tả sự thật hiển nhiên: If you heat ice, it melts. Loại 1 là điều kiện có thể xảy ra ở hiện tại/tương lai: If it rains, we will stay home.",
+"Loại 2 là giả định không có thật ở hiện tại: If I were rich, I would travel. Động từ be dùng were cho mọi ngôi trong văn trang trọng.",
+"Loại 3 là giả định trái với quá khứ: If you had studied, you would have passed. Mệnh đề if dùng had + V3, mệnh đề chính would have + V3.",
+"Unless = if...not. Khi mệnh đề if đứng sau, không dùng dấu phẩy. Không dùng will/would trong mệnh đề if của loại 1 và 2 thông thường."],
+[["If Tri finishes early, he will call you.","Nếu Tri xong sớm, anh ấy sẽ gọi cho bạn."],
+["If I were you, I would take a rest.","Nếu tôi là bạn, tôi sẽ nghỉ ngơi."],
+["If she had left earlier, she would not have missed the bus.","Nếu cô ấy đi sớm hơn, cô ấy đã không lỡ xe buýt."],
+["Unless you hurry, you will be late.","Nếu bạn không nhanh lên, bạn sẽ bị muộn."]],
+[["The city or the country",[["A","Would you rather live in the city or the country?","Bạn thích sống ở thành phố hay nông thôn hơn?"],["B","In the country. If I lived there, I would grow vegetables.","Ở nông thôn. Nếu sống ở đó, tôi sẽ trồng rau."],["A","But if you need a hospital, the city is more convenient.","Nhưng nếu cần bệnh viện, thành phố tiện hơn."],["B","True. Unless I had a car, country life would be hard.","Đúng. Nếu không có ô tô, sống ở quê sẽ vất vả."]],"Why does B like the country?",["To grow vegetables","To visit hospitals","To drive every day","To live near shops"],0,"B nói nếu sống ở quê sẽ trồng rau: I would grow vegetables."],
+["Vacation",[["A","What will you do if the weather is fine this weekend?","Cuối tuần này nếu trời đẹp bạn sẽ làm gì?"],["B","We will go to the beach. If it rains, we will visit a museum.","Chúng tôi sẽ đi biển. Nếu mưa, chúng tôi sẽ thăm bảo tàng."],["A","If I had more days off, I would join you.","Nếu tôi có nhiều ngày nghỉ hơn, tôi sẽ đi cùng."],["B","Ask your boss. Unless he agrees, you cannot come.","Hãy hỏi sếp. Nếu ông ấy không đồng ý, bạn không đi được."]],"What will B do if it rains?",["Go to the beach","Stay in bed","Visit a museum","Ask the boss"],2,"Nếu mưa, họ sẽ thăm bảo tàng: If it rains, we will visit a museum."]],
+["A Trip That Almost Failed","Tri planned a picnic with his friends last Sunday. If the weather had been fine, they would have gone to the lake early. However, dark clouds appeared, so they stayed at home and cooked together. Tri said that if it rained again, they would watch a film instead. In the afternoon the sun came out, and they walked in the park near his house. Everyone agreed that a good plan matters, but being together matters even more.","Tri lên kế hoạch dã ngoại với bạn bè Chủ nhật trước. Nếu thời tiết đẹp, họ đã đến hồ từ sớm. Tuy nhiên mây đen kéo đến nên họ ở nhà nấu ăn cùng nhau. Tri nói nếu trời lại mưa, họ sẽ xem phim thay thế. Buổi chiều nắng lên, họ đi dạo ở công viên gần nhà anh. Mọi người đồng ý kế hoạch tốt là quan trọng, nhưng ở bên nhau còn quan trọng hơn.","Why did they not go to the lake early?",["The lake was closed","Dark clouds appeared","Tri was ill","They had no food"],1,"Mây đen xuất hiện nên họ ở nhà: dark clouds appeared, so they stayed at home."],
+["Viết 2-3 câu: một kế hoạch nếu trời đẹp cuối tuần và một ước muốn không có thật ở hiện tại.","If the weather is fine this weekend, I will cycle around the lake with my friends. If I had a small house there, I would stay for a whole week.","Nếu cuối tuần trời đẹp, tôi sẽ đạp xe quanh hồ cùng bạn bè. Nếu tôi có một ngôi nhà nhỏ ở đó, tôi sẽ ở lại cả tuần."],
+[["If it _____ tomorrow, we will cancel the trip.",["rains","rained","will rain","would rain"],0,"Điều kiện loại 1, mệnh đề if dùng hiện tại đơn: Nếu mai mưa, chúng ta sẽ hủy chuyến đi."],
+["If I _____ rich, I would help many people.",["am","were","will be","have been"],1,"Loại 2 dùng were: Nếu tôi giàu, tôi sẽ giúp nhiều người."],
+["If you had listened, you _____ the answer.",["will know","would know","would have known","know"],2,"Loại 3: would have known = Nếu bạn đã lắng nghe, bạn đã biết đáp án."],
+["Unless you study harder, you _____ the exam.",["will fail","would fail yesterday","failed","fail yesterday"],0,"Unless = if not, loại 1: Nếu không học chăm hơn, bạn sẽ trượt kỳ thi."],
+["If water reaches 100 degrees, it _____.",["boils","would boil yesterday","will boiled","boiled last week"],0,"Loại 0, sự thật: Nếu nước đạt 100 độ, nó sôi."],
+["Tri would travel more if he _____ more free time.",["has","had","will have","have"],1,"Loại 2 mệnh đề if dùng quá khứ đơn: Tri sẽ đi du lịch nhiều hơn nếu có nhiều thời gian rảnh."]]],
+
+[24,"Mệnh đề quan hệ","who (người) / which (vật) / that / whose (sở hữu) / where (nơi) / when (lúc) / whom (tân ngữ người)",
+["Mệnh đề quan hệ xác định bổ nghĩa thiết yếu cho danh từ phía trước, không dùng dấu phẩy; có thể dùng that thay who/which và lược bỏ đại từ quan hệ khi nó làm tân ngữ.",
+"Mệnh đề quan hệ không xác định bổ sung thông tin, đặt giữa hai dấu phẩy, không dùng that và không lược bỏ đại từ quan hệ: My brother, who lives in Hue, is a teacher.",
+"whose + danh từ chỉ sở hữu cho cả người và vật; where = in/at which chỉ nơi chốn, when = in/on which chỉ thời gian.",
+"Giới từ có thể đứng trước which/whom trong văn trang trọng (the house in which...) hoặc cuối mệnh đề trong văn thường (the house which I live in)."],
+[["The man who called you is my uncle.","Người đàn ông gọi cho bạn là chú của tôi."],
+["This is the book that Tri lent me.","Đây là cuốn sách Tri cho tôi mượn."],
+["The girl whose bike was stolen is crying.","Cô gái bị mất xe đạp đang khóc."],
+["Kyoto, where Tri lives, is famous for old temples.","Kyoto, nơi Tri sống, nổi tiếng với những ngôi chùa cổ."]],
+[["Work",[["A","Who is the woman who joined our team yesterday?","Người phụ nữ gia nhập nhóm hôm qua là ai?"],["B","She is Ms Lan, whose experience in sales is excellent.","Đó là chị Lan, người có kinh nghiệm bán hàng rất tốt."],["A","Is she the person that the manager mentioned?","Chị ấy có phải người mà quản lý nhắc tới không?"],["B","Yes. The project which she will lead starts on Monday.","Đúng. Dự án chị ấy sẽ phụ trách bắt đầu vào thứ Hai."]],"What will Ms Lan lead?",["A sales course","A project starting on Monday","The whole company","A team in another city"],1,"Dự án chị ấy phụ trách bắt đầu thứ Hai: The project which she will lead starts on Monday."],
+["Being late",[["A","Sorry I am late. The bus which I usually take was full.","Xin lỗi tôi đến muộn. Chiếc xe buýt tôi thường đi đã đầy khách."],["B","That is the reason why many people leave earlier.","Đó là lý do nhiều người đi sớm hơn."],["A","The road where the accident happened was blocked too.","Con đường nơi xảy ra tai nạn cũng bị tắc."],["B","Never mind. The meeting, which started at nine, has just ended.","Không sao. Cuộc họp bắt đầu lúc chín giờ vừa kết thúc."]],"Why was A late?",["A woke up late","The usual bus was full and a road was blocked","The meeting ended early","A lost the way"],1,"Xe buýt đầy khách và đường nơi tai nạn bị tắc khiến A đến muộn."]],
+["The Teacher Who Changed My Life","When Tri was fifteen, he met a teacher who believed in every student. She was the person whose lessons made difficult grammar feel simple. The classroom where she taught was always full of questions and laughter. One day, she gave Tri a notebook which he still keeps today. Inside, she had written a short message that encouraged him never to give up. Years later, Tri became a teacher himself, hoping to help others in the same warm way.","Khi Tri mười lăm tuổi, anh gặp một cô giáo tin tưởng mọi học sinh. Cô là người mà những bài giảng khiến ngữ pháp khó trở nên đơn giản. Lớp học nơi cô dạy luôn đầy câu hỏi và tiếng cười. Một hôm, cô tặng Tri cuốn sổ mà anh vẫn giữ đến nay. Bên trong, cô viết lời nhắn ngắn khích lệ anh đừng bao giờ bỏ cuộc. Nhiều năm sau, Tri trở thành giáo viên, mong giúp người khác bằng sự ấm áp ấy.","What does Tri still keep today?",["A photograph","A notebook from his teacher","An old grammar book","A letter from a friend"],1,"Tri vẫn giữ cuốn sổ cô tặng: a notebook which he still keeps today."],
+["Viết 2-3 câu giới thiệu một người và một nơi quan trọng với bạn, dùng mệnh đề quan hệ.","My grandmother, who lives in a small village, is the kindest person that I know. The house where she lives has a garden full of flowers.","Bà tôi, người sống ở một ngôi làng nhỏ, là người hiền nhất mà tôi biết. Ngôi nhà nơi bà sống có khu vườn đầy hoa."],
+[["The student _____ won the prize is my friend.",["which","who","whose","where"],1,"who thay cho người làm chủ ngữ: Học sinh giành giải là bạn tôi."],
+["This is the house _____ I was born.",["which","who","where","whose"],2,"where chỉ nơi chốn: Đây là ngôi nhà nơi tôi sinh ra."],
+["The boy _____ father is a doctor sits next to me.",["who","whom","whose","which"],2,"whose + danh từ chỉ sở hữu: Cậu bé có bố là bác sĩ ngồi cạnh tôi."],
+["The film _____ we watched last night was moving.",["who","that","where","when"],1,"that thay cho vật làm tân ngữ: Bộ phim chúng ta xem tối qua rất cảm động."],
+["My sister, _____ lives abroad, calls me every week.",["that","who","which","where"],1,"Mệnh đề không xác định về người dùng who, không dùng that: Chị tôi, người sống ở nước ngoài, gọi cho tôi mỗi tuần."],
+["I remember the day _____ we first met.",["where","who","when","which person"],2,"when chỉ thời gian: Tôi nhớ ngày chúng ta gặp nhau lần đầu."]]],
+
+[25,"Các dạng so sánh","as + adj/adv + as | adj-er/more adj + than | the adj-est/the most adj",
+["So sánh bằng: as + tính từ/trạng từ + as; phủ định not as/so...as. So sánh hơn: tính từ ngắn thêm -er, tính từ dài dùng more, theo sau là than.",
+"So sánh nhất: the + tính từ ngắn thêm -est hoặc the most + tính từ dài; thường đi với in + nơi chốn, of + nhóm.",
+"Bất quy tắc: good/well → better → best; bad/badly → worse → worst; far → farther/further → farthest/furthest; little → less → least.",
+"Nhấn mạnh so sánh hơn bằng much, far, a lot; tính từ hai âm tiết tận cùng -y đổi y thành i rồi thêm -er/-est: happy → happier → happiest."],
+[["Tri is as tall as his brother.","Tri cao bằng anh trai của mình."],
+["This exercise is easier than the last one.","Bài tập này dễ hơn bài trước."],
+["She is the most careful student in our class.","Cô ấy là học sinh cẩn thận nhất lớp chúng tôi."],
+["Today is much hotter than yesterday.","Hôm nay nóng hơn hôm qua nhiều."]],
+[["Nature",[["A","Is the river near your village as wide as this one?","Con sông gần làng bạn có rộng bằng con sông này không?"],["B","No, it is narrower, but the water is cleaner.","Không, nó hẹp hơn nhưng nước sạch hơn."],["A","The mountains here are the highest in the area.","Núi ở đây là cao nhất vùng này."],["B","Yes, and the air is fresher than in the city.","Đúng, và không khí trong lành hơn ở thành phố."]],"How is B's river different from this one?",["It is wider and dirtier","It is narrower and cleaner","It is the longest in the area","It is near the sea"],1,"Sông của B hẹp hơn nhưng sạch hơn: narrower, but the water is cleaner."],
+["Emotions",[["A","You look happier today than yesterday.","Hôm nay bạn trông vui hơn hôm qua."],["B","I passed my exam, so I feel much more relaxed.","Tôi đậu kỳ thi nên cảm thấy thư giãn hơn nhiều."],["A","That was the hardest test of the year, was it not?","Đó là bài kiểm tra khó nhất năm, phải không?"],["B","Yes, but now I am as confident as my classmates.","Đúng, nhưng giờ tôi tự tin bằng các bạn cùng lớp."]],"Why does B feel more relaxed?",["B slept longer","B passed the exam","B met classmates","B took an easier test"],1,"B đậu kỳ thi nên thư giãn hơn: I passed my exam, so I feel much more relaxed."]],
+["Two Towns","Tri visited two towns during his holiday. The first town was bigger and busier than the second one, with wider streets and taller buildings. However, the second town was quieter and its people were friendlier. The food there was also cheaper, and the market was the most colourful place Tri had ever seen. In the end, he liked the smaller town more, because life there felt slower and happier than in the crowded city.","Tri thăm hai thị trấn trong kỳ nghỉ. Thị trấn đầu lớn và nhộn nhịp hơn thị trấn thứ hai, với đường rộng hơn và nhà cao hơn. Tuy nhiên thị trấn thứ hai yên tĩnh hơn và người dân thân thiện hơn. Đồ ăn ở đó cũng rẻ hơn, chợ là nơi nhiều màu sắc nhất Tri từng thấy. Cuối cùng anh thích thị trấn nhỏ hơn vì cuộc sống ở đó chậm rãi và hạnh phúc hơn thành phố đông đúc.","Why did Tri like the smaller town more?",["It had taller buildings","Life there felt slower and happier","It was busier","Its streets were wider"],1,"Cuộc sống ở đó chậm rãi và hạnh phúc hơn: life there felt slower and happier."],
+["Viết 2-3 câu so sánh hai nơi hoặc hai mùa mà bạn biết.","Summer in my hometown is hotter than spring, but the evenings are as pleasant as autumn evenings. Winter is the coldest season of the year.","Mùa hè ở quê tôi nóng hơn mùa xuân, nhưng buổi tối dễ chịu như tối mùa thu. Mùa đông là mùa lạnh nhất trong năm."],
+[["My bag is _____ than yours.",["heavy","heavier","heaviest","more heavy"],1,"So sánh hơn của heavy là heavier: Túi của tôi nặng hơn túi của bạn."],
+["She sings as _____ as a professional singer.",["beautiful","beautifully","more beautifully","most beautifully"],1,"as + trạng từ + as: Cô ấy hát hay như ca sĩ chuyên nghiệp."],
+["This is _____ building in the city.",["tallest","the tallest","taller","most tall"],1,"So sánh nhất cần the: Đây là tòa nhà cao nhất thành phố."],
+["His English is _____ than mine now.",["good","better","best","more good"],1,"good → better: Tiếng Anh của anh ấy giờ tốt hơn của tôi."],
+["The test was much _____ than I expected.",["difficult","more difficult","most difficult","difficulty"],1,"much + so sánh hơn: Bài kiểm tra khó hơn tôi nghĩ nhiều."],
+["Of the three sisters, Lan is _____.",["young","younger","the youngest","more young"],2,"So sánh nhất trong nhóm ba người: Trong ba chị em, Lan trẻ nhất."]]],
+
+[26,"So sánh kép","The + so sánh hơn..., the + so sánh hơn... | adj-er and adj-er | more and more + adj",
+["So sánh kép đồng tiến: The + dạng so sánh hơn + mệnh đề, the + dạng so sánh hơn + mệnh đề: The harder you study, the better your results are.",
+"Khi tính từ đứng một mình có thể rút gọn: The sooner, the better (Càng sớm càng tốt); The more, the merrier (Càng đông càng vui).",
+"Càng ngày càng: tính từ ngắn lặp dạng -er and -er (colder and colder); tính từ dài dùng more and more + tính từ (more and more interesting).",
+"Với danh từ dùng more and more + danh từ số nhiều/không đếm được: more and more people. Tránh dùng the most trong cấu trúc the...the..."],
+[["The more Tri practises, the more confident he becomes.","Tri càng luyện tập, anh ấy càng tự tin."],
+["The earlier we leave, the less traffic we will meet.","Chúng ta đi càng sớm, càng ít gặp tắc đường."],
+["It is getting colder and colder.","Trời đang càng ngày càng lạnh."],
+["English is becoming more and more important for my job.","Tiếng Anh đang ngày càng quan trọng đối với công việc của tôi."]],
+[["Traffic",[["A","The traffic is getting worse and worse in this city.","Giao thông ở thành phố này ngày càng tệ hơn."],["B","Yes. The more cars there are, the slower everyone moves.","Đúng. Càng nhiều ô tô, mọi người di chuyển càng chậm."],["A","If we take the train, the earlier we arrive, the better.","Nếu đi tàu, chúng ta đến càng sớm càng tốt."],["B","Agreed. More and more people are using public transport now.","Đồng ý. Ngày càng nhiều người dùng phương tiện công cộng."]],"What happens when there are more cars?",["Everyone moves faster","Everyone moves more slowly","Trains stop running","Roads become wider"],1,"Càng nhiều ô tô càng chậm: The more cars there are, the slower everyone moves."],
+["Eating out",[["A","This restaurant is becoming more and more popular.","Nhà hàng này ngày càng nổi tiếng."],["B","The tastier the food is, the longer people wait for a table.","Đồ ăn càng ngon, người ta càng chờ bàn lâu."],["A","Last week the queue got longer and longer.","Tuần trước hàng chờ càng lúc càng dài."],["B","The sooner we book, the better our seats will be.","Chúng ta đặt chỗ càng sớm, chỗ ngồi càng tốt."]],"Why do people wait longer at the restaurant?",["The food is tastier","The prices are lower","It opens earlier","It has more tables"],0,"Đồ ăn càng ngon càng chờ lâu: The tastier the food is, the longer people wait."]],
+["Learning Step by Step","When Tri started learning English, every lesson seemed difficult. The more he listened, the easier the words became. His vocabulary grew larger and larger because he read a little every day. At first, speaking made him nervous, but the more often he practised with friends, the less afraid he felt. Now English is more and more useful in his work. Tri believes that small steps, repeated daily, bring the biggest change over time.","Khi Tri bắt đầu học tiếng Anh, bài học nào cũng khó. Anh càng nghe, từ vựng càng dễ. Vốn từ của anh ngày càng lớn vì anh đọc một ít mỗi ngày. Ban đầu nói khiến anh lo lắng, nhưng càng luyện với bạn bè, anh càng bớt sợ. Nay tiếng Anh ngày càng hữu ích trong công việc. Tri tin rằng những bước nhỏ lặp lại hằng ngày mang lại thay đổi lớn nhất theo thời gian.","Why did Tri's vocabulary grow?",["He read a little every day","He stopped speaking","He bought many dictionaries","He travelled abroad"],0,"Vốn từ lớn lên vì anh đọc một ít mỗi ngày: because he read a little every day."],
+["Viết 2-3 câu dùng so sánh kép về việc học hoặc cuộc sống.","The more I read, the more words I remember. My listening is getting better and better because I practise every morning.","Tôi càng đọc, càng nhớ nhiều từ. Kỹ năng nghe của tôi ngày càng tốt vì tôi luyện mỗi sáng."],
+[["The harder you work, _____ you will succeed.",["the more likely","more likely","the most likely","likely"],0,"The + so sánh hơn..., the + so sánh hơn...: Bạn càng chăm chỉ, càng dễ thành công."],
+["It is getting _____ and hotter every summer.",["hot","hotter","hottest","more hot"],1,"Tính từ ngắn: hotter and hotter = càng ngày càng nóng."],
+["The more money he earns, _____ he spends.",["the more","more","the most","most"],0,"The more..., the more...: Anh ấy càng kiếm nhiều tiền, càng tiêu nhiều."],
+["This problem is becoming more and _____ complicated.",["most","more","much","many"],1,"more and more + tính từ dài: Vấn đề này ngày càng phức tạp."],
+["_____ we start, the sooner we finish.",["The earlier","Earlier","The earliest","More early"],0,"The earlier..., the sooner...: Chúng ta bắt đầu càng sớm, kết thúc càng sớm."],
+["More and more students _____ online nowadays.",["studies","study","studying","studied yesterday"],1,"more and more + danh từ số nhiều + động từ số nhiều: Ngày càng nhiều học sinh học trực tuyến."]]],
+
+[27,"Giả định thức","suggest/insist/demand that S (should) V | wish + QKĐ/QKHT | If I were... | It's time S + QKĐ",
+["Sau suggest, recommend, insist, demand, require + that, động từ ở dạng nguyên thể không chia (hoặc should + V), kể cả ngôi thứ ba số ít: I suggest that he go now.",
+"wish + quá khứ đơn diễn tả ước muốn trái hiện tại (I wish I knew); wish + had V3 tiếc nuối quá khứ; wish + would phàn nàn/mong ai thay đổi.",
+"If I were you... dùng were cho mọi ngôi. It's time / It's high time + S + quá khứ đơn: It's time we left (Đã đến lúc chúng ta đi).",
+"would rather + S + quá khứ đơn khi muốn người khác làm gì: I'd rather you stayed. as if/as though + quá khứ đơn chỉ điều không thật: He talks as if he knew everything."],
+[["The doctor suggested that Tri rest for two days.","Bác sĩ đề nghị Tri nghỉ ngơi hai ngày."],
+["I wish I could speak English fluently.","Tôi ước mình nói tiếng Anh lưu loát."],
+["It is time we went home.","Đã đến lúc chúng ta về nhà."],
+["She acts as if she were the manager.","Cô ấy hành xử như thể mình là quản lý."]],
+[["Pollution",[["A","The river looks dirty. I wish people stopped throwing rubbish into it.","Con sông trông bẩn. Tôi ước mọi người ngừng vứt rác xuống đó."],["B","The council insists that factories treat their waste water.","Hội đồng yêu cầu các nhà máy xử lý nước thải."],["A","It is time we protected our environment seriously.","Đã đến lúc chúng ta bảo vệ môi trường nghiêm túc."],["B","I would rather you joined our clean-up day this Sunday.","Tôi mong bạn tham gia ngày dọn vệ sinh Chủ nhật này."]],"What does the council insist on?",["Closing all factories","Factories treating their waste water","People swimming in the river","Building a new council"],1,"Hội đồng yêu cầu nhà máy xử lý nước thải: insists that factories treat their waste water."],
+["Love",[["A","I wish I had told her my feelings earlier.","Tôi ước mình đã nói cảm xúc với cô ấy sớm hơn."],["B","If I were you, I would write her a sincere letter.","Nếu là bạn, tôi sẽ viết cho cô ấy một lá thư chân thành."],["A","She talks as if she only saw me as a friend.","Cô ấy nói như thể chỉ xem tôi là bạn."],["B","It is time you were honest with yourself.","Đã đến lúc bạn thành thật với chính mình."]],"What does B advise A to do?",["Forget her at once","Write her a sincere letter","Wait another year","Ask her friend"],1,"B khuyên viết thư chân thành: I would write her a sincere letter."]],
+["A Wish for the Town","Tri wished his town were cleaner and greener. The river, which had once been clear, was now full of plastic. At a local meeting, he suggested that every family sort its rubbish and that shops stop giving free plastic bags. Some people acted as if the problem were not theirs, but many agreed. It was time everyone took responsibility. Within three months, the streets looked brighter, and Tri wished other towns would follow the same simple example.","Tri ước thị trấn của mình sạch và xanh hơn. Con sông từng trong nay đầy rác nhựa. Tại buổi họp địa phương, anh đề nghị mỗi gia đình phân loại rác và cửa hàng ngừng phát túi nhựa miễn phí. Một số người hành xử như thể vấn đề không phải của họ, nhưng nhiều người đồng ý. Đã đến lúc mọi người có trách nhiệm. Trong ba tháng, đường phố sáng sủa hơn, và Tri mong các thị trấn khác noi theo tấm gương đơn giản ấy.","What did Tri suggest at the meeting?",["Families sort rubbish and shops stop free plastic bags","People move to another town","The river be closed","Shops sell more plastic"],0,"Tri đề nghị phân loại rác và ngừng túi nhựa miễn phí: sort its rubbish... stop giving free plastic bags."],
+["Viết 2-3 câu: một điều ước về hiện tại và một đề nghị dùng giả định thức.","I wish I lived near the sea so that I could walk on the beach every morning. I suggest that my friends join me for a trip there this summer.","Tôi ước sống gần biển để đi dạo trên bãi biển mỗi sáng. Tôi đề nghị bạn bè cùng tôi đi một chuyến đến đó mùa hè này."],
+[["I suggest that he _____ earlier tomorrow.",["comes","come","came","coming"],1,"suggest that + S + V nguyên thể: Tôi đề nghị anh ấy đến sớm hơn ngày mai."],
+["I wish I _____ the answer now.",["know","knew","will know","have knew"],1,"wish + quá khứ đơn cho hiện tại: Tôi ước mình biết đáp án lúc này."],
+["It is high time you _____ your homework.",["start","started","starts","starting"],1,"It's time + S + quá khứ đơn: Đã đến lúc bạn bắt đầu làm bài tập."],
+["If I _____ you, I would apologise.",["am","was being","were","be"],2,"If I were you: Nếu tôi là bạn, tôi sẽ xin lỗi."],
+["She wishes she _____ harder last year.",["studied","had studied","studies","study"],1,"wish + had V3 tiếc quá khứ: Cô ấy ước năm ngoái mình đã học chăm hơn."],
+["I would rather you _____ here tonight.",["stay","stayed","stays","staying"],1,"would rather + S + quá khứ đơn: Tôi muốn bạn ở lại đây tối nay."]]],
+
+[28,"Những câu thường gặp trong giao tiếp","Nice to meet you. / Thank you very much. / Could you...? / Would you like...? / I'm sorry.",
+["Chào hỏi, giới thiệu: How are you? - I'm fine, thanks. Nice to meet you. - Nice to meet you too. Lời chào theo thời gian: Good morning/afternoon/evening; Good night chỉ dùng khi chia tay buổi tối.",
+"Cảm ơn và đáp lại: Thank you very much. - You're welcome / My pleasure / Don't mention it. Xin lỗi: I'm sorry. - That's all right / Never mind / No problem.",
+"Yêu cầu lịch sự: Could you... please? Would you mind + V-ing? Đáp đồng ý: Certainly / Of course; từ chối khéo: I'm sorry, but... kèm lý do.",
+"Đề nghị, mời: Would you like...? Shall I...? How about + V-ing? Đáp nhận: Yes, please / That sounds great; từ chối: No, thank you. Chúc tụng: Good luck! Congratulations! Happy birthday!"],
+[["Nice to meet you, Tri. I have heard a lot about you.","Rất vui được gặp bạn, Tri. Tôi đã nghe nhiều về bạn."],
+["Thank you very much for your help.","Cảm ơn bạn rất nhiều vì đã giúp đỡ."],
+["Could you show me the way to the station, please?","Bạn làm ơn chỉ đường đến ga cho tôi được không?"],
+["Would you like a cup of tea? - Yes, please.","Bạn dùng một tách trà nhé? - Vâng, cảm ơn."]],
+[["Greetings and thanks",[["A","Good morning. How are you today?","Chào buổi sáng. Hôm nay bạn thế nào?"],["B","I'm very well, thank you. And you?","Tôi rất khỏe, cảm ơn. Còn bạn?"],["A","I'm fine. Thank you for the book you lent me.","Tôi khỏe. Cảm ơn cuốn sách bạn cho tôi mượn."],["B","You're welcome. I hope you enjoy it.","Không có gì. Mong bạn thích nó."]],"How does B reply to A's thanks?",["I'm sorry","You're welcome","Good night","See you later"],1,"Đáp lại lời cảm ơn: You're welcome = Không có gì."],
+["Requests and offers",[["A","Excuse me, could you open the window, please?","Xin lỗi, bạn mở cửa sổ giúp tôi được không?"],["B","Certainly. Would you like some water as well?","Chắc chắn rồi. Bạn có muốn uống chút nước không?"],["A","No, thank you. I have just had some.","Không, cảm ơn. Tôi vừa uống rồi."],["B","All right. Please let me know if you need anything.","Được rồi. Cần gì cứ cho tôi biết nhé."]],"What does B offer A?",["Some water","A window","A book","A seat"],0,"B mời nước: Would you like some water as well?"]],
+["A Polite Morning","Tri arrived at his new office early on Monday morning. He smiled and said good morning to everyone he met. When a colleague showed him his desk, Tri thanked her warmly. Later, he asked if she could help him with the computer, and she replied that she would be happy to. At lunch, Tri offered her a cup of coffee to show his thanks. By the end of the day, he felt welcome, because small polite words had made a big difference.","Tri đến văn phòng mới sớm vào sáng thứ Hai. Anh mỉm cười chào buổi sáng mọi người anh gặp. Khi một đồng nghiệp chỉ bàn làm việc, Tri cảm ơn cô nồng nhiệt. Sau đó anh hỏi cô có thể giúp dùng máy tính không, cô đáp rất sẵn lòng. Buổi trưa, Tri mời cô một tách cà phê để cảm ơn. Cuối ngày anh cảm thấy được chào đón, vì những lời lịch sự nhỏ đã tạo khác biệt lớn.","How did Tri show his thanks at lunch?",["He bought a computer","He offered his colleague a cup of coffee","He left early","He wrote a long letter"],1,"Tri mời đồng nghiệp cà phê để cảm ơn: offered her a cup of coffee to show his thanks."],
+["Viết 2-3 câu giao tiếp: chào một người bạn mới và cảm ơn vì một sự giúp đỡ.","Hello, my name is Tri. Nice to meet you. Thank you very much for showing me around the school.","Xin chào, tôi tên Tri. Rất vui được gặp bạn. Cảm ơn bạn rất nhiều đã dẫn tôi tham quan trường."],
+[["— Thank you very much for your help. — _____",["You're welcome.","I'm sorry.","Good night.","Never mind me."],0,"Đáp lời cảm ơn: You're welcome = Không có gì. Cảm ơn bạn rất nhiều vì đã giúp."],
+["— I'm sorry I'm late. — _____",["Congratulations!","That's all right.","Yes, please.","How do you do?"],1,"Đáp lời xin lỗi: That's all right = Không sao đâu. Xin lỗi tôi đến muộn."],
+["— Would you like some coffee? — _____",["Yes, please.","I am coffee.","No, I am not.","Thanks you."],0,"Nhận lời mời: Yes, please = Vâng, cảm ơn. Bạn dùng cà phê nhé?"],
+["— Could you pass me the salt, please? — _____",["Certainly. Here you are.","I am fine.","Nice to meet you.","Good luck!"],0,"Đáp yêu cầu lịch sự: Certainly. Here you are = Chắc chắn rồi, của bạn đây."],
+["— I have just passed my driving test! — _____",["I'm sorry.","Congratulations!","Excuse me.","You're welcome."],1,"Chúc mừng tin vui: Congratulations! = Chúc mừng! Tôi vừa đậu thi lái xe."],
+["— How are you? — _____",["I'm fine, thanks.","I am twenty.","Yes, I am.","Here you are."],0,"Hỏi thăm sức khỏe: I'm fine, thanks = Tôi khỏe, cảm ơn."]]],
+
+[29,"Những tình huống giao tiếp thường gặp và cách đáp lại","I'd like to book... / What's the matter? / How much is it? / Can I try it on? / Which platform...?",
+["Khách sạn: I'd like to book a room for two nights. Do you have a single/double room? Is breakfast included? What time is check-out?",
+"Khám bệnh: What's the matter? - I have a headache/a sore throat/a temperature. Bác sĩ dặn: Take this medicine twice a day. You should rest.",
+"Mua sắm, ăn uống: How much is it? Can I try it on? Do you have a smaller size? I'd like the chicken, please. Could we have the bill, please?",
+"Đi lại, hỏi đường: Which platform does the train leave from? How long does it take? Go straight ahead, then turn left. It's on your right, opposite the bank."],
+[["I'd like to book a double room for Tri for two nights.","Tôi muốn đặt một phòng đôi cho Tri trong hai đêm."],
+["What's the matter? - I have a bad headache.","Bạn bị sao vậy? - Tôi bị đau đầu dữ dội."],
+["Excuse me, how much is this shirt? Can I try it on?","Xin lỗi, chiếc áo này bao nhiêu? Tôi thử được không?"],
+["Could we have the bill, please? The food was delicious.","Cho chúng tôi xin hóa đơn được không? Đồ ăn rất ngon."]],
+[["At the hotel",[["A","Good evening. I'd like to book a single room for tonight.","Chào buổi tối. Tôi muốn đặt một phòng đơn cho tối nay."],["B","Certainly. Is breakfast included in your plan, or would you like to add it?","Chắc chắn rồi. Bữa sáng đã gồm trong gói của bạn chưa, hay bạn muốn thêm?"],["A","Please add it. What time is check-out tomorrow?","Hãy thêm giúp tôi. Mai mấy giờ trả phòng?"],["B","Check-out is at eleven. Here is your key card, room 305.","Trả phòng lúc mười một giờ. Đây là thẻ khóa của bạn, phòng 305."]],"What time is check-out?",["At nine","At ten","At eleven","At twelve"],2,"Trả phòng lúc mười một giờ: Check-out is at eleven."],
+["Seeing a doctor",[["A","Good morning, doctor. I have had a sore throat since yesterday.","Chào bác sĩ. Tôi bị đau họng từ hôm qua."],["B","Let me check your temperature. Do you have a cough as well?","Để tôi đo nhiệt độ cho bạn. Bạn có ho nữa không?"],["A","Yes, a little. Should I take any medicine?","Có, một chút. Tôi có cần uống thuốc không?"],["B","Take this medicine twice a day and drink plenty of warm water.","Uống thuốc này hai lần mỗi ngày và uống nhiều nước ấm."]],"How often should A take the medicine?",["Once a day","Twice a day","Three times a day","Every hour"],1,"Uống hai lần mỗi ngày: Take this medicine twice a day."]],
+["A Night in a New Town","Tri arrived in a new town late in the evening and looked for a hotel near the station. At the reception desk, he asked for a quiet single room and whether breakfast was included. The receptionist smiled, gave him a key card and explained that check-out was at eleven. Although Tri was tired, he felt relaxed because the staff were friendly. After a hot shower, he slept well and woke up ready to explore the town the next morning.","Tri đến một thị trấn mới vào buổi tối muộn và tìm khách sạn gần ga. Ở quầy lễ tân, anh hỏi phòng đơn yên tĩnh và bữa sáng có gồm không. Nhân viên mỉm cười, đưa thẻ khóa và giải thích trả phòng lúc mười một giờ. Dù mệt, Tri thấy thư giãn vì nhân viên thân thiện. Sau khi tắm nước nóng, anh ngủ ngon và thức dậy sẵn sàng khám phá thị trấn sáng hôm sau.","What did Tri ask at the reception desk?",["For a quiet single room and about breakfast","For a taxi to the airport","For a doctor","For a bigger town map"],0,"Tri hỏi phòng đơn yên tĩnh và bữa sáng: a quiet single room and whether breakfast was included."],
+["Viết 2-3 câu đóng vai khách đặt phòng khách sạn hoặc bệnh nhân nói triệu chứng.","Good afternoon. I'd like to book a double room for two nights. Is breakfast included, and what time is check-out?","Chào buổi chiều. Tôi muốn đặt phòng đôi hai đêm. Bữa sáng có gồm không và mấy giờ trả phòng?"],
+[["— I'd like to book a room for two nights. — _____",["Certainly. Single or double?","Take this medicine.","Turn left at the bank.","It is on your right."],0,"Đặt phòng khách sạn, lễ tân hỏi: Single or double? = Phòng đơn hay phòng đôi?"],
+["— What's the matter with you? — _____",["I have a temperature.","It is fifty dollars.","Room 305, please.","The bill, please."],0,"Nói triệu chứng: I have a temperature = Tôi bị sốt. Bạn bị sao vậy?"],
+["— How much is this jacket? — _____",["You should rest.","It is forty dollars.","Check-out is at eleven.","Go straight ahead."],1,"Hỏi giá, đáp giá tiền: It is forty dollars = Bốn mươi đô la."],
+["— Excuse me, where is the nearest bank? — _____",["Go straight and turn left.","Yes, please.","Twice a day.","Congratulations!"],0,"Chỉ đường: Go straight and turn left = Đi thẳng rồi rẽ trái."],
+["— Could we have the bill, please? — _____",["Certainly. Here you are.","I have a headache.","Single or double?","Nice to meet you."],0,"Xin hóa đơn, phục vụ đáp: Certainly. Here you are = Chắc chắn rồi, của quý khách đây."],
+["— Can I try this dress on? — _____",["Of course. The changing room is over there.","You should take medicine.","It leaves from platform two.","You're welcome."],0,"Thử đồ: The changing room is over there = Phòng thử đồ ở đằng kia."]]],
+
+[30,"Thành ngữ, tục ngữ trong giao tiếp","break the ice / piece of cake / under the weather / Practice makes perfect. / Actions speak louder than words.",
+["Thành ngữ là cụm từ nghĩa bóng, không dịch từng chữ: break the ice = phá vỡ sự ngượng ngùng ban đầu; a piece of cake = việc rất dễ; under the weather = cảm thấy không khỏe.",
+"Thành ngữ thường gặp: once in a blue moon = rất hiếm khi; cost an arm and a leg = rất đắt; hit the books = bắt đầu học chăm; call it a day = kết thúc công việc hôm nay.",
+"Tục ngữ đúc kết kinh nghiệm sống: Practice makes perfect (Có công mài sắt có ngày nên kim); Better late than never (Muộn còn hơn không); Honesty is the best policy (Thật thà là thượng sách).",
+"Dùng thành ngữ/tục ngữ đúng ngữ cảnh thân mật; tránh lạm dụng trong văn trang trọng và luôn kiểm tra nghĩa bóng trước khi dùng."],
+[["The test was a piece of cake for Tri.","Bài kiểm tra dễ như ăn bánh đối với Tri."],
+["I feel a bit under the weather today.","Hôm nay tôi cảm thấy hơi không khỏe."],
+["Practice makes perfect, so speak English every day.","Có công mài sắt có ngày nên kim, hãy nói tiếng Anh mỗi ngày."],
+["Actions speak louder than words.","Hành động có giá trị hơn lời nói."]],
+[["Idioms in daily life",[["A","How was your driving test?","Bài thi lái xe của bạn thế nào?"],["B","It was a piece of cake. I passed easily.","Dễ như ăn bánh. Tôi đậu dễ dàng."],["A","Great! But you look under the weather today.","Tuyệt! Nhưng hôm nay trông bạn hơi mệt."],["B","I stayed up late. I will call it a day early tonight.","Tôi thức khuya. Tối nay tôi sẽ nghỉ sớm."]],"What does a piece of cake mean here?",["Very expensive","Very easy","Very sweet","Very long"],1,"a piece of cake nghĩa là rất dễ: It was a piece of cake. I passed easily."],
+["Proverbs and advice",[["A","I keep making mistakes when I speak English.","Tôi cứ mắc lỗi khi nói tiếng Anh."],["B","Do not give up. Practice makes perfect.","Đừng bỏ cuộc. Có công mài sắt có ngày nên kim."],["A","I wanted to start last year, but I delayed it.","Tôi muốn bắt đầu từ năm ngoái nhưng cứ trì hoãn."],["B","Better late than never. Start today and keep going.","Muộn còn hơn không. Hãy bắt đầu hôm nay và tiếp tục."]],"What advice does B give A?",["Stop speaking English","Start today because better late than never","Wait until next year","Only study grammar"],1,"B khuyên bắt đầu hôm nay: Better late than never. Start today."]],
+["Words That Encourage","When Tri began his new job, he felt nervous during the first week. His manager smiled and told him to break the ice by introducing himself to the team. Some tasks were a piece of cake, while others took time to learn. Whenever Tri wanted to give up, he remembered that practice makes perfect. He also learned that actions speak louder than words, so he helped his colleagues whenever he could. Slowly, the office began to feel like a second home.","Khi Tri bắt đầu công việc mới, anh lo lắng trong tuần đầu. Quản lý mỉm cười bảo anh phá vỡ sự ngượng ngùng bằng cách giới thiệu bản thân với nhóm. Một số việc dễ như ăn bánh, việc khác cần thời gian học. Mỗi khi muốn bỏ cuộc, Tri nhớ rằng có công mài sắt có ngày nên kim. Anh cũng học được hành động hơn lời nói, nên giúp đồng nghiệp khi có thể. Dần dần văn phòng trở thành ngôi nhà thứ hai.","How did Tri break the ice at work?",["By buying cake","By introducing himself to the team","By working alone","By arriving late"],1,"Tri giới thiệu bản thân với nhóm: introducing himself to the team."],
+["Viết 2-3 câu dùng một thành ngữ và một tục ngữ để động viên bạn bè.","Do not worry about the exam; with good preparation it will be a piece of cake. Remember that practice makes perfect, so review a little every day.","Đừng lo về kỳ thi; chuẩn bị tốt thì nó sẽ dễ như ăn bánh. Hãy nhớ có công mài sắt có ngày nên kim, ôn một ít mỗi ngày nhé."],
+[["The homework was a piece of cake. It was _____.",["very easy","very expensive","very long","impossible"],0,"a piece of cake = rất dễ: Bài tập về nhà rất dễ."],
+["I am feeling under the weather, so I will _____.",["run a marathon","stay home and rest","buy a cake","speak louder"],1,"under the weather = không khỏe, nên ở nhà nghỉ ngơi."],
+["We only eat out once in a blue moon. We eat out _____.",["every day","very rarely","twice a day","at noon"],1,"once in a blue moon = rất hiếm khi: Chúng tôi rất hiếm khi ăn ngoài."],
+["That car costs an arm and a leg. It is _____.",["very cheap","very expensive","very old","very small"],1,"cost an arm and a leg = rất đắt: Chiếc xe đó rất đắt."],
+["— I am afraid of making mistakes. — Remember, _____.",["practice makes perfect","actions are cakes","better never than late","honesty is expensive"],0,"Practice makes perfect = Có công mài sắt có ngày nên kim, lời động viên khi sợ mắc lỗi."],
+["He promised to help but did nothing. Actions speak _____ than words.",["louder","quieter","slower","cheaper"],0,"Actions speak louder than words = Hành động có giá trị hơn lời nói."]]]
+];
+const GRAMMAR_UNITS = [].concat(UNITS_A, UNITS_B, UNITS_C);
+const UNIT_TABS = [
+  ['grammar', 'grammar', 'I. Grammar'],
+  ['listen', 'listen', 'II. Listening and speaking'],
+  ['read', 'read', 'III. Reading'],
+  ['write', 'write', 'IV. Writing']
+];
+let unitCur = null;
+let unitTab = 'grammar';
+function unitByNo(n) { return GRAMMAR_UNITS.find(u => u[0] === n) || null; }
+function unitText(t) {
+  if (!currentUser || !t) return t;
+  const account = String(currentUser.displayName || '').trim();
+  if (!account || account.length > 40 || account.includes('@')) return t;
+  return replaceSampleName(String(t), account);
+}
+function unitRec(n) { return (S.units || {})[n] || {}; }
+function viewUnits() {
+  const done = GRAMMAR_UNITS.filter(u => unitRec(u[0]).done).length;
+  const cards = GRAMMAR_UNITS.map(u => {
+    const r = unitRec(u[0]);
+    const secs = r.sections || {};
+    const secDone = UNIT_TABS.filter(t => secs[t[0]]).length;
+    return `<button class="unit-card ${r.done ? 'done' : ''}" onclick="openUnit(${u[0]})">
+      <span class="unit-card-top"><span class="unit-no">Unit ${u[0]}</span>${r.done ? '<span class="pill ok">✓ ĐÃ HỌC</span>' : r.best != null ? `<span class="pill gold">Cao nhất ${r.best}%</span>` : ''}</span>
+      <b class="unit-card-title">${esc(u[1])}</b>
+      <span class="unit-card-formula">${esc(u[2])}</span>
+      <span class="unit-card-topics">${esc(u[5][0][0])} · ${esc(u[5][1][0])}</span>
+      <span class="progress"><i style="width:${Math.round(secDone / 4 * 100)}%"></i></span>
+      <span class="unit-card-meta">${secDone}/4 phần đã luyện</span>
+    </button>`;
+  }).join('');
+  return `<div class="card"><h2>${jjIcon('grammar', 26)} Lộ trình Unit ngữ pháp 1–30</h2>
+    <div class="mut" style="margin-top:6px">Đã hoàn thành ${done}/30 Unit. Mỗi Unit gồm Grammar · Listening and speaking · Reading · Writing.</div></div>
+  <div class="unit-grid" style="margin-top:18px">${cards}</div>`;
+}
+function unitTabsHtml(u) {
+  const tabs = UNIT_TABS.concat([['practice', 'write', 'Bài tập']]);
+  return `<div class="unit-tabs" role="tablist">${tabs.map(([id, ic, name]) =>
+    `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}')">${jjIcon(ic, 18)} ${name}</button>`).join('')}</div>`;
+}
+window.openUnit = function (n, tab, fromRoute) {
+  const u = unitByNo(Number(n));
+  if (!u) { view = 'units'; render(); return; }
+  unitCur = u[0];
+  unitTab = UNIT_TABS.some(t => t[0] === tab) || tab === 'practice' ? tab : 'grammar';
+  view = 'units';
+  if (!fromRoute) navPush('unit/' + u[0] + '/' + unitTab);
+  renderNav();
+  const r = unitRec(u[0]);
+  let body = '';
+  if (unitTab === 'grammar') {
+    body = `<div class="card lesson-panel">
+      <h2>${jjIcon('grammar', 26)} I. Grammar</h2>
+      <div class="unit-formula">${esc(u[2])}</div>
+      <ul class="unit-points">${u[3].map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+      <h3 style="margin-top:18px">Ví dụ</h3>
+      <div class="lesson-patterns">${u[4].map(ex => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
+        <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'ex',${u[4].indexOf(ex)})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>
+      <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Grammar (${u[8].length} câu)</button></div>
+    </div>`;
+  } else if (unitTab === 'listen') {
+    body = `<div class="card lesson-panel"><h2>${jjIcon('listen', 26)} II. Listening and speaking</h2>` +
+      u[5].map((t, ti) => `<div class="unit-topic"><h3>${ti + 1}. ${esc(t[0])}</h3>
+        <div class="unit-actions" style="margin:10px 0"><button class="btn blue small" onclick="speakUnitDialogue(${u[0]},${ti})">${jjIcon('volume', 17)} Nghe hội thoại</button>
+        <button class="btn ghost small" onclick="speakUnitDialogue(${u[0]},${ti},true)">Nghe chậm</button></div>
+        <div class="unit-dialogue">${t[1].map((line, li) => `<div class="unit-line ${line[0] === 'B' ? 'b' : 'a'}"><span class="unit-speaker">${esc(line[0])}</span>
+          <div class="unit-bubble"><b>${esc(unitText(line[1]))}</b><div class="mut">${esc(unitText(line[2]))}</div></div>
+          <button class="word-speak" onclick="speakUnitLine(${u[0]},${ti},${li})" title="Nghe câu này" aria-label="Nghe câu này">${jjIcon('volume', 19)}</button></div>`).join('')}</div>
+      </div>`).join('') +
+      `<div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'listen')">▶ Bài tập Listening (${u[5].length} câu)</button></div></div>`;
+  } else if (unitTab === 'read') {
+    const rd = u[6];
+    body = `<div class="card lesson-panel"><h2>${jjIcon('read', 26)} III. Reading</h2>
+      <h3 style="margin-top:8px">${esc(rd[0])}</h3>
+      <div class="passage">${esc(unitText(rd[1]))}</div>
+      <div class="unit-actions"><button class="btn blue small" onclick="speakUnitText(${u[0]},'read')">${jjIcon('volume', 17)} Nghe bài đọc</button>
+      <button class="btn ghost small" onclick="toggleUnitVi(this)">Hiện bản dịch</button></div>
+      <div class="passage unit-vi" hidden>${esc(unitText(rd[2]))}</div>
+      <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'read')">▶ Câu hỏi Reading</button></div></div>`;
+  } else if (unitTab === 'practice') {
+    body = `<div class="lesson-practice-grid lesson-practice-3">
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2>1. Từ vựng</h2>
+        <p class="mut">Từ và cụm trong hội thoại ${esc(u[5][0][0])} · ${esc(u[5][1][0])}</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'vocab')">▶ Bài tập Từ vựng</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('grammar', 36)}</span><h2>2. Ngữ pháp</h2>
+        <p class="mut">${esc(u[1])}</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Ngữ pháp (${u[8].length} câu)</button></div>
+      <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>3. Tổng hợp</h2>
+        <p class="mut">Grammar · Listening · Reading · Writing của Unit</p>
+        <button class="btn" onclick="startUnitQuiz(${u[0]},'all')">▶ Làm bài Tổng hợp (${u[8].length + u[5].length + 2} câu)</button></div>
+    </div>`;
+  } else {
+    const wr = u[7];
+    body = `<div class="card lesson-panel"><h2>${jjIcon('write', 26)} IV. Writing</h2>
+      <div class="passage">${esc(wr[0])}</div>
+      <h3 style="margin-top:16px">Bài mẫu</h3>
+      <div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(wr[1]))}</b><span class="mut">${esc(unitText(wr[2]))}</span></div>
+      <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'write')">${jjIcon('volume', 17)} Nghe</button></span></div>
+      <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'write')">▶ Luyện viết theo mẫu</button></div></div>`;
+  }
+  const prev = unitByNo(u[0] - 1), next = unitByNo(u[0] + 1);
+  $('#main').innerHTML = `<div class="card lesson-hero"><h2>Unit ${u[0]}. ${esc(u[1])}</h2>
+    <div class="mut" style="margin-top:6px">${r.done ? '✓ Đã hoàn thành · ' : ''}${r.best != null ? 'Điểm tổng hợp cao nhất ' + r.best + '%' : 'Grammar · Listening and speaking · Reading · Writing'}</div>
+    <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'all')">▶ Bài tổng hợp Unit (${u[8].length + u[5].length + 2} câu)</button>
+    <button class="btn ghost" onclick="go('units')">Tất cả Unit</button></div></div>
+    ${unitTabsHtml(u)}${body}
+    <div class="lesson-navbtns">${prev ? `<button class="btn ghost" onclick="openUnit(${prev[0]})">← Unit ${prev[0]}</button>` : '<span></span>'}
+    ${next ? `<button class="btn blue" onclick="openUnit(${next[0]})">Unit ${next[0]} →</button>` : ''}</div>`;
+  window.scrollTo(0, 0);
+};
+window.toggleUnitVi = function (btn) {
+  const el = btn.closest('.lesson-panel').querySelector('.unit-vi');
+  if (!el) return;
+  el.hidden = !el.hidden;
+  btn.textContent = el.hidden ? 'Hiện bản dịch' : 'Ẩn bản dịch';
+};
+window.speakUnitText = function (n, kind, idx) {
+  const u = unitByNo(n); if (!u) return;
+  const text = kind === 'ex' ? u[4][idx][0] : kind === 'read' ? u[6][1] : u[7][1];
+  speak(unitText(text));
+};
+window.speakUnitLine = function (n, ti, li) {
+  const u = unitByNo(n); if (!u) return;
+  const line = u[5][ti][1][li];
+  speak((line[0] === 'B' ? 'Man: ' : 'Woman: ') + unitText(line[1]));
+};
+window.speakUnitDialogue = function (n, ti, slow) {
+  const u = unitByNo(n); if (!u) return;
+  const text = u[5][ti][1].map(line => (line[0] === 'B' ? 'Man: ' : 'Woman: ') + unitText(line[1])).join(' ');
+  speak(text, slow);
+};
+function unitQuestions(u, section) {
+  const qs = [];
+  if (section === 'vocab') {
+    const lines = [];
+    u[5].forEach(t => t[1].forEach(line => lines.push(line)));
+    shuffle(lines, u[0] * 41 + 3).slice(0, 6).forEach((line, i) => {
+      const o = mkOpts(line[2], distractors(lines.map(x => x[2]), line[2], 3, u[0] * 50 + i), u[0] * 60 + i);
+      qs.push({ type: 'Unit Từ vựng', skill: 'Từ vựng', q: `Câu “${line[1]}” nghĩa là gì?`, opts: o.opts, ans: o.ans,
+        why: `“${line[1]}” dịch là “${line[2]}”.`, fix: 'Nghe lại hội thoại của Unit và đọc to câu mẫu.' });
+    });
+    return qs;
+  }
+  if (section === 'grammar' || section === 'all') {
+    u[8].forEach((q, i) => {
+      const o = mkOpts(q[1][q[2]], q[1].filter((_, j) => j !== q[2]), u[0] * 100 + i * 7);
+      qs.push({ type: 'Unit Grammar', skill: 'Ngữ pháp', q: q[0], opts: o.opts, ans: o.ans, why: q[3], fix: 'Xem lại công thức và ví dụ của Unit rồi làm lại.' });
+    });
+  }
+  if (section === 'listen' || section === 'all') {
+    u[5].forEach((t, ti) => {
+      const audio = t[1].map(line => (line[0] === 'B' ? 'Man: ' : 'Woman: ') + line[1]).join(' ');
+      const o = mkOpts(t[3][t[4]], t[3].filter((_, j) => j !== t[4]), u[0] * 200 + ti * 11);
+      qs.push({ type: 'Unit Listening', skill: 'Nghe', audio, slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0, q: t[2], opts: o.opts, ans: o.ans, why: t[5], fix: 'Nghe lại hội thoại, bắt từ khóa trong câu hỏi.' });
+    });
+  }
+  if (section === 'read' || section === 'all') {
+    const rd = u[6];
+    const o = mkOpts(rd[4][rd[5]], rd[4].filter((_, j) => j !== rd[5]), u[0] * 300);
+    qs.push({ type: 'Unit Reading', skill: 'Đọc', passage: rd[1], q: rd[3], opts: o.opts, ans: o.ans, why: rd[6], fix: 'Đọc lại đoạn, tìm câu chứa thông tin được hỏi.' });
+  }
+  if (section === 'write' || section === 'all') {
+    const wr = u[7];
+    qs.push({ type: 'Unit Writing', skill: 'Viết', q: 'Viết lại bài mẫu tiếng Anh cho đề: “' + wr[0] + '”', accept: [wr[1]],
+      why: `Bài mẫu: “${wr[1]}” Dịch: “${wr[2]}”`, fix: 'Viết theo từng câu của bài mẫu, chú ý cấu trúc ngữ pháp của Unit.' });
+  }
+  return section === 'all' ? shuffle(qs, u[0] * 31 + 7) : qs;
+}
+window.startUnitQuiz = function (n, section) {
+  const u = unitByNo(Number(n)); if (!u) return;
+  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
+  const questions = unitQuestions(u, section);
+  startQuiz({
+    title: `Unit ${u[0]}. ${u[1]} — ${names[section] || ''}`,
+    subtitle: section === 'all' ? `${questions.length} câu · đậu ≥80% để hoàn thành Unit` : '',
+    questions,
+    deferGrade: section === 'all',
+    timeLimit: section === 'all' ? questions.length * 60 : undefined,
+    backTo: 'units',
+    retry: `startUnitQuiz(${u[0]},'${section}')`,
+    onFinish: pct => {
+      if (!S.units) S.units = {};
+      const rec = S.units[u[0]] || { sections: {} };
+      rec.attempts = (rec.attempts || 0) + 1;
+      if (section === 'all') {
+        rec.best = Math.max(rec.best || 0, pct);
+        if (pct >= 80) rec.done = true;
+      } else {
+        rec.sections = rec.sections || {};
+        if (pct >= 80 && UNIT_TABS.some(t => t[0] === section)) rec.sections[section] = true;
+        if (UNIT_TABS.every(t => rec.sections[t[0]])) rec.done = true;
+      }
+      S.units[u[0]] = rec;
+      save();
+      return pct >= 80
+        ? `<b class="t">🎉 Đậu phần này (${pct}%).</b><div class="why">${rec.done ? 'Unit ' + u[0] + ' đã hoàn thành.' : 'Tiếp tục các phần còn lại của Unit nhé.'}</div>`
+        : `<b class="t">Chưa đạt 80% (${pct}%).</b><div class="why">Xem lại phần giảng và các câu sai rồi làm lại nhé.</div>`;
+    }
+  });
+};
+
 /* ---------- Sinh cau hoi 14 dang ---------- */
 function distractors(pool, correct, n, seed) {
   const key = x => String(x).trim().toLowerCase();
@@ -1138,7 +1960,65 @@ const DICTATION_BANK = [
   'If you feel sick, you should rest and drink plenty of water. See a doctor if the fever continues.',
 ];
 
-function lessonQuestions(lesson, count, seedBase) {
+/* Ban dich tieng Viet cho giai thich (29/12/2026): paraphrase dich cau goc,
+   cloze/dictation dich ca doan. Thu tu khop tung muc cua 3 ngan hang tren. */
+const PARAPHRASE_VI = [
+  'Quyển sách quá đắt, tôi không mua nổi.',
+  'Cô ấy đã học tiếng Anh được ba năm.',
+  'Nếu trời không mưa, chúng ta sẽ đi leo núi.',
+  'Anh ấy được yêu cầu hoàn thành báo cáo trước thứ Sáu.',
+  'Nam là học sinh cao nhất lớp.',
+  'Đây là món ăn ngon nhất tôi từng ăn.',
+  'Vì giao thông đông đúc, chúng tôi đến muộn.',
+  'Cô ấy thích học tiếng Nhật.',
+  'Sản phẩm sẽ được ra mắt vào tháng tới.',
+  'Cô ấy mất hai giờ để làm xong bài tập về nhà.',
+  'Dù mệt, anh ấy vẫn tiếp tục làm việc.',
+  'Bạn nên đặt vé trước.',
+  'Bộ phim chán đến mức chúng tôi ra về sớm.',
+  'Anh ấy lái xe cẩn thận hơn anh trai mình.',
+  'Nếu bạn học chăm chỉ, bạn sẽ đậu kỳ thi.',
+  'Ngôi nhà được xây vào năm 1990.',
+  'Tôi đã không gặp cô ấy hai tuần rồi.',
+  'Học sinh phải mặc đồng phục.',
+  'Thời tiết không đủ ấm để đi bơi.',
+  'Cô ấy nói tiếng Anh lưu loát.',
+  'Chúng ta nên rời đi ngay bây giờ.',
+  'Bạn phải nộp báo cáo trước thứ Hai.',
+  'Anh ấy rất vui khi nghe tin tốt.',
+  'Không nhiều người tham dự cuộc họp.',
+];
+const CLOZE_VI = [
+  'Mỗi buổi sáng, Lan thức dậy lúc sáu giờ và đi dạo ngắn quanh hồ. Sau bữa sáng, cô bắt xe buýt đi làm và dành cả ngày để hỗ trợ khách hàng. Buổi tối, cô thường nấu bữa tối và đọc sách trước khi đi ngủ.',
+  'Thư viện là nơi yên tĩnh để học sinh mượn sách và học tập. Khách đến phải giữ điện thoại im lặng để mọi người tập trung. Cuối tuần, thư viện còn tổ chức lớp tiếng Anh miễn phí cho trẻ em.',
+  'Trước chuyến đi, chúng tôi kiểm tra dự báo thời tiết và chuẩn bị quần áo ấm. Chuyến tàu kéo dài bốn giờ, nhưng cảnh núi rất đẹp. Khi đến nơi, nhân viên khách sạn chào đón chúng tôi bằng trà nóng.',
+  'Tập thể dục thường xuyên tốt cho cả cơ thể và tinh thần. Bác sĩ khuyên đi bộ ít nhất ba mươi phút mỗi ngày. Người tập thể dục thường ngủ ngon hơn và cảm thấy ít căng thẳng hơn khi làm việc.',
+  'Quán cà phê mới gần nhà ga mở cửa lúc bảy giờ sáng. Quán phục vụ bánh mì tươi, bánh ngọt và nhiều loại cà phê. Nhiều nhân viên văn phòng ghé qua trên đường đi làm vì phục vụ nhanh.',
+  'Học một ngôn ngữ cần thời gian và sự kiên nhẫn. Học sinh nên luyện tập một chút mỗi ngày thay vì học nhiều giờ một lần mỗi tuần. Mắc lỗi là bình thường, và mỗi lỗi là cơ hội để tiến bộ.',
+  'Thành phố dự định xây một công viên mới vào năm tới. Công viên sẽ có hồ nước, lối đi bộ và sân chơi cho trẻ em. Người dân địa phương hy vọng nó sẽ làm khu phố xanh và khỏe mạnh hơn.',
+  'Khi mua sắm trực tuyến, khách hàng nên kiểm tra giá và thời gian giao hàng cẩn thận. Nếu sản phẩm bị hỏng, hầu hết cửa hàng cho phép người mua trả lại trong ba mươi ngày và nhận lại tiền.',
+  'Đội đã làm việc chăm chỉ để hoàn thành dự án trước hạn chót. Họ họp mỗi buổi sáng để chia sẻ tiến độ và cùng giải quyết vấn đề. Cuối cùng, quản lý khen ngợi họ vì công việc xuất sắc.',
+  'Cây cần ánh nắng, nước và không khí để phát triển. Nếu cây không nhận đủ ánh sáng, lá của nó chuyển sang màu vàng. Người làm vườn thường chuyển chậu cây gần cửa sổ vào mùa đông.',
+  'Bảo tàng kể câu chuyện của thị trấn từ thời cổ đại đến ngày nay. Khách tham quan có thể xem ảnh cũ, công cụ và quần áo. Hướng dẫn viên giải thích lịch sử bằng cả tiếng Việt và tiếng Anh.',
+  'Giấc ngủ ngon giúp học sinh ghi nhớ những gì đã học. Chuyên gia nói thanh thiếu niên cần khoảng tám giờ ngủ mỗi đêm. Dùng điện thoại khuya có thể khiến khó ngủ hơn.',
+];
+const DICTATION_VI = [
+  'Tàu đến sân bay khởi hành mỗi hai mươi phút. Vui lòng mua vé trước khi ra sân ga.',
+  'Văn phòng của chúng tôi sẽ chuyển đến tòa nhà mới vào tháng tới. Địa chỉ mới gần ga trung tâm.',
+  'Cô ấy đã học tiếng Anh hai năm. Giờ cô ấy có thể nói chuyện với khách hàng nước ngoài một cách tự tin.',
+  'Sáng mai thời tiết sẽ nắng. Chúng tôi dự định đi dã ngoại bên sông.',
+  'Vui lòng nhớ mang theo hộ chiếu và thẻ lên máy bay. Quầy làm thủ tục đóng bốn mươi phút trước giờ khởi hành.',
+  'Thư viện mở cửa lúc chín giờ và đóng lúc tám giờ tối. Học sinh có thể mượn tối đa năm cuốn sách mỗi lần.',
+  'Anh ấy thường đi bộ đi làm vì nhà gần văn phòng. Vào những ngày mưa, anh ấy đi xe buýt thay vào đó.',
+  'Khách sạn phục vụ bữa sáng miễn phí cho mọi khách. Bạn cũng có thể dùng hồ bơi trên tầng cao nhất.',
+  'Học từ mới mỗi ngày rất quan trọng. Hãy thử dùng mỗi từ trong một câu để nhớ tốt hơn.',
+  'Cuộc họp đã được dời sang chiều thứ Sáu. Vui lòng chuẩn bị báo cáo trước khi cuộc họp bắt đầu.',
+  'Công viên này được các gia đình yêu thích vào cuối tuần. Trẻ em chơi gần hồ trong khi bố mẹ uống cà phê.',
+  'Nếu bạn cảm thấy ốm, bạn nên nghỉ ngơi và uống nhiều nước. Hãy đi khám bác sĩ nếu cơn sốt tiếp tục.',
+];
+function lessonQuestions(lesson, count, seedBase, opts) {
+  const vocabOnly = !!(opts && opts.vocabOnly);
+  const dich = ex => { const t = exVi(ex); return t ? ` Dịch: “${t}”` : ''; };
   const qs = []; const W = lesson.w, P = lesson.p;
   const viPool = W.map(w => w[3]), enPool = W.map(w => w[0]);
   W.forEach((w, i) => {
@@ -1146,20 +2026,20 @@ function lessonQuestions(lesson, count, seedBase) {
     // 1 Trac nghiem nghia Anh->Viet
     let o = mkOpts(w[3], distractors(viPool, w[3], 3, seed), seed + 1);
     qs.push({ type: 'Trắc nghiệm nghĩa', skill: 'Từ vựng', q: `“${w[0]}” ${w[1]} nghĩa là gì?`, opts: o.opts, ans: o.ans,
-      why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: ${w[4]}`, fix: `Ghi nhớ theo cụm: đọc to “${w[0]} — ${w[3]}” rồi đặt một câu với nó.` });
+      why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}`, fix: `Ghi nhớ theo cụm: đọc to “${w[0]} — ${w[3]}” rồi đặt một câu với nó.` });
     // 2 Nghe chon tu
     o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 2), seed + 3);
     qs.push({ type: 'Nghe chọn từ', skill: 'Nghe', audio: w[0], q: 'Nghe và chọn từ bạn nghe được:', opts: o.opts, ans: o.ans,
       why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.`, fix: 'Nghe lại chậm, chú ý âm đầu và trọng âm của từ.' });
     // 3 Go tu theo nghia
     qs.push({ type: 'Gõ từ tiếng Anh', skill: 'Viết', q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
-      why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: ${w[4]}`, fix: 'Viết lại từ 3 lần và đọc to để nhớ mặt chữ.' });
+      why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: “${w[4]}”${dich(w[4])}`, fix: 'Viết lại từ 3 lần và đọc to để nhớ mặt chữ.' });
     // 4 Dien cho trong trong cau vi du
     const blanked = w[4].replace(new RegExp(w[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____');
     if (blanked !== w[4]) {
       o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 4), seed + 5);
       qs.push({ type: 'Điền chỗ trống', skill: 'Ngữ pháp', q: `Điền từ thích hợp: “${blanked}”`, opts: o.opts, ans: o.ans,
-        why: `Câu đầy đủ: “${w[4]}” — “${w[0]}” nghĩa là ${w[3]}, hợp nghĩa và ngữ pháp của câu.`, fix: 'Đọc cả câu, dịch nghĩa rồi mới chọn từ.' });
+        why: `Câu đầy đủ: “${w[4]}”${dich(w[4])} — “${w[0]}” nghĩa là ${w[3]}, hợp nghĩa và ngữ pháp của câu.`, fix: 'Đọc cả câu, dịch nghĩa rồi mới chọn từ.' });
     }
   });
   P.forEach((p, i) => {
@@ -1174,21 +2054,41 @@ function lessonQuestions(lesson, count, seedBase) {
     // 7 Nghe chep chinh ta
     qs.push({ type: 'Nghe chép chính tả', skill: 'Nghe', audio: p[0], q: 'Nghe và gõ lại nguyên câu tiếng Anh:', accept: [p[0]],
       why: `Câu đúng: “${p[0]}” (${p[1]})`, fix: 'Nghe chậm từng cụm, chú ý từ nối và âm cuối.' });
-    // 8 Dich Viet -> Anh
-    qs.push({ type: 'Dịch Việt → Anh', skill: 'Viết', q: `Dịch sang tiếng Anh: “${p[1]}”`, accept: [p[0]],
-      why: `Câu mẫu: “${p[0]}”. Cách diễn đạt khác đúng ngữ pháp cũng có thể chấp nhận khi tự chấm.`, fix: 'Học thuộc mẫu câu theo cụm, không dịch từng chữ.' });
+    // 8 Dich Viet -> Anh (chi bai hoc: mau cau da hoc; kho tu/chu de bo qua
+    // vi cau vi du chua hoc, dich dung nghia khac chu van bi cham sai)
+    if (!vocabOnly) qs.push({ type: 'Dịch Việt → Anh', skill: 'Viết', q: `Dịch sang tiếng Anh: “${p[1]}”`, accept: [p[0]],
+      why: `Câu mẫu: “${p[0]}” = “${p[1]}”. Cách diễn đạt khác đúng ngữ pháp cũng có thể chấp nhận khi tự chấm.`, fix: 'Học thuộc mẫu câu theo cụm, không dịch từng chữ.' });
     // 9 Sap xep tu thanh cau
     const words = p[0].replace(/[.!?]/g, '').split(/\s+/);
     if (words.length >= 3 && words.length <= 9) {
       qs.push({ type: 'Sắp xếp câu', skill: 'Ngữ pháp', q: 'Sắp xếp các từ thành câu đúng:', arrange: shuffle(words, seed + 2), accept: [words.join(' ')],
-        why: `Câu đúng: “${p[0]}” — chủ ngữ đứng trước động từ.`, fix: 'Tìm chủ ngữ trước, rồi động từ, rồi phần còn lại.' });
+        why: `Câu đúng: “${p[0]}” = “${p[1]}” — chủ ngữ đứng trước động từ.`, fix: 'Tìm chủ ngữ trước, rồi động từ, rồi phần còn lại.' });
     }
     // 10 Hoi dap hoi thoai: chon cau tra loi hop ly (dung mau cau khac lam nhieu)
     o = mkOpts(p[0], distractors(P.map(x => x[0]), p[0], 3, seed + 3), seed + 4);
     qs.push({ type: 'Hội thoại hỏi–đáp', skill: 'Nói', q: `Người đối thoại nói: “${p[1]}” (tiếng Việt). Câu tiếng Anh tương ứng là:`, opts: o.opts, ans: o.ans,
       why: `“${p[1]}” nói bằng tiếng Anh là “${p[0]}”.`, fix: 'Luyện nói to câu mẫu 3 lần với tốc độ tự nhiên.' });
+    // 10b True/False + 10c Yes/No: kiem tra hieu nghia cau that, xen ke
+    // dung/sai theo seed; cau sai dung ban dich cua mau cau khac lam nhieu.
+    const otherVi = distractors(P.map(x => x[1]), p[1], 1, seed + 5)[0];
+    if (otherVi) {
+      const tfTrue = (seed + i) % 2 === 0;
+      const shownVi = tfTrue ? p[1] : otherVi;
+      qs.push({ type: 'True/False', skill: 'Đọc', q: `True or False: “${p[0]}” means “${shownVi}”.`,
+        opts: ['True', 'False'], ans: tfTrue ? 0 : 1,
+        why: `“${p[0]}” dịch là “${p[1]}”${tfTrue ? ', đúng với câu đã cho nên đáp án là True' : `, không phải “${shownVi}” nên đáp án là False`}.`,
+        fix: 'Dịch câu tiếng Anh trước, rồi đối chiếu từng ý với nghĩa đã cho.' });
+      const ynYes = (seed + i) % 2 !== 0;
+      const shownVi2 = ynYes ? p[1] : otherVi;
+      qs.push({ type: 'Yes/No', skill: 'Đọc', q: `Does “${p[0]}” mean “${shownVi2}”?`,
+        opts: ['Yes', 'No'], ans: ynYes ? 0 : 1,
+        why: `“${p[0]}” dịch là “${p[1]}”${ynYes ? ', đúng với nghĩa đã cho nên đáp án là Yes' : `, không phải “${shownVi2}” nên đáp án là No`}.`,
+        fix: 'Bắt từ khóa chính trong câu tiếng Anh rồi so với nghĩa tiếng Việt.' });
+    }
   });
-  // 11-14 tu diem ngu phap cua bai
+  // 11-14 tu diem ngu phap cua bai (kho tu/chu de khong co diem ngu phap
+  // that nen bo qua, tranh cau hoi gia kieu theo cau truc Kho tu A1)
+  if (!vocabOnly) {
   const g = lesson.g;
   g.ex.forEach((ex, i) => {
     const seed = seedBase + 900 + i * 19;
@@ -1199,18 +2099,18 @@ function lessonQuestions(lesson, count, seedBase) {
     const words = ex[0].replace(/[.!?]/g, '').split(/\s+/);
     if (words.length >= 4) {
       const variants = [];
-      for (let j = 1; j < words.length - 1 && variants.length < 2; j++) {
+      for (let j = 1; j < words.length - 1 && variants.length < 3; j++) {
         const wrong = words.slice(); [wrong[j], wrong[j + 1]] = [wrong[j + 1], wrong[j]];
         const v = wrong.join(' ') + '.';
         if (v !== ex[0] && !variants.includes(v)) variants.push(v);
       }
-      for (let t = 0; t < 8 && variants.length < 2; t++) {
+      for (let t = 0; t < 16 && variants.length < 3; t++) {
         const v = shuffle(words, seed + 2 + t * 7).join(' ') + '.';
         if (v !== ex[0] && !variants.includes(v)) variants.push(v);
       }
       o = mkOpts(ex[0], variants, seed + 3);
       qs.push({ type: 'Sửa lỗi sai', skill: 'Ngữ pháp', q: `Câu nào đúng ngữ pháp theo cấu trúc “${g.t}”?`, opts: o.opts, ans: o.ans,
-        why: `Câu đúng: “${ex[0]}”. ${g.note}`, fix: 'So sánh trật tự từ của câu đúng với câu sai để thấy lỗi nằm ở đâu.' });
+        why: `Câu đúng: “${ex[0]}” = “${ex[1]}”. ${g.note}`, fix: 'So sánh trật tự từ của câu đúng với câu sai để thấy lỗi nằm ở đâu.' });
     }
     // Chon dang dung: bo mot tu trong cau
     if (words.length >= 3) {
@@ -1223,7 +2123,7 @@ function lessonQuestions(lesson, count, seedBase) {
     }
     // Viet cau co huong dan
     qs.push({ type: 'Viết câu', skill: 'Viết', q: `Viết lại câu tiếng Anh nghĩa là “${ex[1]}” (dùng cấu trúc ${g.t}):`, accept: [ex[0]],
-      why: `Câu mẫu: “${ex[0]}”. ${g.note}`, fix: 'Viết theo mẫu cấu trúc, thay nội dung của bạn vào.' });
+      why: `Câu mẫu: “${ex[0]}” = “${ex[1]}”. ${g.note}`, fix: 'Viết theo mẫu cấu trúc, thay nội dung của bạn vào.' });
   });
   // Doc hieu doan ngan tu mau cau + vi du
   const passage = P.map(p => p[0]).join(' ');
@@ -1231,24 +2131,28 @@ function lessonQuestions(lesson, count, seedBase) {
   const o = mkOpts(pq[1], distractors(P.map(x => x[1]), pq[1], 3, seedBase + 7), seedBase + 8);
   qs.push({ type: 'Đọc hiểu đoạn ngắn', skill: 'Đọc', passage, q: `Trong đoạn trên, câu đầu tiên nghĩa là gì?`, opts: o.opts, ans: o.ans,
     why: `Câu đầu: “${pq[0]}” = “${pq[1]}”.`, fix: 'Đọc lướt cả đoạn lấy ý chính, rồi quay lại câu được hỏi.' });
+  }
   // Dang bo sung: paraphrase / dien tu doan van / nghe chep doan dai (xoay vong theo bai)
   const rot = Math.abs(seedBase) % PARAPHRASE_BANK.length;
   for (let k = 0; k < 2; k++) {
-    const pr = PARAPHRASE_BANK[(rot + k * 7) % PARAPHRASE_BANK.length];
+    const prIdx = (rot + k * 7) % PARAPHRASE_BANK.length;
+    const pr = PARAPHRASE_BANK[prIdx];
     const o = mkOpts(pr[1], pr[2], seedBase + 1300 + k);
     qs.push({ type: 'Viết lại câu (paraphrase)', skill: 'Ngữ pháp', q: `Câu nào diễn đạt lại đúng nghĩa câu: “${pr[0]}”`, opts: o.opts, ans: o.ans,
-      why: `“${pr[0]}” = “${pr[1]}” — cùng nghĩa, khác cấu trúc.`, fix: 'Tìm từ khóa nghĩa chính, loại câu đổi nghĩa hoặc đổi thì.' });
+      why: `“${pr[0]}” = “${pr[1]}” — cùng nghĩa, khác cấu trúc. Dịch: “${PARAPHRASE_VI[prIdx]}”`, fix: 'Tìm từ khóa nghĩa chính, loại câu đổi nghĩa hoặc đổi thì.' });
   }
-  const cz = CLOZE_BANK[rot % CLOZE_BANK.length];
+  const czIdx = rot % CLOZE_BANK.length;
+  const cz = CLOZE_BANK[czIdx];
   const czBlank = cz[0].replace(new RegExp('\\b' + cz[1] + '\\b', 'i'), '_____');
   if (czBlank !== cz[0]) {
     const o = mkOpts(cz[1], cz[2], seedBase + 1400);
     qs.push({ type: 'Điền từ đoạn văn', skill: 'Đọc', passage: czBlank, q: 'Điền từ thích hợp vào chỗ trống trong đoạn văn:', opts: o.opts, ans: o.ans,
-      why: `Đoạn đầy đủ: “${cz[0]}”`, fix: 'Đọc câu trước và sau chỗ trống để đoán loại từ và nghĩa cần điền.' });
+      why: `Đoạn đầy đủ: “${cz[0]}” Dịch: “${CLOZE_VI[czIdx]}”`, fix: 'Đọc câu trước và sau chỗ trống để đoán loại từ và nghĩa cần điền.' });
   }
-  const dict = DICTATION_BANK[rot % DICTATION_BANK.length];
+  const dictIdx = rot % DICTATION_BANK.length;
+  const dict = DICTATION_BANK[dictIdx];
   qs.push({ type: 'Nghe chép đoạn dài', skill: 'Nghe', audio: dict, q: 'Nghe và gõ lại cả đoạn tiếng Anh (2 câu):', accept: [dict],
-    why: `Đoạn đúng: “${dict}”`, fix: 'Nghe từng câu, ghi từ khóa trước rồi ghép lại; chú ý âm cuối và mạo từ.' });
+    why: `Đoạn đúng: “${dict}” Dịch: “${DICTATION_VI[dictIdx]}”`, fix: 'Nghe từng câu, ghi từ khóa trước rồi ghép lại; chú ý âm cuối và mạo từ.' });
   const mixed = shuffle(qs, seedBase + 99);
   // Dam bao du dang: lay vong tron theo type truoc
   const byType = {}; mixed.forEach(q => { (byType[q.type] = byType[q.type] || []).push(q); });
@@ -1279,10 +2183,118 @@ function paintCountdown() {
   el.classList.toggle('warn', left <= 60 && left > 10);
   el.classList.toggle('danger', left <= 10);
 }
+
+/* Ca nhan hoa ten rieng trong cau lam bai (29/12/2026): ten mau trong cau
+   hoi/vi du/giai thich doi thanh ten hien thi tai khoan dang dang nhap;
+   khach giu nguyen ten mau. An toan cham diem:
+   - Chi ap dung cau bai hoc/kho tu/chu de; cau de thi TOEIC/IELTS (type
+     Part/Listening/Reading hoac co visual) giu nguyen nhu de that.
+   - Cau co tu hai nhan vat mau khac nhau tro len (Tom and Mary...) giu
+     nguyen, tranh hai nguoi trung mot ten gay kho hieu.
+   - Dap an trac nghiem/sap xep doi dong bo theo cau hoi; dap an go tay
+     (accept) giu ca ban ten tai khoan lan ban ten mau nen go cach nao
+     cung duoc cham dung.
+   - Ten de nham voi tu thuong/dia danh (An, Anh, Hoa, Mai, Mark, Jordan...)
+     khong nam trong danh sach; Lan/Nam trong Thai Lan/Viet Nam duoc chan. */
+const SAMPLE_NAMES = [
+  'Tri','Trí','Minh','Lan','Linh','Huy','Tuấn','Hương','Thảo','Trang','Phương','Khánh',
+  'Hùng','Dũng','Cường','Sơn','Hải','Phúc','Tâm','Ngọc','Quỳnh','Vy','Nhi','Hân','Thư',
+  'Quân','Hằng','Thu','Hà','Nam','Kim','Oanh','Yến','Phượng','Bích','Diễm','Kiều',
+  'Trâm','Uyên','Ly','Tiên','Hiền','Diệu','Ánh','Tuyết','Vân','Giang','Thủy','Hồng',
+  'Nhung','Thành','Công','Đạt','Khoa','Khang','Bảo','Bình','Quang','Vinh','Tiến','Thắng',
+  'Lợi','Tài','Lộc','Phú','Quý','Trọng','Nghĩa','Hiếu','Trung','Kiên',
+  'Tom','Mary','John','Anna','Sara','Sarah','David','Emma','Jack','Lucy','Mike','Jane',
+  'Peter','Paul','James','Lisa','Helen','Alex','Sam','Kate','Daniel','Donald','Robert',
+  'Noah','Matthew','Thomas','Henry','George','Ben','Alice','Olivia','Liam','Sophia',
+  'Isabella','Mia','Amelia','Harper','Evelyn','Abigail','Ella','Scarlett','Chloe',
+  'Victoria','Riley','Aria','Hannah','Nora','Camila','Elizabeth','Sofia','Avery',
+  'Mila','Oliver','Elijah','Lucas','Levi','Ezra','Asher','Benjamin','Sebastian','Owen',
+  'Samuel','Joseph','Wyatt','Luke','Julian','Gabriel','Carter','Dylan','Leo','Lincoln',
+  'Andrew','Kevin','Brian','Edward','Ronald','Gary','Jeffrey','Ryan','Jacob','Nicholas',
+  'Eric','Stephen','Jonathan','Larry','Justin','Scott','Brandon','Gregory',
+  'Alexander','Patrick','Dennis','Jerry','Tyler','Aaron','Jose','Nathan','Douglas',
+  'Zachary','Kyle','Ethan','Jeremy','Harold','Keith','Roger','Arthur','Gerald','Carl',
+  'Terry','Sean','Bryan','Billy','Bruce','Albert','Willie','Alan','Juan','Wayne','Randy',
+  'Roy','Eugene','Vincent','Russell','Louis','Philip','Bobby','Johnny','Bradley',
+  'Michael','William','Richard','Charles','Jennifer','Jessica','Amanda','Ashley',
+  'Kimberly','Emily','Michelle','Dorothy','Melissa','Deborah','Stephanie','Rebecca',
+  'Sharon','Laura','Cynthia','Kathleen','Amy','Angela','Shirley','Brenda','Pamela',
+  'Nicole','Samantha','Katherine','Christine','Debra','Rachel','Carolyn','Janet','Ruth',
+  'Maria','Heather','Diane','Julie','Joyce','Kelly','Christina','Lauren','Joan','Judith',
+  'Andrea','Megan','Cheryl','Jacqueline','Martha','Teresa','Gloria','Janice','Julia',
+  'Judy','Theresa','Beverly','Denise','Marilyn','Danielle','Brittany',
+  'Diana','Natalie','Alexis','Lori','Kayla','Chris','Pat','Jamie','Casey',
+  'Taylor','Morgan','Cameron','Skyler','Devon','Emerson','Finley','Harley',
+  'Jesse','Kendall','Logan','Marley','Parker','Peyton','Quinn','Reese',
+  'Sidney','Tatum','Yuki','Kenji','Hiroshi','Akiko','Yoko','Sakura','Haruka',
+  'Mei','Wei','Lei','Jing','Chao','Xiu','Yan',
+  'Jie','Juan','Ming'
+];
+const SAMPLE_NAME_RE = new RegExp('(?<![\\p{L}\\p{N}_])(' + SAMPLE_NAMES.slice().sort((a, b) => b.length - a.length).join('|') + ')(\\s+(?!(?:and|or|the|January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|English|Vietnamese)\\b)[A-Z][a-z]+)?(\'s|’s)?(?![\\p{L}\\p{N}_])', 'gu');
+function sampleNameGuarded(name, text, idx, matchLen) {
+  const before = text.slice(Math.max(0, idx - 14), idx);
+  const after = text.slice(idx + matchLen, idx + matchLen + 14);
+  if (name === 'Lan' && /(Thái|Ai Nhĩ|Phần|Hà|Ba)\s$/.test(before)) return true;
+  if (name === 'Nam' && (/(Việt|miền|phía|hướng)\s$/.test(before) || /^\s(Cực|Tây|Phi|Mỹ|Á|Hàn|Triều|Bộ)\b/.test(after))) return true;
+  if (name === 'Thu' && /mùa\s$/i.test(before)) return true;
+  if (name === 'Hà' && /^\sNội\b/.test(after)) return true;
+  if (name === 'Quân' && /^\sđội\b/.test(after)) return true;
+  return false;
+}
+function sampleNamesIn(text) {
+  const found = new Set();
+  if (!text) return found;
+  SAMPLE_NAME_RE.lastIndex = 0;
+  let m;
+  while ((m = SAMPLE_NAME_RE.exec(String(text)))) {
+    if (!sampleNameGuarded(m[1], String(text), m.index, m[0].length)) found.add(foldVi(m[1]));
+  }
+  return found;
+}
+function replaceSampleName(text, account) {
+  if (!text) return text;
+  SAMPLE_NAME_RE.lastIndex = 0;
+  return String(text).replace(SAMPLE_NAME_RE, (whole, name, surname, poss, offset, full) => {
+    if (sampleNameGuarded(name, full, offset, whole.length)) return whole;
+    return account + (poss || '');
+  });
+}
+function personalizeQuestion(q) {
+  if (!currentUser || !q) return q;
+  const account = String(currentUser.displayName || '').trim();
+  if (!account || account.length > 40 || account.includes('@')) return q;
+  if (q.visual || /^(Part \d|Listening|Reading)/.test(q.type || '')) return q;
+  const fields = [q.q, q.passage, q.audio, q.why, q.fix]
+    .concat(q.opts || []).concat(q.accept || []).concat(q.arrange || []);
+  if (fields.some(f => f && String(f).includes(account))) return q;
+  const names = new Set();
+  fields.forEach(f => sampleNamesIn(f).forEach(n => names.add(n)));
+  if (names.size !== 1) return q;
+  const out = Object.assign({}, q);
+  ['q', 'passage', 'audio', 'why', 'fix'].forEach(k => { if (out[k]) out[k] = replaceSampleName(out[k], account); });
+  if (out.opts) {
+    out.opts = out.opts.map(o => replaceSampleName(o, account));
+    const seen = new Set(out.opts.map(o => norm(o)));
+    if (seen.size !== out.opts.length) return q;
+  }
+  if (out.arrange) out.arrange = out.arrange.map(w => replaceSampleName(w, account));
+  if (out.accept) {
+    const dual = [];
+    out.accept.forEach(a => {
+      const p = replaceSampleName(a, account);
+      if (!dual.includes(p)) dual.push(p);
+      if (!dual.includes(a)) dual.push(a);
+    });
+    out.accept = dual;
+  }
+  return out;
+}
+
 function startQuiz(cfg) {
   lastQuizCfg = cfg;
   navPush('quiz');
   stopQuizTimer();
+  cfg = Object.assign({}, cfg, { questions: (cfg.questions || []).map(personalizeQuestion) });
   quiz = Object.assign({ idx: 0, correct: 0, answers: [], picks: {}, startedAt: Date.now(), answered: false, arrangeSel: [], timedOut: false }, cfg);
   if (quiz.timeLimit) {
     quiz.deadline = Date.now() + quiz.timeLimit * 1000;
@@ -1325,7 +2337,7 @@ function quizHeader() {
   const left = quizLeft();
   return `<div class="card quiz-head">
     <div class="quiz-head-top"><div class="quiz-title-wrap"><h2>${esc(quiz.title)}</h2>
-    <div class="mut">${esc(quiz.subtitle || '')}</div></div>
+    ${quiz.subtitle ? `<div class="mut">${esc(quiz.subtitle)}</div>` : ''}</div>
     <div class="quiz-head-side">
       ${left != null ? `<div class="countdown" id="quizCountdown" role="timer" aria-label="Thời gian còn lại"><span class="cd-label">⏱ Còn lại</span><span class="cd-time">${fmtClock(left)}</span></div>` : ''}
       <span class="pill blue quiz-count">Câu ${Math.min(quiz.idx + 1, quiz.questions.length)}/${quiz.questions.length}</span>
@@ -1346,23 +2358,23 @@ function renderQuiz() {
   if (q.visual) body += q.visual;
   if (q.passage) body += `<div class="passage">${esc(q.passage)}</div>`;
   if (q.audio) body += `<div class="audio-row">
-    <button class="btn blue small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio)">${ICON_SPEAKER} Nghe</button>
+    <button class="btn blue small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio, quiz.questions[quiz.idx].slowAudio || false)">${ICON_SPEAKER} Nghe</button>
     <button class="btn ghost small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio,true)">${ICON_TURTLE} Nghe chậm</button>
-    ${/\b(Woman|Man|W|M)\s*:/.test(q.audio) ? '<span class="pill gold">🎭 Hội thoại: giọng nữ / giọng nam theo vai</span>' : ''}</div>`;
+    </div>`;
   body += `<div class="quiz-q">${esc(q.q)}</div>`;
   if (q.opts) {
     body += `<div class="opts">${q.opts.map((o, i) => `<button class="opt${pick && pick.opt === i ? ' selected' : ''}" id="opt${i}" onclick="answerOpt(${i})" aria-pressed="${pick && pick.opt === i ? 'true' : 'false'}"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>`;
   } else if (q.arrange) {
     const usedChips = new Set();
     if (pick && pick.arrangeSel) pick.arrangeSel.forEach(w => { const ci = q.arrange.findIndex((x, xi) => x === w && !usedChips.has(xi)); if (ci >= 0) usedChips.add(ci); });
-    body += `<div class="answer-line" id="arrLine">${quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : '<span class="mut">Bấm các từ bên dưới theo thứ tự đúng…</span>'}</div>
+    body += `<div class="answer-line" id="arrLine">${quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : ''}</div>
       <div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip${usedChips.has(i) ? ' used' : ''}" id="chip${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join('')}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">${quiz.deferGrade ? '' : '<button class="btn blue small" onclick="answerArrange()">Chấm điểm</button>'}
       <button class="btn ghost small" onclick="resetArrange()">↩ Làm lại</button></div>`;
   } else {
     body += `<div class="typebox"><input id="typeAns" name="jj-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true" value="${pick ? esc(pick.userText || '') : ''}"
       oninput="typePick(this.value)" onkeydown="if(event.key==='Enter')answerType()"><button class="btn blue" onclick="answerType()">${quiz.deferGrade ? 'Lưu đáp án' : 'Chấm điểm'}</button></div>
-      <div class="mut">${quiz.deferGrade ? 'Đáp án được lưu tự động, đổi lại thoải mái. Nộp bài xong mới chấm.' : 'Chấm tự động theo đáp án mẫu (không phân biệt hoa/thường, dấu câu).'}</div>`;
+      `;
   }
   body += `<div id="feedback"></div>`;
   const deferNav = quiz.deferGrade ? `<div class="quiz-navrow">
@@ -1464,7 +2476,7 @@ window.resetArrange = function () {
   quiz.arrangeSel = [];
   if (quiz.deferGrade) { delete quiz.picks[quiz.idx]; paintQuizMeta(); }
   quiz.questions[quiz.idx].arrange.forEach((_, i) => $('#chip' + i).classList.remove('used'));
-  $('#arrLine').innerHTML = '<span class="mut">Bấm các từ bên dưới theo thứ tự đúng…</span>';
+  $('#arrLine').innerHTML = '';
 };
 window.answerArrange = function () {
   if (quiz.answered) return;
@@ -1539,8 +2551,41 @@ let lessonKey = '';
 let lessonCur = null;
 const LESSON_TABS = [
   ['overview', 'Tổng quan'], ['vocab', 'Từ vựng'], ['patterns', 'Mẫu câu & Nghe'],
-  ['grammar', 'Ngữ pháp'], ['practice', 'Luyện & Tổng hợp']
+  ['grammar', 'Ngữ pháp'], ['practice', 'Bài tập']
 ];
+/* Cuon qua thanh tab bai hoc thi chuyen dang vien tron noi ben phai - ca may tinh lan dien thoai (29/12/2026) */
+function initLessonTabsDock() {
+  const t = document.getElementById('lessonTabs');
+  if (!t) return;
+  let spacer = document.getElementById('lessonTabsSpacer');
+  if (!spacer) {
+    spacer = document.createElement('div');
+    spacer.id = 'lessonTabsSpacer';
+    spacer.className = 'lesson-tabs-spacer';
+    t.parentNode.insertBefore(spacer, t.nextSibling);
+  }
+  const update = () => {
+    const el = document.getElementById('lessonTabs');
+    const sp = document.getElementById('lessonTabsSpacer');
+    if (!el || !sp) { document.body.classList.remove('lesson-docked'); return; }
+    if (!el.classList.contains('dock') && !el.dataset.dockY) {
+      el.dataset.dockY = String(el.getBoundingClientRect().top + window.scrollY);
+      sp.style.height = (el.offsetHeight + 28) + 'px';
+    }
+    const dockY = parseFloat(el.dataset.dockY || '0');
+    const shouldDock = window.scrollY > dockY - 24;
+    el.classList.toggle('dock', shouldDock);
+    sp.classList.toggle('on', shouldDock);
+    document.body.classList.toggle('lesson-docked', shouldDock);
+  };
+  if (!window.__lessonDockBound) {
+    window.__lessonDockBound = true;
+    window.addEventListener('scroll', () => { if (window.__lessonDockUpdate) window.__lessonDockUpdate(); }, { passive: true });
+    window.addEventListener('resize', () => { if (window.__lessonDockUpdate) window.__lessonDockUpdate(); });
+  }
+  window.__lessonDockUpdate = update;
+  update();
+}
 window.lessonGo = function (tab) {
   lessonTab = tab;
   if (lessonCur) openLesson(lessonCur[0], lessonCur[1], true);
@@ -1554,6 +2599,7 @@ window.openLesson = function (lv, pos, keepPlace) {
   if (s === 'ready') return startLevelTest(D.levels[levelIndex(lv) - 1].id);
   if (s === 'locked') { toast('Cấp này đang khóa. Học xong cấp trước và đậu bài test mở khóa nhé.'); view = 'roadmap'; render(); openLevel(lv); return; }
   if (lessonState(lv, pos) === 'locked') { toast('Bài này đang khóa — đậu bài làm tổng hợp bài trước (≥80%) để mở.'); return; }
+  view = 'roadmap'; renderNav();
   navPush('lesson/' + encodeURIComponent(lv) + '/' + pos);
   const key = lv + '/' + pos;
   if (lessonKey !== key) { lessonKey = key; lessonTab = 'overview'; lessonGroup = 0; }
@@ -1578,7 +2624,7 @@ window.openLesson = function (lv, pos, keepPlace) {
       <button class="lesson-tile" onclick="lessonGo('vocab')"><span class="lt-ic">${jjIcon('vocab', 28)}</span><b>Từ vựng</b><small>${lessonWords.length} từ · ${groupCount} nhóm</small></button>
       <button class="lesson-tile" onclick="lessonGo('patterns')"><span class="lt-ic">${jjIcon('chat', 28)}</span><b>Mẫu câu & Nghe</b><small>${l.p.length} mẫu câu hội thoại</small></button>
       <button class="lesson-tile" onclick="lessonGo('grammar')"><span class="lt-ic">${jjIcon('grammar', 28)}</span><b>Ngữ pháp</b><small>${esc(l.g.t)}</small></button>
-      <button class="lesson-tile" onclick="lessonGo('practice')"><span class="lt-ic">${jjIcon('write', 28)}</span><b>Luyện & Tổng hợp</b><small>${rec.done ? 'Đã học ✓ · điểm cao nhất ' + (rec.best || 0) + '%' : 'Đậu ≥80% để mở bài sau'}</small></button>
+      <button class="lesson-tile" onclick="lessonGo('practice')"><span class="lt-ic">${jjIcon('write', 28)}</span><b>Bài tập</b><small>${rec.done ? 'Đã học ✓ · điểm cao nhất ' + (rec.best || 0) + '%' : 'Đậu ≥80% để mở bài sau'}</small></button>
     </div>
     <div class="lesson-flow">
       <span class="${rec.done ? 'done' : 'now'}">1 · Học từ vựng theo nhóm</span><i>→</i>
@@ -1612,16 +2658,18 @@ window.openLesson = function (lv, pos, keepPlace) {
       <div class="lp-text"><b>${esc(ex[0])}</b><span class="mut">${esc(ex[1])}</span></div>
       <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(ex[0]).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
-  const practiceHtml = `<div class="lesson-practice-grid">
-    <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">⚡</span><h2>Luyện tập nhanh</h2>
-      <p class="mut">10 câu trộn các dạng bài của bài này, chấm ngay kèm giải thích. Không tính mở khóa.</p>
-      <button class="btn blue" onclick="startLessonPractice('${lv}',${pos})">▶ Luyện nhanh (10 câu)</button>
+  const practiceHtml = `<div class="lesson-practice-grid lesson-practice-3">
+    <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2>1. Từ vựng</h2>
+      <p class="mut">${lessonWords.length} từ của bài · ${groupCount} nhóm</p>
+      <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'vocab')">▶ Bài tập Từ vựng</button>
       <div class="lesson-groupquiz">${Array.from({ length: groupCount }, (_, g) =>
-        `<button class="speak-btn" onclick="startLessonGroupQuiz('${lv}',${pos},${g})">${jjIcon('write', 18)} Bài tập nhóm ${g + 1}</button>`).join('')}</div></div>
-    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>Bài làm tổng hợp cuối bài</h2>
-      <p class="mut">Trộn đủ dạng bài tập: trắc nghiệm, nghe, điền chỗ trống, sắp xếp câu, sửa lỗi, chép chính tả, dịch, hội thoại, đọc hiểu, viết câu… Mỗi câu chấm ngay kèm giải thích và cách sửa lỗi.</p>
+        `<button class="speak-btn" onclick="startLessonGroupQuiz('${lv}',${pos},${g})">${jjIcon('write', 18)} Nhóm ${g + 1}</button>`).join('')}</div></div>
+    <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('grammar', 36)}</span><h2>2. Ngữ pháp</h2>
+      <p class="mut">${esc(l.g.t)}</p>
+      <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'grammar')">▶ Bài tập Ngữ pháp</button></div>
+    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>3. Tổng hợp</h2>
       <p><b>Đạt ≥80%</b> mới đánh dấu ĐÃ HỌC và mở bài tiếp theo.${rec.best != null ? `<br><span class="mut">Điểm cao nhất: <b>${rec.best}%</b> · ${rec.attempts || 0} lần làm</span>` : ''}</p>
-      <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài tổng hợp</button></div>
+      <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài Tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
 
   const panels = { overview: overviewHtml, vocab: vocabHtml, patterns: patternsHtml, grammar: grammarHtml, practice: practiceHtml };
@@ -1630,18 +2678,57 @@ window.openLesson = function (lv, pos, keepPlace) {
   <div class="lesson-tabs" id="lessonTabs" role="tablist">${LESSON_TABS.map(([id, name]) =>
     `<button role="tab" aria-selected="${lessonTab === id}" class="${lessonTab === id ? 'on' : ''}" onclick="lessonGo('${id}')">${name}</button>`).join('')}</div>
   ${panels[lessonTab] || overviewHtml}`;
+  initLessonTabsDock();
   if (keepPlace) {
     const t = document.getElementById('lessonTabs');
-    if (t) window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.scrollY - 76));
+    if (t) { const y = parseFloat(t.dataset.dockY || '0'); window.scrollTo(0, Math.max(0, y + 40)); initLessonTabsDock(); }
   } else window.scrollTo(0, 0);
 };
 function lessonWordObjs(lv, pos) { return lessonWordList(lv, pos); }
+function lessonSynthesisQuestions(lv, pos, count, seed) {
+  const generic = ['Viết lại câu (paraphrase)', 'Điền từ đoạn văn', 'Nghe chép đoạn dài'];
+  const audioWords = q => String(q.audio || '').trim().split(/\s+/).filter(Boolean).length;
+  const maxAudioWords = { A1: 7, A2: 9, B1: 12 }[lv] || 99;
+  const slowRate = { A1: 0.68, A2: 0.74, B1: 0.82 }[lv] || 0;
+  const pool = lessonQuestions(effectiveLesson(lv, pos, 40, seed), 160, seed)
+    .filter(q => !generic.includes(q.type))
+    .filter(q => !q.audio || audioWords(q) <= maxAudioWords)
+    .map(q => (q.audio && slowRate) ? Object.assign({}, q, { slowAudio: slowRate }) : q);
+  const vocabTypes = ['Trắc nghiệm nghĩa', 'Nghe chọn từ', 'Gõ từ tiếng Anh', 'Điền chỗ trống'];
+  const patternTypes = ['Đọc hiểu mẫu câu', 'Nghe câu chọn nghĩa', 'Nghe chép chính tả', 'Dịch Việt → Anh', 'Sắp xếp câu', 'Hội thoại hỏi–đáp', 'True/False', 'Yes/No', 'Đọc hiểu đoạn ngắn'];
+  const groups = [
+    shuffle(pool.filter(q => vocabTypes.includes(q.type)), seed + 11),
+    shuffle(pool.filter(q => patternTypes.includes(q.type)), seed + 22),
+    shuffle(pool.filter(q => q.skill === 'Ngữ pháp' && !vocabTypes.includes(q.type)), seed + 33)
+  ];
+  const quotas = [Math.round(count * 0.4), Math.round(count * 0.3), 0];
+  quotas[2] = count - quotas[0] - quotas[1];
+  const picked = [];
+  groups.forEach((g, gi) => { picked.push(...g.slice(0, quotas[gi])); });
+  if (picked.length < count) {
+    const rest = shuffle(pool.filter(q => !picked.includes(q)), seed + 44);
+    picked.push(...rest.slice(0, count - picked.length));
+  }
+  // Dam bao it nhat 2 cau nghe bam bai o moi cap (cap cao nghe dai/nhanh hon)
+  let audioPicked = picked.filter(q => q.audio).length;
+  if (audioPicked < 2) {
+    const extraAudio = shuffle(pool.filter(q => q.audio && !picked.includes(q)), seed + 66);
+    for (const aq of extraAudio) {
+      if (audioPicked >= 2) break;
+      const idx = picked.findIndex(q => !q.audio && patternTypes.includes(q.type));
+      if (idx < 0) break;
+      picked[idx] = aq; audioPicked++;
+    }
+  }
+  return shuffle(picked.slice(0, count), seed + 55);
+}
 window.startLessonQuiz = function (lv, pos) {
   const { l, i } = lessonsOf(lv)[pos];
   const count = { 15: 12, 25: 16, 40: 20, 60: 24 }[S.settings.minutes] || 16;
   startQuiz({
-    title: `Bài tổng hợp: ${l.t}`, subtitle: `${lv} · đậu ≥80% để mở bài tiếp theo`,
-    questions: lessonQuestions(effectiveLesson(lv, pos, 40, Date.now() % 100000), count, Date.now() % 100000),
+    title: `Bài tập Tổng hợp: ${l.t}`, subtitle: `${lv} · ${count} câu · đậu ≥80% để mở bài tiếp theo`,
+    questions: lessonSynthesisQuestions(lv, pos, count, Date.now() % 100000),
+    deferGrade: true, timeLimit: count * 60,
     backTo: 'roadmap', retry: `startLessonQuiz('${lv}',${pos})`,
     onFinish: pct => {
       const id = lessonId(lv, i); const rec = S.lessons[id] || { attempts: 0 };
@@ -1663,13 +2750,32 @@ window.startLessonPractice = function (lv, pos) {
     retry: `startLessonPractice('${lv}',${pos})`
   });
 };
+window.startLessonPartQuiz = function (lv, pos, part) {
+  const { l } = lessonsOf(lv)[pos];
+  const seed = Date.now() % 100000;
+  let questions, title;
+  if (part === 'vocab') {
+    title = `Bài tập Từ vựng: ${l.t}`;
+    questions = wordsToQuestions(lessonWordList(lv, pos), l.t, 14);
+  } else {
+    title = `Bài tập Ngữ pháp: ${l.t}`;
+    const all = lessonQuestions(effectiveLesson(lv, pos, 40, seed), 90, seed);
+    questions = shuffle(all.filter(q => q.skill === 'Ngữ pháp'), seed + 5).slice(0, 12);
+    if (questions.length < 6) questions = all.slice(0, 12);
+  }
+  startQuiz({
+    title, subtitle: `${lv} · ${l.t}`,
+    questions, backTo: 'roadmap',
+    retry: `startLessonPartQuiz('${lv}',${pos},'${part}')`
+  });
+};
 window.startLessonGroupQuiz = function (lv, pos, gi) {
   const { l } = lessonsOf(lv)[pos];
   const GROUP = 25;
   const slice = lessonWordList(lv, pos).slice(gi * GROUP, (gi + 1) * GROUP);
   startQuiz({
     title: `Bài tập nhóm ${gi + 1}: ${l.t}`,
-    subtitle: `${lv} · Bài ${pos + 1} · ${slice.length} từ của nhóm ${gi + 1} · chấm ngay + giải thích`,
+    subtitle: `${lv} · Bài ${pos + 1} · ${slice.length} từ của nhóm ${gi + 1}`,
     questions: wordsToQuestions(slice, 'Nhóm ' + (gi + 1) + ' · ' + l.t, 14),
     backTo: 'roadmap', retry: `startLessonGroupQuiz('${lv}',${pos},${gi})`
   });
@@ -1761,16 +2867,30 @@ window.openLevelWords = function (lv) {
   window.scrollTo(0, 0);
 };
 function wordsToQuestions(words, title, count) {
-  const pool = shuffle(words, Date.now() % 100000).slice(0, 60);
+  const seed = Date.now() % 100000;
+  const pool = shuffle(words, seed).slice(0, 60);
+  // Chi dung cau vi du co ban dich tieng Viet that lam mau cau; khong bao gio
+  // dung mau gia kieu Cau vi du voi tu thank (cam on) lam cau de dich.
+  const seenEx = new Set();
+  const patterns = [];
+  const addPattern = w => {
+    const vi = w && w.ex ? exVi(w.ex) : '';
+    if (vi && !seenEx.has(w.ex)) { seenEx.add(w.ex); patterns.push([w.ex, vi]); }
+  };
+  pool.forEach(w => { if (patterns.length < 4) addPattern(w); });
+  if (patterns.length < 4) {
+    shuffle(allWords().filter(w => exVi(w.ex)), seed + 7)
+      .forEach(w => { if (patterns.length < 4) addPattern(w); });
+  }
   const fakeLesson = {
     w: pool.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]),
-    p: pool.slice(0, 4).map(w => [w.ex, 'Câu ví dụ với từ “' + w.word + '” (' + w.vi + ')']),
-    g: { t: title, note: 'Chú ý loại từ và cách dùng trong câu ví dụ.', ex: pool.slice(0, 3).map(w => [w.ex, 'Ví dụ: ' + w.word + ' = ' + w.vi]) }
+    p: patterns,
+    g: { t: title, note: '', ex: [] }
   };
-  return lessonQuestions(fakeLesson, count, Date.now() % 100000);
+  return lessonQuestions(fakeLesson, count, seed, { vocabOnly: true });
 }
 window.startBankQuiz = function (lv) {
-  startQuiz({ title: `Bài tập kho từ ${lv}`, subtitle: 'Chấm ngay từng câu, có giải thích và sửa lỗi',
+  startQuiz({ title: `Bài tập kho từ ${lv}`, subtitle: '',
     questions: wordsToQuestions(levelWords(lv), 'Kho từ ' + lv, 14), backTo: 'vocab', retry: `startBankQuiz('${lv}')` });
 };
 window.startBankFlash = function (lv) {
@@ -2264,7 +3384,7 @@ function verbTensesHtml(base, past, pp) {
   const kinds = ['Đơn', 'Tiếp diễn', 'Hoàn thành', 'Hoàn thành tiếp diễn'];
   const cell = ([name, formula, form, mean]) =>
     `<td class="vt-cell"><button type="button" class="verb-form vt-form" onclick="speak('${form.replace(/'/g, "\\'")}')" title="Nghe phát âm: ${esc(form)}" aria-label="${esc(name)}: ${esc(form)}. Nghe phát âm"><span>${esc(form)}</span><span class="verb-spk">${jjIcon('volume', 15)}</span></button><small>${formula} · ${mean}</small></td>`;
-  return `<h3 class="vt-title">Chia dạng theo thì — đủ 12 thì</h3>` +
+  return `<h3 class="vt-title">Chia dạng theo thì</h3>` +
     `<div class="vt-wrap"><table class="vt-matrix"><thead><tr><th class="vt-corner">Thì</th>` +
     groups.map(([group]) => `<th>${group}</th>`).join('') + `</tr></thead><tbody>` +
     kinds.map((kind, ri) =>
@@ -2498,7 +3618,7 @@ function topicQuestions(t, count) {
 window.startTopicQuiz = function (id) {
   const t = D.topics.find(x => x.id === id);
   startQuiz({
-    title: `Bài tập chủ đề: ${t.name}`, subtitle: 'Chấm ngay từng câu, có giải thích và sửa lỗi',
+    title: `Bài tập chủ đề: ${t.name}`, subtitle: '',
     questions: topicQuestions(t, 14), backTo: 'vocab', retry: `startTopicQuiz('${id}')`
   });
 };
@@ -2678,13 +3798,13 @@ window.startExamSet = function (kind, part, setIdx) {
   const all = D.exam[kind].filter(q => q.part === part);
   const si = Number.isInteger(setIdx) ? setIdx : 0;
   const qs = all.slice(si * 10, si * 10 + 10);
-  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + part + ' · Đề ' + (si + 1), subtitle: 'Luyện theo bộ đề · chấm ngay + giải thích', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamSet('${kind}','${part}',${si})` });
+  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + part + ' · Đề ' + (si + 1), subtitle: '', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamSet('${kind}','${part}',${si})` });
 };
 window.startExamKind = function (kind, kindLabel, setIdx) {
   const all = D.exam[kind].filter(q => q.kind === kindLabel);
   const si = Number.isInteger(setIdx) ? setIdx : 0;
   const qs = all.slice(si * 10, si * 10 + 10);
-  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + kindLabel + ' · Đề ' + (si + 1), subtitle: 'Luyện theo dạng bài chuẩn · chấm ngay + giải thích', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamKind('${kind}','${kindLabel}',${si})` });
+  startQuiz({ title: (kind === 'toeic' ? 'TOEIC ' : 'IELTS ') + kindLabel + ' · Đề ' + (si + 1), subtitle: '', questions: examToQuiz(qs), backTo: 'exam', retry: `startExamKind('${kind}','${kindLabel}',${si})` });
 };
 window.startMockExam = function (kind) {
   let qs = [];
@@ -2718,7 +3838,7 @@ window.startMockExam = function (kind) {
   }
   startQuiz({
     title: kind === 'toeic' ? 'Thi thử TOEIC' : 'Thi thử IELTS',
-    subtitle: `${qs.length} câu · ${minutes} phút · bấm giờ như thi thật · nộp bài xong mới chấm và sửa toàn bộ`,
+    subtitle: `${qs.length} câu · ${minutes} phút`,
     questions: examToQuiz(qs), timeLimit: minutes * 60, deferGrade: true, backTo: 'exam', retry: `startMockExam('${kind}')`,
     onFinish: pct => {
       S.examBest[kind] = Math.max(S.examBest[kind] || 0, pct);

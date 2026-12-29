@@ -1,1 +1,32 @@
-{"name": "Jun Jun", "short_name": "Jun Jun", "description": "Jun Jun — học tiếng Trung theo cấp độ HSK: giáo trình, đề kiểm tra và luyện tập.", "lang": "vi", "start_url": "/zh/", "scope": "/zh/", "display": "standalone", "background_color": "#eef4ff", "theme_color": "#ff6b00", "icons": [{"src": "/icons/icon-zh-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "/icons/icon-zh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "/icons/icon-zh-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+{
+  "name": "Jun Jun",
+  "short_name": "Jun Jun",
+  "description": "Jun Jun — học tiếng Trung theo cấp độ HSK: giáo trình, đề kiểm tra và luyện tập.",
+  "lang": "vi",
+  "id": "/",
+  "start_url": "/zh/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef4ff",
+  "theme_color": "#ff6b00",
+  "icons": [
+    {
+      "src": "/icons/icon-zh-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-zh-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-zh-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

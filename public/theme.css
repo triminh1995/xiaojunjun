@@ -226,3 +226,7 @@ a.logo:focus-visible,a.mb-brand:focus-visible{outline:3px solid var(--orange,#ff
 
 /* Safe-area tren (notch/Dynamic Island) cho thanh tren dien thoai ca hai phan */
 @media(max-width:820px){.mobilebar{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}}
+/* Chieu cao thanh tren dien thoai co dinh (29/12/2026): thanh tab bai hoc
+   neo khit ngay duoi thanh tren, khong con khe ho lot chu noi dung. */
+:root{--mb-h:calc(58px + env(safe-area-inset-top,0px))}
+@media(max-width:820px){.mobilebar{height:var(--mb-h);box-sizing:border-box}}
