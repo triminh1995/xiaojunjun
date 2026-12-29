@@ -5485,9 +5485,9 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
       </div>`).join('')}
       ${unitRichHtml(u)}
       ${mistakesHtml}
-      <div class="unit-actions">
+      <div class="unit-actions unit-end-actions">
         <button class="btn ghost" onclick="openUnit(${u[0]},'grammar')">← Tổng quan</button>
-        <button class="btn blue" onclick="openUnit(${u[0]},'practice')">Sang Bài tập áp dụng →</button>
+        <button class="btn blue" onclick="openUnit(${u[0]},'practice')">Bài tập →</button>
       </div>
     </div>`;
   } else if (unitTab === 'practice') {

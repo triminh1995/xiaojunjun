@@ -1324,6 +1324,21 @@ a{color:#0066ff}
 @media(max-width:760px){.levels,.topics:not(.stat-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.level{padding:16px}.level .level-btn{width:100%}}
 @media(min-width:821px) and (max-width:960px){.levels,.topics:not(.stat-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.levels{grid-template-columns:minmax(0,1fr)}}
+/* Dien thoai: nut sang Unit/bai tiep o cuoi trang khong bi thanh duoi
+   va nut mini tron che khi cuon het trang (29/12/2026) */
+/* Hang nut cuoi Unit/bai hoc: the trang, hai nut bang nhau thang hang
+   ca desktop lan mobile (29/12/2026) */
+.lesson-navbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;padding:14px;background:#fff;border:1px solid #d7e4fb;border-radius:20px;box-shadow:0 14px 34px rgba(0,60,160,.12)}
+.lesson-navbtns .btn,.unit-end-actions .btn{width:100%;min-height:56px;justify-content:center;transform:none;border-radius:14px;text-align:center}
+.unit-end-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.lesson-navbtns:has(>span){grid-template-columns:1fr}.lesson-navbtns:has(>span)>span{display:none}
+@media(max-width:640px){
+ .lesson-navbtns{grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+ .lesson-navbtns:has(>span){grid-template-columns:1fr}
+ .lesson-navbtns>span{display:none}
+ .unit-end-actions{grid-template-columns:1fr 1fr;gap:10px}
+ .lesson-navbtns .btn,.unit-end-actions .btn{padding:12px 8px;font-size:14px}
+}
 </style>
 <link rel="stylesheet" href="/theme.css">
 </head>
