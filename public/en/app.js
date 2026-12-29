@@ -444,7 +444,7 @@ function speak(text, slow) {
       const picked = pickVoice(turn.gender);
       const u = new SpeechSynthesisUtterance(turn.text);
       u.lang = picked.lang;
-      u.rate = typeof slow === 'number' ? slow : slow ? 0.45 : 0.92;
+      u.rate = typeof slow === 'number' ? slow : slow ? 0.3 : 0.92;
       u.pitch = picked.pitch;
       if (picked.voice) u.voice = picked.voice;
       log.push({ role: turn.role, gender: turn.gender, voice: picked.voice ? picked.voice.name : null, lang: u.lang, pitch: u.pitch, rate: u.rate, text: turn.text });
@@ -5213,7 +5213,7 @@ const UNIT_BOOK_RICH = {
 function unitRichHtml(u) {
   const rich = UNIT_BOOK_RICH[u[0]];
   if (!rich || !rich.tables || !rich.tables.length) return '';
-  return '<div class="unit-rich" id="unit-rich"><h3 style="margin-top:26px">Bảng phân loại và nội dung bổ sung theo sách</h3>'
+  return '<div class="unit-rich" id="unit-rich">'
     + rich.tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
       + t.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
       + t.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('')
