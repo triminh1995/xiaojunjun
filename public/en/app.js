@@ -3637,8 +3637,55 @@ const UNIT_TABS = [
 let unitCur = null;
 let unitTab = 'grammar';
 function unitByNo(n) { return GRAMMAR_UNITS.find(u => u[0] === n) || null; }
+/* Danh van theo ten lay vi du (29/12/2026): khi ten mau duoc doi thanh
+   ten tai khoan, chuoi danh van gach noi cung doi theo ten moi, bo dau
+   tieng Viet: Minh Tri -> M-I-N-H T-R-I. Truoc day ten doi nhung danh
+   van cu giu nguyen nen thanh "My name is Minh Tri. L-A-N." */
+function spelledName(name) {
+  return foldVi(name).toUpperCase().split(/[^A-Z]+/).filter(Boolean)
+    .map(w => w.split('').join('-')).join(' ');
+}
+function replaceSpelledName(text, sample, account) {
+  const from = spelledName(sample);
+  const to = spelledName(account);
+  if (!from || !to || from === to) return String(text);
+  return String(text).replace(
+    new RegExp('(?<![A-Za-z-])' + from.replace(/ /g, '\\s+') + '(?![A-Za-z-])', 'g'), to);
+}
+function spelledNameVariants(account, count) {
+  const correct = spelledName(account);
+  const words = correct.split(' ').map(w => w.split('-'));
+  const out = [];
+  const push = v => { if (v && v !== correct && !out.includes(v)) out.push(v); };
+  const render = ws => ws.map(w => w.join('-')).join(' ');
+  for (let wi = words.length - 1; wi >= 0 && out.length < count; wi--) {
+    for (let i = words[wi].length - 2; i >= 0 && out.length < count; i--) {
+      if (words[wi][i] === words[wi][i + 1]) continue;
+      const copy = words.map(w => w.slice());
+      const tmp = copy[wi][i];
+      copy[wi][i] = copy[wi][i + 1];
+      copy[wi][i + 1] = tmp;
+      push(render(copy));
+    }
+  }
+  if (out.length < count) {
+    const copy = words.map(w => w.slice());
+    const last = copy[copy.length - 1];
+    last[last.length - 1] = last[last.length - 1] === 'Z' ? 'Y'
+      : String.fromCharCode(last[last.length - 1].charCodeAt(0) + 1);
+    push(render(copy));
+  }
+  if (out.length < count) {
+    const copy = words.map(w => w.slice());
+    copy[0][0] = copy[0][0] === 'Z' ? 'Y'
+      : String.fromCharCode(copy[0][0].charCodeAt(0) + 1);
+    push(render(copy));
+  }
+  return out.slice(0, count);
+}
 function replaceDavid(text, account) {
-  return String(text).replace(/(?<![\p{L}\p{N}_])David('s|’s)?(?![\p{L}\p{N}_])/gu,
+  const spelled = replaceSpelledName(text, 'David', account);
+  return spelled.replace(/(?<![\p{L}\p{N}_])David('s|’s)?(?![\p{L}\p{N}_])/gu,
     (whole, poss) => account + (poss || ''));
 }
 function unitText(t, context) {
@@ -3656,27 +3703,32 @@ function unitText(t, context) {
   // "Minh and Minh are at home now." Chi cau mot nhan vat moi doi ten.
   // context la cap cau Anh-Viet/hoi thoai chua doan dang hien thi, de
   // ban dich va tung dong khong bi doi ten lech voi cau goc.
-  if (sampleNamesIn(context || t).size !== 1) return t;
-  return replaceSampleName(String(t), account);
+  const ctxNames = sampleNamesIn(context || t);
+  if (ctxNames.size !== 1) return t;
+  let out = replaceSampleName(String(t), account);
+  ctxNames.forEach(n => { out = replaceSpelledName(out, n, account); });
+  return out;
 }
 function unitRec(n) { return (S.units || {})[n] || {}; }
 function viewUnits() {
   const done = GRAMMAR_UNITS.filter(u => unitRec(u[0]).done).length;
+  const curUnit = (GRAMMAR_UNITS.find(u => !unitRec(u[0]).done) || [])[0];
   const cards = GRAMMAR_UNITS.map(u => {
     const r = unitRec(u[0]);
     const secs = r.sections || {};
     const secDone = ['grammar', 'listen', 'read', 'write'].filter(k => secs[k]).length;
-    return `<button class="unit-card ${r.done ? 'done' : ''}" onclick="openUnit(${u[0]})">
-      <span class="unit-card-top"><span class="unit-no">Unit ${u[0]}</span>${r.done ? '<span class="pill ok">✓ ĐÃ HỌC</span>' : r.best != null ? `<span class="pill gold">Cao nhất ${r.best}%</span>` : ''}</span>
-      <b class="unit-card-title">${esc(u[1])}</b>
-      <span class="unit-card-formula">${esc(u[2])}</span>
-      <span class="unit-card-topics">${esc(u[5][0][0])} · ${esc(u[5][1][0])}</span>
-      <span class="progress"><i style="width:${Math.round(secDone / 4 * 100)}%"></i></span>
-      <span class="unit-card-meta">${(UNIT_DETAIL[u[0]] || {}).sections ? UNIT_DETAIL[u[0]].sections.length + ' mục phân loại · ' : ''}${secDone}/4 kỹ năng đã luyện</span>
-    </button>`;
+    const badge = r.done ? '<span class="pill ok">✓ ĐÃ HỌC</span>'
+      : r.best != null ? `<span class="pill gold">Cao nhất ${r.best}%</span>`
+      : '<span class="pill blue">Đang mở</span>';
+    return `<div class="level unit-level ${r.done ? 'done' : u[0] === curUnit ? 'current' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>Unit ${u[0]}. ${esc(u[1])}</h3>${badge}</div>
+      <div class="mut">${esc(u[2])}</div>
+      <div class="progress" style="margin:12px 0 14px"><i style="width:${Math.round(secDone / 4 * 100)}%"></i></div>
+      <button class="btn blue small level-btn" onclick="openUnit(${u[0]})">Vào học →</button>
+    </div>`;
   }).join('');
   return `<div class="card"><h2>${jjIcon('grammar', 26)} Lộ trình Unit ngữ pháp 1–30</h2></div>
-  <div class="unit-grid" style="margin-top:18px">${cards}</div>`;
+  <div class="levels" style="margin-top:18px">${cards}</div>`;
 }
 
 /* Kien thuc Unit chi tiet (29/12/2026): chuc nang tung thanh phan/cau truc,
@@ -6620,10 +6672,14 @@ function sampleNamesIn(text) {
 function replaceSampleName(text, account) {
   if (!text) return text;
   SAMPLE_NAME_RE.lastIndex = 0;
-  return String(text).replace(SAMPLE_NAME_RE, (whole, name, surname, poss, offset, full) => {
+  const replaced = new Set();
+  let out = String(text).replace(SAMPLE_NAME_RE, (whole, name, surname, poss, offset, full) => {
     if (sampleNameGuarded(name, full, offset, whole.length)) return whole;
+    replaced.add(name);
     return account + (poss || '');
   });
+  replaced.forEach(n => { out = replaceSpelledName(out, n, account); });
+  return out;
 }
 function personalizeQuestion(q) {
   if (!currentUser || !q) return q;
@@ -6637,13 +6693,30 @@ function personalizeQuestion(q) {
   fields.concat(q.accept || []).forEach(f => sampleNamesIn(f).forEach(n => names.add(n)));
   const hasDavid = names.has('david') && !/(?<![\p{L}\p{N}_])David(?![\p{L}\p{N}_])/u.test(account);
   if (names.size !== 1 && !hasDavid) return q;
-  const swap = hasDavid && names.size > 1
+  const spelledFrom = hasDavid && names.size > 1 ? ['david'] : Array.from(names);
+  const swapBase = hasDavid && names.size > 1
     ? (txt) => replaceDavid(txt, account)
     : (txt) => replaceSampleName(txt, account);
+  const swap = (txt) => {
+    let out = swapBase(txt);
+    spelledFrom.forEach(n => { out = replaceSpelledName(out, n, account); });
+    return out;
+  };
   const out = Object.assign({}, q);
   ['q', 'passage', 'audio', 'why', 'fix'].forEach(k => { if (out[k]) out[k] = swap(out[k]); });
   if (out.opts) {
-    out.opts = out.opts.map(o => swap(o));
+    const spelledOpts = out.opts.every(o =>
+      /^[A-Z](-[A-Z])+( [A-Z](-[A-Z])+)*$/.test(String(o).trim()));
+    const correctSpelled = spelledFrom.map(n => spelledName(n));
+    if (spelledOpts && out.opts.some(o => correctSpelled.includes(String(o).trim()))) {
+      const variants = spelledNameVariants(account, out.opts.length);
+      let vi = 0;
+      out.opts = out.opts.map(o => correctSpelled.includes(String(o).trim())
+        ? spelledName(account)
+        : (variants[vi++] || swap(o)));
+    } else {
+      out.opts = out.opts.map(o => swap(o));
+    }
     const seen = new Set(out.opts.map(o => norm(o)));
     if (seen.size !== out.opts.length) return q;
   }

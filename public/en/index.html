@@ -824,13 +824,11 @@ a{color:#0066ff}
  .lesson-tabs,.unit-tabs{transition:border-radius .25s ease,box-shadow .25s ease}
  .lesson-tabs.dock,.unit-tabs.dock{position:fixed;top:50%;right:16px;transform:translateY(-50%);z-index:60;flex-direction:column;align-items:stretch;gap:6px;width:176px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);margin:0;padding:10px;overflow-y:auto;overflow-x:hidden;border-radius:40px;background:rgba(255,255,255,.97);box-shadow:0 18px 44px rgba(0,60,160,.28)}
  .lesson-tabs.dock button,.unit-tabs.dock button{flex:0 0 auto;min-height:54px;width:100%;padding:10px 14px;border-radius:999px;white-space:normal;line-height:1.25}
- body.lesson-docked .main,body.unit-docked .main{padding-right:224px}
  .lesson-tabs-spacer{display:none}
  .lesson-tabs-spacer.on{display:block}
 @media(max-width:820px){
  .lesson-tabs.dock,.unit-tabs.dock{right:10px;width:138px;padding:8px;border-radius:34px;max-height:calc(100dvh - 90px)}
  .lesson-tabs.dock button,.unit-tabs.dock button{min-height:50px;padding:8px 10px;font-size:13px}
- body.lesson-docked .main,body.unit-docked .main{padding-right:158px}
 }
 /* Dien thoai: noi dung full nhu cu; cuon khoi thanh tab thi hien nut mini
    tron an/hien o goc duoi phai, an vao moi mo cac tab (29/12/2026) */
@@ -911,6 +909,7 @@ a{color:#0066ff}
 .unit-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;background:#fff;border:2px solid transparent;border-radius:var(--r);box-shadow:var(--sh);padding:18px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
 .unit-card:hover{border-color:#ff6b00;transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,60,160,.14)}
 .unit-card.done{border-color:#86efac}
+.unit-level.done{border-color:#86efac}
 .unit-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .unit-no{font-family:"Sora","Be Vietnam Pro",sans-serif;font-weight:800;color:#0066ff;background:#e3eeff;border-radius:999px;padding:3px 12px;font-size:13px}
 .unit-card-title{font-family:"Sora","Be Vietnam Pro",sans-serif;font-size:17px;color:#0a1f44;line-height:1.3}
@@ -1252,6 +1251,18 @@ a{color:#0066ff}
 @media(max-width:820px){.topics{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(max-width:640px){.topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vocab-card{padding:12px}.vocab-card-top{gap:7px;min-height:38px;margin-bottom:10px}.vocab-ic,.vocab-ic.bank{width:38px;height:38px;flex-basis:38px;border-radius:13px}.vocab-card-top .vocab-name{font-size:14.5px}.vocab-bank .vocab-name{font-size:16px}.bank-prefix{display:none}.vocab-card-top .vocab-arrow{flex-basis:23px;width:23px;height:23px;font-size:12px}.vocab-meta{font-size:12.5px;gap:4px}}
 @media(max-width:380px){.vocab-card{padding:10px}.vocab-ic,.vocab-ic.bank{width:34px;height:34px;flex-basis:34px}.vocab-card-top{min-height:34px;gap:6px}.vocab-card-top .vocab-name{font-size:13.5px}.vocab-bank .vocab-name{font-size:14px}.vocab-card-top .vocab-arrow{flex-basis:21px;width:21px;height:21px}.vocab-meta{font-size:11.5px}}
+/* Noi dung tieng Anh fit het phan chieu ngang ben trai va giu nguyen
+   do rong khi cuon; le phai danh rieng cho thanh mini, mini khong de
+   len noi dung (29/12/2026). */
+.layout .mainwrap>.main,.layout .mainwrap>.desktopbar{max-width:none;margin-left:0;margin-right:0}
+.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.main,.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.desktopbar{width:calc(100% - 192px);margin-right:192px}
+@media(max-width:820px){.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.main,.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.desktopbar{width:calc(100% - 148px);margin-right:148px}}
+@media(max-width:640px){.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.main,.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.desktopbar{width:100%;margin-right:0}}
+@media(min-width:641px) and (max-width:1280px){
+ .lesson-tabs.dock,.unit-tabs.dock{right:10px;width:138px;padding:8px;border-radius:34px}
+ .lesson-tabs.dock button,.unit-tabs.dock button{min-height:50px;padding:8px 10px;font-size:13px}
+ .layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.main,.layout .mainwrap:has(>#main :is(#lessonTabs,#unitTabs))>.desktopbar{width:calc(100% - 148px);margin-right:148px}
+}
 </style>
 <link rel="stylesheet" href="/theme.css">
 </head>
