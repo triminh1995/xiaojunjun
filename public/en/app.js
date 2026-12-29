@@ -219,7 +219,7 @@ function renderAuth() {
   if (box) {
     box.innerHTML = (currentUser
       ? `<div class="account-row">
-           <button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml()}</button>
+           <button class="avatar-btn" onclick="go('stats')" title="Xem thống kê / dữ liệu đã học">${avatarHtml()}</button>
            <div class="account-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản">${esc(currentUser.displayName)}</button></div>
            <button class="auth-btn ghost" onclick="doLogout()">Đăng xuất</button>
          </div>`
@@ -229,9 +229,9 @@ function renderAuth() {
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<a class="mb-brand" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="mb-badge">${logoSvg(34)}</span><span class="mb-brand-tx"><b>Jun Jun</b></span></a>` +
+    bar.innerHTML = `<a class="mb-brand" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="mb-brand-tx"><span class="jj-wordmark jj-wordmark--en" role="img" aria-label="Jun Jun"><span class="jj-j jj-j1" style="color:#ffffff">J</span>un <span class="jj-j jj-j2" style="color:#ff7a00">J</span>un</span></span></a>` +
       (currentUser
-        ? `<div class="mb-user"><button class="avatar-btn" onclick="pickAvatar()" title="Đổi ảnh đại diện">${avatarHtml('sm')}</button>
+        ? `<div class="mb-user"><button class="avatar-btn" onclick="go('stats')" title="Xem thống kê / dữ liệu đã học">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
            <button class="auth-btn ghost small" onclick="doLogout()">Đăng xuất</button>${langSwitchHtml('en', true)}</div>`
         : `<div class="mb-user mb-auth">
@@ -270,7 +270,7 @@ window.openAuth = function () {
   <div class="modal-back" onclick="if(event.target===this)closeAuth()">
     <div class="modal-card" role="dialog" aria-modal="true">
       <button class="modal-x" onclick="closeAuth()" aria-label="Đóng">✕</button>
-      <div class="modal-head"><div class="modal-logo">${logoSvg(56)}</div><h2>Đăng nhập Jun Jun</h2></div>
+      <div class="modal-head"><div class="modal-logo">${logoSvg(56)}</div><h2>Đăng nhập <span class="jj-wordmark jj-wordmark--en jj-wordmark--light"><span class="jj-j jj-j1" style="color:#0066ff">J</span>un <span class="jj-j jj-j2" style="color:#ff6b00">J</span>un</span></h2></div>
       <button class="google-btn" type="button" onclick="googleLogin()"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span>Đăng nhập bằng Google</span></button>
       <div class="auth-error" id="authError" style="display:none;margin-top:14px"></div>
     </div>
@@ -1626,9 +1626,7 @@ window.openLesson = function (lv, pos, keepPlace) {
 
   const panels = { overview: overviewHtml, vocab: vocabHtml, patterns: patternsHtml, grammar: grammarHtml, practice: practiceHtml };
   $('#main').innerHTML = `
-  <div class="hero lesson-hero"><span class="pill gold">${lv} · Bài ${pos + 1}</span>
-    <h2 style="margin-top:8px">${esc(l.t)} ${rec.done ? '✓ ĐÃ HỌC' : ''}</h2><p>${esc(l.d)}</p>
-    ${rec.best != null ? `<p>Điểm bài tổng hợp cao nhất: <b style="color:#fff">${rec.best}%</b> · ${rec.attempts || 0} lần làm</p>` : ''}</div>
+  <div class="hero lesson-hero"><h2 style="margin:0">${esc(l.t)}</h2></div>
   <div class="lesson-tabs" id="lessonTabs" role="tablist">${LESSON_TABS.map(([id, name]) =>
     `<button role="tab" aria-selected="${lessonTab === id}" class="${lessonTab === id ? 'on' : ''}" onclick="lessonGo('${id}')">${name}</button>`).join('')}</div>
   ${panels[lessonTab] || overviewHtml}`;
@@ -2288,7 +2286,9 @@ function wordVerbForms(w) {
   if (NON_VERB_WORDS.has(word)) return null;
   if (pos === 'modal' || pos === 'aux.' || pos === 'auxiliary') return null;
   const irr = IRREGULAR_VERBS.find(v => v[0] === word);
-  const mainVerb = /(^|\/)v\.|(^|\/)verb|phr\.? ?v|phrasal verb/.test(pos);
+  // "cụm động từ" (make a decision, take a break...) va pos "v" tran cung la dong tu:
+  // chia theo dong tu dau cum o duoi (irrHead / verbRegularPast).
+  const mainVerb = /(^|\/)v\.?($|\/)|(^|\/)verb|phr\.? ?v|phrasal verb|cụm động từ/.test(pos);
   // Loai tu chuc nang (gioi tu/trang tu/dai tu/lien tu/than tu/tien to): nghia phu
   // "v." trong tu dien mo la nghia co/hiem -> khong chia thi, tru please/welcome.
   if (!irr && !mainVerb && /^(prep\.|adv\.|pron\.|det\.|conj\.|int\.|pref\.)/.test(pos)
@@ -2430,7 +2430,16 @@ function viewVocab() {
     <h3 style="margin-top:18px">Kho từ theo cấp độ</h3>
     <div class="topics" style="margin-top:12px">${bankCards}</div>
     <h3 style="margin-top:22px">Từ vựng theo chủ đề</h3></div>
-  <div class="topics" style="margin-top:18px">${D.topics.filter(t => !t.id.startsWith('pv-')).map(topicCard).join('')}</div>
+  <div class="topics" style="margin-top:18px">${D.topics.filter(t => !t.id.startsWith('pv-') && !t.id.startsWith('event-') && !t.id.startsWith('phrase-') && !t.id.startsWith('pro-')).map(topicCard).join('')}</div>
+  <div class="card" style="margin-top:26px"><h3>Chủ đề theo sự kiện</h3>
+    <div class="mut" style="margin-top:6px">${D.topics.filter(t => t.id.startsWith('event-')).length} bộ sự kiện · ${D.topics.filter(t => t.id.startsWith('event-')).reduce((n, t) => n + topicWords(t).length, 0).toLocaleString('vi')} từ và cụm, đủ nghĩa, ví dụ và phát âm</div></div>
+  <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('event-')).map(topicCard).join('')}</div>
+  <div class="card" style="margin-top:26px"><h3>Từ vựng theo chuyên ngành</h3>
+    <div class="mut" style="margin-top:6px">${D.topics.filter(t => t.id.startsWith('pro-')).length} bộ chuyên ngành · ${D.topics.filter(t => t.id.startsWith('pro-')).reduce((n, t) => n + topicWords(t).length, 0).toLocaleString('vi')} từ và cụm, đủ nghĩa, ví dụ và phát âm</div></div>
+  <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('pro-')).map(topicCard).join('')}</div>
+  <div class="card" style="margin-top:26px"><h3>Cụm từ theo loại</h3>
+    <div class="mut" style="margin-top:6px">${D.topics.filter(t => t.id.startsWith('phrase-')).length} bộ cụm danh từ, động từ, tính từ, trạng từ và giới từ · ${D.topics.filter(t => t.id.startsWith('phrase-')).reduce((n, t) => n + topicWords(t).length, 0).toLocaleString('vi')} cụm, đủ nghĩa, ví dụ và phát âm</div></div>
+  <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('phrase-')).map(topicCard).join('')}</div>
   <div class="card" style="margin-top:26px"><h3>Cụm động từ với…</h3>
     <div class="mut" style="margin-top:6px">${D.topics.filter(t => t.id.startsWith('pv-')).length} nhóm phrasal verb theo động từ gốc · ${D.topics.filter(t => t.id.startsWith('pv-')).reduce((n, t) => n + topicWords(t).length, 0).toLocaleString('vi')} cụm, đủ nghĩa, ví dụ và phát âm</div></div>
   <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('pv-')).map(topicCard).join('')}</div>`;
@@ -2865,6 +2874,7 @@ function viewStats() {
   const bars = skillTiles();
   return topbar() + `
   <div class="hero"><h2>Thống kê của ${esc(currentUser.displayName)}</h2>
+    <p style="margin:8px 0 0"><button class="btn ghost small" onclick="pickAvatar()">Đổi ảnh đại diện</button></p>
     <p>${cur ? `Đang học cấp <b style="color:#fff">${esc(cur.lv)}</b> · bài tiếp theo: <b style="color:#fff">${esc(cur.lesson.t)}</b>` : 'Đã hoàn thành toàn bộ lộ trình.'}</p>
     <div class="hero-stats"><span>${icon('flame', 18)} Chuỗi ${streak()} ngày</span><span>${icon('check', 18)} ${doneLessons}/${D.lessons.length} bài (${totalPct}%)</span><span>${icon('clock', 18)} Mục tiêu ${S.settings.minutes} phút/ngày</span></div>
   </div>

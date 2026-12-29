@@ -87,14 +87,14 @@
   header.topbar{padding:20px 0 8px}
   .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
-  .brand-mark{flex:0 0 auto;width:48px;height:48px;border-radius:15px;background:none;
-    display:grid;place-items:center;position:relative;box-shadow:0 10px 22px rgba(6,42,102,.28)}
-  .brand-mark svg{display:block;width:100%;height:100%}
-  .brand-mark::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;
-    border-radius:50%;background:var(--orange);border:3px solid var(--bg)}
   .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
   .brand-name{font-size:21px;font-weight:800;color:var(--navy);letter-spacing:-.02em;white-space:nowrap}
   .brand-name .dot{color:var(--orange)}
+  /* Chu Jun Jun (Tri chot lai 29/12/2026): khong hinh logo, J xanh + J cam */
+  .jj-wordmark{display:inline-block;font-family:"Sora","Be Vietnam Pro",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;color:var(--navy)}
+  .jj-wordmark .jj-j1{color:#0077ff}
+  .jj-wordmark .jj-j2{color:#ff6b00}
+  .brand-name .jj-wordmark{font-size:28px}
 
   #account-area{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap;justify-content:flex-end}
   .btn-google{
@@ -202,8 +202,8 @@
     .card-icon{width:60px;height:60px;flex-basis:60px;border-radius:18px}
     .card-icon .glyph{font-size:25px}
     .card-zh .card-icon .glyph{font-size:23px}
-    .brand-mark{width:42px;height:42px;border-radius:13px}
     .brand-name{font-size:18px}
+    .brand-name .jj-wordmark{font-size:23px}
     #account-area{margin-left:auto}
     .btn-google{padding:9px 14px;font-size:13px}
     .account-name{max-width:110px}
@@ -222,9 +222,8 @@
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a class="brand" href="/?choose=1" aria-label="Jun Jun — trang chọn ngôn ngữ">
-      <span class="brand-mark jj-badge" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="jjBgChooser" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#003da5"/><stop offset=".6" stop-color="#0066ff"/><stop offset="1" stop-color="#00a3ff"/></linearGradient><linearGradient id="jjOrChooser" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ff6b00"/></linearGradient><clipPath id="jjClipChooser"><rect x="2" y="2" width="96" height="96" rx="29"/></clipPath></defs><rect x="2" y="2" width="96" height="96" rx="29" fill="url(#jjBgChooser)"/><g clip-path="url(#jjClipChooser)" opacity=".16" fill="#ffffff"><path d="M60 100 94 0h10L70 100z"/><path d="M80 100 114 0h10L90 100z"/></g><g transform="skewX(-6)" fill="none" stroke-linecap="round"><path d="M52 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="rgba(255,255,255,.88)" stroke-width="10"/><path d="M72 20v31c0 10-6.4 16.6-15.6 16.6-8.3 0-13.8-4.6-15.6-12" stroke="url(#jjOrChooser)" stroke-width="10"/></g></svg></span>
       <span class="brand-text">
-        <span class="brand-name">Jun Jun</span>
+        <span class="brand-name"><span class="jj-wordmark jj-wordmark--chooser" role="img" aria-label="Jun Jun"><span class="jj-j jj-j1" style="color:#0077ff">J</span>un <span class="jj-j jj-j2" style="color:#ff6b00">J</span>un</span></span>
         
       </span>
     </a>
