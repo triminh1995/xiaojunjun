@@ -444,7 +444,7 @@ function speak(text, slow) {
       const picked = pickVoice(turn.gender);
       const u = new SpeechSynthesisUtterance(turn.text);
       u.lang = picked.lang;
-      u.rate = typeof slow === 'number' ? slow : slow ? 0.62 : 0.92;
+      u.rate = typeof slow === 'number' ? slow : slow ? 0.45 : 0.92;
       u.pitch = picked.pitch;
       if (picked.voice) u.voice = picked.voice;
       log.push({ role: turn.role, gender: turn.gender, voice: picked.voice ? picked.voice.name : null, lang: u.lang, pitch: u.pitch, rate: u.rate, text: turn.text });
@@ -4821,6 +4821,405 @@ function unitDeepHtml(u, part) {
   </div>`;
 }
 
+/* Bang phan loai bo sung doi chieu sach (29/12/2026): soan lai chi tiet,
+   khong chep nguyen van sach. Moi Unit co bang tra cuu rieng trong tab
+   Bai hoc chi tiet. */
+const UNIT_BOOK_RICH = {
+1:{tables:[
+ {h:'Những cấu trúc câu cơ bản a–f',cols:['Mẫu','Ví dụ phân tích từng thành phần','Dịch nghĩa'],rows:[
+  ['a. S – V','[It]S [is raining]V. · [He]S [smiled]V.','Trời đang mưa. · Anh ấy đã mỉm cười.'],
+  ['b. S – V – O','[I]S [like]V [listening to music]O. · [They]S [are playing]V [football]O.','Tôi thích nghe nhạc. · Họ đang chơi bóng đá.'],
+  ['c. S – V – O – O','[She]S [gave]V [me]O gián tiếp [a lift]O trực tiếp. · [He]S [teaches]V [us]O gián tiếp [English]O trực tiếp.','Cô ấy đã cho tôi đi nhờ. · Thầy ấy dạy chúng tôi môn tiếng Anh.'],
+  ['d. S – V – O – C','[He]S [considers]V [himself]O [an artist]C. · [We]S [painted]V [the door]O [green]C.','Anh ta tự coi mình là nghệ sĩ. · Chúng tôi sơn cửa thành màu xanh.'],
+  ['e. S – V – C','[She]S [looks]V [tired]C. · [The soup]S [tastes]V [delicious]C.','Trông cô ấy khá mệt. · Món súp có vị ngon.'],
+  ['f. S – V – O – A','[We]S [have known]V [each other]O [for a long time]A. · [Lan]S [reads]V [a book]O [at home every evening]A.','Chúng tôi biết nhau lâu rồi. · Lan đọc sách ở nhà mỗi tối.']]},
+ {h:'Trạng ngữ theo dạng và theo ý nghĩa',cols:['Dạng trạng ngữ','Ví dụ','Ý nghĩa / vị trí'],rows:[
+  ['Một trạng từ','Yesterday a new shop opened. · She speaks slowly.','Thời gian (đầu câu) · cách thức (cuối câu)'],
+  ['Cụm giới từ','I live in the city. · He arrived at noon.','Địa điểm · thời gian'],
+  ['Cụm danh từ','She studies every evening. · We met last week.','Tần suất/thời gian'],
+  ['Mệnh đề trạng ngữ','I saw him when I was walking along the street.','Thời gian; mệnh đề có S + V riêng'],
+  ['Mức độ / tần suất','very tired · quite well · always/usually/often/never','Đứng trước tính từ/trạng từ; tần suất trước động từ thường, sau be'],
+  ['Trật tự cuối câu','carefully (cách thức) → at school (nơi chốn) → every day (thời gian)','Cách thức → nơi chốn → thời gian']]},
+ {h:'Numbers — số đếm và số thứ tự',cols:['Số đếm (cardinal)','Số thứ tự (ordinal)','Lưu ý'],rows:[
+  ['0 zero · 1 one · 2 two · 3 three · 4 four · 5 five','1st first · 2nd second · 3rd third · 4th fourth · 5th fifth','first/second/third đặc biệt'],
+  ['6 six · 7 seven · 8 eight · 9 nine · 10 ten','6th sixth · 7th seventh · 8th eighth · 9th ninth · 10th tenth','eight → eighth (một t)'],
+  ['11 eleven · 12 twelve · 13 thirteen · 14 fourteen · 15 fifteen','11th eleventh · 12th twelfth · 13th thirteenth · 14th fourteenth · 15th fifteenth','five → fifth, twelve → twelfth'],
+  ['16 sixteen · 17 seventeen · 18 eighteen · 19 nineteen · 20 twenty','16th sixteenth · 17th seventeenth · 18th eighteenth · 19th nineteenth · 20th twentieth','twenty → twentieth (y → ie)'],
+  ['21 twenty-one · 22 twenty-two · 23 twenty-three · 24 twenty-four','21st twenty-first · 22nd twenty-second · 23rd twenty-third · 24th twenty-fourth','Chỉ đổi phần cuối thành số thứ tự'],
+  ['30 thirty · 40 forty · 50 fifty · 60 sixty · 70 seventy · 80 eighty · 90 ninety','30th thirtieth · 31st thirty-first','forty không có u'],
+  ['100 one hundred · 1,000 one thousand · 1,000,000 one million · 1,000,000,000 one billion','100th one hundredth','hundred/thousand/million không thêm -s sau số đếm']]},
+ {h:'Bảng chữ cái và âm vị (phonemic chart)',cols:['Nhóm','Ký hiệu / chữ','Ví dụ'],rows:[
+  ['26 chữ cái','A a · B b · C c · D d · E e · F f · G g · H h · I i · J j · K k · L l · M m · N n · O o · P p · Q q · R r · S s · T t · U u · V v · W w · X x · Y y · Z z','Nguyên âm: A, E, I, O, U; Y đôi khi như nguyên âm (happy)'],
+  ['Nguyên âm đơn','/iː/ /ɪ/ /e/ /æ/ /ɑː/ /ɒ/ /ɔː/ /ʊ/ /uː/ /ʌ/ /ɜː/ /ə/','see, sit, bed, cat, car, hot, saw, book, too, cup, bird, about'],
+  ['Nguyên âm đôi','/eɪ/ /aɪ/ /ɔɪ/ /aʊ/ /əʊ/ /ɪə/ /eə/ /ʊə/','day, my, boy, now, go, here, hair, tour'],
+  ['Phụ âm','/p/ /b/ /t/ /d/ /k/ /g/ /f/ /v/ /θ/ /ð/ /s/ /z/ /ʃ/ /ʒ/ /tʃ/ /dʒ/ /m/ /n/ /ŋ/ /h/ /l/ /r/ /w/ /j/','pen, bag, tea, dog, cat, go, fish, van, think, this, sun, zoo, ship, vision, chair, job, man, no, sing, hat, leg, red, wet, yes']]}]},
+2:{tables:[
+ {h:'Phân loại danh từ và số nhiều đặc biệt',cols:['Nhóm','Ví dụ','Quy tắc'],rows:[
+  ['Chung / riêng','city, teacher / Kyoto, Lan','Danh từ riêng viết hoa'],
+  ['Trừu tượng / tập hợp','love, information / team, family, police','Trừu tượng thường không đếm được; tập hợp xét theo nghĩa'],
+  ['-o chỉ thêm -s','photos, pianos, kilos, radios','Từ rút gọn/mượn; nhưng potatoes, tomatoes thêm -es'],
+  ['f/fe đặc biệt','roofs, beliefs / leaves, lives, knives','Một số đổi f → v + es'],
+  ['Không đổi / luôn số nhiều','fish, sheep, aircraft / trousers, scissors, clothes','a pair of trousers + động từ số ít'],
+  ['Tận cùng -s nhưng số ít','news, mathematics, physics, billiards','Dùng động từ số ít']]},
+ {h:'Bảy loại đại từ',cols:['Loại','Dạng','Ví dụ'],rows:[
+  ['Nhân xưng chủ ngữ/tân ngữ','I/me, you/you, he/him, she/her, it/it, we/us, they/them','She helps him.'],
+  ['Sở hữu','my/mine, your/yours, his/his, her/hers, its, our/ours, their/theirs','This bag is mine.'],
+  ['Phản thân/nhấn mạnh','myself, yourself, himself, herself, itself, ourselves, yourselves, themselves','She did it herself.'],
+  ['Bất định','someone/anyone/everyone/no one; something/anything/everything/nothing','Someone is waiting.'],
+  ['Chỉ định','this, that, these, those','These books are new.'],
+  ['Nghi vấn','who, whom, whose, what, which','Whose bag is this?'],
+  ['Quan hệ','who, whom, whose, which, that','The man who called is my uncle.']]}]},
+3:{tables:[
+ {h:'Cụm số lượng với a/an và trường hợp dùng the',cols:['Nhóm','Ví dụ','Ghi chú'],rows:[
+  ['Cụm số lượng','a couple of, a dozen, a quarter, a great deal of, a wide variety of, a piece of, a cup of, a bunch of','a/an là một phần của cụm cố định'],
+  ['Duy nhất / đã xác định','the sun, the moon, the book on the table','Người nghe biết rõ đối tượng'],
+  ['Quốc gia, địa lý','the United States, the Thames, the Pacific, the Sahara, the Alps','Sông/biển/sa mạc/dãy núi dùng the'],
+  ['Nơi công cộng, buổi','go to the cinema, in the morning/afternoon/evening','Nhưng at night, at noon'],
+  ['So sánh kép, cụm cố định','the more… the more…; in the middle of, at the end of, at the age of','Cụm cố định học thuộc']]},
+ {h:'Không dùng mạo từ (zero article)',cols:['Trường hợp','Ví dụ','Ghi chú'],rows:[
+  ['Môn học, thể thao, bữa ăn','study English, play football, have breakfast','Nói chung'],
+  ['Số nhiều/không đếm được nói chung','Dogs are friendly. I like music.','Không xác định cụ thể'],
+  ['Phương tiện sau by','by bus/train/plane/car','Nhưng on foot'],
+  ['Màu sắc, trừu tượng','red is my favourite colour; love is important','Nói chung'],
+  ['Sau sở hữu, ngày/tháng/năm/mùa','my book; on Monday, in June, in 2026, in summer','Không thêm the'],
+  ['Quốc gia/châu lục/núi/hồ/đường đơn','Vietnam, Asia, Mount Fuji, Lake Biwa','Trừ ngoại lệ ở bảng the']]}]},
+4:{tables:[
+ {h:'Lượng từ theo số lượng và danh từ',cols:['Cụm','Dùng với','Ví dụ'],rows:[
+  ['a great/good many, a wide variety/range of','Danh từ đếm được số nhiều','a wide variety of books'],
+  ['a great/good deal of, a large amount/quantity of','Danh từ không đếm được','a great deal of time'],
+  ['very/so/too few, only a few','Đếm được, rất ít/chỉ vài','only a few students'],
+  ['very/so/too little, only a little','Không đếm được','only a little water'],
+  ['any = bất cứ','Câu khẳng định, if/whether','Any student can join.'],
+  ['both / all','both = 2, all = từ 3 trở lên','both of us; all of them'],
+  ['neither / none','neither = không cái nào trong 2; none = không cái nào từ 3','Neither answer is right.'],
+  ['most / mostly / almost','hầu hết / chủ yếu / gần như','Most students…; almost ready'],
+  ['another / other / others / the other(s)','another + số đếm + N số nhiều; other ones','another three days'],
+  ['every + số + N số nhiều','Mỗi khoảng lặp lại','every two weeks']]},
+ {h:'Price and money — hỏi và đọc giá',cols:['Mẫu','Ví dụ','Nghĩa'],rows:[
+  ['How much is/are…?','How much is this shirt?','Áo này giá bao nhiêu?'],
+  ['What is the price of…?','What is the price of the ticket?','Giá vé là bao nhiêu?'],
+  ['How much does it cost?','It costs two thousand yen.','Nó giá hai nghìn yên.'],
+  ['Ký hiệu tiền','¥ yen · $ dollar · € euro · £ pound','Đọc số + tên tiền tệ']]}]},
+5:{tables:[
+ {h:'Hiện tại đơn — cách dùng và dấu hiệu',cols:['Cách dùng','Ví dụ','Dấu hiệu'],rows:[
+  ['Thói quen, thường xuyên','I get up at six.','always, usually, often, sometimes, seldom, rarely, hardly, generally, regularly, frequently, never'],
+  ['Chân lý, sự thật','Water boils at 100°C.','Sự thật không đổi'],
+  ['Lịch trình','The train leaves at seven.','Giờ giấc cố định'],
+  ['Nghề nghiệp, nguồn gốc, sở thích','She teaches English. I come from Vietnam. He likes music.','Thông tin ổn định'],
+  ['Tần suất theo khoảng','once/twice/three times a day/week/month/year','Đặt cuối câu'],
+  ['Chính tả -s/es','watch→watches, study→studies, have→has','He/she/it + V(s/es)']]}]},
+6:{tables:[
+ {h:'Chính tả thêm -ing và dấu hiệu hiện tại tiếp diễn',cols:['Quy tắc','Ví dụ','Ghi chú'],rows:[
+  ['Thêm -ing','work→working, read→reading','Trường hợp thường'],
+  ['Bỏ e câm','make→making, write→writing','Giữ ee: see→seeing'],
+  ['Gấp đôi phụ âm','sit→sitting, run→running','Một âm tiết, nguyên âm ngắn + phụ âm cuối'],
+  ['Hai âm tiết trọng âm cuối','begin→beginning, prefer→preferring','Trọng âm không ở cuối: visit→visiting'],
+  ['ie → y','lie→lying, die→dying','Tránh iie'],
+  ['Dấu hiệu','now, right now, at the moment, at present, Look!, Listen!','Hành động đang diễn ra/thay đổi tạm thời']]}]},
+7:{tables:[
+ {h:'Vị trí dấu hiệu hiện tại hoàn thành',cols:['Dấu hiệu','Vị trí','Ví dụ'],rows:[
+  ['just, already, ever, never','Sau have/has, trước V3','I have just finished.'],
+  ['yet','Cuối câu hỏi/phủ định','Have you finished yet?'],
+  ['before','Cuối câu','I have seen it before.'],
+  ['recently, lately, so far','Cuối câu','We have met recently.'],
+  ['since / for','since + mốc, for + khoảng','since 2021; for five years'],
+  ['This is the first time…','This is the first/second time + S + have/has + V3','This is the first time I have flown.'],
+  ['So sánh nhất + ever','the best… I have ever + V3','the best film I have ever seen']]}]},
+8:{tables:[
+ {h:'Chính tả thêm -ed',cols:['Quy tắc','Ví dụ','Ghi chú'],rows:[
+  ['Thêm -ed','work→worked, watch→watched','Trường hợp thường'],
+  ['Thêm -d sau e','live→lived, hope→hoped','Không thêm -ed'],
+  ['Gấp đôi phụ âm','stop→stopped, plan→planned','Một âm tiết, nguyên âm ngắn'],
+  ['Hai âm tiết trọng âm cuối','prefer→preferred','visit→visited (trọng âm đầu)'],
+  ['y sau phụ âm → ied','study→studied, carry→carried','y sau nguyên âm: play→played'],
+  ['used to','I used to walk to school.','Thói quen quá khứ; khác be used to + V-ing = quen với']]}]},
+9:{tables:[
+ {h:'Cặp thì với when / while / as',cols:['Mẫu','Ví dụ','Ý nghĩa'],rows:[
+  ['was/were + V-ing + when + quá khứ đơn','I was cooking when he called.','Việc dài bị việc ngắn xen vào'],
+  ['While + was/were + V-ing, quá khứ đơn','While she was driving, the phone rang.','While đi với việc dài'],
+  ['Hai việc song song','He was reading while she was cooking.','Cùng diễn ra'],
+  ['at + giờ quá khứ','At eight last night, we were eating.','Thời điểm cụ thể trong quá khứ'],
+  ['Từ vựng thời tiết','rain/rainy, sun/sunny, wind/windy, cloud/cloudy, humid/humidity','Danh từ ↔ tính từ'],
+  ['Nhà hàng','eat out, make a reservation, menu, bill, waiter/waitress, self-service','look forward to + V-ing; prefer…to…']]}]},
+10:{tables:[
+ {h:'Cặp thì quá khứ hoàn thành',cols:['Mẫu','Ví dụ','Thứ tự'],rows:[
+  ['had + V3 + before + quá khứ đơn','I had finished before he came.','Việc had + V3 trước'],
+  ['After + had + V3, quá khứ đơn','After she had eaten, she left.','Việc after trước'],
+  ['By the time + quá khứ đơn, had + V3','By the time we arrived, the film had started.','Hoàn thành trước mốc'],
+  ['by + mốc quá khứ','By noon, he had written three letters.','Trước/đến mốc đó'],
+  ['Nguyên nhân','He was tired because he had worked all day.','Nguyên nhân xảy ra trước']]}]},
+11:{tables:[
+ {h:'Will và các cách nói tương lai',cols:['Mẫu','Cách dùng','Ví dụ'],rows:[
+  ['will + V','Quyết định tức thì, hứa, đề nghị, dự đoán','I will help you.'],
+  ['be going to + V','Dự định có trước, dự đoán có căn cứ','Look at the clouds. It is going to rain.'],
+  ['Hiện tại tiếp diễn','Sắp xếp đã hẹn','We are meeting at eight on Sunday.'],
+  ['Hiện tại đơn','Lịch trình','The train leaves at seven.'],
+  ['in + khoảng thời gian','Sau khoảng thời gian nữa','in two days = hai ngày nữa'],
+  ['think/believe/suppose + will; probably','Dự đoán có ý kiến','I think it will rain. It will probably rain.']]}]},
+12:{tables:[
+ {h:'Đối chiếu cách nói tương lai',cols:['Mẫu','Khi nào dùng','Ví dụ'],rows:[
+  ['will + V','Quyết định ngay lúc nói, hứa, dự đoán chung','I will answer the phone.'],
+  ['be going to + V','Kế hoạch/dự định, bằng chứng hiện tại','We are going to travel in May.'],
+  ['am/is/are + V-ing','Lịch hẹn đã sắp xếp','She is seeing the dentist tomorrow.'],
+  ['Hiện tại đơn','Lịch trình cố định','The class starts at nine.']]}]},
+13:{tables:[
+ {h:'15 quy tắc hòa hợp chủ ngữ – động từ (tra cứu)',cols:['Trường hợp','Động từ','Ví dụ'],rows:[
+  ['Danh từ -s là môn học/thể thao/bệnh','Số ít','Mathematics is difficult.'],
+  ['Đo lường, tiền, khoảng cách, thời gian','Số ít','Ten kilometres is far.'],
+  ['Tên nước/thành phố tận cùng -s','Số ít','The Philippines is…'],
+  ['people, police, cattle, children, teeth, feet, mice','Số nhiều','The police are here.'],
+  ['the + tính từ chỉ tập thể người','Số nhiều','The rich are…'],
+  ['Danh từ tập hợp','Số ít = cả tập thể; số nhiều = từng thành viên','The team is winning / are arguing.'],
+  ['a number of / the number of','Số nhiều / số ít','A number of students are…; The number… is…'],
+  ['There is/are','Theo danh từ ngay sau','There is a book and two pens.'],
+  ['one of + N số nhiều + mệnh đề quan hệ','Theo N số nhiều','one of the students who are…'],
+  ['Danh từ hai mảnh; a pair of','Số nhiều; a pair of số ít','These trousers are…; A pair… is…'],
+  ['Đại từ bất định each/everyone/someone…','Số ít','Everyone is ready.'],
+  ['no + danh từ','Theo danh từ sau no','No student is…; No students are…'],
+  ['Đảo ngữ nơi chốn đầu câu','Theo chủ ngữ sau động từ','In the room are two chairs.'],
+  ['and chỉ một người/món/bộ; phép cộng','Số ít','Bread and butter is…; Two and two is four.'],
+  ['either/neither, or/nor','Theo chủ ngữ gần động từ hơn','Either you or he is…']]}]},
+14:{tables:[
+ {h:'Ngân hàng tính từ theo 8 ô OSASCOMP',cols:['Ô','Từ thường gặp','Ví dụ cụm'],rows:[
+  ['Opinion — ý kiến','lovely, nice, beautiful, ugly, delicious','a lovely dress'],
+  ['Size — kích thước','big, small, huge, tiny, long','a big house'],
+  ['Age — tuổi/độ mới','old, new, young, ancient','an old castle'],
+  ['Shape — hình dáng','round, square, triangular, flat','a round table'],
+  ['Colour — màu sắc','red, blue, green, yellow, pink, purple, brown, grey','a red bag'],
+  ['Origin — nguồn gốc','Vietnamese, Japanese, French, Korean','Vietnamese coffee'],
+  ['Material — chất liệu','wooden, silk, plastic, golden, leather, paper','a wooden chair'],
+  ['Purpose — mục đích','writing, dining, sleeping, shopping','a writing desk']]}]},
+15:{tables:[
+ {h:'Giới từ thời gian và cụm cố định',cols:['Giới từ','Dùng với','Cụm cố định'],rows:[
+  ['on','Ngày, ngày tháng','on Monday, on holiday, on business, on time'],
+  ['in','Tháng, năm, mùa, buổi','in June, in 2026, in the morning, in the future/past, in the end'],
+  ['at','Giờ, mốc','at seven, at night, at noon, at dawn/dusk, at present, at first'],
+  ['since/for','since + mốc; for + khoảng','since 2020; for two years'],
+  ['before/after, from…to, till/until, by, between…and, during','Quan hệ thời gian','by Friday = không muộn hơn thứ Sáu; during the lesson']]},
+ {h:'Giới từ vị trí, chuyển động, thể cách',cols:['Nhóm','Giới từ','Phân biệt'],rows:[
+  ['Vị trí','in (không gian), at (điểm), on (bề mặt)','in the room, at the door, on the table'],
+  ['Vị trí','in the middle of, in front of, behind, at the top/bottom of, in the centre, on the left/right','Cụm cố định'],
+  ['Vị trí','by/next to/beside; under/below; over/above; between (2) / among (hơn 2); opposite','below = thấp hơn; under = ngay dưới'],
+  ['Chuyển động','across, into, towards, along, by, over, from…to, round/around, through, out of, up/down','Chỉ hướng di chuyển'],
+  ['Thể cách','with, without, according to, in spite of, instead of, like','with a knife; like a bird']]},
+ {h:'Cụm cố định theo giới từ (tra cứu)',cols:['Giới từ','Cụm thường gặp','Nghĩa gợi ý'],rows:[
+  ['about','worry about, talk about, think about, dream about, complain about','lo lắng/nói/nghĩ/mơ/phàn nàn về'],
+  ['at','good/bad at, look at, smile at, arrive at, laugh at, surprised at','giỏi/kém về, nhìn, mỉm cười với'],
+  ['for','wait for, ask for, look for, thank…for, famous for, ready for','chờ, xin, tìm, cảm ơn vì'],
+  ['from','different from, suffer from, protect…from, prevent…from, borrow…from','khác với, chịu đựng, bảo vệ khỏi'],
+  ['in','interested in, succeed in, believe in, rich in, take part in','quan tâm, thành công, tin vào'],
+  ['of','afraid of, proud of, tired of, full of, fond of, aware of','sợ, tự hào, chán, đầy'],
+  ['on','depend on, rely on, concentrate on, insist on, congratulate…on','phụ thuộc, tập trung, chúc mừng'],
+  ['to','listen to, belong to, similar to, married to, used to, look forward to','nghe, thuộc về, giống với'],
+  ['with','agree with, deal with, pleased with, angry with, crowded with','đồng ý, xử lý, hài lòng']]}]},
+16:{tables:[
+ {h:'Chức năng của danh động từ (V-ing)',cols:['Chức năng','Mẫu','Ví dụ'],rows:[
+  ['Chủ ngữ','V-ing + V số ít','Learning English takes time.'],
+  ['Tân ngữ','enjoy/avoid/finish + V-ing','She enjoys reading.'],
+  ['Sau giới từ','interested in / good at / tired of + V-ing','He is good at drawing.'],
+  ['Bổ ngữ chủ ngữ','Her hobby is + V-ing','Her hobby is painting.'],
+  ['Cụm cố định','be busy, can’t help, can’t stand, feel like, it’s no use, it’s worth + V-ing','It is worth visiting.'],
+  ['Danh từ ghép','gerund + noun / noun + gerund','swimming pool; bird-watching']]},
+ {h:'Gerund, phân từ hiện tại và rút gọn mệnh đề',cols:['Dạng','Mẫu','Ví dụ'],rows:[
+  ['Thì tiếp diễn','be + V-ing','She is cooking.'],
+  ['Tính từ -ing','interesting, exciting, boring','an interesting book'],
+  ['Rút gọn đồng thời','V-ing…, S + V','Walking home, I met Lan.'],
+  ['Rút gọn việc trước','Having + V3…, S + V','Having finished, he left.'],
+  ['Mệnh đề quan hệ chủ động','the man standing there','Người đàn ông đang đứng đó'],
+  ['Tri giác/catch/find/spend + O + V-ing','I saw her crossing the street.','Thấy việc đang diễn ra']]},
+ {h:'To-infinitive và bare infinitive',cols:['Mẫu','Dùng khi','Ví dụ'],rows:[
+  ['want/hope/decide/plan + to V','Tân ngữ là hành động dự định','I want to learn.'],
+  ['adj + to V','Cảm xúc/phản ứng, it is + adj + to V','happy to see you; It is easy to learn.'],
+  ['wh-word + to V','Câu gián tiếp, trừ why','I don’t know what to do.'],
+  ['V + O + to V','ask/tell/want/allow/advise… somebody to V','She asked me to wait.'],
+  ['too…to / enough…to','Quá…không thể / đủ…để','too tired to work; old enough to drive'],
+  ['Bare infinitive','Sau modal; let/make/help/tri giác + O + V; had better/would rather/why not','Let me help. Why not rest?']]},
+ {h:'Bảng đối chiếu đổi nghĩa',cols:['Động từ','+ V-ing','+ to V / khác'],rows:[
+  ['remember/forget','Nhớ/quên việc đã làm','Nhớ/quên việc cần làm'],
+  ['stop','Dừng việc đang làm','Dừng lại để làm việc khác'],
+  ['try','Thử cách làm','Cố gắng làm'],
+  ['regret','Tiếc việc đã làm','Tiếc phải báo tin'],
+  ['mean','Có nghĩa là / kéo theo','Dự định'],
+  ['need','need + V-ing = cần được làm','need + to V = cần làm'],
+  ['go on','Tiếp tục việc cũ','Chuyển sang việc mới'],
+  ['advise/allow/permit/encourage','+ V-ing (không tân ngữ người)','+ somebody + to V']]}]},
+17:{tables:[
+ {h:'Quy tắc tạo danh từ',cols:['Hậu tố','Từ gốc → danh từ','Ví dụ'],rows:[
+  ['-ment, -ance/-ence, -ion/-ation','develop→development, important→importance, educate→education','Trừu tượng/kết quả'],
+  ['-age, -al, -ing','marry→marriage, arrive→arrival, read→reading','Hành động/kết quả'],
+  ['-er/-or, -ress, -ant, -ee, -ist, -ar','teach→teacher, act→actor/actress, assist→assistant, employ→employee','Người thực hiện/nhận'],
+  ['-ness, -ity, -y, -ty, -cy','happy→happiness, active→activity, difficult→difficulty','Tính chất'],
+  ['-dom, -ism, -th, -hood, -ship, -ledge','free→freedom, tour→tourism, long→length, child→childhood, friend→friendship','Trạng thái/quan hệ']]},
+ {h:'Tạo động từ, tính từ, trạng từ',cols:['Loại','Quy tắc','Ví dụ'],rows:[
+  ['Động từ','adj + -en; en- + adj; noun + -en; -ise/-ize; -fy','widen, enable, strengthen, modernize, simplify'],
+  ['Tính từ','-ful, -less, -ic, -able/-ible, -ous, -some, -al','useful, useless, historic, readable, dangerous'],
+  ['Tính từ','-ing/-ed, -ern, -y, -ive, -like, -ish, noun + -ly','interesting/interested, eastern, rainy, active, childlike, friendly'],
+  ['Trạng từ','adj + -ly; y→ily; le→ly','quickly, happily, gently'],
+  ['Hậu tố đa chức năng','-ly, -al, -ing, -y có thể tạo nhiều loại từ','friendly (adj) / quickly (adv)']]},
+ {h:'Vị trí từ loại trong câu (16 vị trí)',cols:['Vị trí','Loại từ','Ví dụ'],rows:[
+  ['Sau be; sau feel/look/seem/get/become/find/make + O','Tính từ','She is happy. It makes me tired.'],
+  ['Sau động từ thường','Trạng từ','He speaks slowly.'],
+  ['Sau mạo từ/sở hữu/this-that/lượng từ/giới từ','Danh từ (hoặc V-ing sau giới từ)','a book; my book; some water; interested in reading'],
+  ['Trước danh từ','Tính từ','a beautiful house'],
+  ['Trước tính từ; đầu câu bổ nghĩa cả câu','Trạng từ','very beautiful; Fortunately, …'],
+  ['Danh từ + danh từ','Danh từ bổ nghĩa','bus station'],
+  ['Trợ động từ + … + động từ chính','Trạng từ tần suất','has always wanted'],
+  ['Hai vế nối and/or/but','Cùng loại từ','quick and careful; read and write']]}]},
+18:{tables:[
+ {h:'Liên từ theo nhóm nghĩa',cols:['Nhóm','Liên từ','Ví dụ / lưu ý'],rows:[
+  ['Kết hợp','and, but, or, so, for, nor, yet','for = vì (giải thích); yet = nhưng vẫn'],
+  ['Tương quan','both…and, either…or, neither…nor, not only…but also, whether…or, rather than','Động từ theo chủ ngữ gần nhất với either/neither'],
+  ['Thời gian','when, while, as, before, after, until, since, once, just as','while + việc dài; when + mốc/việc ngắn'],
+  ['Nguyên nhân/kết quả','because, since, as, so that, in order that, for fear that/lest','so that/in order that = để mà'],
+  ['Điều kiện','if, unless, as/so long as, provided/providing that, in case, suppose/supposing, as if/as though','in case = phòng khi'],
+  ['Tương phản','although, though, whereas, while, on the contrary, in contrast, on the other hand','although + mệnh đề'],
+  ['Bổ sung, ví dụ, nhấn mạnh','besides, moreover, furthermore, in addition, for example/instance, indeed, in fact, instead, in other words','Trạng từ nối câu, thường có dấu phẩy']]},
+ {h:'Biến đổi tương đương',cols:['Dạng 1','Dạng 2','Ví dụ'],rows:[
+  ['although + mệnh đề','despite/in spite of + N/V-ing','Although it rained → Despite the rain'],
+  ['because + mệnh đề','because of + N/V-ing','because he was ill → because of his illness'],
+  ['so + adj/adv + that','such + (a/an) + adj + N + that','so hot that… / such a hot day that…'],
+  ['not either…or (phủ định)','neither…nor','He doesn’t like tea or coffee → neither tea nor coffee']]}]},
+19:{tables:[
+ {h:'Động từ khuyết thiếu đầy đủ',cols:['Modal','Ý nghĩa chính','Lưu ý'],rows:[
+  ['can/could','Khả năng, xin phép; could lịch sự hơn','could không luôn là quá khứ của can'],
+  ['may/might','Khả năng, xin phép lịch sự; might thấp hơn','might chủ yếu trong gián tiếp/khả năng xa'],
+  ['must / have to','Bắt buộc; must từ người nói, have to từ hoàn cảnh','mustn’t = cấm; don’t have to = không cần'],
+  ['should / ought to','Khuyên bảo, kỳ vọng','Thang bắt buộc: must > ought to > should'],
+  ['will/would','Dự đoán, quyết định, đề nghị/mời','Would you like…?'],
+  ['shall','Đề nghị/xin ý kiến với I/we','Shall we go?'],
+  ['be able to','Khả năng ở mọi thì','will be able to; was able to = xoay xở được một lần'],
+  ['need','Động từ thường: need to V; modal: needn’t, Need I…?; need + V-ing = need + to be + V3','The car needs washing.']]}]},
+20:{tables:[
+ {h:'Biến đổi đại từ và trạng từ khi tường thuật',cols:['Trực tiếp','Gián tiếp','Ghi chú'],rows:[
+  ['I / me / my / mine','he/she, him/her, his/her, his/hers','Theo người nói gốc'],
+  ['we / us / our / ours','they / them / their / theirs','Theo nhóm người nói'],
+  ['this / these','that / those','Chỉ định xa hơn'],
+  ['today / tonight / now','that day / that night / then','Thời gian lùi lại'],
+  ['tomorrow / next week','the next/following day/week',''],
+  ['yesterday / last week / ago','the day before / the previous week / before',''],
+  ['here','there','Nơi chốn']]},
+ {h:'Bảng lùi thì và trường hợp không lùi',cols:['Trực tiếp','Gián tiếp','Ví dụ / lưu ý'],rows:[
+  ['Hiện tại đơn/tiếp diễn/hoàn thành','Quá khứ đơn/tiếp diễn/hoàn thành','“I am busy” → He said he was busy.'],
+  ['Quá khứ đơn','Quá khứ hoàn thành (thường)','Giữ nguyên nếu có mốc thời gian rõ'],
+  ['will/shall, be going to','would, was/were going to','Dự định tương lai nhìn từ quá khứ'],
+  ['can/may/must (bắt buộc)','could/might/had to','must suy đoán/khuyên/cấm thường giữ nguyên'],
+  ['needn’t','needn’t / didn’t need to','Theo ngữ cảnh'],
+  ['Không lùi','Động từ tường thuật hiện tại/tương lai; chân lý; used to/should/would/could/might/ought to/had better/would rather; wish/if only','He says the earth is round.']]}]},
+21:{tables:[
+ {h:'Động từ tường thuật + to V',cols:['Mẫu','Nghĩa','Ví dụ tự soạn'],rows:[
+  ['agree/offer/promise/refuse/threaten + to V','Đồng ý/đề nghị/hứa/từ chối/đe dọa làm','He promised to help.'],
+  ['advise/encourage/invite/order/remind/tell/warn + somebody + to V','Khuyên/khuyến khích/mời/ra lệnh/nhắc/bảo/cảnh báo ai làm','She invited me to stay.'],
+  ['warn + somebody + not to V','Cảnh báo ai không làm','He warned us not to touch it.'],
+  ['apologize (to somebody) for + V-ing','Xin lỗi ai vì việc gì','She apologized to me for being late.']]},
+ {h:'Động từ tường thuật + V-ing',cols:['Mẫu','Nghĩa','Ví dụ tự soạn'],rows:[
+  ['admit/deny/suggest + V-ing','Thừa nhận/phủ nhận/đề xuất','He admitted taking the key.'],
+  ['complain about / confess to / object to + V-ing','Phàn nàn/thú nhận/phản đối','They objected to waiting.'],
+  ['congratulate/compliment somebody on + V-ing','Chúc mừng/khen ai về việc','I congratulated her on winning.'],
+  ['criticize somebody for / warn somebody against + V-ing','Chỉ trích/cảnh báo ai về việc','He warned us against driving fast.'],
+  ['thank somebody for + V-ing','Cảm ơn ai vì việc','Thank you for helping me.']]}]},
+22:{tables:[
+ {h:'Bảng bị động 9 thì/dạng',cols:['Thì/dạng','Chủ động','Bị động'],rows:[
+  ['Hiện tại đơn','writes','is written'],
+  ['Hiện tại tiếp diễn','is writing','is being written'],
+  ['Hiện tại hoàn thành','has written','has been written'],
+  ['Quá khứ đơn','wrote','was written'],
+  ['Quá khứ tiếp diễn','was writing','was being written'],
+  ['Quá khứ hoàn thành','had written','had been written'],
+  ['Tương lai đơn','will write','will be written'],
+  ['Tương lai gần','is going to write','is going to be written'],
+  ['Modal','can/must write','can/must be written']]},
+ {h:'Chuyển đổi và tác nhân',cols:['Bước/quy tắc','Cách làm','Ví dụ'],rows:[
+  ['1–4 bước','Tân ngữ lên làm chủ ngữ → be theo thì → V3 → by + tác nhân nếu cần','They built the house → The house was built.'],
+  ['Bỏ tác nhân','Tác nhân chung chung/không rõ/không quan trọng','English is spoken here.'],
+  ['Công cụ','with + công cụ, by + người','cut with a knife; written by Lan'],
+  ['Trạng từ cách thức','Thường trước V3 hoặc sau be','was carefully checked']]}]},
+23:{tables:[
+ {h:'Kết hợp hai câu thành câu điều kiện',cols:['Quan hệ gốc','Cách lấy mệnh đề if','Lưu ý cực tính'],rows:[
+  ['Kết quả (so/therefore)','Phần nguyên nhân làm mệnh đề if','Loại 2/3 đảo khẳng định–phủ định'],
+  ['Nguyên nhân (because)','Phần sau because làm mệnh đề if','Chọn loại theo thời gian động từ'],
+  ['Hai câu tách rời','Câu thứ nhất làm mệnh đề if','Câu thứ hai là kết quả'],
+  ['Loại 1 bốn mẫu','will / mệnh lệnh / modal / hiện tại–hiện tại','If it rains, stay home.'],
+  ['Dấu phẩy','If đứng đầu: có dấu phẩy; if đứng sau: thường không','If it rains, we stay. We stay if it rains.']]}]},
+24:{tables:[
+ {h:'Đại từ/trạng từ quan hệ và tương đương',cols:['Từ','Thay cho','Tương đương / lưu ý'],rows:[
+  ['who / whom / whose','Người: chủ ngữ / tân ngữ / sở hữu','whom trang trọng; whose + danh từ'],
+  ['which','Vật','Sau giới từ dùng which, không that'],
+  ['that','Người/vật trong mệnh đề xác định','Không sau dấu phẩy/giới từ'],
+  ['where / when / why','Nơi chốn / thời gian / lý do','= in/at which, on/in which, for which'],
+  ['Ưu tiên that','Người lẫn vật, bất định, all/much/none/little, so sánh nhất, thứ tự, only','all that I know; the first that…'],
+  ['It is/was not until…that…','Nhấn mạnh thời điểm','It was not until 2020 that he returned.'],
+  ['Nhận diện chức năng','Sau đại từ là động từ → chủ ngữ; sau là chủ ngữ khác → tân ngữ','the man who called / who I called']]}]},
+25:{tables:[
+ {h:'So sánh với danh từ và dạng bất quy tắc',cols:['Mẫu','Dùng với','Ví dụ'],rows:[
+  ['as many/few + N đếm được số nhiều + as','Số lượng đếm được','as many books as…'],
+  ['as much/little + N không đếm được + as','Số lượng không đếm được','as much time as…'],
+  ['good/well – better – best','Tốt/giỏi','well là trạng từ'],
+  ['bad/badly – worse – worst','Xấu/tệ',''],
+  ['much/many – more – most; little – less – least','Nhiều/ít',''],
+  ['far – farther/further – farthest/furthest','Xa / thêm nữa','further = thêm thông tin'],
+  ['old – older/elder – oldest/eldest','Già/cũ; elder cho anh chị em','my elder sister'],
+  ['Tính từ ngắn hai âm tiết -et/-y/-le/-ow','quiet→quieter, happy→happier','-ly từ tính từ: lovely→lovelier; quickly→more quickly']]}]},
+26:{tables:[
+ {h:'Bốn công thức so sánh kép',cols:['Công thức','Mẫu','Ví dụ'],rows:[
+  ['1. Ngắn lặp lại','comparative + and + comparative','hotter and hotter'],
+  ['2. Dài','more/less and more/less + adj/adv','more and more difficult'],
+  ['3. Danh từ','more and more + noun','more and more people'],
+  ['4. Hai mệnh đề','The + comparative…, the + comparative…','The more you practise, the better you get.']]}]},
+27:{tables:[
+ {h:'Giả định thức — động từ, tính từ, danh từ',cols:['Nhóm','Từ thường gặp','Mẫu'],rows:[
+  ['Động từ','suggest, recommend, demand, insist, propose, request, require, urge, ask, order, command, move, decree, stipulate, prefer','S + V + that + S + (should) + V nguyên mẫu'],
+  ['Tính từ','important, necessary, essential, vital, crucial, imperative, urgent, obligatory, mandatory, advisable, desirable','It is important that he (should) be on time.'],
+  ['Danh từ','demand, recommendation, insistence, request, proposal, suggestion, preference, importance','There is a suggestion that we leave early.'],
+  ['Phủ định','not + V nguyên mẫu','I suggest that he not go.']]},
+ {h:'Wish, would rather, as if, otherwise, it’s time',cols:['Mẫu','Hiện tại','Quá khứ'],rows:[
+  ['wish/if only','wish + quá khứ đơn (không thật hiện tại)','wish + quá khứ hoàn thành (tiếc quá khứ)'],
+  ['would rather + S','+ quá khứ đơn','+ quá khứ hoàn thành'],
+  ['as if/as though','Lùi một thì so với điều được nói tới','He talks as if he knew.'],
+  ['otherwise','Hiện tại: otherwise + S + would + V','Quá khứ: otherwise + S + would have + V3'],
+  ['It’s (high/about) time','+ S + quá khứ đơn','It’s time for somebody to do something (mẫu thường)']]}]},
+28:{tables:[
+ {h:'Ngân hàng câu giao tiếp theo chức năng (tra cứu nhanh)',cols:['Chức năng','Câu mẫu tự soạn','Mức độ'],rows:[
+  ['Chào hỏi, tạm biệt','Long time no see! · Take care! · See you around!','Thân mật'],
+  ['Cảm ơn, xin lỗi','Thanks a lot. · Sorry about that. · No worries.','Trung tính/thân mật'],
+  ['Đồng ý, không đồng ý','Sounds good. · I’m afraid I can’t. · Not really.','Lịch sự'],
+  ['Ngạc nhiên, cảm thán','Really? · What a surprise! · How nice!','Đời thường'],
+  ['Hỏi lại, làm rõ','Sorry, what do you mean? · Could you say that again?','Lịch sự'],
+  ['Chúc, động viên','Good luck! · Well done! · Keep it up!','Thân thiện'],
+  ['Lưu ý dùng','Câu rút gọn/lóng chỉ dùng thân mật; tránh câu thô trong ngữ cảnh trang trọng','Gắn nhãn lịch sự/trung tính/lóng']]}]},
+29:{tables:[
+ {h:'Cách nói — cách đáp theo tình huống',cols:['Tình huống','Cách nói','Cách đáp'],rows:[
+  ['Điện thoại','Hello, may I speak to Lan?','Speaking. / Hold on, please. / She isn’t here right now.'],
+  ['Mời','Would you like to join us?','I’d love to. / I’m afraid I can’t.'],
+  ['Gợi ý','How about going out? / Why don’t we…?','Good idea. / I’d rather stay in.'],
+  ['Xin phép / nhờ','May I…? / Could you…?','Of course. / Sure, no problem.'],
+  ['Mind','Would you mind if I opened the window? / Do you mind opening…?','No, go ahead. / Not at all. (đồng ý)'],
+  ['Ý kiến','I think… / In my opinion…','I agree. / I partly agree. / I don’t think so.'],
+  ['Khen, chúc mừng, cảm ơn, xin lỗi','Well done! / Congratulations! / Thank you. / I’m sorry.','Thank you. / You’re welcome. / Never mind.'],
+  ['Gặp lần đầu, tặng quà, tin vui, bữa ăn','Nice to meet you. / This is for you. / Great news! / Enjoy your meal!','Nice to meet you too. / Thank you so much.']]},
+ {h:'Hỏi đường, mua sắm, nhà hàng, khách sạn, sân bay',cols:['Tình huống','Mẫu hỏi','Mẫu đáp'],rows:[
+  ['Hỏi đường','Excuse me, how can I get to the station?','Go straight and turn left.'],
+  ['Mua sắm','How much is it? Can I try it on?','It’s… The fitting room is over there.'],
+  ['Nhà hàng','A table for two, please. / The bill, please.','Certainly. Here you are.'],
+  ['Khách sạn','I have a reservation under the name…','May I see your passport, please?'],
+  ['Sân bay','Where is the check-in desk for…?','It’s on the second floor.']]}]},
+30:{tables:[
+ {h:'Thành ngữ theo nhóm hình thức',cols:['Nhóm','Thành ngữ','Nghĩa'],rows:[
+  ['Danh từ/tính từ/động từ','a piece of cake; break the ice; hit the books; call it a day','việc rất dễ; phá ngượng; bắt đầu học; kết thúc hôm nay'],
+  ['Cụm giới từ','in the long run; on cloud nine; under the weather; once in a blue moon','về lâu dài; vô cùng hạnh phúc; không khỏe; rất hiếm'],
+  ['Màu sắc','feel blue; green with envy; out of the blue; a white lie','buồn; ghen tị; bất ngờ; lời nói dối vô hại'],
+  ['Bộ phận cơ thể','cost an arm and a leg; learn by heart; keep an eye on; break a leg','rất đắt; học thuộc; trông chừng; chúc may mắn'],
+  ['Tục ngữ','practice makes perfect; better late than never; actions speak louder than words','có công mài sắt; muộn còn hơn không; hành động hơn lời nói']]}]}
+};
+function unitRichHtml(u) {
+  const rich = UNIT_BOOK_RICH[u[0]];
+  if (!rich || !rich.tables || !rich.tables.length) return '';
+  return '<div class="unit-rich" id="unit-rich"><h3 style="margin-top:26px">Bảng phân loại và nội dung bổ sung theo sách</h3>'
+    + rich.tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
+      + t.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
+      + t.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('')
+      + '</tbody></table></div>').join('') + '</div>';
+}
+
 function unitDetail(u) { return UNIT_DETAIL[u[0]] || { intro: '', sections: [], table: null, mistakes: [], quiz: [], fill: [], arrange: [], tf: [] }; }
 function unitTabsHtml(u) {
   return `<div class="unit-tabs" id="unitTabs" role="tablist"><button type="button" class="tabs-mini-toggle" aria-label="Mở các tab" aria-expanded="false" onclick="toggleTabsMini(this)">☰</button>${UNIT_TABS.map(([id, ic, name]) =>
@@ -4875,6 +5274,7 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
         <p class="unit-intro">${esc(sec[1])}</p>
         ${unitExamplesHtml(u, sec[2], si)}
       </div>`).join('')}
+      ${unitRichHtml(u)}
       ${mistakesHtml}
       <div class="unit-actions">
         <button class="btn ghost" onclick="openUnit(${u[0]},'grammar')">← Tổng quan</button>
@@ -4942,12 +5342,12 @@ window.speakUnitDialogue = function (n, ti, slow) {
    So cau [Grammar, Listening&Speaking, Reading, Writing] doi chieu truc
    tiep tu sach 492 trang. ===== */
 const BOOK_PLAN = {
-  1:[15,0,12,40],2:[85,5,40,50],3:[60,5,18,43],4:[50,10,22,47],5:[30,5,33,50],
-  6:[15,5,53,40],7:[20,6,36,45],8:[15,5,36,60],9:[25,5,47,35],10:[25,6,37,30],
+  1:[15,0,12,40],2:[85,5,40,50],3:[60,5,18,43],4:[50,10,22,47],5:[30,5,33,51],
+  6:[15,5,53,41],7:[20,6,36,46],8:[15,5,36,60],9:[25,5,47,36],10:[25,6,37,31],
   11:[10,22,41,60],12:[35,22,38,34],13:[60,21,29,45],14:[15,22,23,51],15:[100,19,33,41],
   16:[70,21,28,41],17:[80,21,28,35],18:[25,36,53,62],19:[40,21,27,31],20:[50,19,18,41],
   21:[40,18,27,31],22:[30,17,22,41],23:[30,17,26,36],24:[50,17,23,36],25:[50,17,21,31],
-  26:[20,17,23,36],27:[46,17,22,50],28:[0,10,12,21],29:[0,5,30,38],30:[15,5,15,10]
+  26:[20,17,24,36],27:[46,17,22,50],28:[0,10,12,21],29:[0,5,30,38],30:[15,5,15,10]
 };
 const BOOK_TASKS = {
   1:'Grammar: xác định S/V/O/C/A (15) · Reading: nối nửa câu (10), sắp xếp hội thoại (2) · Writing: viết giờ bằng chữ (10), điền chữ cái còn thiếu (30)',
@@ -4981,7 +5381,9 @@ function bookWhy(ex, extra, grammar) {
 }
 function bookBlank(ex, variant) {
   const words = bookWords(ex[0]);
-  const cand = words.map((w, i) => [w, i]).filter(([w]) => w.length >= 3 && !/^(the|and|for|with|that|this|from|have|will)$/i.test(w));
+  const target = /^(a|an|the|am|is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|will|would|shall|should|may|might|must|in|on|at|to|for|from|with|without|of|by|about|after|before|since|until|during|between|among|through|into|over|under|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|mine|yours|hers|ours|theirs|myself|yourself|himself|herself|itself|ourselves|themselves|some|any|much|many|few|little|each|every|both|either|neither|all|none|another|other|and|but|or|so|because|although|though|if|unless|when|while|who|whom|whose|which|that|where|why|how|not|no|very|too|enough|more|most|less|least|than|as)$/i;
+  let cand = words.map((w, i) => [w, i]).filter(([w, i]) => target.test(w) && !(i > 0 && /^[A-Z]/.test(w)));
+  if (!cand.length) cand = words.map((w, i) => [w, i]).filter(([w, i]) => w.length >= 3 && !(i > 0 && /^[A-Z]/.test(w)));
   const pick = cand.length ? cand[Math.abs(variant) % cand.length] : [words[words.length - 1], words.length - 1];
   const blanked = words.map((w, i) => i === pick[1] ? '_____' : w).join(' ') + (/[?]$/.test(ex[0]) ? '?' : '.');
   return { word: pick[0], blanked, words, at: pick[1] };
@@ -5012,7 +5414,7 @@ const BOOK_IDIOMS = [
   ['a blessing in disguise','điều tưởng xấu hóa ra lại tốt'],['beat around the bush','nói vòng vo'],
   ['better late than never','muộn còn hơn không'],['actions speak louder than words','hành động quan trọng hơn lời nói'],
   ['practice makes perfect','có công mài sắt có ngày nên kim'],['time flies','thời gian trôi nhanh'],
-  ['easy come, easy go','dễ đến dễ đi'],['no pain, no gain','không vất vả không thành công']
+  ['easy come, easy go','dễ đến dễ đi'],['no pain, no gain','không vất vả không thành công'],['feel blue','cảm thấy buồn'],['green with envy','ghen tị'],['out of the blue','bất ngờ, không báo trước'],['a white lie','lời nói dối vô hại'],['learn by heart','học thuộc lòng'],['keep an eye on','trông chừng, để mắt tới'],['in the long run','về lâu dài'],['a blessing in disguise','điều tưởng xấu hóa ra tốt']
 ];
 function bookGen(u, part, count, sharedSeen, seed) {
   const runSeed = seed == null ? freshSeed() : seed;
@@ -5030,7 +5432,10 @@ function bookGen(u, part, count, sharedSeen, seed) {
   det.sections.forEach(sec => (sec[2] || []).forEach(ex => {
     exGrammar[ex[0]] = String(sec[0]).replace(/^\d+\.\s*/, '') + ' — cấu trúc ' + u[2];
   }));
-  const whyEx = (ex, extra) => bookWhy(ex, extra, exGrammar[ex[0]] || (u[1] + ' — cấu trúc ' + u[2]));
+  const whyEx = (ex, extra) => {
+    const sig = (String(ex[0]).match(/\b(yesterday|last night|last week|last year|ago|since|for|already|just|ever|never|yet|always|usually|often|sometimes|now|right now|at the moment|tomorrow|next week|before|after|by the time|while|when|unless|although|because)\b/i) || [])[0];
+    return bookWhy(ex, (sig ? 'Dấu hiệu trong câu: “' + sig + '”. ' : '') + (extra || ''), exGrammar[ex[0]] || (u[1] + ' — cấu trúc ' + u[2]));
+  };
   const qs = []; const seen = sharedSeen || new Set();
   const push = q => {
     if (!q || !q.q || !q.why) return false;
@@ -5080,8 +5485,17 @@ function bookGen(u, part, count, sharedSeen, seed) {
     return push(Object.assign({ type, skill, q, opts: o.opts, ans: o.ans, why }, extra || {}));
   }
   function typed(type, skill, q, accept, why, extra) {
-    return push(Object.assign({ type, skill, q, accept: Array.isArray(accept) ? accept : [accept], why }, extra || {}));
+    const base = Array.isArray(accept) ? accept.slice() : [accept];
+    base.slice().forEach(a => {
+      const t = String(a);
+      const pairs = [[/\bdo not\b/gi, "don't"], [/\bdoes not\b/gi, "doesn't"], [/\bdid not\b/gi, "didn't"],
+        [/\bis not\b/gi, "isn't"], [/\bare not\b/gi, "aren't"], [/\bwas not\b/gi, "wasn't"], [/\bwere not\b/gi, "weren't"],
+        [/\bwill not\b/gi, "won't"], [/\bcannot\b/gi, "can't"], [/\bI am\b/g, "I'm"], [/\bIt is\b/g, "It's"]];
+      pairs.forEach(([re, rep]) => { const v = t.replace(re, rep); if (v !== t && !base.includes(v)) base.push(v); });
+    });
+    return push(Object.assign({ type, skill, q, accept: base, why }, extra || {}));
   }
+  let missingSeq = Math.abs(runSeed) % 17;
   const makers = {
     quizMcq(i) {
       const all = u[8].concat(det.quiz);
@@ -5269,10 +5683,14 @@ function bookGen(u, part, count, sharedSeen, seed) {
         { audio: line[1], slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0 });
     },
     readingDetail(i) {
-      const ex = exAt(i + 16);
-      return mcq('Reading — trả lời câu hỏi', 'Đọc', 'Theo bài đọc và nội dung Unit, câu “' + ex[0] + '” nghĩa là gì?', ex[1],
-        otherExs(ex, i + 2, 6).map(e => e[1]),
-        whyEx(ex, ''), u[0] * 2300 + i, { passage: u[6][1] });
+      const sent = rdSents[i % rdSents.length];
+      const vi = rdVi(sent);
+      if (!vi) { const ex = exAt(i + 16); return mcq('Reading — trả lời câu hỏi', 'Đọc', 'Câu “' + ex[0] + '” nghĩa là gì?', ex[1], otherExs(ex, i + 2, 6).map(e => e[1]), whyEx(ex, ''), u[0] * 2300 + i, { passage: u[6][1] }); }
+      const wrongVis = rdSents.filter(x => x !== sent && rdVi(x)).map(x => rdVi(x));
+      return mcq('Reading — trả lời câu hỏi', 'Đọc', 'Theo bài đọc, câu “' + sent + '” nghĩa là gì?', vi,
+        wrongVis.length >= 3 ? wrongVis : wrongVis.concat(otherExs([sent, vi], i + 2, 6).map(e => e[1])),
+        'Bằng chứng trong bài đọc: “' + sent + '” Dịch: “' + vi + '” Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '.',
+        u[0] * 2300 + i, { passage: u[6][1] });
     },
     readingTF(i) {
       const sent = rdSents[i % rdSents.length];
@@ -5300,11 +5718,14 @@ function bookGen(u, part, count, sharedSeen, seed) {
         }
         if (statement === sent) statement = 'It is not true that ' + sent.charAt(0).toLowerCase() + sent.slice(1);
       }
-      const useNG = u[0] >= 20 && i % 4 === 3;
+      const useNG = u[0] >= 5 && i % 4 === 3;
+      const ngAnswer = useNG && i % 8 === 3;
+      if (ngAnswer) statement = sent.replace(/\.$/, '') + ' on Monday morning.';
+      const answer = ngAnswer ? 'Not Given' : isTrue ? 'True' : 'False';
       return mcq(useNG ? 'Reading — True/False/Not Given' : 'Reading — True/False', 'Đọc',
-        'Đọc đoạn văn và phán đoán: “' + statement + '”', isTrue ? 'True' : 'False',
-        useNG ? ['True', 'False', 'Not Given'].filter(x => x !== (isTrue ? 'True' : 'False')) : [isTrue ? 'False' : 'True'],
-        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. ' + (isTrue ? 'Nhận định đúng với nội dung đoạn văn. ' : 'Nhận định sai so với nội dung đoạn văn. ')
+        'Đọc đoạn văn và phán đoán: “' + statement + '”', answer,
+        useNG ? ['True', 'False', 'Not Given'].filter(x => x !== answer) : [isTrue ? 'False' : 'True'],
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. ' + (ngAnswer ? 'Đoạn văn không nhắc chi tiết thời gian này nên là Not Given. ' : isTrue ? 'Nhận định đúng với nội dung đoạn văn. ' : 'Nhận định sai so với nội dung đoạn văn. ')
           + 'Câu gốc: “' + sent + '”' + (rdVi(sent) ? ' Dịch: “' + rdVi(sent) + '”' : ''),
         u[0] * 2500 + i, { passage: u[6][1] });
     },
@@ -5374,8 +5795,8 @@ function bookGen(u, part, count, sharedSeen, seed) {
     },
     missingLetters(i) {
       const bank = ['school','teacher','student','family','morning','evening','friend','picture','window','garden','kitchen','library','hospital','station','market','weather','holiday','birthday','computer','notebook','language','question','answer','practice','homework','breakfast','together','beautiful','important','different'];
-      const pool = bank.concat(wordPool.filter(w => w.length >= 5).map(w => w.toLowerCase()));
-      const w = pool[Math.abs(i * 7 + u[0] * 3) % pool.length];
+      const pool = [...new Set(bank.concat(wordPool.filter(w => /^[A-Za-z]{5,}$/.test(w)).map(w => w.toLowerCase())))];
+      const w = pool[(missingSeq = (missingSeq + 1) % pool.length)];
       const at = 1 + (Math.abs(i * 3) % Math.max(1, w.length - 2));
       const shown = w.slice(0, at) + '_' + w.slice(at + 1);
       return typed('Điền chữ cái còn thiếu', 'Viết',
@@ -5394,7 +5815,7 @@ function bookGen(u, part, count, sharedSeen, seed) {
       else if (m < 30) { en = 'It is ' + minWords[m] + ' past ' + hourWords[h % 12] + '.'; vi = h + ' giờ ' + m + ' phút.'; }
       else { en = 'It is ' + minWords[m] + ' to ' + hourWords[(h + 1) % 12] + '.'; vi = (h + 1) + ' giờ kém ' + (60 - m) + ' phút.'; }
       const shown = h + ':' + String(m).padStart(2, '0');
-      return typed('Viết giờ bằng chữ', 'Viết', 'Viết giờ sau bằng câu tiếng Anh đầy đủ: ' + shown, en,
+      return typed('Viết giờ bằng chữ', 'Viết', 'Viết giờ sau bằng câu tiếng Anh đầy đủ: ' + shown, [en, 'It is ' + hourWords[h % 12] + (m ? ' ' + (m < 10 ? 'oh ' : '') + m : '') + '.'],
         'Cấu trúc giờ: It is + phút + past/to + giờ. Câu đúng: “' + en + '” Dịch: “' + vi + '”');
     },
     wordForm(i) {
@@ -5429,7 +5850,7 @@ function bookGen(u, part, count, sharedSeen, seed) {
       const wr = u[7];
       return typed('Viết đoạn văn/thư theo mẫu', 'Viết',
         'Viết lại bài mẫu tiếng Anh cho đề: “' + wr[0] + '”', wr[1],
-        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Bài mẫu: “' + wr[1] + '” Dịch: “' + wr[2] + '”');
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Khung bài: mở bài 1 câu, thân bài 7–10 câu dùng cấu trúc của Unit, kết bài 1 câu cảm xúc/ý kiến; thư có chào hỏi–thân–kết. Bài mẫu: “' + wr[1] + '” Dịch: “' + wr[2] + '”');
     }
   };
   const rotations = {
@@ -5453,7 +5874,7 @@ function bookGen(u, part, count, sharedSeen, seed) {
   };
   makers.completeDialogueBank = makers.response;
   const rot = rotations[part] || rotations.grammar;
-  const fallback = ['meaning','blankMcq','translation','arrange','rewriteClosest','correctSentence','matching','fillTyped'];
+  const fallback = { grammar: ['quizMcq','blankMcq','fillTyped','correctSentence'], listen: ['listenMcq','response','listenFill','dictation'], read: ['readingDetail','readingTF','readingCloze','matching'], write: ['translation','arrange','combine','fillTyped'] }[part] || ['meaning','blankMcq'];
   let guard = 0;
   while (qs.length < count && guard < count * 120) {
     const i = guard++;
@@ -5462,7 +5883,7 @@ function bookGen(u, part, count, sharedSeen, seed) {
     makers[type](guard * 37 + 11 + (runSeed % 9973));
     if (qs.length === before) makers[fallback[guard % fallback.length]](guard * 53 + 1000 + (runSeed % 7919));
   }
-  if (part === 'write' && count >= 10 && u[0] >= 2 && u[0] <= 27) {
+  if (part === 'write' && count >= 10 && [5,6,7,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26].includes(u[0])) {
     const before = qs.length;
     makers.paragraph(0);
     if (qs.length > before && qs.length > count) qs.splice(count - 1, 1);
@@ -5584,9 +6005,25 @@ window.startUnitQuiz = function (n, section) {
 /* ---------- Sinh cau hoi 14 dang ---------- */
 function distractors(pool, correct, n, seed) {
   const key = x => String(x).trim().toLowerCase();
+  const cat = w => {
+    const x = key(w);
+    if (/^(a|an|the)$/.test(x)) return 'article';
+    if (/^(in|on|at|to|for|from|with|without|of|by|about|after|before|since|until|during|between|among|through|into|over|under)$/.test(x)) return 'prep';
+    if (/^(i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|mine|yours|hers|ours|theirs)$/.test(x)) return 'pron';
+    if (/^(am|is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|will|would|shall|should|may|might|must)$/.test(x)) return 'aux';
+    if (/^(some|any|much|many|few|little|each|every|both|either|neither|all|none|another|other)$/.test(x)) return 'quant';
+    if (/^(and|but|or|so|because|although|though|if|unless|when|while)$/.test(x)) return 'conj';
+    if (/ing$/.test(x)) return 'ing';
+    if (/ed$/.test(x)) return 'ed';
+    if (/ly$/.test(x)) return 'ly';
+    if (/s$/.test(x)) return 's';
+    return 'word';
+  };
   const seen = new Set([key(correct)]);
-  const uniq = pool.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; });
-  return shuffle(uniq, seed).slice(0, n);
+  const uniq = pool.filter(x => { const k = key(x); if (seen.has(k) || (x[0] && x[0] === x[0].toUpperCase() && x[0] !== x[0].toLowerCase())) return false; seen.add(k); return true; });
+  const same = uniq.filter(x => cat(x) === cat(correct));
+  const rest = uniq.filter(x => cat(x) !== cat(correct));
+  return shuffle(same, seed).concat(shuffle(rest, seed + 3)).slice(0, n);
 }
 function mkOpts(correct, wrongs, seed) {
   const key = x => String(x).trim().toLowerCase();
@@ -5726,7 +6163,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     qs.push({ type: 'Nghe chọn từ', skill: 'Nghe', srcWord: w[0], audio: w[0], q: 'Nghe và chọn từ bạn nghe được:', opts: o.opts, ans: o.ans,
       why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.`, fix: 'Nghe lại chậm, chú ý âm đầu và trọng âm của từ.' });
     // 3 Go tu theo nghia
-    qs.push({ type: 'Gõ từ tiếng Anh', skill: 'Viết', srcWord: w[0], q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
+    qs.push({ type: 'Gõ từ tiếng Anh', skill: 'Viết', srcWord: w[0], q: `Viết từ tiếng Anh (${w[2]}) nghĩa là “${w[3]}”`, accept: [w[0]],
       why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: “${w[4]}”${dich(w[4])}`, fix: 'Viết lại từ 3 lần và đọc to để nhớ mặt chữ.' });
     // 4 Dien cho trong trong cau vi du: che ca tu da chia (years/cooks/
     // finished) thay vi de duoi -s/-ed dinh vao cho trong (_____s).
@@ -5747,7 +6184,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       // nghe tu chon nghia, nghe go tu, noi tu voi nghia (dung ca o
       // bai tap Tu vung lan de Tong hop bam sat noi dung bai).
       o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 6), seed + 7);
-      qs.push({ type: 'Chọn từ theo nghĩa', skill: 'Từ vựng', srcWord: w[0], q: `Từ tiếng Anh nào nghĩa là “${w[3]}” (${w[2]})?`, opts: o.opts, ans: o.ans,
+      qs.push({ type: 'Chọn từ theo nghĩa', skill: 'Từ vựng', srcWord: w[0], q: `Từ tiếng Anh nào (${w[2]}) nghĩa là “${w[3]}”?`, opts: o.opts, ans: o.ans,
         why: `“${w[3]}” là “${w[0]}” ${w[1]} (${w[2]}). Ví dụ: “${w[4]}”${dich(w[4])}` });
       o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 8), seed + 9);
       qs.push({ type: 'Nghe từ chọn nghĩa', skill: 'Nghe', srcWord: w[0], audio: w[0], q: 'Nghe từ và chọn nghĩa đúng:', opts: o.opts, ans: o.ans,
@@ -5755,7 +6192,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       qs.push({ type: 'Nghe gõ từ', skill: 'Nghe', srcWord: w[0], audio: w[0], q: 'Nghe và gõ lại từ tiếng Anh bạn nghe được:', accept: [w[0]],
         why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.` });
       o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 10), seed + 11);
-      qs.push({ type: 'Nối từ với nghĩa', skill: 'Từ vựng', srcWord: w[0], q: `Nối từ “${w[0]}” (${w[2]}) với nghĩa đúng:`, opts: o.opts, ans: o.ans,
+      qs.push({ type: 'Chọn nghĩa của từ', skill: 'Từ vựng', srcWord: w[0], q: `Từ “${w[0]}” (${w[2]}) có nghĩa là gì?`, opts: o.opts, ans: o.ans,
         why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` });
     }
   });
@@ -5856,7 +6293,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
         why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
     }
     // Viet cau co huong dan
-    qs.push({ type: 'Viết câu', skill: 'Viết', q: `Viết lại câu tiếng Anh nghĩa là “${ex[1]}” (dùng cấu trúc ${g.t}):`, accept: [ex[0]],
+    qs.push({ type: 'Viết câu', skill: 'Viết', q: `Viết lại câu tiếng Anh (dùng cấu trúc ${g.t}) nghĩa là “${ex[1]}”`, accept: [ex[0]],
       why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
   });
   // Doc hieu doan ngan tu mau cau + vi du
@@ -5898,7 +6335,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     // Phu het moi tu cua bai: moi tu dung mot cau, dang cau xoay vong
     // giua cac dang tu vung de khong don dieu.
     const cycle = shuffle(['Trắc nghiệm nghĩa', 'Chọn từ theo nghĩa', 'Nghe chọn từ', 'Nghe từ chọn nghĩa',
-      'Gõ từ tiếng Anh', 'Điền chỗ trống', 'Nối từ với nghĩa', 'Nghe gõ từ'], seedBase + 17);
+      'Gõ từ tiếng Anh', 'Điền chỗ trống', 'Chọn nghĩa của từ', 'Nghe gõ từ'], seedBase + 17);
     const byWordType = {};
     validQs.forEach(q => { if (q.srcWord) byWordType[q.srcWord.toLowerCase() + '|' + q.type] = q; });
     const order = shuffle(W, seedBase + 31);
@@ -5952,21 +6389,21 @@ function makeVocabReinforce(w, pool, avoidType, round) {
   const viPool = pool.map(x => x[3]), enPool = pool.map(x => x[0]);
   const dich = ex => { const t = exVi(ex); return t ? ` Dịch: “${t}”` : ''; };
   const makers = {
-    'Gõ từ tiếng Anh': () => ({ type: 'Gõ từ tiếng Anh', skill: 'Viết', q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
+    'Gõ từ tiếng Anh': () => ({ type: 'Gõ từ tiếng Anh', skill: 'Viết', q: `Viết từ tiếng Anh (${w[2]}) nghĩa là “${w[3]}”`, accept: [w[0]],
       why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: “${w[4]}”${dich(w[4])}` }),
     'Chọn từ theo nghĩa': () => { const o = mkOpts(w[0], distractors(enPool, w[0], 3, seed), seed + 1);
-      return { type: 'Chọn từ theo nghĩa', skill: 'Từ vựng', q: `Từ tiếng Anh nào nghĩa là “${w[3]}” (${w[2]})?`, opts: o.opts, ans: o.ans,
+      return { type: 'Chọn từ theo nghĩa', skill: 'Từ vựng', q: `Từ tiếng Anh nào (${w[2]}) nghĩa là “${w[3]}”?`, opts: o.opts, ans: o.ans,
         why: `“${w[3]}” là “${w[0]}” ${w[1]} (${w[2]}). Ví dụ: “${w[4]}”${dich(w[4])}` }; },
     'Trắc nghiệm nghĩa': () => { const o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 2), seed + 3);
       return { type: 'Trắc nghiệm nghĩa', skill: 'Từ vựng', q: `“${w[0]}” ${w[1]} nghĩa là gì?`, opts: o.opts, ans: o.ans,
         why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` }; },
     'Nghe gõ từ': () => ({ type: 'Nghe gõ từ', skill: 'Nghe', audio: w[0], q: 'Nghe và gõ lại từ tiếng Anh bạn nghe được:', accept: [w[0]],
       why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.` }),
-    'Nối từ với nghĩa': () => { const o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 4), seed + 5);
-      return { type: 'Nối từ với nghĩa', skill: 'Từ vựng', q: `Nối từ “${w[0]}” (${w[2]}) với nghĩa đúng:`, opts: o.opts, ans: o.ans,
+    'Chọn nghĩa của từ': () => { const o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 4), seed + 5);
+      return { type: 'Chọn nghĩa của từ', skill: 'Từ vựng', q: `Từ “${w[0]}” (${w[2]}) có nghĩa là gì?`, opts: o.opts, ans: o.ans,
         why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` }; }
   };
-  const order = ['Gõ từ tiếng Anh', 'Chọn từ theo nghĩa', 'Trắc nghiệm nghĩa', 'Nghe gõ từ', 'Nối từ với nghĩa'];
+  const order = ['Gõ từ tiếng Anh', 'Chọn từ theo nghĩa', 'Trắc nghiệm nghĩa', 'Nghe gõ từ', 'Chọn nghĩa của từ'];
   const start = (round || 0) % order.length;
   for (let k = 0; k < order.length; k++) {
     const t = order[(start + k) % order.length];
@@ -6504,18 +6941,28 @@ function initTabsDock(tabsId, spacerId, bodyClass) {
     const naturalY = el.getBoundingClientRect().top + window.scrollY;
     const naturalH = wasDocked ? 0 : el.offsetHeight;
     el.style.position = prevPos;
-    if (!wasDocked) el.dataset.dockY = String(naturalY);
+    if (!wasDocked) { el.dataset.dockY = String(naturalY); el.dataset.dockH = String(naturalH || 64); }
     if (naturalH) sp.style.height = (naturalH + 28) + 'px';
-    /* Chuyen dang vien tron som ngay khi cuon qua thanh tab: khi mep tren
-       thanh tab con cach dinh vung hien thi khoang 120px la dock luon,
-       khong doi thanh ngang dinh len sat tren roi moi chuyen. */
-    const stickyTop = window.innerWidth <= 820 ? 58 : 12;
-    /* Dien thoai: chi hien nut mini tron khi da cuon khoi thanh tab goc
-       (thanh tab khong con tren man hinh); may tinh giu moc som nhu cu. */
-    const shouldDock = window.innerWidth <= 640
-      ? window.scrollY > naturalY + 24
-      : window.scrollY > naturalY - stickyTop - 120;
+    /* Dau trang luon la thanh tab ngang; chi khi cuon xuong khoi thanh tab
+       goc (qua het chieu cao cua no) moi hien vien tron/mini. Moc tru som
+       120px truoc day lam vien tron xuat hien ngay o dau trang desktop
+       khi thanh tab nam gan dinh trang (29/12/2026). */
+    const dockY = wasDocked ? parseFloat(el.dataset.dockY || naturalY) : naturalY;
+    const dockH = parseFloat(el.dataset.dockH || naturalH || 64);
+    const shouldDock = window.scrollY > dockY + dockH + 24;
+    /* Trang thai mo phai reset khi thanh mini an (cuon ve vung thanh tab
+       ngang): bo class open dong thoi dua icon ve ☰ va aria-expanded=false,
+       neu khong cuon xuong lai se thay icon × nhung tab khong hien
+       (loi iPhone 29/12/2026). Dong bo lai ca khi dang dock ma khong mo. */
     if (!shouldDock) el.classList.remove('open');
+    if (!el.classList.contains('open')) {
+      const tg = el.querySelector('.tabs-mini-toggle');
+      if (tg) {
+        if (tg.textContent !== '☰') tg.textContent = '☰';
+        tg.setAttribute('aria-expanded', 'false');
+        tg.setAttribute('aria-label', 'Mở các tab');
+      }
+    }
     el.classList.toggle('dock', shouldDock);
     sp.classList.toggle('on', shouldDock);
     document.body.classList.toggle(bodyClass, shouldDock);
