@@ -5669,6 +5669,7 @@ function bookGen(u, part, count, sharedSeen, seed) {
     return push(Object.assign({ type, skill, q, accept: base, why }, extra || {}));
   }
   let missingSeq = Math.abs(runSeed) % 17;
+  let componentSeq = 0;
   const makers = {
     quizMcq(i) {
       const all = u[8].concat(det.quiz);
@@ -5777,16 +5778,109 @@ function bookGen(u, part, count, sharedSeen, seed) {
           '“the lesson” là tân ngữ; “easy” mô tả kết quả/trạng thái của bài học nên là bổ ngữ tân ngữ.'],
         ['They play football in the park on Sundays.', 'Họ chơi bóng đá trong công viên vào các ngày Chủ nhật.', 'S – V – O – A – A',
           [['S', 'They'], ['V', 'play'], ['O', 'football'], ['A (nơi chốn)', 'in the park'], ['A (thời gian)', 'on Sundays']],
-          '“football” là tân ngữ; “in the park” chỉ nơi chốn và “on Sundays” chỉ thời gian, cả hai đều là trạng ngữ.']
+          '“football” là tân ngữ; “in the park” chỉ nơi chốn và “on Sundays” chỉ thời gian, cả hai đều là trạng ngữ.'],
+        ['The children are playing in the garden.', 'Bọn trẻ đang chơi trong vườn.', 'S – V – A',
+          [['S', 'The children'], ['V', 'are playing'], ['A', 'in the garden']],
+          'Cả cụm “The children” là chủ ngữ; “are playing” là động từ; “in the garden” chỉ nơi chốn nên là trạng ngữ.'],
+        ['Emma writes a letter every week.', 'Emma viết một lá thư mỗi tuần.', 'S – V – O – A',
+          [['S', 'Emma'], ['V', 'writes'], ['O', 'a letter'], ['A', 'every week']],
+          '“a letter” trả lời “writes what?” nên là tân ngữ; “every week” chỉ tần suất nên là trạng ngữ.'],
+        ['The coffee is hot.', 'Cà phê nóng.', 'S – V – C',
+          [['S', 'The coffee'], ['V', 'is'], ['C', 'hot']],
+          'Sau động từ nối “is”, “hot” mô tả chủ ngữ “The coffee” nên là bổ ngữ.'],
+        ['Mr Brown teaches us English.', 'Thầy Brown dạy chúng tôi tiếng Anh.', 'S – V – O – O',
+          [['S', 'Mr Brown'], ['V', 'teaches'], ['O (gián tiếp)', 'us'], ['O (trực tiếp)', 'English']],
+          '“us” là người được dạy (tân ngữ gián tiếp), “English” là môn được dạy (tân ngữ trực tiếp).'],
+        ['The news made her happy.', 'Tin đó làm cô ấy vui.', 'S – V – O – C',
+          [['S', 'The news'], ['V', 'made'], ['O', 'her'], ['C', 'happy']],
+          '“her” là tân ngữ; “happy” cho biết trạng thái của cô ấy sau tin đó nên là bổ ngữ tân ngữ.'],
+        ['Birds sing beautifully in the morning.', 'Chim hót hay vào buổi sáng.', 'S – V – A – A',
+          [['S', 'Birds'], ['V', 'sing'], ['A (cách thức)', 'beautifully'], ['A (thời gian)', 'in the morning']],
+          '“beautifully” chỉ cách thức và “in the morning” chỉ thời gian, cả hai đều là trạng ngữ.'],
+        ['My father works in a hospital.', 'Bố tôi làm việc ở bệnh viện.', 'S – V – A',
+          [['S', 'My father'], ['V', 'works'], ['A', 'in a hospital']],
+          'Cả cụm “My father” là chủ ngữ; “works” không có tân ngữ; “in a hospital” chỉ nơi chốn nên là trạng ngữ.'],
+        ['The film was interesting.', 'Bộ phim thú vị.', 'S – V – C',
+          [['S', 'The film'], ['V', 'was'], ['C', 'interesting']],
+          'Sau động từ nối “was”, “interesting” mô tả chủ ngữ “The film” nên là bổ ngữ.'],
+        ['Last night, we watched a film at home.', 'Tối qua, chúng tôi xem một bộ phim ở nhà.', 'A – S – V – O – A',
+          [['A', 'Last night'], ['S', 'we'], ['V', 'watched'], ['O', 'a film'], ['A', 'at home']],
+          '“Last night” đứng đầu câu nhưng chỉ là trạng ngữ thời gian; chủ ngữ là “we”, tân ngữ là “a film”, “at home” là trạng ngữ nơi chốn.'],
+        ['Does she like coffee?', 'Cô ấy có thích cà phê không?', 'Trợ động từ – S – V – O',
+          [['Trợ động từ', 'Does'], ['S', 'she'], ['V', 'like'], ['O', 'coffee']],
+          'Trong câu hỏi, trợ động từ “Does” đứng trước chủ ngữ “she”; động từ chính là “like”, tân ngữ là “coffee”.'],
+        ['The bag feels heavy.', 'Chiếc túi có cảm giác nặng.', 'S – V – C',
+          [['S', 'The bag'], ['V', 'feels'], ['C', 'heavy']],
+          '“feels” là động từ nối; “heavy” mô tả chủ ngữ “The bag” nên là bổ ngữ.'],
+        ['The teacher is in the office.', 'Giáo viên ở trong văn phòng.', 'S – V – A',
+          [['S', 'The teacher'], ['V', 'is'], ['A', 'in the office']],
+          'Cả cụm “The teacher” là chủ ngữ; “is” là động từ be; cụm giới từ “in the office” chỉ nơi chốn nên là trạng ngữ.'],
+        ['Tom opened the window slowly.', 'Tom mở cửa sổ một cách chậm rãi.', 'S – V – O – A',
+          [['S', 'Tom'], ['V', 'opened'], ['O', 'the window'], ['A', 'slowly']],
+          '“the window” là vật được mở (tân ngữ); “slowly” chỉ cách thức nên là trạng ngữ.'],
+        ['They elected him leader.', 'Họ bầu anh ấy làm trưởng nhóm.', 'S – V – O – C',
+          [['S', 'They'], ['V', 'elected'], ['O', 'him'], ['C', 'leader']],
+          '“him” là tân ngữ; “leader” cho biết vai trò của anh ấy sau khi được bầu nên là bổ ngữ tân ngữ.'],
+        ['She sings a song at the party every year.', 'Cô ấy hát một bài hát ở bữa tiệc mỗi năm.', 'S – V – O – A – A',
+          [['S', 'She'], ['V', 'sings'], ['O', 'a song'], ['A (nơi chốn)', 'at the party'], ['A (tần suất)', 'every year']],
+          '“a song” là tân ngữ; “at the party” chỉ nơi chốn và “every year” chỉ tần suất, cả hai đều là trạng ngữ.'],
+        ['The sun rises in the east.', 'Mặt trời mọc ở phía đông.', 'S – V – A',
+          [['S', 'The sun'], ['V', 'rises'], ['A', 'in the east']],
+          '“rises” không có tân ngữ; “in the east” chỉ nơi chốn nên là trạng ngữ.'],
+        ['David is reading a book now.', 'David đang đọc một cuốn sách bây giờ.', 'S – V – O – A',
+          [['S', 'David'], ['V', 'is reading'], ['O', 'a book'], ['A', 'now']],
+          '“a book” là tân ngữ của “is reading”; “now” chỉ thời gian nên là trạng ngữ.'],
+        ['Her voice sounds sweet.', 'Giọng của cô ấy nghe ngọt ngào.', 'S – V – C',
+          [['S', 'Her voice'], ['V', 'sounds'], ['C', 'sweet']],
+          'Cả cụm “Her voice” là chủ ngữ; “sounds” là động từ nối; “sweet” mô tả chủ ngữ nên là bổ ngữ.'],
+        ['I sent my mother a postcard.', 'Tôi đã gửi cho mẹ một tấm bưu thiếp.', 'S – V – O – O',
+          [['S', 'I'], ['V', 'sent'], ['O (gián tiếp)', 'my mother'], ['O (trực tiếp)', 'a postcard']],
+          '“my mother” là người nhận (tân ngữ gián tiếp), “a postcard” là vật được gửi (tân ngữ trực tiếp).'],
+        ['The teacher kept the classroom clean.', 'Giáo viên giữ lớp học sạch sẽ.', 'S – V – O – C',
+          [['S', 'The teacher'], ['V', 'kept'], ['O', 'the classroom'], ['C', 'clean']],
+          '“the classroom” là tân ngữ; “clean” cho biết trạng thái của lớp học nên là bổ ngữ tân ngữ.'],
+        ['He drives carefully on wet roads.', 'Anh ấy lái xe cẩn thận trên đường ướt.', 'S – V – A – A',
+          [['S', 'He'], ['V', 'drives'], ['A (cách thức)', 'carefully'], ['A (nơi chốn)', 'on wet roads']],
+          '“carefully” chỉ cách thức và “on wet roads” chỉ nơi chốn, cả hai đều là trạng ngữ.'],
+        ['My sister is a doctor.', 'Chị tôi là bác sĩ.', 'S – V – C',
+          [['S', 'My sister'], ['V', 'is'], ['C', 'a doctor']],
+          'Sau động từ nối “is”, cả cụm “a doctor” bổ nghĩa cho chủ ngữ “My sister” nên là bổ ngữ, không phải tân ngữ.'],
+        ['In the evening, the family eats dinner together.', 'Vào buổi tối, gia đình ăn tối cùng nhau.', 'A – S – V – O – A',
+          [['A', 'In the evening'], ['S', 'the family'], ['V', 'eats'], ['O', 'dinner'], ['A', 'together']],
+          '“In the evening” đứng đầu câu nhưng chỉ là trạng ngữ thời gian; chủ ngữ là “the family”, tân ngữ là “dinner”, “together” là trạng ngữ cách thức.'],
+        ['Are the students ready?', 'Các học sinh đã sẵn sàng chưa?', 'V – S – C',
+          [['V', 'Are'], ['S', 'the students'], ['C', 'ready']],
+          'Trong câu hỏi với động từ be, “Are” đứng trước chủ ngữ “the students”; “ready” mô tả chủ ngữ nên là bổ ngữ.'],
+        ['The baby cried loudly last night.', 'Em bé khóc to tối qua.', 'S – V – A – A',
+          [['S', 'The baby'], ['V', 'cried'], ['A (cách thức)', 'loudly'], ['A (thời gian)', 'last night']],
+          '“cried” không có tân ngữ; “loudly” chỉ cách thức và “last night” chỉ thời gian, cả hai đều là trạng ngữ.'],
+        ['We found the test difficult.', 'Chúng tôi thấy bài kiểm tra khó.', 'S – V – O – C',
+          [['S', 'We'], ['V', 'found'], ['O', 'the test'], ['C', 'difficult']],
+          '“the test” là tân ngữ; “difficult” cho biết tính chất của bài kiểm tra nên là bổ ngữ tân ngữ.'],
+        ['She put the keys on the table.', 'Cô ấy đặt chìa khóa lên bàn.', 'S – V – O – A',
+          [['S', 'She'], ['V', 'put'], ['O', 'the keys'], ['A', 'on the table']],
+          '“the keys” là vật được đặt (tân ngữ); “on the table” chỉ nơi chốn nên là trạng ngữ.'],
+        ['The train arrived at the station at six.', 'Tàu đến ga lúc sáu giờ.', 'S – V – A – A',
+          [['S', 'The train'], ['V', 'arrived'], ['A (nơi chốn)', 'at the station'], ['A (thời gian)', 'at six']],
+          '“arrived” không có tân ngữ; “at the station” chỉ nơi chốn và “at six” chỉ thời gian, cả hai đều là trạng ngữ.'],
+        ['His English is getting better.', 'Tiếng Anh của anh ấy đang tốt dần lên.', 'S – V – C',
+          [['S', 'His English'], ['V', 'is getting'], ['C', 'better']],
+          'Cả cụm “His English” là chủ ngữ; “better” mô tả chủ ngữ sau “is getting” nên là bổ ngữ.'],
+        ['Can you help me?', 'Bạn có thể giúp tôi không?', 'Trợ động từ – S – V – O',
+          [['Trợ động từ', 'Can'], ['S', 'you'], ['V', 'help'], ['O', 'me']],
+          'Trong câu hỏi, trợ động từ “Can” đứng trước chủ ngữ “you”; động từ chính là “help”, tân ngữ là “me”.']
       ];
-      const item = bank[Math.abs(Math.floor(i / 37) - 1) % bank.length];
+      // Kho 45 cau: moi luot lam xao tron theo seed cua luot va lay 15 cau
+      // khac nhau, nen moi lan lam gap bo cau khac, khong lap lai y het.
+      const order = shuffle(bank.map((_, idx) => idx), runSeed + 424243);
+      const item = bank[order[componentSeq++ % bank.length]];
       const parts = item[3];
       const fmt = ps => ps.map(x => x[0] + ' = “' + x[1] + '”').join('; ');
       const correct = fmt(parts);
       const baseLabel = lb => lb.startsWith('Trợ') ? 'Trợ động từ' : lb[0];
       return push({
         type: 'Xác định thành phần câu S/V/O/C/A', skill: 'Ngữ pháp',
-        q: 'Gắn nhãn thành phần cho từng cụm trong câu: “' + item[0] + '”',
+        q: 'Xác định thành phần trong câu: “' + item[0] + '”',
         accept: [correct],
         labelParts: parts.map(x => ({ text: x[1], label: baseLabel(x[0]) })),
         why: whyEx([item[0], item[1]], 'Cấu trúc câu: ' + item[2] + '. ' + item[4] + ' Phân tích đúng: ' + correct + '.')
@@ -6740,6 +6834,32 @@ function paintCountdown() {
   el.classList.toggle('warn', left <= 60 && left > 10);
   el.classList.toggle('danger', left <= 10);
 }
+/* Moi thiet bi (dien thoai/tablet/may tinh): cuon qua the dau bai thi chi
+   vien dong ho dem nguoc dock co dinh o tren, fit theo trang khi cuon; the
+   dau bai cuon di binh thuong; cuon ve dau trang dong ho tro lai trong the
+   (29/12/2026). */
+function syncCountdownDock() {
+  const el = document.getElementById('quizCountdown');
+  if (!el) return;
+  const head = el.closest('.quiz-head');
+  if (!head) { el.classList.remove('dock'); return; }
+  const bar = document.querySelector('.mobilebar');
+  const barVisible = bar && getComputedStyle(bar).display !== 'none';
+  const barH = barVisible ? bar.offsetHeight + 6 : 12;
+  /* Moc dock theo vi tri tu nhien cua chinh vien dong ho trong the dau
+     bai: dock ngay khi dong ho sap chui duoi thanh tren, khong doi the
+     dau bai cuon qua het (cau ngan trang khong cuon du sau). */
+  if (!el.classList.contains('dock')) {
+    el.dataset.headOffset = String(el.getBoundingClientRect().top - head.getBoundingClientRect().top);
+  }
+  const naturalY = head.getBoundingClientRect().top + window.scrollY + parseFloat(el.dataset.headOffset || 0);
+  el.classList.toggle('dock', window.scrollY + barH >= naturalY);
+}
+if (!window.__countdownDockBound) {
+  window.__countdownDockBound = true;
+  window.addEventListener('scroll', syncCountdownDock, { passive: true });
+  window.addEventListener('resize', syncCountdownDock);
+}
 
 /* Ca nhan hoa ten rieng trong cau lam bai (29/12/2026): ten mau trong cau
    hoi/vi du/giai thich doi thanh ten hien thi tai khoan dang dang nhap;
@@ -6927,7 +7047,7 @@ function quizHeader() {
     <div class="quiz-head-top"><div class="quiz-title-wrap"><h2>${esc(quiz.title)}</h2>
     ${quiz.subtitle ? `<div class="mut">${esc(quiz.subtitle)}</div>` : ''}</div>
     <div class="quiz-head-side">
-      ${left != null ? `<div class="countdown" id="quizCountdown" role="timer" aria-label="Thời gian còn lại"><span class="cd-label">⏱ Còn lại</span><span class="cd-time">${fmtClock(left)}</span></div>` : ''}
+      ${left != null ? `<div class="countdown" id="quizCountdown" role="timer" aria-label="Thời gian còn lại"><span class="cd-label" aria-hidden="true">⏱</span><span class="cd-time">${fmtClock(left)}</span></div>` : ''}
       <span class="pill blue quiz-count">Câu ${Math.min(quiz.idx + 1, quiz.questions.length)}/${quiz.questions.length}</span>
       <span class="pill gold quiz-count" id="quizCorrect">${quiz.deferGrade ? 'Đã làm ' + quizDoneCount() + '/' + quiz.questions.length + ' câu' : 'Đúng ' + quiz.correct + ' câu'}</span>
     </div></div>
@@ -7017,15 +7137,16 @@ function labelPalette(q) {
   return base;
 }
 function labelPartsHtml(q) {
-  const palette = labelPalette(q).map(lb =>
-    `<button type="button" class="label-chip${quiz.labelCur === lb ? ' cur' : ''}" id="labelChip-${esc(lb)}" onclick="pickLabel('${esc(lb)}')" aria-pressed="${quiz.labelCur === lb}">${esc(LABEL_NAMES[lb])}</button>`).join('');
+  const options = labelPalette(q);
   const segs = q.labelParts.map((x, i) => {
     const got = quiz.labelSel[i];
-    return `<button type="button" class="label-seg${got ? ' tagged' : ''}" id="labelSeg${i}" onclick="tagSegment(${i})" aria-label="Cụm ${esc(x.text)}${got ? ', đã gắn nhãn ' + esc(got) : ', chưa gắn nhãn'}"><span class="label-seg-text">${esc(x.text)}</span><span class="label-seg-tag" id="labelTag${i}">${got ? esc(got) : '?'}</span></button>`;
+    const menu = options.map(lb =>
+      `<button type="button" role="option" aria-selected="${got === lb}" class="label-option${got === lb ? ' cur' : ''}" onclick="chooseSegmentLabel(event, ${i}, '${esc(lb)}')"><span>${esc(LABEL_NAMES[lb])}</span>${got === lb ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')
+      + (got ? `<button type="button" role="option" aria-selected="false" class="label-option label-option-clear" onclick="chooseSegmentLabel(event, ${i}, '')"><span>Bỏ chọn</span></button>` : '');
+    return `<span class="label-seg-wrap"><button type="button" class="label-seg${got ? ' tagged' : ''}" id="labelSeg${i}" onclick="toggleLabelMenu(event, ${i})" aria-haspopup="listbox" aria-expanded="false" aria-controls="labelMenu${i}" aria-label="Cụm ${esc(x.text)}${got ? ', đã chọn ' + esc(LABEL_NAMES[got]) : ', chưa chọn thành phần'}. Bấm để chọn thành phần"><span class="label-seg-text">${esc(x.text)}</span><span class="label-seg-tag" id="labelTag${i}">${got ? esc(got) : 'Chọn'}<span class="label-seg-caret" aria-hidden="true">▾</span></span></button><span class="label-menu" id="labelMenu${i}" role="listbox" aria-label="Chọn thành phần cho cụm ${esc(x.text)}" hidden>${menu}</span></span>`;
   }).join('');
-  return `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Chọn nhãn</div><div class="label-palette">${palette}</div></div>
-    <div class="quiz-arrange-zone"><div class="quiz-zone-label">Chạm vào từng cụm để gắn nhãn</div><div class="label-segs">${segs}</div></div>
-    ${quiz.deferGrade ? '' : '<div class="quiz-arrange-actions"><button class="btn blue" onclick="answerLabels()">Chấm điểm</button></div>'}`;
+  const punct = (String(q.q || '').match(/[.!?][”"]?\s*$/) || [''])[0].replace(/[”"\s]/g, '');
+  return `<div class="quiz-source label-sentence" aria-label="Câu cần xác định thành phần"><div class="label-segs">${segs}${punct ? `<span class="label-punct" aria-hidden="true">${esc(punct)}</span>` : ''}</div></div>`;
 }
 function syncLabelPick() {
   const q = quiz.questions[quiz.idx];
@@ -7038,22 +7159,54 @@ function syncLabelPick() {
   paintQuizMeta();
   return { done, userText };
 }
-window.pickLabel = function (lb) {
-  quiz.labelCur = lb;
-  labelPalette(quiz.questions[quiz.idx]).forEach(x => {
-    const el = document.getElementById('labelChip-' + x);
-    if (el) { el.classList.toggle('cur', x === lb); el.setAttribute('aria-pressed', x === lb ? 'true' : 'false'); }
+function closeLabelMenus(except) {
+  document.querySelectorAll('.label-menu').forEach(menu => {
+    if (menu.id === except) return;
+    menu.hidden = true;
+    const btn = document.getElementById(menu.id.replace('labelMenu', 'labelSeg'));
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   });
-};
-window.tagSegment = function (i) {
+}
+window.toggleLabelMenu = function (event, i) {
+  event.stopPropagation();
   if (quiz.answered) return;
-  quiz.labelSel[i] = quiz.labelSel[i] === quiz.labelCur ? null : quiz.labelCur;
+  const menu = document.getElementById('labelMenu' + i);
+  const seg = document.getElementById('labelSeg' + i);
+  if (!menu || !seg) return;
+  const opening = menu.hidden;
+  closeLabelMenus(opening ? menu.id : null);
+  menu.hidden = !opening;
+  seg.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  if (opening) {
+    const rect = seg.getBoundingClientRect();
+    const width = Math.min(240, window.innerWidth - 24);
+    menu.style.width = width + 'px';
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + 'px';
+    menu.style.top = (rect.bottom + 8) + 'px';
+    const menuRect = menu.getBoundingClientRect();
+    if (menuRect.bottom > window.innerHeight - 12 && rect.top > menuRect.height + 20) {
+      menu.style.top = (rect.top - menuRect.height - 8) + 'px';
+    }
+  }
+};
+window.chooseSegmentLabel = function (event, i, lb) {
+  event.stopPropagation();
+  if (quiz.answered) return;
+  quiz.labelSel[i] = lb || null;
   const seg = document.getElementById('labelSeg' + i);
   const tag = document.getElementById('labelTag' + i);
-  if (seg) seg.classList.toggle('tagged', !!quiz.labelSel[i]);
-  if (tag) tag.textContent = quiz.labelSel[i] || '?';
+  if (seg) {
+    seg.classList.toggle('tagged', !!quiz.labelSel[i]);
+    const text = quiz.questions[quiz.idx].labelParts[i].text;
+    seg.setAttribute('aria-label', 'Cụm ' + text + (lb ? ', đã chọn ' + LABEL_NAMES[lb] : ', chưa chọn thành phần') + '. Bấm để chọn thành phần');
+  }
+  if (tag) tag.innerHTML = (lb ? esc(lb) : 'Chọn') + '<span class="label-seg-caret" aria-hidden="true">▾</span>';
+  closeLabelMenus(null);
   syncLabelPick();
 };
+document.addEventListener('click', () => closeLabelMenus(null));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLabelMenus(null); });
+window.addEventListener('resize', () => closeLabelMenus(null));
 window.answerLabels = function () {
   if (quiz.answered) return;
   const q = quiz.questions[quiz.idx];
@@ -7070,7 +7223,6 @@ function renderQuiz() {
   quiz.arrangeSel = pick && pick.arrangeSel ? pick.arrangeSel.slice() : [];
   quiz.labelSel = pick && Array.isArray(pick.labelSel) ? pick.labelSel.slice()
     : (q.labelParts ? q.labelParts.map(() => null) : []);
-  quiz.labelCur = 'S';
   quiz.arrangeSelIdx = pick && Array.isArray(pick.arrangeSelIdx) ? pick.arrangeSelIdx.slice() : [];
   if (q.arrange && quiz.arrangeSel.length && quiz.arrangeSelIdx.length !== quiz.arrangeSel.length) {
     const taken = new Set();
@@ -7089,11 +7241,15 @@ function renderQuiz() {
     <button class="btn blue small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio, quiz.questions[quiz.idx].slowAudio || false)">${ICON_SPEAKER} Nghe</button>
     <button class="btn ghost small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio,true)">${ICON_TURTLE} Nghe chậm</button>
     </div>`;
-  body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
+  if (q.labelParts) {
+    body += `<div class="quiz-q quiz-q--label"><div class="quiz-q-intro">Xác định thành phần trong câu</div>${labelPartsHtml(q)}</div>`;
+  } else {
+    body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
+  }
   if (q.opts) {
     body += quizOptionsHtml(q, pick);
   } else if (q.labelParts) {
-    body += labelPartsHtml(q);
+    if (!quiz.deferGrade) body += '<div class="quiz-arrange-actions"><button class="btn blue" onclick="answerLabels()">Chấm điểm</button></div>';
   } else if (q.arrange) {
     const usedChips = new Set(quiz.arrangeSelIdx);
     body += `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Câu của bạn</div><div class="answer-line" id="arrLine">${arrangeSelectedHtml()}</div></div>
@@ -7116,6 +7272,7 @@ function renderQuiz() {
     <div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}${i === quiz.idx ? ' cur' : ''}" onclick="gotoQuestion(${i})" aria-label="Câu ${i + 1}${quiz.picks[i] ? ' đã làm' : ''}">${i + 1}</button>`).join('')}</div>` : '';
   m.innerHTML = quizHeader() + `<div class="card quiz-card">${body}${deferNav}</div>`;
   paintCountdown();
+  syncCountdownDock();
   const inp = $('#typeAns'); if (inp && window.matchMedia('(pointer:fine)').matches) inp.focus();
 }
 window.quitQuiz = function () { stopQuizTimer(); try { speechSynthesis.cancel(); } catch (e) {} quiz = null; render(); };
