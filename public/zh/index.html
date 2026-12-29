@@ -1908,7 +1908,7 @@ window.__sync = { tick: syncTick, apply: syncApply, state: () => ({ rev: S.syncR
 // de/bai hoc/tai lieu; dang luyen nghe/go...) thi TUYET DOI khong tai lai:
 // HOAN sang lan kiem tra ke tiep - nop bai xong / roi man soan se tu
 // cap nhat ngay trong vong toi da ~20 giay hoac khi quay lai foreground.
-let _appV = null;
+let _appV = window.__JJ_VERSION__ || null;
 // Trang thai chan RIENG cua tu cap nhat ban moi: chi chan khi co viec dang
 // do THAT (bai dang lam, trinh soan dang mo, phien luyen go/nghe dang chay).
 // Man xem lai ket qua la chi-doc nen khong chan - nop bai xong la cap nhat.
@@ -1923,11 +1923,24 @@ async function checkAppVersion() {
     const v = j && (j.v || j.version);
     if (!v) return;
     if (_appV === null) { _appV = String(v); return; }
-    if (String(v) !== _appV && !appVerBlocked()) location.reload();
+    if (String(v) !== _appV && !appVerBlocked()) {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('_v', String(v));
+        location.replace(u.pathname + u.search + u.hash);
+      } catch (e) { location.reload(); }
+    }
   } catch (e) { /* loi mang tam thoi: bo qua, lan sau thu lai */ }
 }
-setInterval(checkAppVersion, 20000);
+setInterval(checkAppVersion, 10000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppVersion(); });
+window.addEventListener('focus', checkAppVersion);
+window.addEventListener('pageshow', checkAppVersion);
+window.addEventListener('online', checkAppVersion);
+try {
+  const _u = new URL(location.href);
+  if (_u.searchParams.has('_v')) { _u.searchParams.delete('_v'); history.replaceState(history.state, '', _u.pathname + _u.search + _u.hash); }
+} catch (e) {}
 checkAppVersion();
 
 /* ---------- thong bao cho giao vien ---------- */

@@ -497,7 +497,7 @@
   loadOverview();
 
   /* ---------- tự tải lại khi có bản mới ---------- */
-  var currentVersion = null;
+  var currentVersion = window.__JJ_VERSION__ || null;
   var checkingVersion = false;
 
   function extractVersion(data, rawText) {
@@ -547,11 +547,21 @@
       window.sessionStorage.setItem('appVersionReloadedFor', version);
       window.sessionStorage.setItem('appVersionSeen', version);
     } catch (e) {}
-    window.location.reload();
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('_v', version);
+      window.location.replace(u.pathname + u.search + u.hash);
+    } catch (e) { window.location.reload(); }
   }
 
+  try {
+    var _u = new URL(window.location.href);
+    if (_u.searchParams.has('_v')) { _u.searchParams.delete('_v'); window.history.replaceState(window.history.state, '', _u.pathname + _u.search + _u.hash); }
+  } catch (e) {}
   checkVersion();
-  window.setInterval(checkVersion, 60000);
+  window.addEventListener('pageshow', checkVersion);
+  window.addEventListener('online', checkVersion);
+  window.setInterval(checkVersion, 10000);
   window.addEventListener('focus', checkVersion);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') checkVersion();

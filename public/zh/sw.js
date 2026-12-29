@@ -2,6 +2,8 @@
 // nhan su kien push -> hien thong bao; bam vao thong bao -> mo/focus app.
 // TUYET DOI khong dang ky fetch handler, khong cache bat ky trang/API nao,
 // nen co che tu cap nhat ban moi qua /api/app-version khong bi anh huong.
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (event) { event.waitUntil(self.clients.claim()); });
 self.addEventListener('push', function (event) {
   var d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }

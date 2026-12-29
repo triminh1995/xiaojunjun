@@ -979,7 +979,7 @@ function viewRoadmap() {
     </div>`;
   }).join('');
   return `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2>
-    <div class="unit-banner"><div><b>${jjIcon('grammar', 22)} Lộ trình Unit ngữ pháp 1–30</b><div class="mut">Mỗi Unit: Grammar · Listening and speaking · Reading · Writing</div></div><button class="btn blue small" onclick="go('units')">Vào học →</button></div></div>
+    <div class="unit-banner"><div><b>${jjIcon('grammar', 22)} Lộ trình Unit ngữ pháp 1–30</b><div class="mut">Mỗi Unit: Grammar chi tiết theo từng mục phân loại · Bài tập áp dụng đầy đủ dạng</div></div><button class="btn blue small" onclick="go('units')">Vào học →</button></div></div>
   <div class="levels" style="margin-top:18px">${cards}</div>`;
 }
 /* ---------- Popup muc luc bai hoc theo cap (28/12/2026) ---------- */
@@ -1686,12 +1686,1310 @@ const UNITS_C=[
 ["— I am afraid of making mistakes. — Remember, _____.",["practice makes perfect","actions are cakes","better never than late","honesty is expensive"],0,"Practice makes perfect = Có công mài sắt có ngày nên kim, lời động viên khi sợ mắc lỗi."],
 ["He promised to help but did nothing. Actions speak _____ than words.",["louder","quieter","slower","cheaper"],0,"Actions speak louder than words = Hành động có giá trị hơn lời nói."]]]
 ];
+const UNIT_DETAIL_A = {
+1: {
+ intro: "Câu tiếng Anh cơ bản luôn xoay quanh chủ ngữ (S) và động từ (V), thường thêm tân ngữ (O) để làm rõ đối tượng của hành động. Nắm vững trật tự S + V + (O) giúp bạn đặt đúng mọi thành phần khác như trạng từ, giới từ và tránh dịch từng chữ theo tiếng Việt. Đây là nền tảng của mọi thì và mọi dạng câu hỏi, phủ định về sau.",
+ sections: [
+  ["1. S + V: câu không cần tân ngữ", "Một số động từ nội động từ tự đủ nghĩa, không cần tân ngữ phía sau, ví dụ sleep, arrive, rain, smile. Sau các động từ này thường là trạng từ chỉ cách thức, nơi chốn hoặc thời gian. Không thêm tân ngữ thừa và không đặt trạng từ chen giữa động từ với giới từ đi kèm cố định.", [["Tri sleeps early every night.", "Tri ngủ sớm mỗi tối."], ["Anna arrived at the station at six.", "Anna đến nhà ga lúc sáu giờ."], ["It rains a lot in June.", "Tháng Sáu trời mưa nhiều."]]],
+  ["2. S + V + O: câu có tân ngữ trực tiếp", "Đa số động từ hành động cần tân ngữ để trả lời câu hỏi ai hoặc cái gì, ví dụ read a book, help Lan. Tân ngữ đứng ngay sau động từ, trước trạng từ chỉ nơi chốn và thời gian. Trật tự chuẩn thường là S + V + O + nơi chốn + thời gian.", [["Minh reads an English book every evening.", "Minh đọc một cuốn sách tiếng Anh mỗi tối."], ["Lan helps Tom with his homework.", "Lan giúp Tom làm bài tập về nhà."], ["Tri bought a new bicycle yesterday.", "Hôm qua Tri mua một chiếc xe đạp mới."]]],
+  ["3. Hai tân ngữ và tân ngữ kèm giới từ", "Các động từ như give, send, show, teach có thể có tân ngữ gián tiếp (người nhận) đứng trước tân ngữ trực tiếp (vật), hoặc dùng giới từ to/for đặt sau vật. Hai cách đều đúng nhưng trật tự không được trộn lẫn. Với explain, describe, suggest thường chỉ dùng giới từ to trước người nhận.", [["Anna gave Tom a useful dictionary.", "Anna tặng Tom một cuốn từ điển hữu ích."], ["Anna gave a useful dictionary to Tom.", "Anna tặng một cuốn từ điển hữu ích cho Tom."], ["Minh explained the rule to Lan.", "Minh giải thích quy tắc cho Lan."]]],
+  ["4. S + be + tính từ / danh từ / nơi chốn", "Động từ be (am, is, are) nối chủ ngữ với tính từ, danh từ hoặc cụm chỉ nơi chốn, và phải chia theo chủ ngữ. Không dùng hai động từ chính liên tiếp như is go; muốn nói đang đi phải dùng is going. Tính từ đứng sau be, không thêm trạng từ very vào danh từ.", [["Lan is happy today.", "Hôm nay Lan vui."], ["Tom is a careful driver.", "Tom là một tài xế cẩn thận."], ["Tri and Minh are at home now.", "Tri và Minh hiện đang ở nhà."]]],
+  ["5. Vị trí trạng từ: cách thức, nơi chốn, thời gian", "Trạng từ thường xếp theo thứ tự cách thức, nơi chốn rồi thời gian ở cuối câu, ví dụ carefully at home yesterday. Trạng từ tần suất như always, usually đứng trước động từ thường nhưng sau be. Trạng từ thời gian có thể đưa lên đầu câu để nhấn mạnh, khi đó vẫn giữ nguyên trật tự S + V.", [["Anna speaks English fluently at work.", "Anna nói tiếng Anh trôi chảy ở nơi làm việc."], ["Minh usually studies in the library after class.", "Minh thường học ở thư viện sau giờ học."], ["Yesterday, Lan visited her grandmother.", "Hôm qua Lan thăm bà của mình."]]],
+  ["6. Phủ định, câu hỏi và mệnh lệnh", "Câu phủ định và câu hỏi với động từ thường cần trợ động từ do/does/did, sau đó động từ chính trở về dạng nguyên mẫu. Câu hỏi yes/no đưa trợ động từ hoặc be lên trước chủ ngữ, còn câu hỏi wh- đặt từ hỏi ở đầu. Câu mệnh lệnh bắt đầu bằng động từ nguyên mẫu và thường không có chủ ngữ.", [["Tom does not like coffee.", "Tom không thích cà phê."], ["Does Lan speak Japanese?", "Lan có nói tiếng Nhật không?"], ["Please close the door quietly.", "Hãy đóng cửa nhẹ nhàng."]]]
+ ],
+ table: [["Mẫu câu", "Công thức", "Ví dụ"], ["Không tân ngữ", "S + V", "Tri sleeps early."], ["Có tân ngữ", "S + V + O", "Lan reads a book."], ["Hai tân ngữ", "S + V + người + vật", "Minh gave Anna a pen."], ["Với be", "S + be + adj/noun", "Tom is kind."]],
+ mistakes: [
+  ["Lan reads book every day.", "Lan reads a book every day.", "Danh từ đếm được số ít book cần mạo từ a; không để danh từ trần trong vị trí tân ngữ."],
+  ["Minh is go to school now.", "Minh is going to school now.", "Sau be phải dùng V-ing cho hành động đang diễn ra, không dùng động từ nguyên mẫu go."],
+  ["Anna gave to Tom a dictionary.", "Anna gave Tom a dictionary.", "Khi người nhận đứng trước vật thì không dùng to; có to thì vật phải đứng trước người nhận."],
+  ["Does Tri likes music?", "Does Tri like music?", "Đã có trợ động từ does thì động từ chính trở về nguyên mẫu like, bỏ s."]
+ ],
+ quiz: [
+  ["Choose the correct sentence.", ["Lan reads a book every day.", "Lan a book reads every day.", "Reads Lan a book every day.", "Lan reading a book every day."], 0, "Đúng: Lan reads a book every day. (Lan đọc một cuốn sách mỗi ngày.) Trật tự chuẩn là S + V + O."],
+  ["Tom ___ a careful driver.", ["am", "is", "are", "be"], 1, "Đúng: Tom is a careful driver. (Tom là một tài xế cẩn thận.) Chủ ngữ số ít Tom đi với is."],
+  ["Minh gave ___ a new pen.", ["to Anna", "for Anna", "Anna", "Anna to"], 2, "Đúng: Minh gave Anna a new pen. (Minh tặng Anna một cây bút mới.) Người nhận đứng trước vật và không có to."],
+  ["Which sentence has the correct adverb order?", ["Tri studied yesterday in the library quietly.", "Tri yesterday quietly studied in library.", "Quietly Tri in the library yesterday studied.", "Tri studied quietly in the library yesterday."], 3, "Đúng: Tri studied quietly in the library yesterday. (Tri học lặng lẽ ở thư viện hôm qua.) Thứ tự là cách thức, nơi chốn, thời gian."],
+  ["Anna ___ at the station at six yesterday.", ["arrived", "arrive", "arriving", "arrives to"], 0, "Đúng: Anna arrived at the station at six yesterday. (Anna đến nhà ga lúc sáu giờ hôm qua.) Động từ nội động từ không cần tân ngữ."],
+  ["Does Lan ___ Japanese?", ["speaks", "speak", "speaking", "spoke"], 1, "Đúng: Does Lan speak Japanese? (Lan có nói tiếng Nhật không?) Sau does, động từ chính ở dạng nguyên mẫu."],
+  ["Choose the correct sentence.", ["Minh usually is late.", "Usually Minh late is.", "Minh is usually late.", "Minh late usually is."], 2, "Đúng: Minh is usually late. (Minh thường đến muộn.) Trạng từ tần suất đứng sau be."],
+  ["Please ___ the door quietly.", ["closing", "closes", "closed", "close"], 3, "Đúng: Please close the door quietly. (Hãy đóng cửa nhẹ nhàng.) Mệnh lệnh bắt đầu bằng động từ nguyên mẫu."],
+  ["It ___ a lot in June.", ["rains", "rain", "raining", "are rain"], 0, "Đúng: It rains a lot in June. (Tháng Sáu trời mưa nhiều.) Chủ ngữ it đi với động từ thêm s."],
+  ["Tri explained the rule ___ Lan.", ["for", "to", "with", "at"], 1, "Đúng: Tri explained the rule to Lan. (Tri giải thích quy tắc cho Lan.) Explain dùng cấu trúc explain something to somebody."],
+  ["Which is a complete sentence?", ["Because Lan was tired.", "Running in the park.", "Tom smiled.", "A very old house."], 2, "Đúng: Tom smiled. (Tom mỉm cười.) Câu hoàn chỉnh cần ít nhất chủ ngữ và động từ."],
+  ["Anna speaks English ___ at work.", ["fluent", "fluency", "fluently speaks", "fluently"], 3, "Đúng: Anna speaks English fluently at work. (Anna nói tiếng Anh trôi chảy ở nơi làm việc.) Cần trạng từ fluently bổ nghĩa cho speaks."]
+ ],
+ fill: [
+  ["Dịch: Lan giúp Tom làm bài tập về nhà. (help ... with ...)", "Lan helps Tom with his homework.", "Đáp án: Lan helps Tom with his homework. Cấu trúc help somebody with something."],
+  ["Gõ dạng đúng: Minh (be) ___ at home now.", "is", "Đáp án: Minh is at home now. (Minh hiện đang ở nhà.) Chủ ngữ số ít đi với is."],
+  ["Dịch: Hôm qua Tri mua một chiếc xe đạp mới.", "Tri bought a new bicycle yesterday.", "Đáp án: Tri bought a new bicycle yesterday. Trật tự S + V + O + thời gian."],
+  ["Gõ dạng đúng: Does Anna (like) ___ coffee?", "like", "Đáp án: Does Anna like coffee? (Anna có thích cà phê không?) Sau does dùng nguyên mẫu."]
+ ],
+ arrange: [
+  ["Lan reads English books every evening.", "Lan đọc sách tiếng Anh mỗi tối."],
+  ["Tom gave Anna a useful dictionary yesterday.", "Hôm qua Tom tặng Anna một cuốn từ điển hữu ích."],
+  ["Minh usually studies quietly in the library.", "Minh thường học lặng lẽ trong thư viện."]
+ ],
+ tf: [
+  ["Every complete English sentence needs at least a subject and a verb.", true, "Đúng. Câu hoàn chỉnh tối thiểu gồm chủ ngữ và động từ, trừ câu mệnh lệnh có chủ ngữ ẩn you."],
+  ["We can say: Minh is go to school now.", false, "Sai. Phải nói Minh is going to school now vì sau be dùng V-ing."],
+  ["In Anna gave Tom a pen, Tom is the indirect object.", true, "Đúng. Tom là người nhận, tức tân ngữ gián tiếp; a pen là vật được tặng."],
+  ["Adverbs of frequency go before the verb be, as in Lan always is late.", false, "Sai. Trạng từ tần suất đứng sau be: Lan is always late."]
+ ]
+},
+2: {
+ intro: "Danh từ gọi tên người, vật, nơi chốn và ý niệm, còn đại từ thay thế cho danh từ để tránh lặp lại. Phân biệt danh từ đếm được và không đếm được quyết định mạo từ, lượng từ và dạng số nhiều. Đại từ phải khớp với người, số và vai trò chủ ngữ hay tân ngữ trong câu.",
+ sections: [
+  ["1. Danh từ đếm được và không đếm được", "Danh từ đếm được có dạng số ít và số nhiều như book/books, student/students, và số ít cần a/an hoặc the. Danh từ không đếm được như water, rice, information, advice không thêm s và không dùng a/an trực tiếp. Muốn đếm chúng phải dùng đơn vị đo như a glass of water, a piece of advice.", [["Lan bought two notebooks.", "Lan mua hai cuốn vở."], ["Minh needs some information.", "Minh cần một ít thông tin."], ["Tom drinks a glass of water.", "Tom uống một cốc nước."]]],
+  ["2. Số nhiều quy tắc và chính tả", "Phần lớn danh từ thêm s; tận cùng s, x, ch, sh thêm es như buses, boxes, watches. Phụ âm + y đổi y thành ies như city/cities, còn nguyên âm + y chỉ thêm s như day/days. Một số danh từ tận cùng f/fe đổi thành ves như leaf/leaves, wife/wives, nhưng roof/roofs là ngoại lệ.", [["Anna visited three cities.", "Anna đã thăm ba thành phố."], ["Tri has two watches.", "Tri có hai chiếc đồng hồ."], ["The leaves fall in autumn.", "Lá rụng vào mùa thu."]]],
+  ["3. Số nhiều bất quy tắc và danh từ đặc biệt", "Một số danh từ đổi hoàn toàn: man/men, woman/women, child/children, tooth/teeth, foot/feet, mouse/mice. Sheep, fish, deer giữ nguyên dạng ở số nhiều. News, mathematics, physics trông như số nhiều nhưng thường đi với động từ số ít, còn people là số nhiều của person.", [["The children are playing outside.", "Bọn trẻ đang chơi bên ngoài."], ["Minh saw five sheep on the hill.", "Minh thấy năm con cừu trên đồi."], ["The news is good today.", "Tin tức hôm nay tốt."]]],
+  ["4. Đại từ nhân xưng: chủ ngữ và tân ngữ", "Đại từ chủ ngữ gồm I, you, he, she, it, we, they và đứng trước động từ. Đại từ tân ngữ gồm me, you, him, her, it, us, them và đứng sau động từ hoặc giới từ. Không dùng me làm chủ ngữ và không dùng I sau giới từ như between you and me.", [["She helps him every day.", "Cô ấy giúp anh ấy mỗi ngày."], ["Lan called us last night.", "Lan gọi cho chúng tôi tối qua."], ["This gift is for you and me.", "Món quà này dành cho bạn và tôi."]]],
+  ["5. Tính từ sở hữu và đại từ sở hữu", "Tính từ sở hữu my, your, his, her, its, our, their luôn đứng trước danh từ. Đại từ sở hữu mine, yours, his, hers, ours, theirs đứng một mình thay cho cụm sở hữu + danh từ. Lưu ý its là sở hữu, còn it is viết tắt là it is với dấu nháy.", [["This is my book, and that is yours.", "Đây là sách của tôi, còn kia là của bạn."], ["Anna lost her keys yesterday.", "Hôm qua Anna làm mất chìa khóa của mình."], ["The dog wagged its tail.", "Con chó vẫy đuôi của nó."]]],
+  ["6. Đại từ phản thân và đại từ chỉ định", "Đại từ phản thân myself, yourself, himself, herself, itself, ourselves, themselves dùng khi tân ngữ cùng người với chủ ngữ hoặc để nhấn mạnh tự mình. This/that chỉ vật số ít, these/those chỉ vật số nhiều; this/these gần người nói, that/those xa hơn. Không dùng phản thân thay đại từ tân ngữ thông thường.", [["Tom taught himself to swim.", "Tom tự học bơi."], ["These shoes are new, but those are old.", "Đôi giày này mới, còn đôi kia cũ."], ["Lan made the cake herself.", "Lan tự làm chiếc bánh."]]],
+  ["7. Danh từ riêng, danh từ chung và sở hữu cách", "Danh từ riêng như Tri, Kyoto, Monday viết hoa và thường không dùng mạo từ. Sở hữu cách thêm dấu nháy s cho người và động vật như Lan's bag, còn vật thường dùng of như the cover of the book. Danh từ số nhiều tận cùng s chỉ thêm dấu nháy như the students' room.", [["Tri lives in Kyoto.", "Tri sống ở Kyoto."], ["This is Lan's bag.", "Đây là túi của Lan."], ["The cover of the book is blue.", "Bìa cuốn sách màu xanh."]]]
+ ],
+ table: [["Loại", "Chủ ngữ", "Tân ngữ / sở hữu"], ["Tôi", "I", "me / my / mine"], ["Anh ấy", "he", "him / his / his"], ["Cô ấy", "she", "her / her / hers"], ["Chúng tôi", "we", "us / our / ours"], ["Họ", "they", "them / their / theirs"]],
+ mistakes: [
+  ["Minh gave me an advice.", "Minh gave me some advice.", "Advice là danh từ không đếm được, không dùng an; có thể nói a piece of advice."],
+  ["The childs are playing outside.", "The children are playing outside.", "Child có số nhiều bất quy tắc là children, không thêm s."],
+  ["Me and Lan went to school.", "Lan and I went to school.", "Đại từ làm chủ ngữ phải là I, và thường đặt người khác trước mình."],
+  ["This book is my.", "This book is mine.", "My là tính từ sở hữu cần danh từ phía sau; đứng một mình phải dùng mine."]
+ ],
+ quiz: [
+  ["Lan bought two ___.", ["notebook", "notebooks", "notebookes", "a notebook"], 1, "Đáp án notebooks vì sau two cần danh từ số nhiều. Câu đúng: Lan bought two notebooks. (Lan mua hai cuốn vở.)"],
+  ["Which noun is uncountable?", ["chair", "student", "information", "city"], 2, "Information là danh từ không đếm được. Ví dụ: Minh needs some information. (Minh cần một ít thông tin.)"],
+  ["The plural of city is ___.", ["citys", "cityes", "citises", "cities"], 3, "Đáp án cities: phụ âm + y đổi thành ies. Ví dụ: Anna visited three cities. (Anna đã thăm ba thành phố.)"],
+  ["She helps ___ every day.", ["him", "he", "his", "himself"], 0, "Đáp án him vì đứng sau động từ helps làm tân ngữ. Câu đúng: She helps him every day. (Cô ấy giúp anh ấy mỗi ngày.)"],
+  ["This is my book, and that is ___.", ["your", "yours", "you", "yourself"], 1, "Đáp án yours là đại từ sở hữu đứng một mình. Câu đúng: This is my book, and that is yours. (Đây là sách của tôi, còn kia là của bạn.)"],
+  ["The ___ are playing outside.", ["childs", "child", "children", "childrens"], 2, "Đáp án children là số nhiều bất quy tắc của child. Câu đúng: The children are playing outside. (Bọn trẻ đang chơi bên ngoài.)"],
+  ["Tom taught ___ to swim.", ["him", "his", "he", "himself"], 3, "Đáp án himself vì người học và người dạy là cùng một người. Câu đúng: Tom taught himself to swim. (Tom tự học bơi.)"],
+  ["The news ___ good today.", ["is", "are", "were", "be"], 0, "Đáp án is vì news đi với động từ số ít. Câu đúng: The news is good today. (Tin tức hôm nay tốt.)"],
+  ["___ shoes are new, but those are old.", ["This", "These", "That", "It"], 1, "Đáp án These vì shoes số nhiều và ở gần. Câu đúng: These shoes are new, but those are old. (Đôi giày này mới, còn đôi kia cũ.)"],
+  ["Minh saw five ___ on the hill.", ["sheeps", "sheepes", "sheep", "a sheep"], 2, "Đáp án sheep vì dạng số nhiều giữ nguyên. Câu đúng: Minh saw five sheep on the hill. (Minh thấy năm con cừu trên đồi.)"],
+  ["This gift is for you and ___.", ["I", "my", "mine", "me"], 3, "Đáp án me vì sau giới từ for dùng đại từ tân ngữ. Câu đúng: This gift is for you and me. (Món quà này dành cho bạn và tôi.)"],
+  ["The dog wagged ___ tail.", ["its", "it is", "it's", "it"], 0, "Đáp án its là tính từ sở hữu. Câu đúng: The dog wagged its tail. (Con chó vẫy đuôi của nó.)"]
+ ],
+ fill: [
+  ["Gõ số nhiều của tooth.", "teeth", "Đáp án: teeth. Ví dụ: Tom brushes his teeth. (Tom đánh răng.)"],
+  ["Dịch: Đây là túi của Lan.", "This is Lan's bag.", "Đáp án: This is Lan's bag. Sở hữu cách của người dùng dấu nháy s."],
+  ["Gõ đại từ đúng: Anna lost ___ keys yesterday. (của cô ấy)", "her", "Đáp án: Anna lost her keys yesterday. (Hôm qua Anna làm mất chìa khóa của mình.) Her đứng trước danh từ."],
+  ["Dịch: Minh cần một ít thông tin.", "Minh needs some information.", "Đáp án: Minh needs some information. Information không đếm được nên không thêm s."]
+ ],
+ arrange: [
+  ["The children are playing outside today.", "Bọn trẻ đang chơi bên ngoài hôm nay."],
+  ["Anna lost her keys yesterday morning.", "Anna làm mất chìa khóa của mình sáng hôm qua."],
+  ["This book is mine, not yours.", "Cuốn sách này là của tôi, không phải của bạn."]
+ ],
+ tf: [
+  ["Information is an uncountable noun and does not take a plural s.", true, "Đúng. Information không đếm được, không nói informations hay an information."],
+  ["The plural of sheep is sheeps.", false, "Sai. Sheep giữ nguyên dạng ở cả số ít và số nhiều."],
+  ["Mine can stand alone without a noun after it.", true, "Đúng. Mine là đại từ sở hữu, ví dụ This book is mine."],
+  ["We say: Me and Lan went to school.", false, "Sai. Chủ ngữ phải là I: Lan and I went to school."]
+ ]
+},
+3: {
+ intro: "Mạo từ a, an, the và trường hợp không mạo từ cho biết danh từ đang nói chung hay đã xác định cụ thể. Chọn đúng mạo từ phụ thuộc vào âm đầu, số ít hay số nhiều, đếm được hay không, và người nghe đã biết đối tượng chưa. Đây là lỗi rất thường gặp với người Việt vì tiếng Việt không có hệ mạo từ tương đương.",
+ sections: [
+  ["1. A và an theo âm đầu, không theo chữ cái", "Dùng an trước âm nguyên âm như an apple, an hour, an honest man vì h câm; dùng a trước âm phụ âm như a book, a university, a European vì bắt đầu bằng âm /ju:/. A/an chỉ đi với danh từ đếm được số ít. Không dùng a/an trước danh từ số nhiều hay không đếm được.", [["Lan ate an apple.", "Lan ăn một quả táo."], ["Minh waited for an hour.", "Minh chờ một tiếng."], ["Tom studies at a university.", "Tom học tại một trường đại học."]]],
+  ["2. A/an: nhắc lần đầu, nghề nghiệp, số lượng", "Dùng a/an khi nhắc một vật lần đầu, chưa xác định, hoặc nói một thành viên bất kỳ của một nhóm. Nghề nghiệp số ít sau be cần a/an như She is a teacher. A/an còn mang nghĩa một trong cụm tần suất và giá cả như twice a week, 100 yen a kilo.", [["Anna bought a new bag.", "Anna mua một chiếc túi mới."], ["Tri is an engineer.", "Tri là một kỹ sư."], ["Minh exercises three times a week.", "Minh tập thể dục ba lần một tuần."]]],
+  ["3. The: đã xác định, đã nhắc, chỉ rõ", "Dùng the khi cả người nói và người nghe đều biết vật nào, thường vì đã nhắc trước đó hoặc có cụm bổ nghĩa xác định. The cũng dùng khi vật được chỉ rõ trong tình huống như Close the door. Nếu nhắc lần đầu dùng a, lần sau chuyển sang the.", [["Lan bought a bag. The bag is blue.", "Lan mua một chiếc túi. Chiếc túi màu xanh."], ["Please close the door.", "Hãy đóng cửa lại."], ["The book on the table is mine.", "Cuốn sách trên bàn là của tôi."]]],
+  ["4. The: duy nhất, so sánh nhất, thứ tự, nhạc cụ", "Dùng the trước vật duy nhất như the sun, the moon, the Earth, và trước so sánh nhất, số thứ tự như the best, the first. Nhạc cụ thường dùng the như play the piano, play the guitar. The còn dùng với họ gia đình số nhiều, sông, biển, dãy núi và một số quốc gia như the United States.", [["The sun rises in the east.", "Mặt trời mọc ở phía đông."], ["Minh is the tallest student in class.", "Minh là học sinh cao nhất lớp."], ["Anna plays the piano very well.", "Anna chơi piano rất hay."]]],
+  ["5. Không mạo từ: nói chung, trừu tượng, không đếm được", "Danh từ số nhiều và không đếm được nói chung không dùng mạo từ như Dogs are loyal, Water is important. Danh từ trừu tượng như love, freedom, happiness nói chung cũng không có the. Chỉ thêm the khi đã xác định cụ thể, ví dụ the water in this bottle.", [["Dogs are loyal animals.", "Chó là loài vật trung thành."], ["Water is important for life.", "Nước quan trọng cho sự sống."], ["Love makes people kind.", "Tình yêu làm con người nhân hậu."]]],
+  ["6. Không mạo từ: bữa ăn, thể thao, môn học, ngôn ngữ", "Bữa ăn nói chung, môn thể thao, môn học và ngôn ngữ thường không dùng mạo từ: have breakfast, play football, study English, learn mathematics. Ngoại lệ khi bữa ăn cụ thể có tính từ bổ nghĩa như a big breakfast, hoặc ngôn ngữ kèm từ language như the English language. Đi học, đi nhà thờ với mục đích chính cũng không mạo từ: go to school, go to church.", [["Tri has breakfast at seven.", "Tri ăn sáng lúc bảy giờ."], ["Minh plays football on Sundays.", "Minh chơi bóng đá vào các ngày Chủ nhật."], ["Lan studies English every day.", "Lan học tiếng Anh mỗi ngày."]]],
+  ["7. Địa danh và cụm cố định", "Phần lớn thành phố, quốc gia đơn, đường phố, núi đơn không dùng the như Kyoto, Vietnam, Mount Fuji. Sông, biển, đại dương, dãy núi, quần đảo và quốc gia dạng hợp nhất dùng the như the Mekong, the Pacific, the Alps. Nhiều cụm cố định cần học thuộc: at home, by bus, in bed, go to work, nhưng in the morning, on the left, at the station.", [["Tri lives in Kyoto, Japan.", "Tri sống ở Kyoto, Nhật Bản."], ["The Mekong flows through Vietnam.", "Sông Mê Kông chảy qua Việt Nam."], ["Anna goes to work by bus.", "Anna đi làm bằng xe buýt."]]]
+ ],
+ table: [["Mạo từ", "Khi dùng", "Ví dụ"], ["a/an", "số ít, nhắc lần đầu, nghề nghiệp", "a teacher, an apple"], ["the", "đã xác định, duy nhất, nhất", "the sun, the best"], ["không mạo từ", "nói chung, thể thao, bữa ăn", "play football, have lunch"]],
+ mistakes: [
+  ["Minh waited for a hour.", "Minh waited for an hour.", "Hour bắt đầu bằng âm nguyên âm vì h câm nên dùng an."],
+  ["Lan is teacher.", "Lan is a teacher.", "Nghề nghiệp danh từ đếm được số ít sau be cần a/an."],
+  ["Tom plays the football every Sunday.", "Tom plays football every Sunday.", "Môn thể thao nói chung không dùng the; nhạc cụ mới dùng the."],
+  ["Anna bought bag. Bag is blue.", "Anna bought a bag. The bag is blue.", "Lần đầu nhắc dùng a, lần sau đã xác định dùng the."]
+ ],
+ quiz: [
+  ["Lan ate ___ apple.", ["an", "a", "the any", "no article"], 0, "Đáp án an vì apple bắt đầu bằng âm nguyên âm. Câu đúng: Lan ate an apple. (Lan ăn một quả táo.)"],
+  ["Tom studies at ___ university.", ["an", "a", "the a", "no article"], 1, "Đáp án a vì university bắt đầu bằng âm /ju:/. Câu đúng: Tom studies at a university. (Tom học tại một trường đại học.)"],
+  ["Tri is ___ engineer.", ["a", "the any", "an", "no article"], 2, "Đáp án an trước âm nguyên âm của engineer và nghề nghiệp số ít. Câu đúng: Tri is an engineer. (Tri là một kỹ sư.)"],
+  ["___ sun rises in the east.", ["A", "An", "No article", "The"], 3, "Đáp án The vì mặt trời là duy nhất. Câu đúng: The sun rises in the east. (Mặt trời mọc ở phía đông.)"],
+  ["Minh is ___ tallest student in class.", ["the", "a", "an", "no article"], 0, "Đáp án the trước so sánh nhất tallest. Câu đúng: Minh is the tallest student in class. (Minh là học sinh cao nhất lớp.)"],
+  ["Anna plays ___ piano very well.", ["a", "the", "an", "no article"], 1, "Đáp án the với nhạc cụ. Câu đúng: Anna plays the piano very well. (Anna chơi piano rất hay.)"],
+  ["Tom plays ___ football on Sundays.", ["the", "a", "no article", "an"], 2, "Không dùng mạo từ với môn thể thao nói chung. Câu đúng: Tom plays football on Sundays. (Tom chơi bóng đá vào các ngày Chủ nhật.)"],
+  ["Lan has ___ breakfast at seven.", ["a the", "the", "an", "no article"], 3, "Không dùng mạo từ với bữa ăn nói chung. Câu đúng: Lan has breakfast at seven. (Lan ăn sáng lúc bảy giờ.)"],
+  ["___ book on the table is mine.", ["The", "A", "An", "No article"], 0, "Đáp án The vì cụm on the table xác định cuốn sách nào. Câu đúng: The book on the table is mine. (Cuốn sách trên bàn là của tôi.)"],
+  ["Minh exercises three times ___ week.", ["an", "a", "the", "no article"], 1, "Đáp án a mang nghĩa mỗi trong cụm tần suất. Câu đúng: Minh exercises three times a week. (Minh tập thể dục ba lần một tuần.)"],
+  ["___ water is important for life.", ["The", "A", "No article", "An"], 2, "Không mạo từ vì water không đếm được và nói chung. Câu đúng: Water is important for life. (Nước quan trọng cho sự sống.)"],
+  ["Tri lives in ___ Kyoto.", ["the", "a", "an", "no article"], 3, "Không mạo từ trước tên thành phố. Câu đúng: Tri lives in Kyoto. (Tri sống ở Kyoto.)"]
+ ],
+ fill: [
+  ["Gõ mạo từ: Minh waited for ___ hour.", "an", "Đáp án: Minh waited for an hour. (Minh chờ một tiếng.) Hour bắt đầu bằng âm nguyên âm."],
+  ["Dịch: Lan là một giáo viên.", "Lan is a teacher.", "Đáp án: Lan is a teacher. Nghề nghiệp số ít cần a."],
+  ["Gõ mạo từ hoặc để trống bằng dấu gạch ngang: Anna plays ___ guitar. (nhạc cụ)", "the", "Đáp án: Anna plays the guitar. (Anna chơi ghi-ta.) Nhạc cụ dùng the."],
+  ["Dịch: Sông Mê Kông chảy qua Việt Nam.", "The Mekong flows through Vietnam.", "Đáp án: The Mekong flows through Vietnam. Tên sông dùng the, tên quốc gia đơn không dùng."]
+ ],
+ arrange: [
+  ["The sun rises in the east.", "Mặt trời mọc ở phía đông."],
+  ["Lan bought a new bag yesterday.", "Hôm qua Lan mua một chiếc túi mới."],
+  ["Minh plays football every Sunday morning.", "Minh chơi bóng đá mỗi sáng Chủ nhật."]
+ ],
+ tf: [
+  ["We say an hour because hour begins with a vowel sound.", true, "Đúng. Chữ h câm nên âm đầu là nguyên âm, dùng an."],
+  ["We say a university because university begins with a vowel letter only.", false, "Sai về lý do và cách chọn: university bắt đầu bằng âm /ju:/ nên dùng a."],
+  ["Sports generally take no article, as in play football.", true, "Đúng. Môn thể thao nói chung không dùng mạo từ."],
+  ["We must say the breakfast for every normal breakfast.", false, "Sai. Bữa ăn nói chung không mạo từ: have breakfast."]
+ ]
+},
+4: {
+ intro: "Lượng từ cho biết số lượng hoặc mức độ mà không cần con số chính xác, như some, many, few và each. Chọn lượng từ phụ thuộc vào danh từ đếm được hay không, câu khẳng định hay phủ định, và ý nghĩa ít đến mức gần như không hay ít nhưng vẫn đủ. Dùng đúng lượng từ giúp câu tự nhiên và tránh lỗi kinh điển much people hay few water.",
+ sections: [
+  ["1. Some và any", "Some dùng trong câu khẳng định với danh từ số nhiều hoặc không đếm được, và trong lời mời, đề nghị lịch sự dù là câu hỏi. Any dùng trong câu phủ định, câu hỏi thông thường và câu điều kiện. Any còn mang nghĩa bất kỳ trong khẳng định như Take any seat.", [["Lan bought some apples.", "Lan mua một ít táo."], ["Minh does not have any money.", "Minh không có tiền."], ["Would you like some tea?", "Bạn có muốn dùng một ít trà không?"]]],
+  ["2. Much và many", "Many đi với danh từ đếm được số nhiều, much đi với danh từ không đếm được. Trong câu khẳng định thông thường người ta hay dùng a lot of thay much, nhưng much vẫn tự nhiên sau too, so, very và trong câu hỏi, phủ định. How many hỏi số lượng đếm được, how much hỏi lượng không đếm được hoặc giá tiền.", [["Anna has many friends.", "Anna có nhiều bạn."], ["Tri does not drink much coffee.", "Tri không uống nhiều cà phê."], ["How much is this bag?", "Chiếc túi này giá bao nhiêu?"]]],
+  ["3. Few, a few, little, a little", "Few và a few đi với danh từ đếm được số nhiều; little và a little đi với danh từ không đếm được. A few/a little mang nghĩa một ít nhưng vẫn có, tích cực; few/little mang nghĩa rất ít, gần như không, tiêu cực. Chỉ a few/a little dùng được sau only, và quite a few nghĩa là khá nhiều.", [["Lan has a few close friends.", "Lan có một vài người bạn thân."], ["Few students understood the lesson.", "Rất ít học sinh hiểu bài học."], ["Minh has a little money left.", "Minh còn một ít tiền."]]],
+  ["4. Each và every", "Each nhấn mạnh từng cá thể riêng lẻ trong một nhóm xác định và thường dùng khi số lượng nhỏ, rõ ràng; every nhấn mạnh toàn bộ nhóm nói chung và dùng cho thói quen lặp lại. Cả hai đều đi với danh từ số ít và động từ số ít. Every còn kết hợp với số như every two days, còn each có thể đứng một mình như each of them.", [["Each student has a dictionary.", "Mỗi học sinh có một cuốn từ điển."], ["Tri exercises every morning.", "Tri tập thể dục mỗi sáng."], ["Each of the answers is correct.", "Mỗi đáp án đều đúng."]]],
+  ["5. A lot of, lots of, plenty of, a number of", "A lot of và lots of dùng được với cả danh từ đếm được số nhiều lẫn không đếm được, phổ biến trong khẳng định. Plenty of nghĩa là thừa đủ, nhiều hơn mức cần. A number of đi với danh từ số nhiều và động từ số nhiều, còn the number of đi với động từ số ít.", [["Anna has a lot of books.", "Anna có rất nhiều sách."], ["We have plenty of time.", "Chúng ta có thừa thời gian."], ["A number of students were absent.", "Một số học sinh đã vắng mặt."]]],
+  ["6. No, none, both, either, neither, all", "No đứng trước danh từ như no money, còn none đứng một mình hoặc với of như none of them. Both chỉ cả hai, either chỉ một trong hai, neither chỉ không cái nào trong hai, và either/neither đi với danh từ số ít, động từ số ít. All dùng cho toàn bộ từ ba trở lên hoặc toàn bộ lượng không đếm được.", [["Minh has no brothers.", "Minh không có anh em trai."], ["Both Lan and Anna passed.", "Cả Lan và Anna đều đậu."], ["Neither answer is correct.", "Không đáp án nào trong hai đáp án là đúng."]]]
+ ],
+ table: [["Lượng từ", "Đi với", "Ví dụ"], ["many / few / a few", "đếm được số nhiều", "many books, a few friends"], ["much / little / a little", "không đếm được", "much water, a little money"], ["some / any / a lot of", "cả hai loại", "some rice, any questions"], ["each / every", "số ít", "each student, every day"]],
+ mistakes: [
+  ["There are much people here.", "There are many people here.", "People đếm được số nhiều nên dùng many, không dùng much."],
+  ["Lan has few money.", "Lan has little money.", "Money không đếm được nên dùng little; few dành cho danh từ đếm được."],
+  ["Every students has a book.", "Every student has a book.", "Every đi với danh từ số ít và động từ số ít."],
+  ["Minh does not have some friends here.", "Minh does not have any friends here.", "Câu phủ định thông thường dùng any thay some."]
+ ],
+ quiz: [
+  ["Lan bought ___ apples.", ["some", "any", "much", "little"], 0, "Đáp án some trong câu khẳng định với danh từ số nhiều. Câu đúng: Lan bought some apples. (Lan mua một ít táo.)"],
+  ["Minh does not have ___ money.", ["some", "any", "many", "few"], 1, "Đáp án any trong câu phủ định. Câu đúng: Minh does not have any money. (Minh không có tiền.)"],
+  ["Anna has ___ friends.", ["much", "little", "many", "a little"], 2, "Đáp án many với danh từ đếm được số nhiều friends. Câu đúng: Anna has many friends. (Anna có nhiều bạn.)"],
+  ["Tri does not drink ___ coffee.", ["many", "few", "a few", "much"], 3, "Đáp án much với danh từ không đếm được coffee. Câu đúng: Tri does not drink much coffee. (Tri không uống nhiều cà phê.)"],
+  ["Lan has ___ close friends, so she is not lonely.", ["a few", "few", "little", "much"], 0, "Đáp án a few mang nghĩa một vài, tích cực. Câu đúng: Lan has a few close friends. (Lan có một vài người bạn thân.)"],
+  ["___ students understood the difficult lesson.", ["A little", "Few", "Much", "Little"], 1, "Đáp án Few nghĩa rất ít, gần như không. Câu đúng: Few students understood the lesson. (Rất ít học sinh hiểu bài học.)"],
+  ["Each student ___ a dictionary.", ["have", "having", "has", "are having"], 2, "Đáp án has vì each đi với động từ số ít. Câu đúng: Each student has a dictionary. (Mỗi học sinh có một cuốn từ điển.)"],
+  ["Tri exercises ___ morning.", ["each of", "all", "many", "every"], 3, "Đáp án every với danh từ số ít chỉ thói quen. Câu đúng: Tri exercises every morning. (Tri tập thể dục mỗi sáng.)"],
+  ["We have ___ time, so do not hurry.", ["plenty of", "few", "many", "a few"], 0, "Đáp án plenty of nghĩa thừa đủ, đi với time không đếm được. Câu đúng: We have plenty of time. (Chúng ta có thừa thời gian.)"],
+  ["Neither answer ___ correct.", ["are", "is", "were", "have"], 1, "Đáp án is vì neither đi với động từ số ít. Câu đúng: Neither answer is correct. (Không đáp án nào đúng.)"],
+  ["Would you like ___ tea?", ["any", "many", "some", "few"], 2, "Đáp án some trong lời mời lịch sự dù là câu hỏi. Câu đúng: Would you like some tea? (Bạn có muốn dùng một ít trà không?)"],
+  ["How ___ is this bag?", ["many", "few", "a few", "much"], 3, "Đáp án much để hỏi giá. Câu đúng: How much is this bag? (Chiếc túi này giá bao nhiêu?)"]
+ ],
+ fill: [
+  ["Gõ lượng từ: There are ___ people here. (nhiều)", "many", "Đáp án: There are many people here. (Có nhiều người ở đây.) People đếm được."],
+  ["Dịch: Minh còn một ít tiền.", "Minh has a little money left.", "Đáp án: Minh has a little money left. A little đi với money không đếm được."],
+  ["Gõ dạng đúng: Every student (have) ___ a book.", "has", "Đáp án: Every student has a book. (Mỗi học sinh có một cuốn sách.) Every đi với động từ số ít."],
+  ["Dịch: Cả Lan và Anna đều đậu.", "Both Lan and Anna passed.", "Đáp án: Both Lan and Anna passed. Both chỉ cả hai người."]
+ ],
+ arrange: [
+  ["Lan bought some apples this morning.", "Lan mua một ít táo sáng nay."],
+  ["Each student has a new dictionary.", "Mỗi học sinh có một cuốn từ điển mới."],
+  ["We have plenty of time today.", "Hôm nay chúng ta có thừa thời gian."]
+ ],
+ tf: [
+  ["Many goes with countable plural nouns.", true, "Đúng. Many books, many people; much dành cho danh từ không đếm được."],
+  ["A few means almost none and sounds negative.", false, "Sai. A few nghĩa một vài, tích cực; few mới mang nghĩa rất ít, gần như không."],
+  ["Every is followed by a singular noun and a singular verb.", true, "Đúng. Ví dụ Every student has a book."],
+  ["We normally say: Minh does not have some money.", false, "Sai. Câu phủ định thông thường dùng any: Minh does not have any money."]
+ ]
+},
+5: {
+ intro: "Hiện tại đơn diễn tả thói quen, sự thật hiển nhiên, lịch trình cố định và cảm xúc, sở thích ổn định. Động từ chia theo chủ ngữ: ngôi thứ ba số ít thêm s/es, còn phủ định và câu hỏi dùng do/does. Trạng từ tần suất và mốc thời gian như every day, usually là dấu hiệu nhận biết quan trọng.",
+ sections: [
+  ["1. Cách dùng: thói quen, sự thật, sở thích", "Dùng hiện tại đơn cho hành động lặp lại theo thói quen, sự thật khoa học, quy luật tự nhiên và trạng thái ổn định như thích, biết, sống ở đâu. Hành động không nhất thiết đang xảy ra lúc nói. Các cụm every day, on Mondays, usually, always thường đi kèm.", [["Tri gets up at six every day.", "Tri dậy lúc sáu giờ mỗi ngày."], ["The Earth goes around the Sun.", "Trái Đất quay quanh Mặt Trời."], ["Lan likes green tea.", "Lan thích trà xanh."]]],
+  ["2. Thêm s/es và quy tắc chính tả", "Chủ ngữ he, she, it và danh từ số ít thêm s vào động từ; tận cùng s, x, ch, sh, o thêm es như watches, goes. Phụ âm + y đổi thành ies như studies, còn nguyên âm + y chỉ thêm s như plays. Have đổi thành has ở ngôi thứ ba số ít.", [["Minh watches TV after dinner.", "Minh xem TV sau bữa tối."], ["Anna studies English every evening.", "Anna học tiếng Anh mỗi tối."], ["Tom has a younger sister.", "Tom có một em gái."]]],
+  ["3. Do/does trong phủ định và câu hỏi", "Phủ định dùng do not/does not cộng động từ nguyên mẫu; câu hỏi đưa Do/Does lên đầu và động từ chính bỏ s. Câu trả lời ngắn dùng Yes, I do hoặc No, she does not, không lặp lại động từ chính. Từ hỏi wh- đứng trước trợ động từ như Where does Lan live?", [["Lan does not drink coffee.", "Lan không uống cà phê."], ["Does Minh speak Japanese?", "Minh có nói tiếng Nhật không?"], ["Where does Anna work?", "Anna làm việc ở đâu?"]]],
+  ["4. Động từ be ở hiện tại đơn", "Be chia thành am với I, is với ngôi thứ ba số ít, are với you/we/they và danh từ số nhiều. Phủ định và câu hỏi với be không dùng do/does mà thêm not sau be hoặc đảo be lên trước chủ ngữ. Không nói Does Lan is happy.", [["Tri is a student.", "Tri là học sinh."], ["They are not at home.", "Họ không ở nhà."], ["Is Anna ready?", "Anna đã sẵn sàng chưa?"]]],
+  ["5. Trạng từ tần suất và vị trí", "Always, usually, often, sometimes, rarely, never đứng trước động từ thường nhưng sau be và sau trợ động từ. Sometimes có thể đứng đầu hoặc cuối câu. Hỏi tần suất dùng How often, trả lời bằng once a week, twice a month, every day.", [["Minh usually walks to school.", "Minh thường đi bộ đến trường."], ["Lan is never late.", "Lan không bao giờ đến muộn."], ["How often does Tom exercise?", "Tom tập thể dục bao lâu một lần?"]]],
+  ["6. Lịch trình và mệnh đề thời gian tương lai", "Hiện tại đơn dùng cho lịch trình cố định như tàu chạy, phim chiếu, kỳ học bắt đầu, dù nói về tương lai. Sau when, as soon as, before, after, until trong mệnh đề thời gian chỉ tương lai cũng dùng hiện tại đơn, không dùng will. Mệnh đề chính vẫn có thể dùng will.", [["The train leaves at seven tomorrow.", "Tàu khởi hành lúc bảy giờ ngày mai."], ["I will call you when I arrive.", "Tôi sẽ gọi cho bạn khi tôi đến nơi."], ["The film starts at eight tonight.", "Bộ phim bắt đầu lúc tám giờ tối nay."]]]
+ ],
+ table: [["Chủ ngữ", "Khẳng định", "Phủ định / hỏi"], ["I / you / we / they", "work", "do not work / Do you work?"], ["he / she / it", "works", "does not work / Does he work?"], ["be: I", "am", "am not / Am I?"], ["be: he/she/it", "is", "is not / Is she?"], ["be: we/they", "are", "are not / Are they?"]],
+ mistakes: [
+  ["Lan go to school by bus.", "Lan goes to school by bus.", "Chủ ngữ số ít Lan, động từ tận cùng o thêm es thành goes."],
+  ["Does Minh likes music?", "Does Minh like music?", "Đã có does nên động từ chính trở về nguyên mẫu like."],
+  ["Tri is usually go to bed early.", "Tri usually goes to bed early.", "Không dùng is trước động từ thường ở hiện tại đơn; bỏ is và thêm es vào go."],
+  ["Anna never is late.", "Anna is never late.", "Trạng từ tần suất never đứng sau be, không đứng trước."]
+ ],
+ quiz: [
+  ["Tri ___ up at six every day.", ["gets", "get", "getting", "got"], 0, "Đáp án gets vì chủ ngữ số ít và thói quen hằng ngày. Câu đúng: Tri gets up at six every day. (Tri dậy lúc sáu giờ mỗi ngày.)"],
+  ["Anna ___ English every evening.", ["study", "studies", "studys", "studying"], 1, "Đáp án studies: phụ âm + y đổi thành ies. Câu đúng: Anna studies English every evening. (Anna học tiếng Anh mỗi tối.)"],
+  ["Lan ___ coffee.", ["do not drink", "does not drinks", "does not drink", "is not drink"], 2, "Đáp án does not drink, động từ nguyên mẫu sau does not. Câu đúng: Lan does not drink coffee. (Lan không uống cà phê.)"],
+  ["___ Minh speak Japanese?", ["Do", "Is", "Are", "Does"], 3, "Đáp án Does với chủ ngữ số ít Minh. Câu đúng: Does Minh speak Japanese? (Minh có nói tiếng Nhật không?)"],
+  ["Minh usually ___ to school.", ["walks", "walk", "walking", "is walk"], 0, "Đáp án walks vì usually đứng trước động từ thường chia theo chủ ngữ. Câu đúng: Minh usually walks to school. (Minh thường đi bộ đến trường.)"],
+  ["Lan is ___ late.", ["always is", "never", "never is", "is never"], 1, "Đáp án never đứng sau is. Câu đúng: Lan is never late. (Lan không bao giờ đến muộn.)"],
+  ["The train ___ at seven tomorrow.", ["leave", "leaving", "leaves", "left"], 2, "Đáp án leaves cho lịch trình cố định trong tương lai. Câu đúng: The train leaves at seven tomorrow. (Tàu khởi hành lúc bảy giờ ngày mai.)"],
+  ["I will call you when I ___.", ["will arrive", "arrived", "arriving", "arrive"], 3, "Đáp án arrive: sau when chỉ tương lai dùng hiện tại đơn. Câu đúng: I will call you when I arrive. (Tôi sẽ gọi cho bạn khi tôi đến nơi.)"],
+  ["Tom ___ a younger sister.", ["has", "have", "having", "haves"], 0, "Đáp án has là dạng ngôi thứ ba số ít của have. Câu đúng: Tom has a younger sister. (Tom có một em gái.)"],
+  ["Where ___ Anna work?", ["do", "does", "is", "are"], 1, "Đáp án does trong câu hỏi với chủ ngữ số ít. Câu đúng: Where does Anna work? (Anna làm việc ở đâu?)"],
+  ["The Earth ___ around the Sun.", ["go", "going", "goes", "gone"], 2, "Đáp án goes cho sự thật hiển nhiên, chủ ngữ số ít. Câu đúng: The Earth goes around the Sun. (Trái Đất quay quanh Mặt Trời.)"],
+  ["How often ___ Tom exercise?", ["do", "is", "are", "does"], 3, "Đáp án does để hỏi tần suất với chủ ngữ số ít. Câu đúng: How often does Tom exercise? (Tom tập thể dục bao lâu một lần?)"]
+ ],
+ fill: [
+  ["Gõ dạng đúng: Lan (watch) ___ TV after dinner.", "watches", "Đáp án: Lan watches TV after dinner. (Lan xem TV sau bữa tối.) Tận cùng ch thêm es."],
+  ["Dịch: Minh không uống cà phê.", "Minh does not drink coffee.", "Đáp án: Minh does not drink coffee. Phủ định dùng does not + nguyên mẫu."],
+  ["Gõ dạng đúng: Anna (play) ___ the piano well.", "plays", "Đáp án: Anna plays the piano well. (Anna chơi piano hay.) Nguyên âm + y chỉ thêm s."],
+  ["Dịch: Tàu khởi hành lúc bảy giờ ngày mai.", "The train leaves at seven tomorrow.", "Đáp án: The train leaves at seven tomorrow. Lịch trình cố định dùng hiện tại đơn."]
+ ],
+ arrange: [
+  ["Tri gets up early every morning.", "Tri dậy sớm mỗi sáng."],
+  ["Lan usually walks to school daily.", "Lan thường đi bộ đến trường hằng ngày."],
+  ["The film starts at eight tonight.", "Bộ phim bắt đầu lúc tám giờ tối nay."]
+ ],
+ tf: [
+  ["The present simple is used for habits and general truths.", true, "Đúng. Hiện tại đơn dùng cho thói quen và sự thật hiển nhiên."],
+  ["We say: Does Lan likes music?", false, "Sai. Sau does, động từ chính là like, không thêm s."],
+  ["Adverbs of frequency go after the verb be.", true, "Đúng. Ví dụ Lan is never late."],
+  ["After when for the future we say: when I will arrive.", false, "Sai. Mệnh đề thời gian dùng hiện tại đơn: when I arrive."]
+ ]
+}
+,
+6: {
+ intro: "Hiện tại tiếp diễn diễn tả hành động đang diễn ra lúc nói, đang diễn ra quanh thời điểm hiện tại, hoặc kế hoạch tương lai gần đã sắp xếp. Công thức be + V-ing nhấn mạnh tính tạm thời và đang tiến triển, khác với thói quen ổn định của hiện tại đơn. Một số động từ trạng thái thường không dùng ở dạng tiếp diễn.",
+ sections: [
+  ["1. Công thức be + V-ing, phủ định và câu hỏi", "Am/is/are chia theo chủ ngữ rồi cộng động từ thêm ing; phủ định thêm not sau be, câu hỏi đảo be lên trước chủ ngữ. Câu trả lời ngắn dùng Yes, I am hoặc No, she is not. Không bỏ be trong câu khẳng định chuẩn.", [["Lan is reading a book now.", "Lan đang đọc một cuốn sách bây giờ."], ["Minh is not sleeping.", "Minh không đang ngủ."], ["Are you listening to me?", "Bạn có đang nghe tôi nói không?"]]],
+  ["2. Chính tả khi thêm ing", "Phần lớn động từ thêm ing trực tiếp; tận cùng e câm bỏ e như make/making, write/writing, nhưng see/seeing giữ e. Động từ một âm tiết tận cùng phụ âm-nguyên âm-phụ âm gấp đôi phụ âm cuối như run/running, swim/swimming. Tận cùng ie đổi thành y như lie/lying, die/dying.", [["Tom is making tea.", "Tom đang pha trà."], ["Anna is swimming in the pool.", "Anna đang bơi trong hồ."], ["Tri is lying on the sofa.", "Tri đang nằm trên ghế sofa."]]],
+  ["3. Đang xảy ra lúc nói và quanh hiện tại", "Dùng tiếp diễn cho hành động đang diễn ra đúng lúc nói, thường có now, right now, at the moment, Look!, Listen!. Cũng dùng cho việc đang diễn ra trong giai đoạn hiện tại dù không đúng giây này, như đang học một khóa, đang đọc một cuốn sách. Tính tạm thời là điểm nhấn chính.", [["Look! The baby is smiling.", "Nhìn kìa! Em bé đang mỉm cười."], ["Minh is learning Japanese this year.", "Năm nay Minh đang học tiếng Nhật."], ["Lan is reading a long novel these days.", "Dạo này Lan đang đọc một cuốn tiểu thuyết dài."]]],
+  ["4. Kế hoạch tương lai gần đã sắp xếp", "Hiện tại tiếp diễn dùng cho kế hoạch tương lai gần đã quyết định và sắp xếp, thường có thời gian cụ thể như tomorrow, tonight, next week. Cách này tự nhiên hơn will cho lịch hẹn cá nhân đã chốt. Nếu chỉ là ý định chưa sắp xếp hoặc quyết định tức thời, thường dùng going to hoặc will.", [["We are meeting Anna at seven tonight.", "Tối nay chúng ta gặp Anna lúc bảy giờ."], ["Tri is flying to Hanoi tomorrow.", "Ngày mai Tri bay đi Hà Nội."], ["Lan is starting her new job on Monday.", "Lan bắt đầu công việc mới vào thứ Hai."]]],
+  ["5. Always + tiếp diễn: phàn nàn, thay đổi dần", "Always, constantly, forever kết hợp tiếp diễn để phàn nàn về thói quen gây khó chịu, khác always với hiện tại đơn trung tính. Tiếp diễn cũng diễn tả xu hướng đang thay đổi dần như prices are rising. Các cụm getting + tính từ so sánh thể hiện sự thay đổi tiến triển.", [["Tom is always losing his keys.", "Tom cứ luôn làm mất chìa khóa."], ["Prices are rising quickly.", "Giá cả đang tăng nhanh."], ["The weather is getting colder.", "Thời tiết đang trở lạnh hơn."]]],
+  ["6. Động từ trạng thái không dùng tiếp diễn", "Động từ chỉ nhận thức, cảm xúc, sở hữu và giác quan như know, believe, like, love, want, need, own, belong thường dùng hiện tại đơn, không dùng tiếp diễn. Một số động từ đổi nghĩa khi dùng tiếp diễn như think about, have lunch, see a doctor. Không nói I am knowing hay She is wanting.", [["I know the answer.", "Tôi biết đáp án."], ["Lan wants a cup of tea.", "Lan muốn một tách trà."], ["Minh is thinking about the problem.", "Minh đang suy nghĩ về vấn đề."]]],
+  ["7. Phân biệt hiện tại đơn và tiếp diễn", "Hiện tại đơn nói thói quen, lịch trình, sự thật ổn định; tiếp diễn nói việc tạm thời đang diễn ra hoặc kế hoạch đã sắp xếp. Cùng một động từ có thể đổi thì theo ngữ cảnh như He works in a bank nhưng He is working late today. Trạng từ every day gợi hiện tại đơn, now/today/this week thường gợi tiếp diễn.", [["Anna works in a bank.", "Anna làm việc trong một ngân hàng."], ["Anna is working late today.", "Hôm nay Anna làm việc muộn."], ["Tri usually walks, but he is taking a bus now.", "Tri thường đi bộ, nhưng bây giờ anh ấy đang đi xe buýt."]]]
+ ],
+ table: [["Chủ ngữ", "Khẳng định", "Phủ định"], ["I", "am working", "am not working"], ["he/she/it", "is working", "is not working"], ["we/you/they", "are working", "are not working"]],
+ mistakes: [
+  ["Lan reading a book now.", "Lan is reading a book now.", "Thiếu động từ be; công thức phải là is + reading."],
+  ["Minh is runing in the park.", "Minh is running in the park.", "Run gấp đôi n trước ing thành running."],
+  ["I am knowing the answer.", "I know the answer.", "Know là động từ trạng thái, không dùng tiếp diễn."],
+  ["Tom is always lose his keys.", "Tom is always losing his keys.", "Sau is always phải dùng V-ing losing để phàn nàn."]
+ ],
+ quiz: [
+  ["Lan ___ a book now.", ["is reading", "reads book", "reading", "read"], 0, "Đáp án is reading cho hành động đang diễn ra. Câu đúng: Lan is reading a book now. (Lan đang đọc một cuốn sách bây giờ.)"],
+  ["Tom is ___ tea.", ["makeing", "making", "make", "makes"], 1, "Đáp án making: bỏ e câm rồi thêm ing. Câu đúng: Tom is making tea. (Tom đang pha trà.)"],
+  ["Anna is ___ in the pool.", ["swiming", "swim", "swimming", "swims"], 2, "Đáp án swimming: gấp đôi m. Câu đúng: Anna is swimming in the pool. (Anna đang bơi trong hồ.)"],
+  ["Look! The baby ___.", ["smile", "smiles always", "smiled yesterday", "is smiling"], 3, "Đáp án is smiling vì hành động đang xảy ra lúc nói. Câu đúng: Look! The baby is smiling. (Nhìn kìa! Em bé đang mỉm cười.)"],
+  ["We ___ Anna at seven tonight.", ["are meeting", "meet yesterday", "meets", "meeting"], 0, "Đáp án are meeting cho kế hoạch đã sắp xếp tối nay. Câu đúng: We are meeting Anna at seven tonight. (Tối nay chúng ta gặp Anna lúc bảy giờ.)"],
+  ["Tom is always ___ his keys.", ["lose", "losing", "loses", "lost"], 1, "Đáp án losing trong cấu trúc phàn nàn always + tiếp diễn. Câu đúng: Tom is always losing his keys. (Tom cứ luôn làm mất chìa khóa.)"],
+  ["I ___ the answer.", ["am knowing", "knowing", "know", "knows"], 2, "Đáp án know vì động từ trạng thái không dùng tiếp diễn. Câu đúng: I know the answer. (Tôi biết đáp án.)"],
+  ["Prices ___ quickly.", ["rise yesterday", "rises", "rising", "are rising"], 3, "Đáp án are rising cho xu hướng đang thay đổi. Câu đúng: Prices are rising quickly. (Giá cả đang tăng nhanh.)"],
+  ["Minh ___ Japanese this year.", ["is learning", "learns every year always", "learning", "learn"], 0, "Đáp án is learning cho việc đang diễn ra quanh hiện tại. Câu đúng: Minh is learning Japanese this year. (Năm nay Minh đang học tiếng Nhật.)"],
+  ["___ you listening to me?", ["Is", "Are", "Do", "Does"], 1, "Đáp án Are đảo lên đầu câu hỏi tiếp diễn. Câu đúng: Are you listening to me? (Bạn có đang nghe tôi nói không?)"],
+  ["Tri usually walks, but he ___ a bus now.", ["takes usually", "take", "is taking", "taking"], 2, "Đáp án is taking cho hành động tạm thời bây giờ. Câu đúng: Tri usually walks, but he is taking a bus now. (Tri thường đi bộ, nhưng bây giờ anh ấy đang đi xe buýt.)"],
+  ["The weather is ___ colder.", ["get", "gets", "got", "getting"], 3, "Đáp án getting trong cụm thay đổi dần getting colder. Câu đúng: The weather is getting colder. (Thời tiết đang trở lạnh hơn.)"]
+ ],
+ fill: [
+  ["Gõ dạng đúng: Lan (read) ___ a book now.", "is reading", "Đáp án: Lan is reading a book now. (Lan đang đọc một cuốn sách bây giờ.)"],
+  ["Dịch: Ngày mai Tri bay đi Hà Nội. (kế hoạch đã sắp xếp)", "Tri is flying to Hanoi tomorrow.", "Đáp án: Tri is flying to Hanoi tomorrow. Tiếp diễn chỉ kế hoạch tương lai gần đã chốt."],
+  ["Gõ dạng ing của lie.", "lying", "Đáp án: lying. Tận cùng ie đổi thành y rồi thêm ing."],
+  ["Dịch: Tôi biết đáp án.", "I know the answer.", "Đáp án: I know the answer. Know là động từ trạng thái, dùng hiện tại đơn."]
+ ],
+ arrange: [
+  ["Lan is reading a book now.", "Lan đang đọc một cuốn sách bây giờ."],
+  ["We are meeting Anna tonight.", "Tối nay chúng ta gặp Anna."],
+  ["The weather is getting colder today.", "Hôm nay thời tiết đang trở lạnh hơn."]
+ ],
+ tf: [
+  ["The present continuous is formed with be + V-ing.", true, "Đúng. Công thức là am/is/are + động từ thêm ing."],
+  ["We normally say: I am wanting a cup of tea.", false, "Sai. Want là động từ trạng thái: I want a cup of tea."],
+  ["The present continuous can express a fixed future arrangement.", true, "Đúng. Ví dụ We are meeting Anna tonight."],
+  ["Run becomes runing with one n.", false, "Sai. Run gấp đôi n thành running."]
+ ]
+},
+7: {
+ intro: "Hiện tại hoàn thành nối quá khứ với hiện tại: việc đã xảy ra nhưng kết quả, kinh nghiệm hoặc khoảng thời gian vẫn còn liên quan đến bây giờ. Công thức have/has + phân từ quá khứ (V3) đi kèm just, already, yet, ever, never, since và for. Điểm khó nhất là phân biệt với quá khứ đơn, vốn gắn với thời điểm quá khứ đã kết thúc.",
+ sections: [
+  ["1. Công thức have/has + V3", "I/you/we/they dùng have, he/she/it dùng has, theo sau là phân từ quá khứ như visited, gone, seen, written. Phủ định thêm not sau have/has, câu hỏi đảo have/has lên trước chủ ngữ. Không dùng did với hiện tại hoàn thành và không bỏ have/has.", [["Lan has visited Kyoto twice.", "Lan đã thăm Kyoto hai lần."], ["Minh has not finished his homework.", "Minh chưa làm xong bài tập về nhà."], ["Have you ever tried sushi?", "Bạn đã bao giờ thử sushi chưa?"]]],
+  ["2. Kinh nghiệm tính đến hiện tại", "Dùng hiện tại hoàn thành để nói trải nghiệm trong đời tính đến nay, thường với ever, never, once, twice, many times, before. Không nêu thời điểm cụ thể đã qua; nếu nêu yesterday, last year phải chuyển sang quá khứ đơn. Been chỉ đã đi và trở về, gone chỉ đã đi và chưa về.", [["Tri has never flown in a plane.", "Tri chưa bao giờ đi máy bay."], ["Anna has been to Paris twice.", "Anna đã đến Paris hai lần."], ["Tom has gone to the bank.", "Tom đã đi ngân hàng và chưa về."]]],
+  ["3. Kết quả hiện tại, just/already/yet", "Hiện tại hoàn thành nhấn mạnh kết quả còn thấy ở hiện tại như mất chìa khóa nên giờ không vào được. Just chỉ vừa mới xong, already chỉ đã xong sớm hơn dự kiến, yet dùng cuối câu phủ định và câu hỏi nghĩa chưa. Already thường đứng giữa have/has và V3, just cũng vậy.", [["Lan has just arrived home.", "Lan vừa mới về đến nhà."], ["Minh has already eaten lunch.", "Minh đã ăn trưa rồi."], ["Anna has not called yet.", "Anna chưa gọi điện."]]],
+  ["4. Since và for: khoảng thời gian đến nay", "Since đi với mốc bắt đầu như since 2020, since Monday, since I was a child; for đi với khoảng thời gian như for three years, for a week. Cấu trúc này thường dùng với động từ trạng thái hoặc hành động kéo dài đến hiện tại. Hỏi thời lượng dùng How long have you...?", [["Tri has lived in Kyoto since 2022.", "Tri sống ở Kyoto từ năm 2022."], ["Lan has studied English for three years.", "Lan đã học tiếng Anh được ba năm."], ["How long have you known Minh?", "Bạn quen Minh được bao lâu rồi?"]]],
+  ["5. Recently, lately, so far, up to now", "Recently, lately, so far, up to now, this week/month/year khi khoảng thời gian chưa kết thúc thường đi với hiện tại hoàn thành. This morning nếu buổi sáng đã qua có thể dùng quá khứ đơn, nếu vẫn đang buổi sáng dùng hoàn thành. Số lần tính đến nay cũng dùng hoàn thành.", [["Tom has read three books this month.", "Tháng này Tom đã đọc ba cuốn sách."], ["Minh has not seen Anna lately.", "Dạo này Minh không gặp Anna."], ["We have learned five units so far.", "Tính đến nay chúng ta đã học năm bài."]]],
+  ["6. Phân biệt hiện tại hoàn thành và quá khứ đơn", "Quá khứ đơn gắn với thời điểm xác định đã kết thúc như yesterday, ago, last night, in 2019, và trả lời when. Hiện tại hoàn thành không nêu thời điểm cụ thể, nhấn mạnh kết quả hoặc kinh nghiệm đến nay. Cùng một việc có thể nói hai cách tùy trọng tâm: I have lost my key nhấn mạnh giờ vẫn mất, I lost it yesterday nêu lúc mất.", [["Lan has lost her keys.", "Lan đã làm mất chìa khóa và giờ vẫn chưa tìm thấy."], ["Lan lost her keys yesterday.", "Hôm qua Lan làm mất chìa khóa."], ["Minh visited Hanoi in 2019.", "Minh thăm Hà Nội vào năm 2019."]]]
+ ],
+ table: [["Dấu hiệu", "Vị trí / cách dùng", "Ví dụ"], ["just / already", "giữa have/has và V3", "has just arrived"], ["yet", "cuối câu phủ định/hỏi", "has not called yet"], ["ever / never", "trước V3", "Have you ever tried?"], ["since", "+ mốc thời gian", "since 2022"], ["for", "+ khoảng thời gian", "for three years"]],
+ mistakes: [
+  ["Lan has visited Kyoto yesterday.", "Lan visited Kyoto yesterday.", "Yesterday là thời điểm đã kết thúc nên dùng quá khứ đơn, không dùng hoàn thành."],
+  ["Minh has went home.", "Minh has gone home.", "Sau has phải dùng phân từ quá khứ gone, không dùng went."],
+  ["Anna has lived here since three years.", "Anna has lived here for three years.", "Khoảng thời gian three years đi với for; since đi với mốc bắt đầu."],
+  ["Tri have finished his work.", "Tri has finished his work.", "Chủ ngữ số ít Tri đi với has, không dùng have."]
+ ],
+ quiz: [
+  ["Lan ___ Kyoto twice.", ["has visited", "have visited", "visits yesterday", "visited ever"], 0, "Đáp án has visited cho kinh nghiệm đến nay. Câu đúng: Lan has visited Kyoto twice. (Lan đã thăm Kyoto hai lần.)"],
+  ["Minh has not finished his homework ___.", ["already", "yet", "ever", "just now ago"], 1, "Đáp án yet cuối câu phủ định nghĩa chưa. Câu đúng: Minh has not finished his homework yet. (Minh chưa làm xong bài tập về nhà.)"],
+  ["Have you ___ tried sushi?", ["never ago", "yet yesterday", "ever", "since"], 2, "Đáp án ever trong câu hỏi kinh nghiệm. Câu đúng: Have you ever tried sushi? (Bạn đã bao giờ thử sushi chưa?)"],
+  ["Tri has lived in Kyoto ___ 2022.", ["for", "from ago", "until yesterday", "since"], 3, "Đáp án since với mốc bắt đầu 2022. Câu đúng: Tri has lived in Kyoto since 2022. (Tri sống ở Kyoto từ năm 2022.)"],
+  ["Lan has studied English ___ three years.", ["for", "since", "from", "at"], 0, "Đáp án for với khoảng thời gian. Câu đúng: Lan has studied English for three years. (Lan đã học tiếng Anh được ba năm.)"],
+  ["Anna has ___ arrived home.", ["yet", "just", "ever", "ago"], 1, "Đáp án just nghĩa vừa mới. Câu đúng: Anna has just arrived home. (Anna vừa mới về đến nhà.)"],
+  ["Tom has ___ to the bank and is not here.", ["been", "go yesterday", "gone", "went"], 2, "Đáp án gone nghĩa đã đi chưa về. Câu đúng: Tom has gone to the bank. (Tom đã đi ngân hàng và chưa về.)"],
+  ["Minh ___ Hanoi in 2019.", ["has visited", "have visited", "visits", "visited"], 3, "Đáp án visited vì in 2019 là thời điểm đã kết thúc. Câu đúng: Minh visited Hanoi in 2019. (Minh thăm Hà Nội vào năm 2019.)"],
+  ["We have learned five units ___.", ["so far", "yesterday", "last week ago", "in 2019"], 0, "Đáp án so far nghĩa tính đến nay. Câu đúng: We have learned five units so far. (Tính đến nay chúng ta đã học năm bài.)"],
+  ["Lan has ___ flown in a plane.", ["ever", "never", "yet", "ago"], 1, "Đáp án never nghĩa chưa bao giờ. Câu đúng: Lan has never flown in a plane. (Lan chưa bao giờ đi máy bay.)"],
+  ["How long ___ you known Minh?", ["did", "does", "have", "are"], 2, "Đáp án have trong cấu trúc How long have you known...? Câu đúng: How long have you known Minh? (Bạn quen Minh được bao lâu rồi?)"],
+  ["Minh has already ___ lunch.", ["eat", "ate", "eating", "eaten"], 3, "Đáp án eaten là phân từ quá khứ sau has. Câu đúng: Minh has already eaten lunch. (Minh đã ăn trưa rồi.)"]
+ ],
+ fill: [
+  ["Gõ dạng đúng: Lan (visit) ___ Kyoto twice.", "has visited", "Đáp án: Lan has visited Kyoto twice. (Lan đã thăm Kyoto hai lần.)"],
+  ["Dịch: Anna chưa gọi điện.", "Anna has not called yet.", "Đáp án: Anna has not called yet. Yet đứng cuối câu phủ định."],
+  ["Gõ giới từ: Tri has lived here ___ 2022.", "since", "Đáp án: Tri has lived here since 2022. (Tri sống ở đây từ năm 2022.) Since + mốc thời gian."],
+  ["Dịch: Hôm qua Lan làm mất chìa khóa.", "Lan lost her keys yesterday.", "Đáp án: Lan lost her keys yesterday. Yesterday bắt buộc quá khứ đơn."]
+ ],
+ arrange: [
+  ["Lan has just arrived home safely.", "Lan vừa mới về đến nhà an toàn."],
+  ["Minh has studied English for years.", "Minh đã học tiếng Anh nhiều năm."],
+  ["Anna has never visited Paris before.", "Anna chưa bao giờ thăm Paris trước đây."]
+ ],
+ tf: [
+  ["The present perfect is formed with have/has + past participle.", true, "Đúng. Công thức là have/has + V3."],
+  ["We can say: Lan has visited Kyoto yesterday.", false, "Sai. Yesterday dùng quá khứ đơn: Lan visited Kyoto yesterday."],
+  ["Since is followed by a starting point in time.", true, "Đúng. Since 2022, since Monday; for đi với khoảng thời gian."],
+  ["Has gone means the person went and has already returned.", false, "Sai. Has gone là đã đi chưa về; has been là đã đi và đã trở về."]
+ ]
+},
+8: {
+ intro: "Quá khứ đơn diễn tả hành động, trạng thái đã xảy ra và kết thúc tại một thời điểm xác định trong quá khứ. Động từ có dạng quá khứ quy tắc thêm ed và nhiều động từ bất quy tắc phải học thuộc, còn phủ định và câu hỏi dùng did. Các mốc yesterday, ago, last week, in 2019 là dấu hiệu điển hình.",
+ sections: [
+  ["1. Cách dùng và dấu hiệu thời gian", "Dùng quá khứ đơn cho việc đã hoàn tất trong quá khứ, chuỗi hành động kể chuyện, và thói quen quá khứ đã chấm dứt. Mốc thời gian thường là yesterday, last night/week/year, two days ago, in 2019, when I was young. Không dùng thì này cho việc còn liên quan trực tiếp đến hiện tại như hiện tại hoàn thành.", [["Tri visited his parents last week.", "Tuần trước Tri thăm bố mẹ."], ["Lan moved to Kyoto two years ago.", "Lan chuyển đến Kyoto hai năm trước."], ["Minh was a student in 2019.", "Năm 2019 Minh là học sinh."]]],
+  ["2. Động từ quy tắc thêm ed và chính tả", "Phần lớn động từ thêm ed; tận cùng e chỉ thêm d như lived, phụ âm + y đổi thành ied như studied, nguyên âm + y thêm ed như played. Động từ một âm tiết phụ âm-nguyên âm-phụ âm gấp đôi phụ âm cuối như stopped, planned. Cách phát âm ed có ba dạng /t/, /d/, /id/ tùy âm cuối.", [["Anna studied hard last night.", "Tối qua Anna học chăm chỉ."], ["Tom stopped at the red light.", "Tom dừng lại ở đèn đỏ."], ["Lan played tennis yesterday.", "Hôm qua Lan chơi quần vợt."]]],
+  ["3. Động từ bất quy tắc thường gặp", "Nhiều động từ đổi dạng hoàn toàn: go/went, see/saw, buy/bought, think/thought, teach/taught, write/wrote, speak/spoke, take/took, eat/ate, give/gave. Một số giữ nguyên như cut, put, read (đọc là /red/). Cần học theo nhóm và dùng trong câu để nhớ lâu.", [["Minh bought a new phone yesterday.", "Hôm qua Minh mua một chiếc điện thoại mới."], ["Anna wrote a letter to Lan.", "Anna viết một lá thư cho Lan."], ["Tri took the bus to school.", "Tri đi xe buýt đến trường."]]],
+  ["4. Was/were với be", "Be ở quá khứ là was với I/he/she/it và were với you/we/they, danh từ số nhiều. Phủ định was not/were not, câu hỏi đảo was/were lên trước chủ ngữ, không dùng did với be. There was dùng cho danh từ số ít, there were cho số nhiều trong quá khứ.", [["Lan was tired yesterday.", "Hôm qua Lan mệt."], ["They were not at home last night.", "Tối qua họ không ở nhà."], ["There were many people at the festival.", "Có nhiều người tại lễ hội."]]],
+  ["5. Did trong phủ định và câu hỏi", "Phủ định dùng did not cộng động từ nguyên mẫu, câu hỏi đưa Did lên đầu và động từ chính bỏ dạng quá khứ. Trả lời ngắn Yes, I did hoặc No, she did not. Câu hỏi wh- đặt từ hỏi trước did như Where did you go, nhưng hỏi chủ ngữ thì không dùng did như Who called you?", [["Minh did not watch TV last night.", "Tối qua Minh không xem TV."], ["Did Anna call you yesterday?", "Hôm qua Anna có gọi cho bạn không?"], ["Where did Tri go last Sunday?", "Chủ nhật tuần trước Tri đi đâu?"]]],
+  ["6. Chuỗi hành động và thói quen quá khứ", "Kể chuỗi hành động nối tiếp nhau đều dùng quá khứ đơn theo thứ tự thời gian. Thói quen quá khứ đã chấm dứt có thể dùng used to + nguyên mẫu hoặc would + nguyên mẫu cho hành động lặp lại, nhưng trạng thái quá khứ chỉ dùng used to. Phân biệt used to do với be used to doing nghĩa quen với việc gì.", [["Lan woke up, had breakfast and left home.", "Lan thức dậy, ăn sáng và rời nhà."], ["Tri used to live in Hue.", "Trước đây Tri từng sống ở Huế."], ["Minh would visit his grandmother every summer.", "Mỗi mùa hè Minh thường thăm bà."]]]
+ ],
+ table: [["Dạng", "Công thức", "Ví dụ"], ["Khẳng định", "S + V2/ed", "Lan visited Kyoto."], ["Phủ định", "S + did not + V", "Lan did not visit Kyoto."], ["Câu hỏi", "Did + S + V?", "Did Lan visit Kyoto?"], ["Be", "was / were", "Tom was tired."]],
+ mistakes: [
+  ["Minh did not went home.", "Minh did not go home.", "Sau did not, động từ trở về nguyên mẫu go."],
+  ["Lan studyed hard last night.", "Lan studied hard last night.", "Phụ âm + y đổi thành ied: studied."],
+  ["They was at home yesterday.", "They were at home yesterday.", "Chủ ngữ số nhiều they đi với were."],
+  ["Anna buyed a new bag.", "Anna bought a new bag.", "Buy là động từ bất quy tắc, quá khứ là bought."]
+ ],
+ quiz: [
+  ["Tri ___ his parents last week.", ["visited", "visits", "has visited yesterday", "visit"], 0, "Đáp án visited với mốc last week. Câu đúng: Tri visited his parents last week. (Tuần trước Tri thăm bố mẹ.)"],
+  ["Anna ___ hard last night.", ["studyed", "studied", "studies", "study"], 1, "Đáp án studied: phụ âm + y đổi thành ied. Câu đúng: Anna studied hard last night. (Tối qua Anna học chăm chỉ.)"],
+  ["Minh ___ a new phone yesterday.", ["buyed", "buys", "bought", "buying"], 2, "Đáp án bought là quá khứ bất quy tắc của buy. Câu đúng: Minh bought a new phone yesterday. (Hôm qua Minh mua một chiếc điện thoại mới.)"],
+  ["They ___ at home last night.", ["was", "is", "are", "were"], 3, "Đáp án were với chủ ngữ số nhiều trong quá khứ. Câu đúng: They were at home last night. (Tối qua họ ở nhà.)"],
+  ["Minh did not ___ TV last night.", ["watch", "watched", "watches", "watching"], 0, "Đáp án watch nguyên mẫu sau did not. Câu đúng: Minh did not watch TV last night. (Tối qua Minh không xem TV.)"],
+  ["___ Anna call you yesterday?", ["Does", "Did", "Is", "Was call"], 1, "Đáp án Did mở đầu câu hỏi quá khứ đơn. Câu đúng: Did Anna call you yesterday? (Hôm qua Anna có gọi cho bạn không?)"],
+  ["Lan moved to Kyoto two years ___.", ["since", "for", "ago", "yet"], 2, "Đáp án ago đi với khoảng thời gian trước hiện tại. Câu đúng: Lan moved to Kyoto two years ago. (Lan chuyển đến Kyoto hai năm trước.)"],
+  ["Tom ___ at the red light.", ["stoped", "stops", "stop", "stopped"], 3, "Đáp án stopped gấp đôi p trước ed. Câu đúng: Tom stopped at the red light. (Tom dừng lại ở đèn đỏ.)"],
+  ["Anna ___ a letter to Lan yesterday.", ["wrote", "write", "writes", "written"], 0, "Đáp án wrote là quá khứ của write. Câu đúng: Anna wrote a letter to Lan yesterday. (Hôm qua Anna viết thư cho Lan.)"],
+  ["Where ___ Tri go last Sunday?", ["does", "did", "was", "is"], 1, "Đáp án did trong câu hỏi wh- quá khứ. Câu đúng: Where did Tri go last Sunday? (Chủ nhật tuần trước Tri đi đâu?)"],
+  ["Tri ___ live in Hue, but now he lives in Kyoto.", ["use to", "uses to", "used to", "is used to"], 2, "Đáp án used to cho trạng thái quá khứ đã chấm dứt. Câu đúng: Tri used to live in Hue. (Trước đây Tri từng sống ở Huế.)"],
+  ["There ___ many people at the festival.", ["was", "is", "are", "were"], 3, "Đáp án were vì many people số nhiều trong quá khứ. Câu đúng: There were many people at the festival. (Có nhiều người tại lễ hội.)"]
+ ],
+ fill: [
+  ["Gõ dạng quá khứ của teach.", "taught", "Đáp án: taught. Ví dụ: Lan taught English yesterday. (Hôm qua Lan dạy tiếng Anh.)"],
+  ["Dịch: Tối qua Minh không xem TV.", "Minh did not watch TV last night.", "Đáp án: Minh did not watch TV last night. Did not + nguyên mẫu."],
+  ["Gõ dạng đúng: They (be) ___ tired yesterday.", "were", "Đáp án: They were tired yesterday. (Hôm qua họ mệt.)"],
+  ["Dịch: Hôm qua Anna có gọi cho bạn không?", "Did Anna call you yesterday?", "Đáp án: Did Anna call you yesterday? Did đứng đầu câu hỏi."]
+ ],
+ arrange: [
+  ["Tri visited his parents last week.", "Tuần trước Tri thăm bố mẹ."],
+  ["Lan woke up and left home.", "Lan thức dậy và rời nhà."],
+  ["Minh bought a new phone yesterday.", "Hôm qua Minh mua một chiếc điện thoại mới."]
+ ],
+ tf: [
+  ["Last week and yesterday are typical past simple time markers.", true, "Đúng. Đây là mốc quá khứ xác định đã kết thúc."],
+  ["After did not we use the past form, as in did not went.", false, "Sai. Sau did not dùng nguyên mẫu: did not go."],
+  ["They were is correct, but they was is not.", true, "Đúng. Chủ ngữ số nhiều đi với were."],
+  ["Buy becomes buyed in the past simple.", false, "Sai. Buy bất quy tắc, quá khứ là bought."]
+ ]
+}
+,
+9: {
+ intro: "Quá khứ tiếp diễn diễn tả hành động đang diễn ra tại một thời điểm trong quá khứ, làm nền cho một hành động ngắn khác xen vào. Công thức was/were + V-ing giúp kể chuyện sinh động: việc dài đang diễn ra, việc ngắn cắt ngang dùng quá khứ đơn. Hai hành động dài song song trong quá khứ cũng dùng thì này với while.",
+ sections: [
+  ["1. Công thức was/were + V-ing", "I/he/she/it dùng was, you/we/they dùng were, theo sau là động từ thêm ing với cùng quy tắc chính tả như hiện tại tiếp diễn. Phủ định thêm not sau was/were, câu hỏi đảo was/were lên trước chủ ngữ. Không dùng did với cấu trúc này.", [["Lan was reading at nine last night.", "Lúc chín giờ tối qua Lan đang đọc sách."], ["Minh was not sleeping at midnight.", "Lúc nửa đêm Minh không đang ngủ."], ["Were you studying at eight yesterday?", "Lúc tám giờ hôm qua bạn có đang học không?"]]],
+  ["2. Đang diễn ra tại một thời điểm quá khứ", "Dùng quá khứ tiếp diễn khi nhấn mạnh hành động đang tiến triển quanh một mốc giờ, ngày cụ thể trong quá khứ như at 7 p.m. yesterday, at this time last week. Hành động bắt đầu trước mốc đó và chưa kết thúc tại mốc đó. Nếu chỉ nêu việc đã hoàn tất, dùng quá khứ đơn.", [["Tri was driving home at six yesterday.", "Lúc sáu giờ hôm qua Tri đang lái xe về nhà."], ["At this time last week, Anna was flying to Tokyo.", "Giờ này tuần trước Anna đang bay đi Tokyo."], ["Tom was working all morning yesterday.", "Sáng hôm qua Tom làm việc suốt cả buổi sáng."]]],
+  ["3. When và while: hành động dài bị cắt ngang", "Hành động dài đang diễn ra dùng quá khứ tiếp diễn, hành động ngắn xen vào dùng quá khứ đơn. While thường đứng trước mệnh đề tiếp diễn, when thường đứng trước mệnh đề quá khứ đơn ngắn. Trật tự hai mệnh đề có thể đổi, dấu phẩy dùng khi mệnh đề phụ đứng trước.", [["Lan was cooking when Minh called.", "Lan đang nấu ăn thì Minh gọi điện."], ["While Anna was walking home, it started to rain.", "Khi Anna đang đi bộ về nhà, trời bắt đầu mưa."], ["Tri was sleeping when the alarm rang.", "Tri đang ngủ thì chuông báo thức reo."]]],
+  ["4. Hai hành động song song với while", "Hai hành động dài diễn ra cùng lúc trong quá khứ đều dùng quá khứ tiếp diễn, nối bằng while. Cấu trúc này thường gặp khi mô tả hai người làm hai việc khác nhau cùng thời điểm. Nếu cả hai đều là chuỗi việc ngắn nối tiếp, dùng quá khứ đơn.", [["While Lan was cooking, Minh was washing the dishes.", "Trong khi Lan nấu ăn, Minh rửa bát."], ["Anna was reading while Tom was watching TV.", "Anna đọc sách trong khi Tom xem TV."], ["While Tri was studying, his sister was playing piano.", "Trong khi Tri học, em gái anh ấy chơi piano."]]],
+  ["5. Bối cảnh kể chuyện và always phàn nàn", "Quá khứ tiếp diễn dựng bối cảnh cho câu chuyện: trời đang mưa, mọi người đang chờ, rồi sự kiện chính xảy ra ở quá khứ đơn. Always, constantly với tiếp diễn quá khứ phàn nàn thói quen gây khó chịu trong quá khứ. Cách dùng này làm câu chuyện có chiều sâu thời gian.", [["The sun was shining and birds were singing.", "Mặt trời đang chiếu sáng và chim đang hót."], ["Everyone was waiting when the train arrived.", "Mọi người đang chờ khi tàu đến."], ["Tom was always forgetting his homework.", "Tom cứ luôn quên bài tập về nhà."]]],
+  ["6. Phân biệt quá khứ đơn, tiếp diễn và động từ trạng thái", "Quá khứ đơn nêu việc hoàn tất hoặc chuỗi việc; tiếp diễn nhấn mạnh quá trình đang diễn ra tại mốc quá khứ. Động từ trạng thái như know, like, want, belong thường dùng quá khứ đơn, không dùng tiếp diễn. Một số động từ như think about, have dinner dùng tiếp diễn được vì chỉ hành động.", [["Lan read a book last night.", "Tối qua Lan đọc một cuốn sách và đã đọc xong."], ["Lan was reading a book at nine last night.", "Lúc chín giờ tối qua Lan đang đọc một cuốn sách."], ["Minh knew the answer yesterday.", "Hôm qua Minh biết đáp án."]]]
+ ],
+ table: [["Cấu trúc", "Ý nghĩa", "Ví dụ"], ["was/were + V-ing", "đang diễn ra trong quá khứ", "Lan was cooking."], ["while + tiếp diễn", "hành động dài làm nền", "While Lan was cooking, ..."], ["when + quá khứ đơn", "hành động ngắn xen vào", "... when Minh called."], ["while + tiếp diễn, tiếp diễn", "hai việc song song", "While Lan was cooking, Minh was washing."]],
+ mistakes: [
+  ["Lan was cook when Minh called.", "Lan was cooking when Minh called.", "Sau was phải dùng V-ing cooking."],
+  ["They was studying at eight yesterday.", "They were studying at eight yesterday.", "Chủ ngữ số nhiều they đi với were."],
+  ["While Anna walked home, it was starting to rain suddenly.", "While Anna was walking home, it started to rain.", "Việc dài đi bộ dùng tiếp diễn, việc ngắn trời mưa dùng quá khứ đơn."],
+  ["Minh was knowing the answer.", "Minh knew the answer.", "Know là động từ trạng thái, dùng quá khứ đơn knew."]
+ ],
+ quiz: [
+  ["Lan ___ at nine last night.", ["was reading", "reads", "read now", "is reading"], 0, "Đáp án was reading cho việc đang diễn ra lúc chín giờ tối qua. Câu đúng: Lan was reading at nine last night. (Lúc chín giờ tối qua Lan đang đọc sách.)"],
+  ["Minh was not ___ at midnight.", ["sleep", "sleeping", "sleeps", "slept"], 1, "Đáp án sleeping sau was not. Câu đúng: Minh was not sleeping at midnight. (Lúc nửa đêm Minh không đang ngủ.)"],
+  ["___ you studying at eight yesterday?", ["Was", "Did", "Were", "Are"], 2, "Đáp án Were với chủ ngữ you trong câu hỏi quá khứ tiếp diễn. Câu đúng: Were you studying at eight yesterday? (Lúc tám giờ hôm qua bạn có đang học không?)"],
+  ["Lan was cooking when Minh ___.", ["calls", "is calling", "call", "called"], 3, "Đáp án called là hành động ngắn xen vào. Câu đúng: Lan was cooking when Minh called. (Lan đang nấu ăn thì Minh gọi điện.)"],
+  ["While Anna ___ home, it started to rain.", ["was walking", "walks", "walk", "is walking"], 0, "Đáp án was walking cho hành động dài làm nền. Câu đúng: While Anna was walking home, it started to rain. (Khi Anna đang đi bộ về nhà, trời bắt đầu mưa.)"],
+  ["While Lan was cooking, Minh ___ the dishes.", ["washes", "was washing", "wash", "is washing"], 1, "Đáp án was washing cho hai hành động song song. Câu đúng: While Lan was cooking, Minh was washing the dishes. (Trong khi Lan nấu ăn, Minh rửa bát.)"],
+  ["Everyone was waiting when the train ___.", ["arrives", "is arriving", "arrived", "arrive"], 2, "Đáp án arrived là sự kiện chính xen vào bối cảnh chờ. Câu đúng: Everyone was waiting when the train arrived. (Mọi người đang chờ khi tàu đến.)"],
+  ["Tom was always ___ his homework.", ["forget", "forgets", "forgot", "forgetting"], 3, "Đáp án forgetting trong cấu trúc phàn nàn quá khứ. Câu đúng: Tom was always forgetting his homework. (Tom cứ luôn quên bài tập về nhà.)"],
+  ["At this time last week, Anna ___ to Tokyo.", ["was flying", "flies", "fly", "is flying"], 0, "Đáp án was flying tại mốc giờ này tuần trước. Câu đúng: At this time last week, Anna was flying to Tokyo. (Giờ này tuần trước Anna đang bay đi Tokyo.)"],
+  ["Minh ___ the answer yesterday.", ["was knowing", "knew", "knows", "know"], 1, "Đáp án knew vì know là động từ trạng thái. Câu đúng: Minh knew the answer yesterday. (Hôm qua Minh biết đáp án.)"],
+  ["The sun was shining and birds ___ singing.", ["was", "is", "were", "are"], 2, "Đáp án were với chủ ngữ số nhiều birds. Câu đúng: The sun was shining and birds were singing. (Mặt trời đang chiếu sáng và chim đang hót.)"],
+  ["Tri was sleeping when the alarm ___.", ["rings", "ring", "is ringing", "rang"], 3, "Đáp án rang là hành động ngắn cắt ngang giấc ngủ. Câu đúng: Tri was sleeping when the alarm rang. (Tri đang ngủ thì chuông báo thức reo.)"]
+ ],
+ fill: [
+  ["Gõ dạng đúng: Lan (cook) ___ when Minh called.", "was cooking", "Đáp án: Lan was cooking when Minh called. (Lan đang nấu ăn thì Minh gọi điện.)"],
+  ["Dịch: Lúc sáu giờ hôm qua Tri đang lái xe về nhà.", "Tri was driving home at six yesterday.", "Đáp án: Tri was driving home at six yesterday. Mốc giờ quá khứ dùng tiếp diễn."],
+  ["Gõ dạng đúng: They (study) ___ at eight yesterday.", "were studying", "Đáp án: They were studying at eight yesterday. (Lúc tám giờ hôm qua họ đang học.)"],
+  ["Dịch: Trong khi Lan nấu ăn, Minh rửa bát.", "While Lan was cooking, Minh was washing the dishes.", "Đáp án: While Lan was cooking, Minh was washing the dishes. Hai việc song song cùng tiếp diễn."]
+ ],
+ arrange: [
+  ["Lan was cooking when Minh called.", "Lan đang nấu ăn thì Minh gọi điện."],
+  ["Everyone was waiting for the train.", "Mọi người đang chờ tàu."],
+  ["Anna was reading while Tom slept.", "Anna đang đọc sách trong khi Tom ngủ."]
+ ],
+ tf: [
+  ["The past continuous is formed with was/were + V-ing.", true, "Đúng. Công thức là was/were cộng động từ thêm ing."],
+  ["In Lan was cooking when Minh called, called is the long background action.", false, "Sai. Cooking là hành động dài làm nền, called là hành động ngắn xen vào."],
+  ["While can connect two long actions happening at the same time.", true, "Đúng. Ví dụ While Lan was cooking, Minh was washing the dishes."],
+  ["We normally say: Minh was knowing the answer.", false, "Sai. Know là động từ trạng thái: Minh knew the answer."]
+ ]
+},
+10: {
+ intro: "Quá khứ hoàn thành diễn tả hành động đã hoàn tất trước một thời điểm hoặc một hành động khác trong quá khứ, tức quá khứ của quá khứ. Công thức had + phân từ quá khứ (V3) dùng cho mọi chủ ngữ, thường đi với before, after, by the time, already và just. Thì này giúp làm rõ thứ tự trước sau khi kể lại các sự kiện quá khứ.",
+ sections: [
+  ["1. Công thức had + V3 cho mọi chủ ngữ", "Mọi chủ ngữ đều dùng had cộng phân từ quá khứ; phủ định had not, viết tắt had not thành hadn't, câu hỏi đảo Had lên trước chủ ngữ. Không chia had theo số ít hay số nhiều. Sau had luôn là V3, không dùng dạng quá khứ đơn V2.", [["Lan had finished her homework before dinner.", "Lan đã làm xong bài tập trước bữa tối."], ["Minh had not seen Anna before that day.", "Minh chưa từng gặp Anna trước ngày hôm đó."], ["Had you eaten before the meeting?", "Bạn đã ăn trước cuộc họp chưa?"]]],
+  ["2. Việc xảy ra trước một mốc quá khứ", "Dùng quá khứ hoàn thành cho việc hoàn tất trước một giờ, ngày hoặc sự kiện quá khứ khác, thường có by + mốc thời gian. Việc xảy ra sau dùng quá khứ đơn. Nếu thứ tự đã rõ bằng before/after và chỉ là chuỗi đơn giản, đôi khi quá khứ đơn cũng chấp nhận, nhưng hoàn thành nhấn mạnh rõ việc nào trước.", [["By seven, Tri had left home.", "Đến bảy giờ, Tri đã rời nhà rồi."], ["When Lan arrived, the film had started.", "Khi Lan đến, bộ phim đã bắt đầu rồi."], ["Minh had saved enough money by 2024.", "Đến năm 2024, Minh đã tiết kiệm đủ tiền."]]],
+  ["3. Before, after, by the time, when", "Before thường đi với quá khứ đơn ở mệnh đề sau, hành động trước dùng hoàn thành; after thường đi với hoàn thành ở mệnh đề sau nó. By the time + quá khứ đơn, mệnh đề chính dùng hoàn thành để chỉ việc đã xong trước mốc đó. When có thể đi với cả hai tùy thứ tự muốn nhấn mạnh.", [["Anna had cleaned the room before Tom came.", "Anna đã dọn phòng trước khi Tom đến."], ["After Lan had eaten, she went for a walk.", "Sau khi ăn xong, Lan đi dạo."], ["By the time we arrived, everyone had left.", "Khi chúng tôi đến nơi, mọi người đã rời đi hết."]]],
+  ["4. Nguyên nhân và kết quả trong quá khứ", "Quá khứ hoàn thành giải thích nguyên nhân xảy ra trước kết quả quá khứ, thường với because, so, therefore. Việc trước gây ra trạng thái ở mốc quá khứ sau. Cấu trúc này rất hữu ích khi kể lại lý do muộn, mệt, đói hoặc không làm được việc gì.", [["Minh was tired because he had worked all day.", "Minh mệt vì anh ấy đã làm việc cả ngày."], ["Lan could not enter because she had lost her key.", "Lan không vào được vì đã làm mất chìa khóa."], ["Tom was hungry because he had not eaten lunch.", "Tom đói vì anh ấy chưa ăn trưa."]]],
+  ["5. Just, already, never, ever trong quá khứ hoàn thành", "Just, already, never đứng giữa had và V3; yet đứng cuối câu phủ định, ever dùng trong câu hỏi về kinh nghiệm trước một mốc quá khứ. Cách dùng tương tự hiện tại hoàn thành nhưng mốc tham chiếu là quá khứ thay vì hiện tại. Đây là dấu hiệu nhận biết quan trọng trong bài đọc.", [["Tri had just arrived when the meeting began.", "Tri vừa mới đến thì cuộc họp bắt đầu."], ["Anna had already booked the tickets.", "Anna đã đặt vé rồi."], ["Lan had never seen snow before that winter.", "Lan chưa từng thấy tuyết trước mùa đông đó."]]],
+  ["6. Tường thuật, điều kiện loại 3 và phân biệt quá khứ đơn", "Trong câu tường thuật, hiện tại hoàn thành và quá khứ đơn thường lùi thành quá khứ hoàn thành. Điều kiện loại 3 dùng If + had + V3 để nói điều trái với quá khứ. Không lạm dụng hoàn thành cho mọi việc quá khứ; chỉ việc nào xảy ra trước mốc quá khứ còn lại mới cần thì này.", [["Minh said he had finished the report.", "Minh nói rằng anh ấy đã hoàn thành báo cáo."], ["If Lan had studied harder, she would have passed.", "Nếu Lan học chăm hơn, cô ấy đã đậu rồi."], ["Tom left after he had paid the bill.", "Tom rời đi sau khi đã thanh toán hóa đơn."]]]
+ ],
+ table: [["Thứ tự", "Thì dùng", "Ví dụ"], ["Việc trước", "had + V3", "The film had started."], ["Việc sau / mốc", "quá khứ đơn", "when Lan arrived."], ["Nguyên nhân trước", "had + V3", "because she had lost her key."], ["Điều kiện trái quá khứ", "If + had + V3", "If Lan had studied harder, ..."]],
+ mistakes: [
+  ["When Lan arrived, the film already started.", "When Lan arrived, the film had already started.", "Phim bắt đầu trước khi Lan đến nên dùng quá khứ hoàn thành had started."],
+  ["Minh had went home before dinner.", "Minh had gone home before dinner.", "Sau had dùng phân từ quá khứ gone, không dùng went."],
+  ["Anna had finished, she went out yesterday after.", "After Anna had finished, she went out.", "Mệnh đề after + hoàn thành đứng trước, mệnh đề chính quá khứ đơn theo sau."],
+  ["Tri has left before I arrived yesterday.", "Tri had left before I arrived yesterday.", "Mốc tham chiếu là quá khứ arrived nên việc trước dùng had left, không dùng has left."]
+ ],
+ quiz: [
+  ["When Lan arrived, the film ___ started.", ["had already", "has already", "already starts", "already start"], 0, "Đáp án had already started vì phim bắt đầu trước khi Lan đến. Câu đúng: When Lan arrived, the film had already started. (Khi Lan đến, bộ phim đã bắt đầu rồi.)"],
+  ["Minh had ___ home before dinner.", ["went", "gone", "go", "goes"], 1, "Đáp án gone là phân từ quá khứ sau had. Câu đúng: Minh had gone home before dinner. (Minh đã về nhà trước bữa tối.)"],
+  ["After Lan had eaten, she ___ for a walk.", ["goes", "go", "went", "gone"], 2, "Đáp án went là việc sau ở quá khứ đơn. Câu đúng: After Lan had eaten, she went for a walk. (Sau khi ăn xong, Lan đi dạo.)"],
+  ["By the time we arrived, everyone ___.", ["leaves", "leave", "has left now", "had left"], 3, "Đáp án had left vì mọi người rời đi trước lúc chúng tôi đến. Câu đúng: By the time we arrived, everyone had left. (Khi chúng tôi đến nơi, mọi người đã rời đi hết.)"],
+  ["Lan could not enter because she ___ her key.", ["had lost", "loses", "lose", "has lose"], 0, "Đáp án had lost là nguyên nhân xảy ra trước. Câu đúng: Lan could not enter because she had lost her key. (Lan không vào được vì đã làm mất chìa khóa.)"],
+  ["Tri had just ___ when the meeting began.", ["arrive", "arrived", "arrives", "arriving"], 1, "Đáp án arrived là phân từ quá khứ sau had just. Câu đúng: Tri had just arrived when the meeting began. (Tri vừa mới đến thì cuộc họp bắt đầu.)"],
+  ["Anna had never ___ snow before that winter.", ["see", "saw", "seen", "sees"], 2, "Đáp án seen là phân từ quá khứ của see. Câu đúng: Anna had never seen snow before that winter. (Anna chưa từng thấy tuyết trước mùa đông đó.)"],
+  ["If Lan had studied harder, she ___ passed.", ["will have", "would", "would has", "would have"], 3, "Đáp án would have trong điều kiện loại 3. Câu đúng: If Lan had studied harder, she would have passed. (Nếu Lan học chăm hơn, cô ấy đã đậu rồi.)"],
+  ["Minh said he ___ the report.", ["had finished", "finishes now", "finish", "has finish"], 0, "Đáp án had finished khi lùi thì trong tường thuật. Câu đúng: Minh said he had finished the report. (Minh nói rằng anh ấy đã hoàn thành báo cáo.)"],
+  ["Tom was hungry because he ___ lunch.", ["does not eat", "had not eaten", "not eats", "has not eat"], 1, "Đáp án had not eaten là nguyên nhân trước trạng thái đói. Câu đúng: Tom was hungry because he had not eaten lunch. (Tom đói vì anh ấy chưa ăn trưa.)"],
+  ["___ you eaten before the meeting?", ["Have yesterday", "Did had", "Had", "Has"], 2, "Đáp án Had đảo lên đầu câu hỏi quá khứ hoàn thành. Câu đúng: Had you eaten before the meeting? (Bạn đã ăn trước cuộc họp chưa?)"],
+  ["By seven, Tri ___ home.", ["leaves", "leave", "has leave", "had left"], 3, "Đáp án had left với by + mốc quá khứ. Câu đúng: By seven, Tri had left home. (Đến bảy giờ, Tri đã rời nhà rồi.)"]
+ ],
+ fill: [
+  ["Gõ dạng đúng: When Lan arrived, the film (start) ___ already.", "had already started", "Đáp án: When Lan arrived, the film had already started. (Khi Lan đến, bộ phim đã bắt đầu rồi.)"],
+  ["Dịch: Sau khi ăn xong, Lan đi dạo.", "After Lan had eaten, she went for a walk.", "Đáp án: After Lan had eaten, she went for a walk. Việc trước hoàn thành, việc sau quá khứ đơn."],
+  ["Gõ phân từ quá khứ của write.", "written", "Đáp án: written. Ví dụ: Anna had written the letter. (Anna đã viết lá thư.)"],
+  ["Dịch: Minh mệt vì đã làm việc cả ngày.", "Minh was tired because he had worked all day.", "Đáp án: Minh was tired because he had worked all day. Nguyên nhân trước dùng quá khứ hoàn thành."]
+ ],
+ arrange: [
+  ["The film had started before Lan arrived.", "Bộ phim đã bắt đầu trước khi Lan đến."],
+  ["Minh had finished homework before dinner.", "Minh đã làm xong bài tập trước bữa tối."],
+  ["Everyone had left by seven o'clock.", "Mọi người đã rời đi trước bảy giờ."]
+ ],
+ tf: [
+  ["The past perfect is formed with had + past participle for all subjects.", true, "Đúng. Mọi chủ ngữ đều dùng had + V3."],
+  ["In When Lan arrived, the film had started, Lan arrived first.", false, "Sai. Phim bắt đầu trước, Lan đến sau."],
+  ["By the time often introduces the later past moment.", true, "Đúng. By the time + quá khứ đơn làm mốc, việc trước dùng had + V3."],
+  ["We say: Minh had went home.", false, "Sai. Sau had dùng gone: Minh had gone home."]
+ ]
+}
+};
+const UNIT_DETAIL_B = {
+11: {
+ intro: "Tương lai đơn với will dùng để nói quyết định ngay lúc nói, lời hứa, lời đề nghị giúp đỡ và dự đoán không có căn cứ chắc chắn. Đây là cách nói tương lai phổ biến nhất trong giao tiếp hằng ngày. Động từ sau will luôn ở dạng nguyên mẫu không to.",
+ sections: [
+  ["1. Cấu trúc khẳng định", "Công thức: S + will + V nguyên mẫu. Will dùng cho mọi chủ ngữ I, you, he, she, we, they, thường rút gọn thành 'll trong văn nói. Sau will không chia động từ, không thêm s/es hay ed.", [["Tri will call you tonight.", "Tri sẽ gọi cho bạn tối nay."], ["Anna will be late tomorrow.", "Anna sẽ đến muộn ngày mai."], ["They will help us.", "Họ sẽ giúp chúng ta."]]],
+  ["2. Phủ định và nghi vấn", "Phủ định: S + will not (won't) + V. Nghi vấn: Will + S + V? Trả lời ngắn: Yes, S will. / No, S won't. Câu hỏi Wh-: Wh- + will + S + V?", [["Minh will not come to class.", "Minh sẽ không đến lớp."], ["Will Lan join us tomorrow?", "Lan sẽ tham gia với chúng ta ngày mai chứ?"], ["When will Tom arrive?", "Khi nào Tom sẽ đến?"]]],
+  ["3. Quyết định ngay lúc nói", "Khi người nói vừa quyết định tại thời điểm nói, không có kế hoạch từ trước, ta dùng will. Dấu hiệu thường là tình huống bất ngờ, điện thoại reo, ai đó cần giúp ngay.", [["The phone is ringing. I will answer it.", "Điện thoại đang reo. Tôi sẽ nghe máy."], ["It is cold. I will close the window.", "Trời lạnh. Tôi sẽ đóng cửa sổ."], ["I forgot my book. I will go back home.", "Tôi quên sách. Tôi sẽ quay về nhà."]]],
+  ["4. Lời hứa, đề nghị và yêu cầu", "Will dùng cho lời hứa (I promise I will...), đề nghị giúp đỡ (I will carry it for you) và yêu cầu lịch sự (Will you please...?). Đây là chức năng giao tiếp rất quan trọng của will.", [["I promise I will study harder.", "Tôi hứa tôi sẽ học chăm hơn."], ["I will carry this bag for you.", "Tôi sẽ xách túi này giúp bạn."], ["Will you open the door, please?", "Bạn mở cửa giúp tôi được không?"]]],
+  ["5. Dự đoán và sự thật tương lai", "Will dùng cho dự đoán dựa trên ý kiến cá nhân, thường đi với think, hope, probably, maybe, I am sure. Cũng dùng cho sự việc chắc chắn xảy ra trong tương lai như lịch trình tự nhiên, tuổi tác.", [["I think Tri will pass the exam.", "Tôi nghĩ Tri sẽ đậu kỳ thi."], ["It will probably rain tomorrow.", "Ngày mai có lẽ sẽ mưa."], ["Lan will be twenty next month.", "Tháng tới Lan sẽ tròn hai mươi tuổi."]]],
+  ["6. Dấu hiệu nhận biết", "Các trạng từ tương lai: tomorrow, next week/month/year, soon, in the future, in + khoảng thời gian, tonight, later. Tuy nhiên dấu hiệu chỉ hỗ trợ, ý nghĩa quyết định/dự đoán mới là căn cứ chính.", [["We will meet again soon.", "Chúng ta sẽ sớm gặp lại."], ["Tom will travel to Hue next month.", "Tháng tới Tom sẽ đi Huế."], ["Anna will finish her work later.", "Anna sẽ hoàn thành công việc sau."]]]
+ ],
+ table: [["Dạng câu", "Cấu trúc", "Ví dụ"], ["Khẳng định", "S + will + V", "Tri will come."], ["Phủ định", "S + won't + V", "Tri won't come."], ["Nghi vấn", "Will + S + V?", "Will Tri come?"], ["Wh-question", "Wh- + will + S + V?", "When will Tri come?"]],
+ mistakes: [["I will to go home tomorrow.", "I will go home tomorrow.", "Sau will dùng động từ nguyên mẫu không to."], ["She wills help us.", "She will help us.", "Will không chia theo chủ ngữ, không thêm s."], ["Will you helps me?", "Will you help me?", "Sau will trong câu hỏi vẫn là V nguyên mẫu."], ["I will not to be late.", "I will not be late.", "Phủ định won't/will not + V nguyên mẫu, không có to."]],
+ quiz: [
+  ["Tri ___ call you tonight.", ["will", "wills", "will to", "is will"], 0, "Sau chủ ngữ dùng will + V nguyên mẫu: Tri will call you tonight. (Tri sẽ gọi bạn tối nay.)"],
+  ["I am thirsty. I ___ get some water.", ["gets", "will", "am get", "will to"], 1, "Quyết định ngay lúc nói dùng will: I will get some water. (Tôi sẽ lấy ít nước.)"],
+  ["___ Lan come tomorrow?", ["Does will", "Is will", "Will", "Do will"], 2, "Câu hỏi tương lai đơn bắt đầu bằng Will: Will Lan come tomorrow? (Lan sẽ đến ngày mai chứ?)"],
+  ["They ___ not be here next week.", ["are will", "does", "will to", "will"], 3, "Phủ định: will not + V: They will not be here next week. (Họ sẽ không ở đây tuần tới.)"],
+  ["I promise I ___ help you.", ["will", "helps", "helping", "to will"], 0, "Lời hứa dùng will: I promise I will help you. (Tôi hứa sẽ giúp bạn.)"],
+  ["Anna ___ twenty next year.", ["will is", "will to be", "is will be", "will be"], 3, "will + be: Anna will be twenty next year. (Năm tới Anna sẽ hai mươi tuổi.)"],
+  ["When ___ Tom arrive?", ["does will", "will", "is will", "will to"], 1, "Wh- + will + S + V: When will Tom arrive? (Khi nào Tom sẽ đến?)"],
+  ["It ___ probably rain tomorrow.", ["rain will", "will to", "will", "rains will"], 2, "Dự đoán dùng will: It will probably rain tomorrow. (Ngày mai có lẽ sẽ mưa.)"],
+  ["We ___ meet again soon.", ["will to", "meets will", "is will", "will"], 3, "will + V nguyên mẫu: We will meet again soon. (Chúng ta sẽ sớm gặp lại.)"],
+  ["___ you open the door, please?", ["Will", "Do will", "Are will", "Will to"], 0, "Yêu cầu lịch sự: Will you open the door, please? (Bạn mở cửa giúp tôi nhé?)"],
+  ["Minh won't ___ to class today.", ["comes", "come", "to come", "coming"], 1, "Sau won't dùng V nguyên mẫu: Minh won't come to class today. (Minh sẽ không đến lớp hôm nay.)"],
+  ["I think she ___ pass the exam.", ["pass will", "will to pass", "will pass", "passes will"], 2, "Dự đoán ý kiến: I think she will pass the exam. (Tôi nghĩ cô ấy sẽ đậu.)"]
+ ],
+ fill: [["Dịch: Tri sẽ giúp bạn ngày mai. (Tri / help you / tomorrow)", "Tri will help you tomorrow.", "will + help. Tri will help you tomorrow = Tri sẽ giúp bạn ngày mai."], ["Điền dạng đúng: Lan ___ (not come) tonight.", "will not come", "Phủ định will not come, cũng chấp nhận won't come. Lan will not come tonight = Lan sẽ không đến tối nay."], ["Dịch: Tôi hứa tôi sẽ học chăm hơn.", "I promise I will study harder.", "Lời hứa dùng will. I promise I will study harder = Tôi hứa tôi sẽ học chăm hơn."], ["Điền: ___ Tom arrive tomorrow? (Hỏi Tom có đến ngày mai không)", "Will", "Câu hỏi bắt đầu bằng Will. Will Tom arrive tomorrow? = Tom sẽ đến ngày mai chứ?"]],
+ arrange: [["Tri will call Anna tonight.", "Tri sẽ gọi Anna tối nay."], ["I will help you tomorrow.", "Tôi sẽ giúp bạn ngày mai."], ["Will Lan come next week?", "Lan sẽ đến tuần tới chứ?"]],
+ tf: [["We say: She will helps us.", false, "Sai. Sau will dùng V nguyên mẫu: She will help us."], ["Will is used for a decision made at the moment of speaking.", true, "Đúng. Ví dụ điện thoại reo: I will answer it."], ["The negative form of will is willn't.", false, "Sai. Dạng phủ định rút gọn là won't."], ["I think it will rain tomorrow is a prediction.", true, "Đúng. Đây là dự đoán dựa trên ý kiến cá nhân."]]
+},
+12: {
+ intro: "Tương lai gần be going to dùng cho kế hoạch, ý định đã quyết định trước và dự đoán có dấu hiệu rõ ràng ở hiện tại. Khác với will là quyết định tức thì, going to cho thấy người nói đã nghĩ trước. Cấu trúc gồm be chia theo chủ ngữ + going to + động từ nguyên mẫu.",
+ sections: [
+  ["1. Cấu trúc khẳng định", "Công thức: S + am/is/are + going to + V nguyên mẫu. I am, he/she/it is, we/you/they are. Không bỏ be và không bỏ to trong văn viết chuẩn.", [["Tri is going to study English tonight.", "Tri sẽ học tiếng Anh tối nay (đã có kế hoạch)."], ["We are going to travel to Da Lat.", "Chúng tôi sắp đi du lịch Đà Lạt."], ["I am going to buy a new bike.", "Tôi sắp mua một chiếc xe đạp mới."]]],
+  ["2. Phủ định và nghi vấn", "Phủ định thêm not sau be: S + be not + going to + V. Nghi vấn đưa be lên đầu: Be + S + going to + V? Trả lời ngắn Yes, S + be. / No, S + be not.", [["Lan is not going to come today.", "Lan sẽ không đến hôm nay."], ["Are you going to join us?", "Bạn có định tham gia với chúng tôi không?"], ["What is Tom going to do tomorrow?", "Ngày mai Tom định làm gì?"]]],
+  ["3. Kế hoạch và ý định có trước", "Khi đã quyết định, đã chuẩn bị hoặc đã hẹn trước, dùng be going to. Dấu hiệu: đã mua vé, đã đặt lịch, đã nói với bạn bè về kế hoạch.", [["Anna has bought a ticket. She is going to fly to Hanoi.", "Anna đã mua vé. Cô ấy sắp bay ra Hà Nội."], ["Minh is going to learn Japanese next year.", "Minh định học tiếng Nhật năm tới."], ["They are going to get married in June.", "Họ sắp kết hôn vào tháng Sáu."]]],
+  ["4. Dự đoán có bằng chứng hiện tại", "Khi nhìn thấy dấu hiệu rõ ràng sắp xảy ra, dùng be going to: mây đen kéo đến, người sắp ngã, xe chạy quá nhanh. Đây là điểm khác biệt quan trọng so với will.", [["Look at the clouds! It is going to rain.", "Nhìn mây kìa! Trời sắp mưa rồi."], ["Be careful! You are going to fall.", "Cẩn thận! Bạn sắp ngã đấy."], ["The baby is going to cry.", "Em bé sắp khóc rồi."]]],
+  ["5. Phân biệt will và be going to", "Will: quyết định ngay lúc nói, hứa, đề nghị, dự đoán ý kiến. Going to: kế hoạch đã có, dự đoán có dấu hiệu. Trong nhiều câu cả hai đều đúng nhưng sắc thái khác nhau.", [["I will help you now. (vừa quyết định)", "Tôi sẽ giúp bạn ngay bây giờ."], ["I am going to help Lan tomorrow. (đã hẹn)", "Tôi định giúp Lan ngày mai."], ["I think Tri will win. (ý kiến)", "Tôi nghĩ Tri sẽ thắng."]]],
+  ["6. Dấu hiệu và lưu ý", "Thường đi với tomorrow, next week, tonight, soon, in the future. Tránh dùng going to go quá nhiều lần liên tiếp, có thể thay bằng going to + địa điểm trong văn nói, nhưng văn viết nên giữ động từ chính rõ ràng.", [["We are going to meet at seven tonight.", "Chúng ta sẽ gặp lúc bảy giờ tối nay."], ["Tom is going to start a new job soon.", "Tom sắp bắt đầu công việc mới."], ["Lan is going to visit her parents next week.", "Tuần tới Lan định về thăm bố mẹ."]]]
+ ],
+ table: [["Chủ ngữ", "Be", "Ví dụ"], ["I", "am going to + V", "I am going to study."], ["He/She/It", "is going to + V", "She is going to study."], ["We/You/They", "are going to + V", "They are going to study."], ["Phủ định", "be not going to + V", "He is not going to study."]],
+ mistakes: [["I going to study tonight.", "I am going to study tonight.", "Thiếu động từ be: I am going to..."], ["She is go to buy a car.", "She is going to buy a car.", "Phải là going to, không phải go to trong cấu trúc này."], ["They are going to studies English.", "They are going to study English.", "Sau going to dùng V nguyên mẫu."], ["Are you going to comes tomorrow?", "Are you going to come tomorrow?", "Sau going to không thêm s vào động từ."]],
+ quiz: [
+  ["Tri ___ going to study tonight.", ["is", "are", "am", "be"], 0, "Tri là ngôi thứ ba số ít nên dùng is: Tri is going to study tonight. (Tri định học tối nay.)"],
+  ["We ___ going to travel tomorrow.", ["is", "are", "am", "be"], 1, "We đi với are: We are going to travel tomorrow. (Chúng tôi định đi du lịch ngày mai.)"],
+  ["Look at the clouds! It ___ rain.", ["will to", "is go to", "is going to", "going to"], 2, "Dự đoán có dấu hiệu: It is going to rain. (Trời sắp mưa rồi.)"],
+  ["Anna is going to ___ a new phone.", ["buys", "buying", "to buy", "buy"], 3, "Sau going to là V nguyên mẫu buy: Anna is going to buy a new phone. (Anna sắp mua điện thoại mới.)"],
+  ["___ you going to join us?", ["Are", "Is", "Do", "Will to"], 0, "Câu hỏi đưa be lên đầu: Are you going to join us? (Bạn định tham gia chứ?)"],
+  ["Minh is not going to ___ today.", ["comes", "come", "to come", "coming"], 1, "Sau going to dùng come: Minh is not going to come today. (Minh sẽ không đến hôm nay.)"],
+  ["I ___ going to learn Japanese.", ["is", "are", "am", "be"], 2, "I đi với am: I am going to learn Japanese. (Tôi định học tiếng Nhật.)"],
+  ["What ___ Lan going to do tomorrow?", ["are", "do", "will to", "is"], 3, "Lan số ít nên dùng is: What is Lan going to do tomorrow? (Ngày mai Lan định làm gì?)"],
+  ["They ___ going to get married in June.", ["are", "is", "am", "be"], 0, "They đi với are: They are going to get married in June. (Họ sắp cưới tháng Sáu.)"],
+  ["Be careful! You are going to ___.", ["falls", "fall", "to fall", "falling"], 1, "Sau going to là fall: You are going to fall. (Bạn sắp ngã đấy.)"],
+  ["Tom has a ticket. He ___ fly to Hue.", ["will to", "going to", "is going to", "is go to"], 2, "Kế hoạch đã có vé: He is going to fly to Hue. (Anh ấy sắp bay đi Huế.)"],
+  ["She ___ going to visit her parents.", ["are", "am", "be", "is"], 3, "She đi với is: She is going to visit her parents. (Cô ấy định thăm bố mẹ.)"]
+ ],
+ fill: [["Dịch: Lan định học tiếng Anh tối nay.", "Lan is going to study English tonight.", "Lan is going to study English tonight = Lan định học tiếng Anh tối nay."], ["Điền be: We ___ going to meet tomorrow.", "are", "We are going to meet tomorrow = Chúng ta sẽ gặp ngày mai."], ["Dịch: Nhìn mây kìa! Trời sắp mưa.", "Look at the clouds! It is going to rain.", "Dự đoán có dấu hiệu dùng is going to rain."], ["Điền: Tom is going to ___ (buy) a bike.", "buy", "Sau going to dùng nguyên mẫu buy. Tom is going to buy a bike = Tom sắp mua xe đạp."]],
+ arrange: [["Anna is going to study tonight.", "Anna định học tối nay."], ["We are going to travel tomorrow.", "Chúng tôi định đi du lịch ngày mai."], ["It is going to rain soon.", "Trời sắp mưa rồi."]],
+ tf: [["Be going to is used for plans made before speaking.", true, "Đúng. Đây là ý định/kế hoạch đã quyết định trước."], ["We say: I going to study tonight.", false, "Sai. Thiếu am: I am going to study tonight."], ["Look! He is going to fall shows evidence in the present.", true, "Đúng. Dấu hiệu hiện tại cho thấy việc sắp xảy ra."], ["After going to, we use V-ing.", false, "Sai. Sau going to dùng động từ nguyên mẫu."]]
+},
+13: {
+ intro: "Hòa hợp chủ ngữ và động từ nghĩa là động từ phải khớp với chủ ngữ về số ít/số nhiều và ngôi. Đây là nền tảng để viết câu đúng ở hiện tại đơn và với động từ be. Lỗi thường gặp nhất là bị danh từ đứng gần đánh lừa, thay vì nhìn chủ ngữ thật.",
+ sections: [
+  ["1. Nguyên tắc cơ bản hiện tại đơn", "Chủ ngữ số ít ngôi thứ ba (he, she, it, một người/vật) thêm s/es vào động từ. Chủ ngữ I, you, we, they và danh từ số nhiều dùng động từ nguyên mẫu. Với be: I am, he/she/it is, we/you/they are.", [["Tri plays football every Sunday.", "Tri chơi bóng đá mỗi Chủ nhật."], ["They play football every Sunday.", "Họ chơi bóng đá mỗi Chủ nhật."], ["Lan is a teacher.", "Lan là giáo viên."]]],
+  ["2. Chủ ngữ nối bằng and / or / nor", "Hai chủ ngữ nối bằng and thường là số nhiều nên động từ số nhiều, trừ khi chỉ một món ăn/khái niệm duy nhất. Với or/nor, động từ hòa hợp với chủ ngữ đứng gần nhất.", [["Minh and Lan are friends.", "Minh và Lan là bạn."], ["Either Tri or his friends are coming.", "Hoặc Tri hoặc bạn của cậu ấy sẽ đến."], ["Neither Anna nor Tom is here.", "Cả Anna lẫn Tom đều không ở đây."]]],
+  ["3. Cụm giới từ và danh từ chen giữa", "Cụm như of..., in..., with..., together with... không làm thay đổi số của chủ ngữ chính. Hãy tìm danh từ đầu câu làm chủ ngữ thật, bỏ qua phần chen giữa.", [["The box of books is heavy.", "Hộp sách thì nặng."], ["The students in this class are hard-working.", "Học sinh trong lớp này chăm chỉ."], ["Tri, together with his friends, is coming.", "Tri cùng bạn bè sẽ đến."]]],
+  ["4. Danh từ không đếm được và danh từ tập hợp", "Danh từ không đếm được (water, money, information, news) dùng động từ số ít. Danh từ tập hợp (team, family, class) thường số ít khi xem là một đơn vị, số nhiều khi nhấn mạnh từng thành viên, tùy Anh-Anh/Anh-Mỹ.", [["The news is good today.", "Tin tức hôm nay tốt."], ["Water boils at 100 degrees.", "Nước sôi ở 100 độ."], ["Our team is winning.", "Đội của chúng ta đang thắng."]]],
+  ["5. Each, every, everyone, somebody", "Each, every, everyone, everybody, someone, nobody, everything đều xem là số ít và đi với động từ số ít. Đây là nhóm hay bị dùng sai thành số nhiều vì nghĩa tưởng như nhiều người.", [["Everyone likes Anna.", "Mọi người đều thích Anna."], ["Each student has a book.", "Mỗi học sinh có một quyển sách."], ["Somebody is at the door.", "Có ai đó ở cửa."]]],
+  ["6. There is / there are và số lượng", "There is + danh từ số ít/không đếm được, there are + danh từ số nhiều. Với a number of + danh từ số nhiều dùng động từ số nhiều, the number of dùng số ít.", [["There is a book on the table.", "Có một quyển sách trên bàn."], ["There are many students here.", "Có nhiều học sinh ở đây."], ["A number of people are waiting.", "Một số người đang chờ."]]],
+  ["7. Thời gian, tiền, khoảng cách và tựa đề", "Khoảng thời gian, số tiền, khoảng cách xem như một đơn vị nên dùng số ít: Ten dollars is enough. Tựa sách/phim dù số nhiều vẫn là một tác phẩm nên dùng số ít.", [["Five years is a long time.", "Năm năm là khoảng thời gian dài."], ["Ten dollars is enough.", "Mười đô la là đủ."], ["Two kilometers is not far.", "Hai ki-lô-mét không xa."]]]
+ ],
+ table: [["Chủ ngữ", "Động từ", "Ví dụ"], ["He/She/It + danh từ số ít", "V-s/es, is, has", "Lan has a cat."], ["I", "V nguyên mẫu, am, have", "I have a cat."], ["We/You/They + số nhiều", "V nguyên mẫu, are, have", "They have cats."], ["Everyone/Each", "số ít", "Everyone is happy."]],
+ mistakes: [["The box of books are heavy.", "The box of books is heavy.", "Chủ ngữ thật là box số ít, không phải books."], ["Everyone are happy.", "Everyone is happy.", "Everyone xem là số ít."], ["Tri and Lan is friends.", "Tri and Lan are friends.", "Hai người nối bằng and là số nhiều."], ["There is many people here.", "There are many people here.", "Many people số nhiều nên dùng there are."]],
+ quiz: [
+  ["Tri ___ football every Sunday.", ["plays", "play", "playing", "to play"], 0, "Tri số ít nên plays: Tri plays football every Sunday. (Tri chơi bóng đá mỗi Chủ nhật.)"],
+  ["They ___ English every day.", ["studies", "study", "studying", "is study"], 1, "They số nhiều nên study: They study English every day. (Họ học tiếng Anh mỗi ngày.)"],
+  ["The box of books ___ heavy.", ["are", "be", "is", "were"], 2, "Chủ ngữ box số ít: The box of books is heavy. (Hộp sách nặng.)"],
+  ["Everyone ___ Anna.", ["like", "are like", "liking", "likes"], 3, "Everyone số ít nên likes: Everyone likes Anna. (Mọi người thích Anna.)"],
+  ["Minh and Lan ___ friends.", ["are", "is", "am", "be"], 0, "Hai người là số nhiều: Minh and Lan are friends. (Minh và Lan là bạn.)"],
+  ["The news ___ good today.", ["are", "is", "be", "were"], 1, "News không đếm được, số ít: The news is good today. (Tin hôm nay tốt.)"],
+  ["There ___ many students here.", ["is", "be", "are", "am"], 2, "Many students số nhiều: There are many students here. (Có nhiều học sinh ở đây.)"],
+  ["Each student ___ a book.", ["have", "are have", "having", "has"], 3, "Each student số ít nên has: Each student has a book. (Mỗi học sinh có một sách.)"],
+  ["Water ___ at 100 degrees.", ["boils", "boil", "boiling", "are boil"], 0, "Water số ít nên boils: Water boils at 100 degrees. (Nước sôi ở 100 độ.)"],
+  ["Either Tri or his friends ___ coming.", ["is", "are", "am", "be"], 1, "Động từ theo chủ ngữ gần nhất friends: Either Tri or his friends are coming. (Hoặc Tri hoặc bạn cậu ấy sẽ đến.)"],
+  ["Five years ___ a long time.", ["are", "be", "is", "were"], 2, "Khoảng thời gian xem là một đơn vị: Five years is a long time. (Năm năm là dài.)"],
+  ["Lan ___ a teacher.", ["are", "am", "be", "is"], 3, "Lan số ít nên is: Lan is a teacher. (Lan là giáo viên.)"]
+ ],
+ fill: [["Điền: Tri ___ (play) tennis every week.", "plays", "Tri số ít nên plays. Tri plays tennis every week = Tri chơi tennis mỗi tuần."], ["Điền be: The students ___ hard-working.", "are", "Students số nhiều nên are. The students are hard-working = Học sinh chăm chỉ."], ["Điền: Everyone ___ (like) Tom.", "likes", "Everyone số ít nên likes. Everyone likes Tom = Mọi người thích Tom."], ["Điền: There ___ a cat under the table.", "is", "A cat số ít nên there is. There is a cat under the table = Có một con mèo dưới bàn."]],
+ arrange: [["Tri plays football every Sunday.", "Tri chơi bóng đá mỗi Chủ nhật."], ["Everyone likes Anna very much.", "Mọi người rất thích Anna."], ["There are many books here.", "Có nhiều sách ở đây."]],
+ tf: [["Everyone is happy is correct.", true, "Đúng. Everyone đi với động từ số ít."], ["The box of books are heavy is correct.", false, "Sai. Chủ ngữ box số ít nên is heavy."], ["Minh and Lan are friends is correct.", true, "Đúng. Chủ ngữ nối bằng and là số nhiều."], ["The news are good is correct.", false, "Sai. News dùng động từ số ít: The news is good."]]
+},
+14: {
+ intro: "Khi nhiều tính từ cùng bổ nghĩa cho một danh từ, tiếng Anh có trật tự cố định thay vì xếp tùy ý như tiếng Việt. Nắm trật tự này giúp câu nghe tự nhiên, đặc biệt trong viết và thi. Tính từ luôn đứng trước danh từ và không thêm s số nhiều.",
+ sections: [
+  ["1. Trật tự tổng quát OSASCOMP", "Thứ tự chuẩn: Opinion (ý kiến) - Size (kích thước) - Age (tuổi) - Shape (hình dáng) - Color (màu) - Origin (nguồn gốc) - Material (chất liệu) - Purpose (mục đích) + Noun. Không cần dùng hết, chỉ giữ đúng thứ tự của những tính từ có mặt.", [["a beautiful small old house", "một ngôi nhà cũ nhỏ xinh đẹp"], ["a big red car", "một chiếc xe hơi đỏ lớn"], ["an interesting Vietnamese book", "một quyển sách Việt Nam thú vị"]]],
+  ["2. Opinion đứng trước Size và Age", "Tính từ ý kiến như beautiful, lovely, terrible, nice đứng trước kích thước và tuổi. Ví dụ a lovely little girl, không nói a little lovely girl trong cách dùng chuẩn.", [["Lan has a lovely little cat.", "Lan có một con mèo nhỏ đáng yêu."], ["Tri bought a nice big bag.", "Tri mua một chiếc túi lớn đẹp."], ["It was a terrible old building.", "Đó là một tòa nhà cũ tồi tệ."]]],
+  ["3. Size - Age - Shape", "Sau opinion là size (big, small, long), rồi age (old, new, young), rồi shape (round, square, thin). Ví dụ a small old round table: nhỏ - cũ - tròn.", [["Anna has a small round table.", "Anna có một chiếc bàn tròn nhỏ."], ["Tom lives in a big new house.", "Tom sống trong ngôi nhà mới lớn."], ["Minh drew a long thin line.", "Minh vẽ một đường dài mỏng."]]],
+  ["4. Color - Origin - Material", "Màu sắc đứng trước nguồn gốc, nguồn gốc trước chất liệu: a red Vietnamese silk dress. Chất liệu như wooden, plastic, leather, silk đứng gần danh từ hơn màu và nguồn gốc.", [["Lan wears a red silk dress.", "Lan mặc váy lụa đỏ."], ["Tri has a brown leather bag.", "Tri có túi da nâu."], ["This is a Japanese wooden chair.", "Đây là ghế gỗ Nhật Bản."]]],
+  ["5. Purpose và danh từ bổ nghĩa", "Tính từ/danh từ chỉ mục đích đứng sát danh từ chính nhất: a coffee cup, a swimming pool, a tennis shoe. Nhóm này thường tạo thành cụm cố định, không tách ra.", [["Anna drinks from a coffee cup.", "Anna uống bằng cốc cà phê."], ["We swim in a swimming pool.", "Chúng tôi bơi trong hồ bơi."], ["Tom bought new tennis shoes.", "Tom mua giày tennis mới."]]],
+  ["6. Tính từ sau động từ liên kết", "Sau be, look, feel, seem, become, tính từ đứng sau động từ và bổ nghĩa cho chủ ngữ: She is beautiful. Khi hai tính từ cùng loại, nối bằng and: big and red.", [["Lan looks beautiful today.", "Hôm nay Lan trông xinh đẹp."], ["The house is big and old.", "Ngôi nhà lớn và cũ."], ["Tri feels happy and relaxed.", "Tri cảm thấy vui và thư giãn."]]]
+ ],
+ table: [["Thứ tự", "Loại", "Ví dụ"], ["1", "Opinion", "beautiful, lovely"], ["2-3", "Size - Age", "small, old"], ["4-5", "Shape - Color", "round, red"], ["6-8", "Origin - Material - Purpose", "Vietnamese, silk, coffee"]],
+ mistakes: [["a red big car", "a big red car", "Size đứng trước Color: big red car."], ["a wooden small table", "a small wooden table", "Size đứng trước Material."], ["She has hairs long black.", "She has long black hair.", "Tính từ đứng trước danh từ, hair không đếm được."], ["a Vietnamese beautiful girl", "a beautiful Vietnamese girl", "Opinion đứng trước Origin."]],
+ quiz: [
+  ["Choose the correct phrase: a ___ car.", ["red big", "big red", "car big red", "big car red"], 1, "Size trước Color: a big red car. (một chiếc xe đỏ lớn)"],
+  ["Lan has a ___ cat.", ["little lovely", "cat little lovely", "lovely little", "lovely cat little"], 2, "Opinion trước Size: a lovely little cat. (một con mèo nhỏ đáng yêu)"],
+  ["Tri bought a ___ bag.", ["leather brown", "brown bag leather", "bag brown leather", "brown leather"], 3, "Color trước Material: a brown leather bag. (túi da nâu)"],
+  ["Anna wears a ___ dress.", ["beautiful red silk", "red beautiful silk", "silk red beautiful", "beautiful silk red"], 0, "Opinion-Color-Material: a beautiful red silk dress. (váy lụa đỏ đẹp)"],
+  ["This is a ___ house.", ["old big", "big old", "house big old", "big house old"], 1, "Size trước Age: a big old house. (ngôi nhà cũ lớn)"],
+  ["Minh has ___ hair.", ["black long", "hair long black", "long black", "long hair black"], 2, "Size/độ dài trước Color: long black hair. (tóc đen dài)"],
+  ["Tom lives in a ___ house.", ["Japanese small wooden", "wooden Japanese small", "small wooden Japanese", "small Japanese wooden"], 3, "Size-Origin-Material: a small Japanese wooden house. (ngôi nhà gỗ Nhật nhỏ)"],
+  ["She is a ___ girl.", ["beautiful Vietnamese", "Vietnamese beautiful", "girl beautiful Vietnamese", "beautiful girl Vietnamese"], 0, "Opinion trước Origin: a beautiful Vietnamese girl. (cô gái Việt xinh đẹp)"],
+  ["We need a ___ table.", ["round small", "small round", "table small round", "small table round"], 1, "Size trước Shape: a small round table. (bàn tròn nhỏ)"],
+  ["Lan bought ___ shoes.", ["tennis new", "shoes tennis new", "new tennis", "new shoes tennis"], 2, "Age trước Purpose: new tennis shoes. (giày tennis mới)"],
+  ["It is a ___ book.", ["Vietnamese interesting old", "old Vietnamese interesting", "interesting Vietnamese old", "interesting old Vietnamese"], 3, "Opinion-Age-Origin: an interesting old Vietnamese book. (sách Việt cũ thú vị)"],
+  ["Tri has a ___ phone.", ["new black", "black new", "phone new black", "new phone black"], 0, "Age trước Color: a new black phone. (điện thoại đen mới)"]
+ ],
+ fill: [["Sắp xếp đúng: a (red / big) car", "big red", "Size trước Color: a big red car = xe đỏ lớn."], ["Sắp xếp đúng: a (silk / beautiful) dress", "beautiful silk", "Opinion trước Material: a beautiful silk dress = váy lụa đẹp."], ["Dịch cụm: một ngôi nhà cũ nhỏ xinh đẹp", "a beautiful small old house", "Opinion-Size-Age: beautiful small old house."], ["Sắp xếp đúng: (leather / brown) bag", "brown leather", "Color trước Material: brown leather bag = túi da nâu."]],
+ arrange: [["Lan has a lovely little cat.", "Lan có một con mèo nhỏ đáng yêu."], ["Tri bought a big red car.", "Tri mua một chiếc xe đỏ lớn."], ["Anna wears a beautiful silk dress.", "Anna mặc một chiếc váy lụa đẹp."]],
+ tf: [["We say a big red car, not a red big car.", true, "Đúng. Size đứng trước Color."], ["Opinion adjectives come after color adjectives.", false, "Sai. Opinion đứng đầu, trước Size và Color."], ["Material comes before origin.", false, "Sai. Origin đứng trước Material: Japanese wooden chair."], ["Adjectives go before the noun in English.", true, "Đúng. Ví dụ a beautiful house."]]
+},
+15: {
+ intro: "Giới từ in, on, at, by, with, for là nhóm từ nhỏ nhưng quyết định độ tự nhiên của câu. Mỗi giới từ có logic riêng về thời gian, nơi chốn, phương tiện và mục đích. Học theo cụm cố định sẽ hiệu quả hơn học từng từ rời.",
+ sections: [
+  ["1. In/on/at chỉ thời gian", "At dùng cho giờ và thời điểm cụ thể: at 7 o'clock, at noon, at night. On dùng cho ngày và thứ: on Monday, on 5 May. In dùng cho tháng, năm, mùa, buổi và khoảng dài: in June, in 2026, in the morning.", [["Tri gets up at six.", "Tri thức dậy lúc sáu giờ."], ["Lan has class on Monday.", "Lan có lớp vào thứ Hai."], ["Anna was born in June.", "Anna sinh vào tháng Sáu."]]],
+  ["2. In/on/at chỉ nơi chốn", "At là điểm cụ thể: at school, at the station, at home. On là bề mặt hoặc đường: on the table, on the wall, on the street. In là không gian bao quanh: in the room, in Hanoi, in Vietnam.", [["Minh is at school now.", "Minh đang ở trường."], ["The book is on the table.", "Quyển sách ở trên bàn."], ["Tom lives in Kyoto.", "Tom sống ở Kyoto."]]],
+  ["3. Phương tiện và cách thức: by/with", "By + phương tiện không mạo từ: by bus, by train, by car, nhưng on foot là đi bộ. With chỉ công cụ hoặc người đi cùng: write with a pen, go with Lan. By cũng chỉ tác nhân trong câu bị động và hạn chót: by Friday.", [["Tri goes to work by train.", "Tri đi làm bằng tàu."], ["Lan writes with a blue pen.", "Lan viết bằng bút xanh."], ["Please finish it by Friday.", "Hãy hoàn thành trước thứ Sáu."]]],
+  ["4. For: mục đích, người nhận, khoảng thời gian", "For chỉ mục đích (for studying), người hưởng lợi (a gift for Anna), khoảng thời gian kéo dài (for two years) và lý do. Phân biệt for + khoảng thời gian với since + mốc thời gian.", [["This gift is for Anna.", "Món quà này dành cho Anna."], ["Tri has lived here for two years.", "Tri đã sống ở đây hai năm."], ["We study English for our future.", "Chúng ta học tiếng Anh vì tương lai."]]],
+  ["5. Cụm cố định với in/on/at", "Nhiều cụm phải học thuộc: in the morning/afternoon/evening nhưng at night; on time là đúng giờ, in time là kịp lúc; at home, at work, in bed, on holiday, on the phone, in a hurry.", [["Lan is on holiday this week.", "Tuần này Lan đang đi nghỉ."], ["Tri arrived on time.", "Tri đến đúng giờ."], ["Anna is in a hurry.", "Anna đang vội."]]],
+  ["6. Giới từ sau tính từ và động từ", "Một số cụm cố định: good at, interested in, afraid of, different from, depend on, listen to, wait for, look at, look for, arrive in/at. Không dịch giới từ theo tiếng Việt từng chữ.", [["Minh is good at math.", "Minh giỏi toán."], ["Lan is interested in music.", "Lan thích âm nhạc."], ["We are waiting for Tom.", "Chúng tôi đang đợi Tom."]]],
+  ["7. Lỗi dịch từng chữ cần tránh", "Không nói in Monday, at June, by foot, discuss about. Arrive in thành phố/quốc gia, arrive at điểm nhỏ như sân bay, nhà ga. Married to, not married with trong chuẩn hiện đại.", [["They arrived in Hanoi yesterday.", "Họ đến Hà Nội hôm qua."], ["She arrived at the station early.", "Cô ấy đến nhà ga sớm."], ["Anna is married to Tom.", "Anna kết hôn với Tom."]]]
+ ],
+ table: [["Giới từ", "Thời gian", "Nơi chốn"], ["at", "at 7, at night", "at school, at home"], ["on", "on Monday, on 5 May", "on the table, on the wall"], ["in", "in June, in 2026", "in the room, in Hanoi"], ["by/for", "by Friday, for two years", "by bus, for Anna"]],
+ mistakes: [["Tri has class in Monday.", "Tri has class on Monday.", "Thứ trong tuần dùng on."], ["Lan goes to school by foot.", "Lan goes to school on foot.", "Đi bộ là on foot, không phải by foot."], ["Anna is good in English.", "Anna is good at English.", "Cụm cố định good at."], ["We arrived to Hanoi yesterday.", "We arrived in Hanoi yesterday.", "Arrive in + thành phố, arrive at + điểm nhỏ."]],
+ quiz: [
+  ["Tri gets up ___ six o'clock.", ["at", "on", "in", "by"], 0, "Giờ cụ thể dùng at: at six o'clock. (lúc sáu giờ)"],
+  ["Lan has class ___ Monday.", ["at", "on", "in", "for"], 1, "Thứ dùng on: on Monday. (vào thứ Hai)"],
+  ["Anna was born ___ June.", ["at", "on", "in", "by"], 2, "Tháng dùng in: in June. (vào tháng Sáu)"],
+  ["The book is ___ the table.", ["at", "in", "for", "on"], 3, "Trên bề mặt dùng on: on the table. (trên bàn)"],
+  ["Minh goes to work ___ train.", ["by", "with", "on foot", "for"], 0, "Phương tiện dùng by: by train. (bằng tàu)"],
+  ["This gift is ___ Anna.", ["at", "for", "by", "on"], 1, "Người nhận dùng for: for Anna. (dành cho Anna)"],
+  ["Tom lives ___ Kyoto.", ["at", "on", "in", "by"], 2, "Thành phố dùng in: in Kyoto. (ở Kyoto)"],
+  ["Lan writes ___ a blue pen.", ["by", "for", "at", "with"], 3, "Công cụ dùng with: with a blue pen. (bằng bút xanh)"],
+  ["We are waiting ___ Tom.", ["for", "at", "in", "by"], 0, "Wait for là đợi: waiting for Tom. (đang đợi Tom)"],
+  ["Minh is good ___ math.", ["in", "at", "on", "for"], 1, "Good at là giỏi về: good at math. (giỏi toán)"],
+  ["Please finish it ___ Friday.", ["in", "on", "by", "with"], 2, "Hạn chót dùng by: by Friday. (trước thứ Sáu)"],
+  ["She goes to school ___ foot.", ["by", "with", "at", "on"], 3, "Đi bộ là on foot: She goes to school on foot. (Cô ấy đi bộ đến trường.)"]
+ ],
+ fill: [["Điền giới từ: Tri has class ___ Tuesday.", "on", "Thứ dùng on Tuesday = vào thứ Ba."], ["Điền giới từ: Anna lives ___ Vietnam.", "in", "Quốc gia dùng in Vietnam = ở Việt Nam."], ["Điền giới từ: Lan goes to work ___ bus.", "by", "Phương tiện by bus = bằng xe buýt."], ["Điền giới từ: Minh is interested ___ music.", "in", "Interested in music = thích âm nhạc."]],
+ arrange: [["Tri gets up at six.", "Tri thức dậy lúc sáu giờ."], ["The book is on the table.", "Quyển sách ở trên bàn."], ["Lan goes to school by bus.", "Lan đi học bằng xe buýt."]],
+ tf: [["We say on Monday and in June.", true, "Đúng. Thứ dùng on, tháng dùng in."], ["We say by foot for walking.", false, "Sai. Đi bộ là on foot."], ["At night is correct, but in the morning is also correct.", true, "Đúng. At night là ngoại lệ, buổi sáng dùng in the morning."], ["Good in English is the fixed phrase.", false, "Sai. Cụm đúng là good at English."]]
+},
+16: {
+ intro: "Sau một số động từ ta dùng V-ing, sau một số khác dùng to V, và một số dùng được cả hai nhưng đổi nghĩa. Đây là phần cần học theo nhóm động từ và cụm cố định. Sau giới từ, động từ luôn chuyển thành V-ing.",
+ sections: [
+  ["1. Động từ theo sau là V-ing", "Enjoy, finish, avoid, mind, keep, practice, suggest, consider, imagine, miss, give up + V-ing. Nhóm này thường chỉ hoạt động đang diễn ra hoặc trải nghiệm.", [["Tri enjoys reading books.", "Tri thích đọc sách."], ["Lan finished doing her homework.", "Lan đã làm xong bài tập."], ["Anna avoids driving at night.", "Anna tránh lái xe ban đêm."]]],
+  ["2. Động từ theo sau là to V", "Want, need, hope, decide, plan, promise, learn, agree, refuse, offer, expect, would like + to V. Nhóm này thường hướng tới mục tiêu hoặc việc chưa làm.", [["Minh wants to learn Japanese.", "Minh muốn học tiếng Nhật."], ["Lan decided to study abroad.", "Lan quyết định đi du học."], ["Tom hopes to pass the exam.", "Tom hy vọng đậu kỳ thi."]]],
+  ["3. Cả hai không đổi nghĩa nhiều", "Like, love, hate, prefer, start, begin, continue có thể đi với V-ing hoặc to V với nghĩa gần như nhau. Tuy nhiên would like/would love/would hate bắt buộc dùng to V.", [["Tri likes playing football.", "Tri thích chơi bóng đá."], ["Tri likes to play football.", "Tri thích chơi bóng đá."], ["Anna would like to drink tea.", "Anna muốn uống trà."]]],
+  ["4. Cả hai nhưng đổi nghĩa: stop, remember, forget", "Stop + V-ing là ngừng việc đang làm, stop + to V là dừng lại để làm việc khác. Remember/forget + V-ing là nhớ/quên việc đã làm, + to V là nhớ/quên việc phải làm.", [["Lan stopped smoking.", "Lan đã bỏ hút thuốc."], ["Lan stopped to smoke.", "Lan dừng lại để hút thuốc."], ["Remember to lock the door.", "Nhớ khóa cửa nhé."]]],
+  ["5. Try, regret, mean đổi nghĩa", "Try + to V là cố gắng làm, try + V-ing là thử cách làm. Regret + V-ing là hối tiếc việc đã làm, regret + to V là tiếc phải thông báo. Mean + V-ing là có nghĩa là, mean + to V là định làm.", [["Tri tried to open the door.", "Tri cố mở cửa."], ["Try opening the window.", "Hãy thử mở cửa sổ xem."], ["I regret telling her the truth.", "Tôi hối tiếc vì đã nói sự thật với cô ấy."]]],
+  ["6. Sau giới từ và cụm cố định dùng V-ing", "Sau in, on, at, of, about, for, without, before, after, động từ phải là V-ing. Cụm cố định: be good at, be interested in, look forward to, be used to, spend time, have difficulty + V-ing.", [["Anna is interested in learning English.", "Anna thích học tiếng Anh."], ["Tri is looking forward to seeing you.", "Tri mong được gặp bạn."], ["Lan left without saying goodbye.", "Lan rời đi mà không chào tạm biệt."]]],
+  ["7. Động từ + tân ngữ + to V và make/let", "Tell/ask/want/need/expect + somebody + to V: I want you to help me. Nhưng make/let + somebody + V nguyên mẫu không to: Let me go, She made me cry.", [["Tri asked Lan to help him.", "Tri nhờ Lan giúp mình."], ["Please let me go.", "Hãy để tôi đi."], ["The story made Anna cry.", "Câu chuyện khiến Anna khóc."]]]
+ ],
+ table: [["Nhóm", "Cấu trúc", "Ví dụ động từ"], ["V-ing", "enjoy/finish/avoid + V-ing", "enjoy reading"], ["To V", "want/decide/hope + to V", "want to learn"], ["Đổi nghĩa", "stop/remember/try", "stop smoking / stop to smoke"], ["Sau giới từ", "prep + V-ing", "interested in learning"]],
+ mistakes: [["Tri enjoys to read books.", "Tri enjoys reading books.", "Enjoy đi với V-ing."], ["Lan wants learning English.", "Lan wants to learn English.", "Want đi với to V."], ["Anna is interested in learn music.", "Anna is interested in learning music.", "Sau giới từ in dùng V-ing."], ["Please let me to go.", "Please let me go.", "Let + tân ngữ + V nguyên mẫu không to."]],
+ quiz: [
+  ["Tri enjoys ___ books.", ["reading", "to read", "read", "reads"], 0, "Enjoy + V-ing: enjoys reading books. (thích đọc sách)"],
+  ["Lan wants ___ Japanese.", ["learning", "to learn", "learns", "learned"], 1, "Want + to V: wants to learn Japanese. (muốn học tiếng Nhật)"],
+  ["Anna finished ___ her homework.", ["to do", "do", "doing", "does"], 2, "Finish + V-ing: finished doing her homework. (đã làm xong bài tập)"],
+  ["Minh decided ___ abroad.", ["studying", "study", "studies", "to study"], 3, "Decide + to V: decided to study abroad. (quyết định du học)"],
+  ["She is interested in ___ English.", ["learning", "to learn", "learn", "learns"], 0, "Sau giới từ in dùng V-ing: interested in learning English. (thích học tiếng Anh)"],
+  ["Tom stopped ___ because it was bad for him.", ["to smoke", "smoking", "smoke", "smokes"], 1, "Stop + V-ing là bỏ thói quen: stopped smoking. (đã bỏ hút thuốc)"],
+  ["Remember ___ the door before you leave.", ["locking", "lock", "to lock", "locks"], 2, "Remember + to V là nhớ việc phải làm: Remember to lock the door. (Nhớ khóa cửa.)"],
+  ["I would like ___ tea.", ["drinking", "drink", "drinks", "to drink"], 3, "Would like + to V: would like to drink tea. (muốn uống trà)"],
+  ["Lan avoids ___ at night.", ["driving", "to drive", "drive", "drives"], 0, "Avoid + V-ing: avoids driving at night. (tránh lái xe ban đêm)"],
+  ["Tri asked Anna ___ him.", ["helping", "to help", "helps", "helped"], 1, "Ask somebody to V: asked Anna to help him. (nhờ Anna giúp)"],
+  ["Please let me ___.", ["to go", "going", "go", "goes"], 2, "Let + tân ngữ + V nguyên mẫu: let me go. (để tôi đi)"],
+  ["He left without ___ goodbye.", ["to say", "say", "says", "saying"], 3, "Sau without dùng V-ing: without saying goodbye. (mà không chào tạm biệt)"]
+ ],
+ fill: [["Điền dạng đúng: Tri enjoys ___ (read) books.", "reading", "Enjoy + V-ing: enjoys reading books = thích đọc sách."], ["Điền dạng đúng: Lan wants ___ (learn) English.", "to learn", "Want + to V: wants to learn English = muốn học tiếng Anh."], ["Điền dạng đúng: Anna is good at ___ (sing).", "singing", "Sau at dùng V-ing: good at singing = hát hay."], ["Điền dạng đúng: Remember ___ (lock) the door.", "to lock", "Nhớ việc phải làm: Remember to lock the door = Nhớ khóa cửa."]],
+ arrange: [["Tri enjoys reading English books.", "Tri thích đọc sách tiếng Anh."], ["Lan wants to learn Japanese.", "Lan muốn học tiếng Nhật."], ["Anna is interested in music.", "Anna thích âm nhạc."]],
+ tf: [["Enjoy is followed by V-ing.", true, "Đúng. Ví dụ enjoy reading."], ["Want is followed by V-ing.", false, "Sai. Want đi với to V: want to learn."], ["Stop smoking and stop to smoke have different meanings.", true, "Đúng. Bỏ hút thuốc khác với dừng lại để hút thuốc."], ["After a preposition, we use to V.", false, "Sai. Sau giới từ dùng V-ing."]]
+},
+17: {
+ intro: "Cấu tạo từ giúp đoán nghĩa từ mới từ tiền tố, hậu tố và gốc từ quen thuộc. Tiền tố thường đổi nghĩa, hậu tố thường đổi loại từ. Đây là kỹ năng quan trọng để mở rộng vốn từ cho đọc hiểu và thi cử.",
+ sections: [
+  ["1. Tiền tố phủ định un-, in-, im-, dis-", "Un- (unhappy, unfair), in- (incorrect, invisible), im- trước m/p (impossible, impatient), dis- (disagree, disappear) tạo nghĩa trái ngược. Cần học theo từng từ vì không phải từ nào cũng dùng un-.", [["Tri was unhappy with the result.", "Tri không hài lòng với kết quả."], ["It is impossible to finish today.", "Không thể hoàn thành hôm nay."], ["Lan disagrees with Tom.", "Lan không đồng ý với Tom."]]],
+  ["2. Tiền tố re-, pre-, mis-, over-, under-", "Re- là lại (rewrite, reread), pre- là trước (preview, prepare), mis- là sai (misunderstand, mistake), over- là quá (overcook), under- là dưới/thiếu (understand là ngoại lệ cần học thuộc, underestimate).", [["Please rewrite this sentence.", "Hãy viết lại câu này."], ["Anna misunderstood the question.", "Anna hiểu sai câu hỏi."], ["Do not overcook the rice.", "Đừng nấu cơm quá chín."]]],
+  ["3. Hậu tố danh từ -er/-or, -tion, -ness, -ment", "-er/-or chỉ người làm nghề: teacher, actor, writer. -tion/-sion tạo danh từ trừu tượng: education, decision. -ness từ tính từ: happiness, kindness. -ment từ động từ: development, agreement.", [["Lan is a teacher.", "Lan là giáo viên."], ["Education is important.", "Giáo dục rất quan trọng."], ["Tri values kindness.", "Tri coi trọng lòng tốt."]]],
+  ["4. Hậu tố tính từ -ful, -less, -able, -ous, -ive", "-ful là đầy/có: careful, useful, beautiful. -less là không có: careless, useless, homeless. -able là có thể: comfortable, readable. -ous/-ive: famous, dangerous, active, creative.", [["Be careful with the knife.", "Hãy cẩn thận với con dao."], ["This book is useful.", "Quyển sách này hữu ích."], ["Anna is a creative student.", "Anna là học sinh sáng tạo."]]],
+  ["5. Hậu tố trạng từ -ly và động từ -ize/-ify", "Tính từ + -ly tạo trạng từ: quick thành quickly, careful thành carefully, happy thành happily. Một số từ kết thúc -ly vẫn là tính từ: friendly, lovely, lonely. -ize/-ify tạo động từ: organize, simplify.", [["Tri speaks English fluently.", "Tri nói tiếng Anh trôi chảy."], ["Lan is a friendly girl.", "Lan là cô gái thân thiện."], ["Please simplify the problem.", "Hãy đơn giản hóa vấn đề."]]],
+  ["6. Từ ghép và chuyển loại", "Từ ghép: football, notebook, toothbrush, well-known, part-time. Chuyển loại giữ nguyên dạng: water (n/v), book (n/v), clean (adj/v). Ngữ cảnh quyết định loại từ.", [["Minh bought a new notebook.", "Minh mua một quyển vở mới."], ["Please book a table for two.", "Hãy đặt bàn cho hai người."], ["Lan works part-time.", "Lan làm việc bán thời gian."]]],
+  ["7. Thay đổi chính tả khi thêm hậu tố", "Happy thành happiness/happily (y thành i), make thành making (bỏ e), big thành bigger (gấp đôi phụ âm), decide thành decision. Nhận biết các biến đổi này giúp viết đúng chính tả.", [["Happiness is important.", "Hạnh phúc rất quan trọng."], ["Tri is making a cake.", "Tri đang làm bánh."], ["This house is bigger.", "Ngôi nhà này lớn hơn."]]]
+ ],
+ table: [["Loại", "Tiền/hậu tố", "Ví dụ"], ["Phủ định", "un-, im-, dis-", "unhappy, impossible, disagree"], ["Danh từ", "-er, -tion, -ness", "teacher, education, kindness"], ["Tính từ", "-ful, -less, -able", "careful, careless, comfortable"], ["Trạng từ", "-ly", "quickly, carefully"]],
+ mistakes: [["Tri is very happiness today.", "Tri is very happy today.", "Sau be cần tính từ happy, happiness là danh từ."], ["Lan speaks English fluent.", "Lan speaks English fluently.", "Bổ nghĩa cho động từ speaks cần trạng từ fluently."], ["This is a use book.", "This is a useful book.", "Trước danh từ cần tính từ useful."], ["Anna is a friend girl.", "Anna is a friendly girl.", "Friendly là tính từ, friend là danh từ."]],
+ quiz: [
+  ["The opposite of happy is ___.", ["unhappy", "happiness", "happily", "happyful"], 0, "Un- tạo nghĩa trái ngược: unhappy. (không vui)"],
+  ["Lan is a ___. She teaches English.", ["teach", "teacher", "teachingly", "teachful"], 1, "-er chỉ người: teacher. (giáo viên)"],
+  ["Please ___ this sentence again.", ["writeful", "writer", "rewrite", "writingly"], 2, "Re- là lại: rewrite. (viết lại)"],
+  ["Be ___ with the glass.", ["care", "carelesser", "carefullyness", "careful"], 3, "Sau be dùng tính từ careful: Be careful. (Hãy cẩn thận.)"],
+  ["Tri speaks English ___.", ["fluently", "fluent", "fluency", "fluentful"], 0, "Trạng từ bổ nghĩa cho speaks: fluently. (trôi chảy)"],
+  ["It is ___ to finish in one minute.", ["possibleun", "impossible", "possibleness", "possibility"], 1, "Im- trước p: impossible. (không thể)"],
+  ["___ is important for children.", ["Educate", "Educationally", "Education", "Educatorly"], 2, "Chủ ngữ là danh từ Education. (Giáo dục quan trọng với trẻ em.)"],
+  ["This chair is very ___.", ["comfort", "comfortably", "comfortlesser", "comfortable"], 3, "Sau be dùng tính từ comfortable. (Chiếc ghế này rất thoải mái.)"],
+  ["Anna is a ___ student. She has new ideas.", ["creative", "create", "creation", "creatively"], 0, "Trước danh từ student dùng tính từ creative. (học sinh sáng tạo)"],
+  ["He ___ with me about the plan.", ["agreeun", "disagrees", "agreement", "agreeablely"], 1, "Dis- tạo trái nghĩa: disagrees. (không đồng ý)"],
+  ["Minh bought a new ___.", ["notebook", "notebooking", "notebookly", "notebookful"], 2, "Từ ghép notebook là quyển vở. (Minh mua vở mới.)"],
+  ["Lan is a ___ girl. Everyone likes her.", ["friend", "friendship", "friendlily", "friendly"], 3, "Friendly là tính từ thân thiện. (Lan là cô gái thân thiện.)"]
+ ],
+ fill: [["Thêm tiền tố phủ định: ___happy (không vui)", "unhappy", "Un- + happy = unhappy, không vui."], ["Tạo danh từ chỉ người: teach -> ___", "teacher", "Teach + -er = teacher, giáo viên."], ["Tạo trạng từ: careful -> ___", "carefully", "Careful + -ly = carefully, một cách cẩn thận."], ["Thêm tiền tố 'lại': ___write (viết lại)", "rewrite", "Re- + write = rewrite, viết lại."]],
+ arrange: [["Lan is a friendly teacher.", "Lan là một giáo viên thân thiện."], ["Tri speaks English very fluently.", "Tri nói tiếng Anh rất trôi chảy."], ["Education is important for children.", "Giáo dục quan trọng đối với trẻ em."]],
+ tf: [["Un- often makes the opposite meaning.", true, "Đúng. Ví dụ happy thành unhappy."], ["Friendly is an adverb because it ends in -ly.", false, "Sai. Friendly là tính từ."], ["Teacher is a noun formed with -er.", true, "Đúng. Teach thành teacher."], ["Careless means full of care.", false, "Sai. -less là không có, careless là bất cẩn."]]
+},
+18: {
+ intro: "Liên từ nối từ, cụm từ và mệnh đề để câu văn mạch lạc thay vì các câu ngắn rời rạc. Cần phân biệt liên từ đẳng lập, liên từ phụ thuộc và trạng từ liên kết. Dấu phẩy và cấu trúc song song là hai điểm hay sai nhất.",
+ sections: [
+  ["1. Liên từ đẳng lập FANBOYS", "For, and, nor, but, or, yet, so nối hai thành phần ngang hàng. And thêm ý, but/yet trái ngược, or lựa chọn, so kết quả, for lý do trang trọng, nor phủ định tiếp nối.", [["Tri likes tea and coffee.", "Tri thích trà và cà phê."], ["Lan studied hard, so she passed.", "Lan học chăm nên cô ấy đậu."], ["Anna was tired, but she continued.", "Anna mệt nhưng cô ấy tiếp tục."]]],
+  ["2. Because, since, as: lý do", "Because/since/as + mệnh đề chỉ lý do. Because of + danh từ/cụm danh từ/V-ing. Không dùng because...so trong cùng một câu chuẩn.", [["Minh stayed home because he was sick.", "Minh ở nhà vì bị ốm."], ["Because of the rain, we stayed home.", "Vì mưa, chúng tôi ở nhà."], ["Since you are here, let us start.", "Vì bạn đã ở đây, chúng ta bắt đầu nhé."]]],
+  ["3. Although, though, even though: nhượng bộ", "Although/though/even though + mệnh đề chỉ sự trái ngược bất ngờ. Despite/in spite of + danh từ/V-ing. Không dùng although...but cùng lúc.", [["Although Tri was tired, he finished the work.", "Mặc dù mệt, Tri vẫn hoàn thành công việc."], ["Despite the rain, Lan went out.", "Mặc dù mưa, Lan vẫn đi ra ngoài."], ["Even though it was late, Anna kept studying.", "Mặc dù muộn, Anna vẫn tiếp tục học."]]],
+  ["4. When, while, before, after, until, as soon as", "Liên từ thời gian nối hai hành động: when khi, while trong khi, before trước khi, after sau khi, until cho đến khi, as soon as ngay khi. Mệnh đề thời gian nói về tương lai dùng hiện tại đơn, không dùng will.", [["Call me when you arrive.", "Hãy gọi tôi khi bạn đến."], ["Lan was cooking while Tri was studying.", "Lan đang nấu ăn trong khi Tri đang học."], ["We will leave as soon as Tom comes.", "Chúng tôi sẽ đi ngay khi Tom đến."]]],
+  ["5. If, unless, so that, in order to", "If là nếu, unless là trừ khi (if not). So that + mệnh đề chỉ mục đích, in order to/to + V chỉ mục đích rút gọn. Phân biệt so chỉ kết quả với so that chỉ mục đích.", [["If it rains, we will stay home.", "Nếu mưa, chúng tôi sẽ ở nhà."], ["Unless you hurry, you will be late.", "Trừ khi bạn nhanh lên, bạn sẽ muộn."], ["Tri studies hard so that he can pass.", "Tri học chăm để có thể đậu."]]],
+  ["6. Both...and, either...or, neither...nor, not only...but also", "Cặp liên từ tương quan nối hai thành phần song song về loại từ. Động từ với either/neither hòa hợp với chủ ngữ gần nhất.", [["Both Lan and Anna are students.", "Cả Lan và Anna đều là học sinh."], ["Either Tri or Tom will come.", "Hoặc Tri hoặc Tom sẽ đến."], ["Neither Minh nor Lan is here.", "Cả Minh lẫn Lan đều không ở đây."]]],
+  ["7. However, therefore, moreover, besides", "Đây là trạng từ liên kết, thường đứng đầu câu và theo sau là dấu phẩy, nối hai câu độc lập. Không dùng however như but để nối trực tiếp hai mệnh đề bằng dấu phẩy đơn thuần trong văn viết chuẩn.", [["Tri was tired. However, he finished the work.", "Tri mệt. Tuy nhiên, anh ấy hoàn thành công việc."], ["Lan studied hard. Therefore, she passed.", "Lan học chăm. Do đó, cô ấy đậu."], ["Anna is kind. Moreover, she is helpful.", "Anna tốt bụng. Hơn nữa, cô ấy hay giúp đỡ."]]]
+ ],
+ table: [["Nhóm", "Liên từ", "Ví dụ"], ["Thêm ý/kết quả", "and, so, moreover", "studied hard, so passed"], ["Trái ngược", "but, although, however", "tired, but continued"], ["Lý do/mục đích", "because, so that", "because he was sick"], ["Thời gian/điều kiện", "when, if, unless", "when you arrive"]],
+ mistakes: [["Because Tri was tired, so he went home.", "Because Tri was tired, he went home.", "Không dùng because và so cùng lúc."], ["Although Lan was sick, but she went to school.", "Although Lan was sick, she went to school.", "Không dùng although và but cùng lúc."], ["Because of he was late, we waited.", "Because he was late, we waited.", "Because of đi với danh từ, because đi với mệnh đề."], ["Call me when you will arrive.", "Call me when you arrive.", "Mệnh đề thời gian tương lai dùng hiện tại đơn."]],
+ quiz: [
+  ["Tri was tired, ___ he finished the work.", ["but", "and so because", "because of", "unless"], 0, "Trái ngược dùng but: tired, but he finished. (mệt nhưng vẫn hoàn thành)"],
+  ["Lan stayed home ___ she was sick.", ["because of", "because", "although", "so that"], 1, "Because + mệnh đề: because she was sick. (vì cô ấy ốm)"],
+  ["___ the rain, we went out.", ["Because", "Although", "Despite", "So"], 2, "Despite + danh từ: Despite the rain. (Mặc dù mưa)"],
+  ["Call me when you ___.", ["will arrive", "arrives", "arriving", "arrive"], 3, "Mệnh đề when dùng hiện tại đơn: when you arrive. (khi bạn đến)"],
+  ["Minh studied hard, ___ he passed.", ["so", "but", "although", "unless"], 0, "Kết quả dùng so: studied hard, so he passed. (học chăm nên đậu)"],
+  ["___ it rains, we will stay home.", ["Unless", "If", "Although", "Because of"], 1, "Điều kiện dùng If: If it rains. (Nếu mưa)"],
+  ["Both Lan ___ Anna are students.", ["or", "nor", "and", "but"], 2, "Both...and: Both Lan and Anna. (Cả Lan và Anna)"],
+  ["Tri studies hard ___ he can pass.", ["because of", "although", "unless", "so that"], 3, "Mục đích dùng so that: so that he can pass. (để có thể đậu)"],
+  ["___ Tri was tired, he kept working.", ["Although", "Because of", "So", "Unless"], 0, "Nhượng bộ dùng Although + mệnh đề. (Mặc dù mệt, Tri vẫn làm việc.)"],
+  ["Either Minh ___ Tom will come.", ["and", "or", "nor", "but also"], 1, "Either...or: Either Minh or Tom. (Hoặc Minh hoặc Tom)"],
+  ["Anna was cooking ___ Tri was studying.", ["because of", "unless", "while", "so"], 2, "Hai hành động song song dùng while. (trong khi)"],
+  ["___ you hurry, you will be late.", ["If", "Although", "Because", "Unless"], 3, "Unless là trừ khi: Unless you hurry. (Trừ khi bạn nhanh lên)"]
+ ],
+ fill: [["Điền liên từ: Tri was tired ___ he finished the work. (nhưng)", "but", "But chỉ trái ngược: tired but finished = mệt nhưng hoàn thành."], ["Điền: Lan stayed home because ___ was sick. (cô ấy)", "she", "Because + mệnh đề she was sick = vì cô ấy ốm."], ["Điền liên từ: ___ the rain, we stayed home. (Vì)", "Because of", "Because of + danh từ the rain = vì mưa."], ["Điền: Call me when you ___ (arrive).", "arrive", "Mệnh đề when dùng hiện tại đơn arrive = khi bạn đến."]],
+ arrange: [["Tri was tired but he continued.", "Tri mệt nhưng anh ấy vẫn tiếp tục."], ["Lan stayed home because she was sick.", "Lan ở nhà vì cô ấy bị ốm."], ["Call me when you arrive home.", "Hãy gọi tôi khi bạn về nhà."]],
+ tf: [["Because and so can be used together in one standard sentence.", false, "Sai. Chỉ dùng một trong hai."], ["Despite is followed by a noun or V-ing.", true, "Đúng. Ví dụ Despite the rain."], ["Although is followed by a clause.", true, "Đúng. Although + chủ ngữ + động từ."], ["When you will arrive is correct for future time.", false, "Sai. Dùng when you arrive."]]
+},
+19: {
+ intro: "Động từ khuyết thiếu can, could, must, have to, should, may, might diễn tả khả năng, bắt buộc, khuyên bảo, xin phép và suy đoán. Sau modal luôn là động từ nguyên mẫu không to, trừ have to và ought to. Modal không chia theo chủ ngữ và không đi cùng nhau.",
+ sections: [
+  ["1. Can/could: khả năng và xin phép", "Can chỉ khả năng hiện tại và xin phép thân mật: I can swim, Can I go? Could là quá khứ của can về khả năng, và lịch sự hơn khi yêu cầu/xin phép: Could you help me?", [["Tri can speak English well.", "Tri có thể nói tiếng Anh tốt."], ["Lan could swim when she was five.", "Lan biết bơi khi năm tuổi."], ["Could you open the window, please?", "Bạn mở cửa sổ giúp tôi được không?"]]],
+  ["2. Must và have to: bắt buộc", "Must thường là bắt buộc từ người nói/quy định mạnh, have to là bắt buộc do hoàn cảnh bên ngoài. Must not là cấm, do not have to là không cần thiết, hai nghĩa hoàn toàn khác nhau.", [["You must wear a seat belt.", "Bạn phải thắt dây an toàn."], ["Minh has to work on Sunday.", "Minh phải làm việc Chủ nhật."], ["You must not smoke here.", "Bạn không được hút thuốc ở đây."]]],
+  ["3. Should/ought to: khuyên bảo", "Should + V dùng để khuyên, đề xuất điều nên làm, nhẹ hơn must. Phủ định should not/shouldn't, câu hỏi Should I...? khi hỏi ý kiến.", [["Tri should sleep earlier.", "Tri nên ngủ sớm hơn."], ["You should not eat too much sugar.", "Bạn không nên ăn quá nhiều đường."], ["Should Lan see a doctor?", "Lan có nên đi khám bác sĩ không?"]]],
+  ["4. May/might: xin phép và khả năng xảy ra", "May xin phép trang trọng: May I come in? May/might chỉ khả năng có thể xảy ra, might thường ít chắc chắn hơn may. Cả hai đều không dùng cho khả năng thể chất như can.", [["May I come in?", "Tôi vào được không?"], ["It may rain tomorrow.", "Ngày mai có thể mưa."], ["Anna might be late today.", "Hôm nay Anna có thể đến muộn."]]],
+  ["5. Suy đoán: must be, can't be, may/might be", "Must be là chắc chắn là, can't be là chắc chắn không phải, may/might/could be là có thể là. Dựa vào bằng chứng để chọn mức độ chắc chắn.", [["Tri is smiling. He must be happy.", "Tri đang cười. Anh ấy chắc hẳn vui."], ["That can't be Lan. She is in Hanoi.", "Đó không thể là Lan. Cô ấy ở Hà Nội."], ["Tom may be at home now.", "Tom có thể đang ở nhà."]]],
+  ["6. Cấu trúc và dạng quá khứ", "Modal + V nguyên mẫu, phủ định modal + not + V, câu hỏi Modal + S + V? Quá khứ: could cho khả năng, had to cho bắt buộc, should have + V3 là lẽ ra nên làm nhưng đã không làm.", [["Lan had to leave early yesterday.", "Hôm qua Lan phải rời đi sớm."], ["Tri should have studied harder.", "Tri lẽ ra nên học chăm hơn."], ["Can Anna help us tomorrow?", "Ngày mai Anna có thể giúp chúng ta không?"]]],
+  ["7. Phân biệt dễ nhầm", "Must not khác do not have to. Can khác may về xin phép trang trọng. Could you...? lịch sự hơn Can you...? Need to gần have to, need not là không cần.", [["You do not have to come early.", "Bạn không cần đến sớm."], ["You must not come late.", "Bạn không được đến muộn."], ["Minh needs to rest today.", "Hôm nay Minh cần nghỉ ngơi."]]]
+ ],
+ table: [["Modal", "Chức năng", "Ví dụ"], ["can/could", "khả năng, xin phép", "I can swim."], ["must/have to", "bắt buộc, cấm", "You must stop."], ["should", "khuyên bảo", "You should rest."], ["may/might", "xin phép, có thể", "It may rain."]],
+ mistakes: [["Tri can to speak English.", "Tri can speak English.", "Sau can dùng V nguyên mẫu không to."], ["Lan musts study hard.", "Lan must study hard.", "Modal không thêm s theo chủ ngữ."], ["You must not come early. (nghĩa: không cần đến sớm)", "You do not have to come early.", "Must not là cấm, do not have to là không cần."], ["Anna should to sleep earlier.", "Anna should sleep earlier.", "Sau should không có to."]],
+ quiz: [
+  ["Tri ___ speak English well.", ["can", "cans", "can to", "is can"], 0, "Can + V nguyên mẫu: can speak. (có thể nói)"],
+  ["___ you help me, please?", ["Can to", "Could", "Musts", "Should to"], 1, "Yêu cầu lịch sự dùng Could: Could you help me? (Bạn giúp tôi được không?)"],
+  ["You ___ smoke here. It is forbidden.", ["do not have to", "should to", "must not", "may to"], 2, "Cấm dùng must not: You must not smoke here. (Bạn không được hút thuốc ở đây.)"],
+  ["Lan ___ sleep earlier. She looks tired.", ["musts", "can to", "should to", "should"], 3, "Khuyên bảo dùng should: should sleep earlier. (nên ngủ sớm hơn)"],
+  ["It ___ rain tomorrow. Take an umbrella.", ["may", "must to", "cans", "should to"], 0, "Khả năng xảy ra dùng may: It may rain tomorrow. (Ngày mai có thể mưa.)"],
+  ["Minh ___ work on Sunday because of his job.", ["have to", "has to", "musts", "can to"], 1, "Minh số ít nên has to: has to work. (phải làm việc)"],
+  ["That ___ be Lan. She is in Hanoi.", ["must", "should", "can't", "may to"], 2, "Chắc chắn không phải dùng can't be. (Đó không thể là Lan.)"],
+  ["___ I come in, teacher?", ["Can to", "Musts", "Should to", "May"], 3, "Xin phép trang trọng dùng May I...? (Em vào được không ạ?)"],
+  ["You ___ come early. It is not necessary.", ["do not have to", "must not", "can to", "should to"], 0, "Không cần thiết dùng do not have to. (Bạn không cần đến sớm.)"],
+  ["Anna ___ swim when she was five.", ["can to", "could", "musts", "may to"], 1, "Khả năng quá khứ dùng could: could swim. (biết bơi)"],
+  ["Tri is smiling. He ___ be happy.", ["can't", "should to", "must", "may to"], 2, "Suy đoán chắc chắn dùng must be. (Anh ấy chắc hẳn vui.)"],
+  ["Lan had to ___ early yesterday.", ["leaves", "to leave", "leaving", "leave"], 3, "Had to + V nguyên mẫu leave. (phải rời đi sớm)"]
+ ],
+ fill: [["Điền modal: Tri ___ speak English. (có thể)", "can", "Can speak = có thể nói."], ["Điền modal khuyên bảo: You ___ sleep earlier.", "should", "Should sleep earlier = nên ngủ sớm hơn."], ["Điền: You must ___ smoke here. (cấm)", "not", "Must not smoke = không được hút thuốc."], ["Điền modal xin phép trang trọng: ___ I come in?", "May", "May I come in? = Tôi vào được không?"]],
+ arrange: [["Tri can speak English well.", "Tri có thể nói tiếng Anh tốt."], ["Lan should sleep earlier tonight.", "Lan nên ngủ sớm hơn tối nay."], ["You must not smoke here.", "Bạn không được hút thuốc ở đây."]],
+ tf: [["After can, we use the base verb without to.", true, "Đúng. Ví dụ can speak."], ["Must not means it is not necessary.", false, "Sai. Must not là cấm, do not have to là không cần."], ["Could you help me is more polite than Can you help me.", true, "Đúng. Could lịch sự hơn trong yêu cầu."], ["She musts study hard is correct.", false, "Sai. Modal không thêm s: She must study hard."]]
+},
+20: {
+ intro: "Câu tường thuật phần 1 tập trung vào said/told và quy tắc lùi thì khi động từ tường thuật ở quá khứ. Ta thuật lại lời người khác mà không dùng dấu ngoặc kép. Ngoài lùi thì, cần đổi đại từ và trạng từ thời gian/nơi chốn cho phù hợp.",
+ sections: [
+  ["1. Said và told", "Said không có tân ngữ trực tiếp chỉ người nghe: He said (that)... Told bắt buộc có tân ngữ: He told me (that)... Không nói He told that... và không nói He said me...", [["Tri said that he was tired.", "Tri nói rằng anh ấy mệt."], ["Lan told me that she was busy.", "Lan nói với tôi rằng cô ấy bận."], ["Anna said she would come.", "Anna nói cô ấy sẽ đến."]]],
+  ["2. Lùi thì hiện tại thành quá khứ", "Khi said/told ở quá khứ: am/is thành was, are thành were, V hiện tại đơn thành quá khứ đơn, hiện tại tiếp diễn thành quá khứ tiếp diễn, have/has + V3 thành had + V3.", [["Direct: I am busy. Reported: Lan said she was busy.", "Trực tiếp: Tôi bận. Gián tiếp: Lan nói cô ấy bận."], ["Direct: I like tea. Reported: Tri said he liked tea.", "Trực tiếp: Tôi thích trà. Gián tiếp: Tri nói anh ấy thích trà."], ["Direct: I have finished. Reported: Anna said she had finished.", "Trực tiếp: Tôi đã xong. Gián tiếp: Anna nói cô ấy đã xong."]]],
+  ["3. Lùi will, can, may và quá khứ đơn", "Will thành would, can thành could, may thành might, must thường thành had to. Quá khứ đơn thường lùi thành quá khứ hoàn thành had + V3, nhất là khi cần rõ thứ tự thời gian.", [["Direct: I will help you. Reported: Tom said he would help me.", "Trực tiếp: Tôi sẽ giúp bạn. Gián tiếp: Tom nói anh ấy sẽ giúp tôi."], ["Direct: I can swim. Reported: Lan said she could swim.", "Trực tiếp: Tôi biết bơi. Gián tiếp: Lan nói cô ấy biết bơi."], ["Direct: I saw him. Reported: Minh said he had seen him.", "Trực tiếp: Tôi đã thấy anh ấy. Gián tiếp: Minh nói anh ấy đã thấy anh ta."]]],
+  ["4. Đổi đại từ và tính từ sở hữu", "Đại từ đổi theo người thuật lại: I thành he/she, you thành I/me hoặc người nghe, my thành his/her, we thành they. Phải xét ngữ cảnh, không đổi máy móc.", [["Direct: I lost my key. Reported: Tri said he had lost his key.", "Trực tiếp: Tôi mất chìa khóa. Gián tiếp: Tri nói anh ấy đã mất chìa khóa."], ["Direct: I will call you. Reported: Lan told me she would call me.", "Trực tiếp: Tôi sẽ gọi bạn. Gián tiếp: Lan nói với tôi cô ấy sẽ gọi tôi."], ["Direct: We are ready. Reported: They said they were ready.", "Trực tiếp: Chúng tôi sẵn sàng. Gián tiếp: Họ nói họ sẵn sàng."]]],
+  ["5. Đổi trạng từ thời gian và nơi chốn", "Now thành then, today thành that day, tomorrow thành the next day, yesterday thành the day before, here thành there, this thành that, ago thành before. Chỉ đổi khi thời điểm thuật lại khác lúc nói gốc.", [["Direct: I am busy today. Reported: Anna said she was busy that day.", "Trực tiếp: Hôm nay tôi bận. Gián tiếp: Anna nói hôm đó cô ấy bận."], ["Direct: I will come tomorrow. Reported: Tri said he would come the next day.", "Trực tiếp: Mai tôi sẽ đến. Gián tiếp: Tri nói hôm sau anh ấy sẽ đến."], ["Direct: I saw her yesterday. Reported: Tom said he had seen her the day before.", "Trực tiếp: Hôm qua tôi thấy cô ấy. Gián tiếp: Tom nói hôm trước anh ấy đã thấy cô ấy."]]],
+  ["6. Khi không cần lùi thì", "Nếu động từ tường thuật ở hiện tại (says/tells) thì không lùi thì. Sự thật hiển nhiên, chân lý khoa học cũng thường giữ nguyên thì dù said ở quá khứ.", [["Lan says she is busy.", "Lan nói cô ấy bận."], ["The teacher said the Earth goes around the Sun.", "Giáo viên nói Trái Đất quay quanh Mặt Trời."], ["Tri says he will come tomorrow.", "Tri nói ngày mai anh ấy sẽ đến."]]]
+ ],
+ table: [["Trực tiếp", "Gián tiếp", "Ví dụ"], ["am/is, are", "was, were", "I am busy -> she was busy"], ["V hiện tại đơn", "V quá khứ đơn", "I like tea -> he liked tea"], ["will/can/may", "would/could/might", "I will come -> he would come"], ["today/tomorrow", "that day/the next day", "today -> that day"]],
+ mistakes: [["Lan told that she was busy.", "Lan told me that she was busy.", "Told phải có tân ngữ chỉ người nghe."], ["Tri said me that he was tired.", "Tri said that he was tired.", "Said không đi trực tiếp với tân ngữ người."], ["Anna said she will come tomorrow. (thuật lại hôm sau)", "Anna said she would come the next day.", "Will lùi thành would, tomorrow thành the next day."], ["Minh said he is busy yesterday.", "Minh said he was busy that day.", "Is lùi thành was và đổi trạng từ thời gian."]],
+ quiz: [
+  ["Lan told ___ that she was busy.", ["me", "that me", "to that", "say"], 0, "Told + tân ngữ: told me that... (Lan nói với tôi rằng cô ấy bận.)"],
+  ["Tri said that he ___ tired.", ["is", "was", "am", "be"], 1, "Is lùi thành was: he was tired. (anh ấy mệt)"],
+  ["Direct: I will help you. Tom said he ___ help me.", ["will", "would to", "would", "wills"], 2, "Will lùi thành would: he would help me. (anh ấy sẽ giúp tôi)"],
+  ["Direct: I like tea. Anna said she ___ tea.", ["likes", "like", "liking", "liked"], 3, "Hiện tại đơn lùi thành quá khứ liked. (cô ấy thích trà)"],
+  ["Direct: I can swim. Lan said she ___ swim.", ["could", "can to", "cans", "could to"], 0, "Can lùi thành could: she could swim. (cô ấy biết bơi)"],
+  ["Direct: I am busy today. Minh said he was busy ___.", ["today", "that day", "tomorrow", "now"], 1, "Today đổi thành that day. (hôm đó bận)"],
+  ["Direct: I have finished. Tri said he ___ finished.", ["has", "have", "had", "having"], 2, "Have finished lùi thành had finished. (anh ấy đã xong)"],
+  ["___ said that she would come.", ["Lan told", "Told Lan", "Say Lan", "Lan"], 3, "Said không cần tân ngữ: Lan said that... (Lan nói rằng cô ấy sẽ đến.)"],
+  ["Direct: I will come tomorrow. Anna said she would come ___.", ["the next day", "tomorrow", "yesterday", "today"], 0, "Tomorrow đổi thành the next day. (hôm sau)"],
+  ["Lan says she ___ busy now.", ["was", "is", "were", "be"], 1, "Says ở hiện tại nên không lùi thì: she is busy. (cô ấy bận)"],
+  ["Direct: I lost my key. Tom said he had lost ___ key.", ["my", "your", "his", "her"], 2, "My của Tom đổi thành his. (chìa khóa của anh ấy)"],
+  ["Direct: We are ready. They said they ___ ready.", ["are", "am", "is", "were"], 3, "Are lùi thành were: they were ready. (họ sẵn sàng)"]
+ ],
+ fill: [["Điền: Lan told ___ that she was busy. (tôi)", "me", "Told me that... = nói với tôi rằng..."], ["Lùi thì: Tri said he ___ (be) tired.", "was", "Is lùi thành was. Tri said he was tired = Tri nói anh ấy mệt."], ["Lùi thì: Anna said she ___ (will) come.", "would", "Will lùi thành would. Anna said she would come = Anna nói cô ấy sẽ đến."], ["Đổi trạng từ: today -> ___", "that day", "Today trong câu gián tiếp thành that day = hôm đó."]],
+ arrange: [["Lan told me she was busy.", "Lan nói với tôi cô ấy bận."], ["Tri said he would come tomorrow.", "Tri nói anh ấy sẽ đến ngày mai."], ["Anna said she liked English very much.", "Anna nói cô ấy rất thích tiếng Anh."]],
+ tf: [["Told must have an object like told me.", true, "Đúng. Told bắt buộc có tân ngữ chỉ người nghe."], ["We say: He said me that he was tired.", false, "Sai. Said không đi trực tiếp với me."], ["Will changes to would in reported speech after said.", true, "Đúng. Đây là quy tắc lùi thì."], ["Today stays today in all reported speech.", false, "Sai. Thường đổi thành that day khi thuật lại sau."]]
+}
+};
+const UNIT_DETAIL_C = {
+21: {
+ intro: "Câu tường thuật phần 2 dùng để thuật lại câu hỏi và mệnh lệnh của người khác mà không giữ nguyên dấu hỏi hay dấu chấm than. Đây là dạng rất hay gặp khi kể lại cuộc hội thoại, phỏng vấn và trong các bài thi viết lại câu. Nắm chắc trật tự từ, lùi thì và động từ tường thuật sẽ giúp bạn tránh lỗi đảo ngữ phổ biến nhất.",
+ sections: [
+  ["Câu hỏi Yes/No: if / whether", "Với câu hỏi trả lời Yes/No, dùng asked + if/whether + chủ ngữ + động từ lùi thì, bỏ trợ động từ do/does/did và không đảo ngữ. Whether trang trọng hơn if và bắt buộc khi đi kèm or not hoặc đứng sau giới từ, trước to V. Dấu hiệu nhận biết là câu gốc bắt đầu bằng trợ động từ như Do, Are, Can, Will.", [["Tom asked if Lan was busy that day.","Tom hỏi liệu hôm đó Lan có bận không."],["Anna asked whether Tri could help her or not.","Anna hỏi liệu Trí có thể giúp cô ấy hay không."],["Minh asked if the train had left.","Minh hỏi liệu tàu đã rời đi chưa."]]],
+  ["Câu hỏi Wh-: giữ từ để hỏi", "Với câu hỏi bắt đầu bằng what, where, when, why, who, how..., giữ nguyên từ để hỏi rồi đặt chủ ngữ + động từ lùi thì ngay sau, tuyệt đối không đảo trợ động từ lên trước chủ ngữ. Nếu who/what làm chủ ngữ thì trật tự giữ như câu khẳng định. Cần đổi đại từ và trạng từ thời gian, nơi chốn cho phù hợp ngữ cảnh thuật lại.", [["Lan asked where Minh lived.","Lan hỏi Minh sống ở đâu."],["Tri asked Anna why she had come late.","Trí hỏi Anna vì sao cô ấy đến muộn."],["Tom asked who had broken the window.","Tom hỏi ai đã làm vỡ cửa sổ."]]],
+  ["Lùi thì và đổi trạng từ", "Khi động từ tường thuật ở quá khứ (asked), thì trong câu thuật lại thường lùi một bậc: hiện tại đơn thành quá khứ đơn, hiện tại tiếp diễn thành quá khứ tiếp diễn, hiện tại hoàn thành và quá khứ đơn thành quá khứ hoàn thành, will thành would, can thành could. Đồng thời today thành that day, tomorrow thành the next day, yesterday thành the day before, here thành there, this thành that. Nếu sự thật vẫn còn đúng hoặc động từ tường thuật ở hiện tại thì có thể không lùi thì.", [["She asked if I would come the next day.","Cô ấy hỏi liệu ngày hôm sau tôi có đến không."],["He asked where I had been the day before.","Anh ấy hỏi hôm trước tôi đã ở đâu."],["Anna asked if Tri was studying then.","Anna hỏi lúc đó Trí có đang học không."]]],
+  ["Mệnh lệnh khẳng định: told/asked + O + to V", "Câu mệnh lệnh, yêu cầu, lời khuyên được thuật lại bằng told/asked/advised/ordered/reminded/warned + tân ngữ + to V. Told mang tính ra lệnh, asked lịch sự hơn, advised là khuyên, reminded là nhắc. Bắt buộc phải có tân ngữ chỉ người nhận lệnh, không nói told to V thiếu người.", [["The teacher told Tri to open his book.","Giáo viên bảo Trí mở sách ra."],["Lan asked Minh to wait for her.","Lan nhờ Minh đợi cô ấy."],["The doctor advised Anna to rest more.","Bác sĩ khuyên Anna nghỉ ngơi nhiều hơn."]]],
+  ["Mệnh lệnh phủ định: told/asked + O + not to V", "Với mệnh lệnh Don't + V, dùng told/asked + tân ngữ + not to V, đặt not ngay trước to V. Không dùng do not to V hay to not V trong văn phong chuẩn của bài thi. Các động từ warn, remind cũng theo cùng cấu trúc này.", [["Tom told Lan not to touch the wire.","Tom bảo Lan không được chạm vào dây điện."],["Anna asked Tri not to be late again.","Anna nhờ Trí đừng đến muộn nữa."],["Minh reminded Lan not to forget her keys.","Minh nhắc Lan đừng quên chìa khóa."]]],
+  ["Lời mời, đề nghị và các động từ đặc biệt", "Lời mời thường thuật lại bằng invited + O + to V, đề nghị giúp đỡ bằng offered + to V, hứa bằng promised + to V, từ chối bằng refused + to V. Câu Let's... thường thành suggested + V-ing hoặc suggested that + chủ ngữ + should V. Chọn đúng động từ tường thuật giúp câu thuật lại truyền đạt đúng thái độ, không chỉ đúng ngữ pháp.", [["Anna invited Tri to have dinner with her family.","Anna mời Trí ăn tối cùng gia đình cô ấy."],["Tom offered to carry the bag for Lan.","Tom đề nghị xách túi giúp Lan."],["Minh suggested going home early.","Minh đề nghị về nhà sớm."]]]
+ ],
+ table: [["Loại câu gốc","Cấu trúc tường thuật","Ví dụ"],["Yes/No question","asked + if/whether + S + V (lùi thì)","He asked if I was ready."],["Wh- question","asked + wh- + S + V (lùi thì)","She asked where I lived."],["Mệnh lệnh","told/asked + O + (not) to V","He told me not to go."]],
+ mistakes: [
+  ["Lan asked where did Minh live.","Lan asked where Minh lived.","Trong câu tường thuật không đảo ngữ, bỏ did và đưa động từ về quá khứ lived."],
+  ["Tom asked if was Anna busy.","Tom asked if Anna was busy.","Sau if phải là chủ ngữ + động từ theo trật tự câu khẳng định."],
+  ["The teacher told to Tri open the book.","The teacher told Tri to open the book.","Cấu trúc là told + tân ngữ + to V, không có to trước tân ngữ."],
+  ["She told me do not to make noise.","She told me not to make noise.","Mệnh lệnh phủ định dùng not to V, bỏ do."]
+ ],
+ quiz: [
+  ["Lan asked me ___ I liked coffee.", ["if","what","where","why"], 0, "Câu hỏi Yes/No dùng if. Câu đúng: Lan asked me if I liked coffee. (Lan hỏi tôi có thích cà phê không.)"],
+  ["Tom asked Anna where ___ .", ["did she live","she lived","does she live","she live"], 1, "Không đảo ngữ và lùi thì: where she lived. (Tom hỏi Anna sống ở đâu.)"],
+  ["The teacher told Tri ___ his homework.", ["do","doing","to do","did"], 2, "told + O + to V: told Tri to do his homework. (Giáo viên bảo Trí làm bài tập.)"],
+  ["Anna asked ___ Tri could come or not.", ["if","that","what","whether"], 3, "Trước or not bắt buộc dùng whether: whether Tri could come or not. (Anna hỏi Trí có đến được hay không.)"],
+  ["Minh asked Lan why ___ late.", ["was she","she is","did she","she was"], 3, "why + S + V lùi thì: why she was late. (Minh hỏi vì sao Lan đến muộn.)"],
+  ["She told me ___ touch the painting.", ["not to","to not","do not","not"], 0, "Mệnh lệnh phủ định: not to touch. (Cô ấy bảo tôi không chạm vào bức tranh.)"],
+  ["He asked if I ___ the next day.", ["will come","would come","come","comes"], 1, "will lùi thành would: if I would come the next day. (Anh ấy hỏi hôm sau tôi có đến không.)"],
+  ["Lan invited Minh ___ to her party.", ["come","coming","to come","came"], 2, "invited + O + to V: invited Minh to come. (Lan mời Minh đến bữa tiệc.)"],
+  ["Tom asked who ___ the door.", ["did open","open","opens","had opened"], 3, "who làm chủ ngữ, lùi thì thành had opened. (Tom hỏi ai đã mở cửa.)"],
+  ["Anna asked Tri ___ for her.", ["to wait","wait","waiting","waited"], 0, "asked + O + to V: asked Tri to wait. (Anna nhờ Trí đợi cô ấy.)"],
+  ["He asked where I had been ___ .", ["tomorrow","the day before","yesterday ago","next day"], 1, "yesterday đổi thành the day before. (Anh ấy hỏi hôm trước tôi ở đâu.)"],
+  ["Minh suggested ___ early.", ["to go","go","going","went"], 2, "suggested + V-ing: suggested going early. (Minh đề nghị đi sớm.)"]
+ ],
+ fill: [
+  ["Viết lại: Lan asked, 'Are you busy, Tri?' → Lan asked Tri if ___ busy. (điền he was / was he)", "he was", "Không đảo ngữ: Lan asked Tri if he was busy. (Lan hỏi Trí có bận không.)"],
+  ["Điền dạng đúng: The doctor advised Anna ___ (rest) more.", "to rest", "advised + O + to V: advised Anna to rest more. (Bác sĩ khuyên Anna nghỉ nhiều hơn.)"],
+  ["Điền từ: Tom asked ___ Minh lived. (where / did where)", "where", "Giữ từ để hỏi where, sau đó S + V: where Minh lived. (Tom hỏi Minh sống ở đâu.)"],
+  ["Viết lại phủ định: 'Do not be late,' she told me. → She told me ___ be late.", "not to", "not to be late. (Cô ấy bảo tôi đừng đến muộn.)"]
+ ],
+ arrange: [
+  ["Lan asked where Minh lived.","Lan hỏi Minh sống ở đâu."],
+  ["Tom told Anna not to go.","Tom bảo Anna đừng đi."],
+  ["She asked if Tri was ready.","Cô ấy hỏi Trí đã sẵn sàng chưa."]
+ ],
+ tf: [
+  ["In reported questions, we do not invert the subject and verb.", true, "Đúng: câu hỏi tường thuật dùng trật tự S + V, không đảo ngữ."],
+  ["We say: He asked if was I ready.", false, "Sai: phải là He asked if I was ready."],
+  ["Whether is required before 'or not' in reported questions.", true, "Đúng: whether ... or not là cấu trúc chuẩn, không dùng if ... or not ngay sau if."],
+  ["The structure is told to someone to do something.", false, "Sai: told someone to do something, không có to trước tân ngữ."]
+ ]
+},
+22: {
+ intro: "Câu bị động nhấn mạnh đối tượng chịu tác động thay vì người thực hiện hành động, rất phổ biến trong văn viết, tin tức và mô tả quy trình. Công thức cốt lõi là be + quá khứ phân từ (V3/ed), trong đó be chia theo thì của câu chủ động. Biết khi nào dùng bị động và khi nào bỏ by + tác nhân sẽ giúp câu văn tự nhiên, đúng trọng tâm.",
+ sections: [
+  ["Nguyên tắc chuyển đổi cơ bản", "Tân ngữ của câu chủ động trở thành chủ ngữ câu bị động, động từ đổi thành be + V3, chủ ngữ cũ thành by + tân ngữ nếu cần nêu. Chỉ động từ có tân ngữ (ngoại động từ) mới chuyển bị động được. Thì của câu giữ nguyên, chỉ hình thức của be thay đổi theo thì và chủ ngữ mới.", [["Lan wrote this letter. → This letter was written by Lan.","Lan viết lá thư này. → Lá thư này được viết bởi Lan."],["Tom cleans the room every day. → The room is cleaned every day.","Tom dọn phòng mỗi ngày. → Phòng được dọn mỗi ngày."]]],
+  ["Bị động hiện tại và quá khứ đơn", "Hiện tại đơn: am/is/are + V3; quá khứ đơn: was/were + V3. Đây là hai dạng gặp nhiều nhất khi mô tả sự thật, lịch trình và sự kiện đã qua. Trạng từ tần suất như always, usually đứng trước V3 hoặc sau be tùy vị trí tự nhiên.", [["English is spoken in many countries.","Tiếng Anh được nói ở nhiều quốc gia."],["The bridge was built in 1990.","Cây cầu được xây vào năm 1990."],["The shop is opened at 8 a.m. every day.","Cửa hàng mở cửa lúc 8 giờ sáng mỗi ngày."]]],
+  ["Bị động tiếp diễn và hoàn thành", "Hiện tại tiếp diễn: am/is/are + being + V3; quá khứ tiếp diễn: was/were + being + V3. Hiện tại hoàn thành: have/has + been + V3; quá khứ hoàn thành: had + been + V3. Điểm cần nhớ là being cho tiếp diễn, been cho hoàn thành, không trộn hai từ này.", [["The house is being painted now.","Ngôi nhà đang được sơn bây giờ."],["The report has been finished.","Bản báo cáo đã được hoàn thành."],["The road was being repaired yesterday.","Con đường đang được sửa hôm qua."]]],
+  ["Bị động tương lai và động từ khuyết thiếu", "Tương lai đơn: will + be + V3; be going to + be + V3. Với can, must, should, may... dùng modal + be + V3, riêng must/have to diễn tả bắt buộc. Sau modal luôn là be nguyên thể, không chia is/was.", [["The meeting will be held tomorrow.","Cuộc họp sẽ được tổ chức vào ngày mai."],["This work must be done today.","Công việc này phải được làm hôm nay."],["The tickets can be bought online.","Vé có thể được mua trực tuyến."]]],
+  ["Động từ hai tân ngữ", "Động từ như give, send, show, tell, buy, make có hai tân ngữ: người và vật. Ưu tiên đưa tân ngữ chỉ người lên làm chủ ngữ (Anna was given a book), hoặc đưa vật lên kèm giới từ to/for (A book was given to Anna). Buy/make dùng for, give/send/show/tell dùng to.", [["Tri was given a new bike.","Trí được tặng một chiếc xe đạp mới."],["A letter was sent to Lan.","Một lá thư đã được gửi cho Lan."],["A cake was made for Minh.","Một chiếc bánh đã được làm cho Minh."]]],
+  ["Khi nào dùng by O, khi nào bỏ", "Bỏ by + tác nhân khi người thực hiện không rõ, không quan trọng, hiển nhiên hoặc là đại từ chung chung như people, someone, they. Giữ by O khi tác nhân là thông tin quan trọng, gây bất ngờ hoặc cần ghi công. Chú ý phân biệt by + người thực hiện với with + công cụ, phương tiện.", [["My bike was stolen last night.","Xe đạp của tôi bị trộm tối qua."],["This song was written by a famous singer.","Bài hát này được viết bởi một ca sĩ nổi tiếng."],["The window was broken with a stone.","Cửa sổ bị vỡ bằng một hòn đá."]]],
+  ["Bị động đặc biệt: get, have something done, It is said that", "Get + V3 dùng trong văn nói cho sự việc bất ngờ hoặc tiêu cực như get hurt, get fired. Have/get something done diễn tả thuê/nhờ người làm hộ, không tự làm. Cấu trúc It is said/believed/thought that... hoặc S + is said to V dùng khi thuật lại ý kiến chung trong văn trang trọng.", [["Tom got hurt in the game.","Tom bị thương trong trận đấu."],["Lan had her hair cut yesterday.","Lan đã đi cắt tóc hôm qua."],["It is said that Anna is very rich.","Người ta nói rằng Anna rất giàu."]]]
+ ],
+ table: [["Thì","Công thức bị động","Ví dụ"],["Hiện tại đơn","am/is/are + V3","It is made in Japan."],["Quá khứ đơn","was/were + V3","It was made in 2020."],["Hiện tại hoàn thành","have/has + been + V3","It has been finished."],["Tương lai / modal","will/modal + be + V3","It will be done soon."]],
+ mistakes: [
+  ["The room is clean every day by Tom.","The room is cleaned every day by Tom.","Bị động cần V3 cleaned, không dùng tính từ clean."],
+  ["This house built in 1990.","This house was built in 1990.","Thiếu be ở quá khứ: was built."],
+  ["The work has being finished.","The work has been finished.","Hoàn thành dùng been, không dùng being."],
+  ["Lan was gave a present.","Lan was given a present.","Sau was phải là V3 given, không phải quá khứ gave."]
+ ],
+ quiz: [
+  ["English ___ in many countries.", ["is spoken","speaks","spoken","is speak"], 0, "Hiện tại đơn bị động: is spoken. (Tiếng Anh được nói ở nhiều nước.)"],
+  ["The bridge ___ in 1990.", ["built","is build","was built","builds"], 2, "Quá khứ đơn bị động: was built. (Cây cầu được xây năm 1990.)"],
+  ["The report has ___ finished.", ["being","been","be","is"], 1, "has been finished. (Báo cáo đã được hoàn thành.)"],
+  ["The meeting will ___ tomorrow.", ["be held","held","is held","holding"], 0, "will be held. (Cuộc họp sẽ được tổ chức ngày mai.)"],
+  ["The house is ___ painted now.", ["been","being","be","is"], 1, "Tiếp diễn bị động: is being painted. (Nhà đang được sơn.)"],
+  ["This work must ___ today.", ["done","is done","be done","doing"], 2, "modal + be + V3: must be done. (Việc này phải làm hôm nay.)"],
+  ["Tri ___ a new bike yesterday.", ["gave","was given","was gave","given"], 1, "Bị động hai tân ngữ: was given. (Trí được tặng xe mới hôm qua.)"],
+  ["My phone ___ last night.", ["stole","was steal","was stolen","is steal"], 2, "was stolen, bỏ by O vì không rõ kẻ trộm. (Điện thoại tôi bị trộm tối qua.)"],
+  ["A letter was sent ___ Lan.", ["for","with","by to","to"], 3, "send something to someone. (Thư được gửi cho Lan.)"],
+  ["Lan had her hair ___ yesterday.", ["cut","cuts","cutting","to cut"], 0, "have something done: had her hair cut. (Lan đi cắt tóc hôm qua.)"],
+  ["The window was broken ___ a stone.", ["by","from","of","with"], 3, "with + công cụ. (Cửa sổ bị vỡ bằng hòn đá.)"],
+  ["It ___ that Anna is rich.", ["says","said","saying","is said"], 3, "It is said that... (Người ta nói Anna giàu.)"]
+ ],
+ fill: [
+  ["Điền dạng bị động: The room ___ (clean) every day.", "is cleaned", "is cleaned every day. (Phòng được dọn mỗi ngày.)"],
+  ["Điền dạng bị động: The tickets can ___ (buy) online.", "be bought", "can be bought online. (Vé có thể mua trực tuyến.)"],
+  ["Điền giới từ: A cake was made ___ Minh. (for / to)", "for", "make something for someone. (Bánh được làm cho Minh.)"],
+  ["Điền dạng đúng: The house is being ___ (paint) now.", "painted", "is being painted now. (Nhà đang được sơn.)"]
+ ],
+ arrange: [
+  ["This letter was written by Lan.","Lá thư này được viết bởi Lan."],
+  ["The meeting will be held tomorrow.","Cuộc họp sẽ được tổ chức ngày mai."],
+  ["English is spoken in many countries.","Tiếng Anh được nói ở nhiều quốc gia."]
+ ],
+ tf: [
+  ["The passive form is be + past participle.", true, "Đúng: be chia theo thì + V3."],
+  ["We say: The work has being done.", false, "Sai: has been done."],
+  ["We can omit 'by + agent' when the agent is unknown.", true, "Đúng: tác nhân không rõ thì bỏ by O."],
+  ["Only verbs without an object can be made passive.", false, "Sai: chỉ động từ có tân ngữ mới chuyển bị động được."]
+ ]
+},
+23: {
+ intro: "Câu điều kiện diễn tả mối quan hệ nếu - thì, từ sự thật hiển nhiên, khả năng có thật trong tương lai đến giả định trái với hiện tại và tiếc nuối về quá khứ. Bốn loại 0, 1, 2, 3 khác nhau ở mức độ có thật và thời gian, thể hiện qua thì của hai mệnh đề. Hiểu đúng bản chất này giúp bạn không học vẹt công thức và dùng unless, provided that linh hoạt.",
+ sections: [
+  ["Loại 0: sự thật, quy luật", "If + hiện tại đơn, hiện tại đơn. Dùng cho sự thật khoa học, quy luật tự nhiên và thói quen luôn đúng, có thể thay if bằng when mà nghĩa gần như không đổi. Không dùng will ở mệnh đề chính trong loại 0.", [["If you heat ice, it melts.","Nếu đun nóng đá, nó tan ra."],["If Lan is tired, she goes to bed early.","Nếu Lan mệt, cô ấy đi ngủ sớm."],["Plants die if they do not get water.","Cây chết nếu không được tưới nước."]]],
+  ["Loại 1: có thể xảy ra ở tương lai", "If + hiện tại đơn, will/can/may + V nguyên thể. Diễn tả điều kiện có khả năng thành hiện thực và kết quả dự kiến. Mệnh đề if không dùng will (trừ trường hợp lịch sự If you will wait...), mệnh đề chính có thể dùng mệnh lệnh thức để khuyên, nhắc.", [["If it rains tomorrow, we will stay home.","Nếu mai trời mưa, chúng ta sẽ ở nhà."],["If Tri studies hard, he will pass the exam.","Nếu Trí học chăm, cậu ấy sẽ đậu kỳ thi."],["If you see Anna, please tell her the news.","Nếu bạn gặp Anna, hãy báo tin cho cô ấy."]]],
+  ["Loại 2: giả định trái hiện tại", "If + quá khứ đơn, would/could/might + V nguyên thể. Diễn tả tình huống không có thật hoặc khó xảy ra ở hiện tại/tương lai, và lời khuyên với If I were you. Động từ be dùng were cho mọi ngôi trong văn phong chuẩn, nhất là If I were you.", [["If I were rich, I would travel around the world.","Nếu tôi giàu, tôi sẽ đi du lịch vòng quanh thế giới."],["If Lan had more time, she would learn French.","Nếu Lan có nhiều thời gian hơn, cô ấy sẽ học tiếng Pháp."],["If I were you, I would take the job.","Nếu tôi là bạn, tôi sẽ nhận công việc đó."]]],
+  ["Loại 3: giả định trái quá khứ", "If + quá khứ hoàn thành (had + V3), would/could/might + have + V3. Diễn tả điều đã không xảy ra trong quá khứ và kết quả tưởng tượng, thường mang sắc thái tiếc nuối hoặc trách móc. Đây là loại duy nhất cả hai mệnh đề đều lùi sâu về quá khứ.", [["If Tri had left earlier, he would not have missed the train.","Nếu Trí đi sớm hơn, cậu ấy đã không lỡ tàu."],["If Anna had studied, she could have passed.","Nếu Anna đã học, cô ấy đã có thể đậu."],["If it had not rained, we would have gone out.","Nếu trời đã không mưa, chúng ta đã đi ra ngoài."]]],
+  ["Unless = if...not", "Unless nghĩa là trừ khi, nếu không, tương đương if + phủ định, vì vậy mệnh đề sau unless dùng khẳng định, không thêm not nữa. Unless thường dùng trong điều kiện loại 1 và 0, ít dùng cho giả định loại 2/3 mang tính tưởng tượng thuần túy. Cần cẩn thận khi chuyển đổi: Unless you hurry = If you do not hurry.", [["Unless you hurry, you will miss the bus.","Nếu bạn không nhanh lên, bạn sẽ lỡ xe buýt."],["I will not go unless Lan comes with me.","Tôi sẽ không đi trừ khi Lan đi cùng tôi."],["Unless it rains, we will play football.","Nếu trời không mưa, chúng ta sẽ đá bóng."]]],
+  ["Từ nối điều kiện khác và đảo ngữ", "Provided that/providing that/as long as nghĩa miễn là, on condition that nghĩa với điều kiện là, in case nghĩa phòng khi (khác if ở chỗ hành động phòng bị làm trước). Đảo ngữ trang trọng: Were I you..., Had I known..., Should you need help... dùng thay if trong văn viết. Nhận biết các dạng này giúp đọc hiểu văn bản chính thức tốt hơn.", [["You can borrow my car as long as you drive carefully.","Bạn có thể mượn xe của tôi miễn là bạn lái cẩn thận."],["Take an umbrella in case it rains.","Hãy mang ô phòng khi trời mưa."],["Had Minh known the truth, he would have helped.","Nếu Minh đã biết sự thật, cậu ấy đã giúp rồi."]]]
+ ],
+ table: [["Loại","Mệnh đề If","Mệnh đề chính"],["0","hiện tại đơn","hiện tại đơn"],["1","hiện tại đơn","will + V"],["2","quá khứ đơn (were)","would + V"],["3","had + V3","would have + V3"]],
+ mistakes: [
+  ["If it will rain tomorrow, we will stay home.","If it rains tomorrow, we will stay home.","Mệnh đề if loại 1 dùng hiện tại đơn, không dùng will."],
+  ["If I was you, I would go.","If I were you, I would go.","Giả định loại 2 dùng were cho mọi ngôi trong cấu trúc chuẩn."],
+  ["Unless you do not hurry, you will be late.","Unless you hurry, you will be late.","Unless đã mang nghĩa phủ định, không thêm do not."],
+  ["If she had studied, she would pass yesterday.","If she had studied, she would have passed yesterday.","Loại 3 cần would have + V3 ở mệnh đề chính."]
+ ],
+ quiz: [
+  ["If you heat ice, it ___.", ["melts","will melts","melted","would melt"], 0, "Loại 0: melts. (Đun đá thì đá tan.)"],
+  ["If it rains tomorrow, we ___ home.", ["stay yesterday","will stay","would stayed","stays"], 1, "Loại 1: will stay. (Mai mưa thì chúng ta sẽ ở nhà.)"],
+  ["If I ___ you, I would take the job.", ["am","was being","were","will be"], 2, "If I were you. (Nếu tôi là bạn, tôi sẽ nhận việc.)"],
+  ["If Tri had left earlier, he ___ the train.", ["will not miss","does not miss","would not miss","would not have missed"], 3, "Loại 3: would not have missed. (Nếu Trí đi sớm hơn đã không lỡ tàu.)"],
+  ["Unless you ___, you will miss the bus.", ["hurry","do not hurry","will hurry","hurried yesterday"], 0, "Unless + khẳng định: Unless you hurry. (Không nhanh sẽ lỡ xe.)"],
+  ["If Lan had more time, she ___ French.", ["will learns","would learn","learns yesterday","learned tomorrow"], 1, "Loại 2: would learn. (Nếu Lan có thêm thời gian, cô ấy sẽ học tiếng Pháp.)"],
+  ["You can go out as long as you ___ home early.", ["will came","came yesterday","come","comes"], 2, "as long as + hiện tại đơn: come. (Bạn được đi chơi miễn về sớm.)"],
+  ["Take a coat in case it ___ cold.", ["will got","got yesterday","getting","gets"], 3, "in case + hiện tại đơn: gets. (Mang áo khoác phòng khi trời lạnh.)"],
+  ["If Anna ___ harder, she would have passed.", ["studies","had studied","will study","study"], 1, "Loại 3: had studied. (Nếu Anna đã học chăm hơn, cô ấy đã đậu.)"],
+  ["If Minh ___ rich, he would buy a house.", ["is","will be","were","be"], 2, "Loại 2 với be dùng were. (Nếu Minh giàu, cậu ấy sẽ mua nhà.)"],
+  ["I will not go unless Lan ___ with me.", ["will comes","came yesterday","coming","comes"], 3, "unless + hiện tại đơn: comes. (Tôi không đi trừ khi Lan đi cùng.)"],
+  ["Had I known, I ___ you.", ["would have helped","will help tomorrow","help yesterday","helps"], 0, "Đảo ngữ loại 3: Had I known, I would have helped. (Biết trước thì tôi đã giúp bạn.)"]
+ ],
+ fill: [
+  ["Điền dạng đúng: If it ___ (rain) tomorrow, we will stay home.", "rains", "If + hiện tại đơn: rains. (Mai mưa chúng ta ở nhà.)"],
+  ["Điền dạng đúng: If I were you, I ___ (take) the job. (dùng would)", "would take", "Loại 2: would take. (Nếu là bạn tôi sẽ nhận việc.)"],
+  ["Viết lại bằng unless: If you do not hurry, you will be late. → Unless you ___, you will be late.", "hurry", "Unless you hurry. (Không nhanh bạn sẽ muộn.)"],
+  ["Điền dạng đúng: If she had studied, she would ___ (pass).", "have passed", "would have passed. (Nếu đã học, cô ấy đã đậu.)"]
+ ],
+ arrange: [
+  ["If it rains, we will stay home.","Nếu trời mưa, chúng ta sẽ ở nhà."],
+  ["Unless you hurry, you will be late.","Nếu không nhanh, bạn sẽ muộn."],
+  ["If I were rich, I would travel.","Nếu tôi giàu, tôi sẽ đi du lịch."]
+ ],
+ tf: [
+  ["Type 1 conditionals use the present simple after if.", true, "Đúng: If + hiện tại đơn, will + V."],
+  ["We say: Unless you do not hurry, you will be late.", false, "Sai: Unless you hurry, vì unless đã phủ định."],
+  ["Type 3 talks about an unreal past situation.", true, "Đúng: loại 3 giả định trái quá khứ."],
+  ["Type 0 is used for imaginary situations in the past.", false, "Sai: loại 0 là sự thật, quy luật luôn đúng."]
+ ]
+},
+24: {
+ intro: "Mệnh đề quan hệ bổ nghĩa cho danh từ đứng trước, giúp nối hai câu ngắn thành một câu mạch lạc và chính xác. Chọn đúng who, which, that, whose, where, when, whom phụ thuộc vào danh từ được bổ nghĩa là người hay vật, và vai trò của đại từ quan hệ trong mệnh đề. Phân biệt mệnh đề xác định và không xác định quyết định việc dùng dấu phẩy và có được lược bỏ đại từ hay không.",
+ sections: [
+  ["Who / whom cho người", "Who thay cho danh từ chỉ người làm chủ ngữ hoặc tân ngữ trong mệnh đề quan hệ; whom chỉ làm tân ngữ và trang trọng hơn, bắt buộc sau giới từ trong văn viết chuẩn (the man to whom...). Trong giao tiếp hằng ngày, who thường thay cả whom khi không có giới từ đứng trước. Không dùng which cho người.", [["The girl who is singing is Lan.","Cô gái đang hát là Lan."],["The man whom Anna met yesterday is a doctor.","Người đàn ông Anna gặp hôm qua là bác sĩ."],["Tri is the friend who helped me most.","Trí là người bạn đã giúp tôi nhiều nhất."]]],
+  ["Which / that cho vật", "Which thay cho vật, sự việc và cả mệnh đề phía trước; that thay được cho cả người lẫn vật trong mệnh đề xác định. Sau dấu phẩy của mệnh đề không xác định chỉ dùng which, không dùng that. That thường được ưu tiên sau so sánh nhất, all, everything, the only, the first...", [["The book which I bought yesterday is interesting.","Cuốn sách tôi mua hôm qua rất thú vị."],["This is the best film that I have ever seen.","Đây là bộ phim hay nhất tôi từng xem."],["He passed the exam, which made his parents happy.","Cậu ấy đậu kỳ thi, điều đó làm bố mẹ cậu ấy vui."]]],
+  ["Whose: sở hữu", "Whose + danh từ chỉ sự sở hữu của người hoặc vật, thay cho his/her/their/its, và không bao giờ đứng một mình mà luôn đi kèm danh từ phía sau. Không nhầm whose với who's (who is/has). Cấu trúc này tránh phải dùng of which dài dòng cho vật.", [["The student whose bag was lost is Minh.","Học sinh bị mất túi là Minh."],["Anna is the girl whose father is a teacher.","Anna là cô gái có bố là giáo viên."],["I saw a house whose roof was red.","Tôi thấy một ngôi nhà có mái màu đỏ."]]],
+  ["Where / when / why: trạng ngữ quan hệ", "Where thay cho in/at/on which chỉ nơi chốn, when thay cho in/on/at which chỉ thời gian, why thay cho for which sau the reason. Nếu động từ trong mệnh đề cần giới từ chỉ nơi chốn thì phải dùng which + giới từ hoặc where kèm động từ không giới từ, không dùng cả hai cùng lúc (where...in là thừa).", [["This is the school where Lan studied.","Đây là ngôi trường nơi Lan đã học."],["I remember the day when we first met.","Tôi nhớ ngày chúng ta gặp nhau lần đầu."],["Tell me the reason why you were late.","Hãy cho tôi biết lý do bạn đến muộn."]]],
+  ["Mệnh đề xác định và không xác định", "Mệnh đề xác định là thông tin cần thiết để biết danh từ nào, không có dấu phẩy, được dùng that và được lược bỏ đại từ tân ngữ. Mệnh đề không xác định chỉ bổ sung thêm, đặt giữa hai dấu phẩy, không dùng that, không lược bỏ đại từ. Tên riêng và danh từ đã xác định duy nhất thường đi với mệnh đề không xác định.", [["The man who lives next door is kind.","Người đàn ông sống cạnh nhà rất tốt bụng."],["My brother, who lives in Kyoto, is a teacher.","Anh trai tôi, người sống ở Kyoto, là giáo viên."],["Lan, whom I met in 2020, is my best friend.","Lan, người tôi gặp năm 2020, là bạn thân nhất của tôi."]]],
+  ["Lược bỏ đại từ và giới từ đi kèm", "Khi who/which/that làm tân ngữ trong mệnh đề xác định, có thể lược bỏ: The book I bought... Khi làm chủ ngữ thì không bao giờ lược bỏ. Giới từ có thể đứng cuối mệnh đề trong văn nói (the house I live in) hoặc trước which/whom trong văn trang trọng (the house in which I live), nhưng không đặt trước that hay where.", [["The film we watched last night was great.","Bộ phim chúng ta xem tối qua rất hay."],["This is the house in which Tom was born.","Đây là ngôi nhà nơi Tom sinh ra."],["The friend I talked to yesterday is Anna.","Người bạn tôi nói chuyện hôm qua là Anna."]]]
+ ],
+ table: [["Đại từ","Thay cho","Vai trò"],["who","người","chủ ngữ / tân ngữ"],["whom","người","tân ngữ (trang trọng)"],["which","vật, sự việc","chủ ngữ / tân ngữ"],["whose + N","sở hữu","định ngữ"],["where / when","nơi chốn / thời gian","trạng ngữ"]],
+ mistakes: [
+  ["The girl which is singing is Lan.","The girl who is singing is Lan.","Người dùng who, không dùng which."],
+  ["My brother, that lives in Kyoto, is a teacher.","My brother, who lives in Kyoto, is a teacher.","Sau dấu phẩy không dùng that."],
+  ["This is the school where Lan studied in.","This is the school where Lan studied.","Where đã bao hàm giới từ, bỏ in thừa ở cuối."],
+  ["The student who's bag was lost is Minh.","The student whose bag was lost is Minh.","Sở hữu dùng whose, who's là who is."]
+ ],
+ quiz: [
+  ["The girl ___ is singing is Lan.", ["who","which","where","whose"], 0, "Người làm chủ ngữ dùng who. (Cô gái đang hát là Lan.)"],
+  ["The book ___ I bought is interesting.", ["who","which","whom","where"], 1, "Vật dùng which/that. (Cuốn sách tôi mua rất thú vị.)"],
+  ["The student ___ bag was lost is Minh.", ["who","which","whose","whom"], 2, "Sở hữu: whose bag. (Học sinh bị mất túi là Minh.)"],
+  ["This is the school ___ Lan studied.", ["who","which","whose","where"], 3, "Nơi chốn dùng where. (Đây là trường nơi Lan học.)"],
+  ["My brother, ___ lives in Kyoto, is a teacher.", ["who","that","which","where"], 0, "Sau dấu phẩy, người dùng who, không dùng that. (Anh tôi sống ở Kyoto.)"],
+  ["I remember the day ___ we first met.", ["where","when","who","whose"], 1, "Thời gian dùng when. (Tôi nhớ ngày đầu gặp nhau.)"],
+  ["This is the best film ___ I have ever seen.", ["who","where","that","whom"], 2, "Sau so sánh nhất ưu tiên that. (Phim hay nhất tôi từng xem.)"],
+  ["The man ___ Anna met is a doctor.", ["where","whose","which","whom"], 3, "Người làm tân ngữ trang trọng: whom. (Người Anna gặp là bác sĩ.)"],
+  ["He passed the exam, ___ made his parents happy.", ["which","that","who","where"], 0, "Which thay cả mệnh đề trước. (Cậu ấy đậu, điều đó làm bố mẹ vui.)"],
+  ["Tell me the reason ___ you were late.", ["where","why","who","which"], 1, "the reason why. (Lý do bạn đến muộn.)"],
+  ["The house ___ roof is red is old.", ["who","where","whose","whom"], 2, "whose roof. (Ngôi nhà mái đỏ thì cũ.)"],
+  ["The friend ___ I talked to is Anna.", ["where","whose","which","who"], 3, "Người làm tân ngữ: who, có thể lược bỏ. (Bạn tôi nói chuyện là Anna.)"]
+ ],
+ fill: [
+  ["Điền đại từ: The girl ___ is singing is Lan.", "who", "who cho người làm chủ ngữ. (Cô gái đang hát là Lan.)"],
+  ["Điền đại từ: This is the place ___ we met.", "where", "where cho nơi chốn. (Đây là nơi chúng ta gặp nhau.)"],
+  ["Điền đại từ: Anna is the girl ___ father is a teacher.", "whose", "whose father. (Anna có bố là giáo viên.)"],
+  ["Điền đại từ: I remember the day ___ we met.", "when", "when cho thời gian. (Tôi nhớ ngày chúng ta gặp.)"]
+ ],
+ arrange: [
+  ["The girl who is singing is Lan.","Cô gái đang hát là Lan."],
+  ["This is the school where Lan studied.","Đây là trường nơi Lan đã học."],
+  ["The book which I bought is interesting.","Cuốn sách tôi mua rất thú vị."]
+ ],
+ tf: [
+  ["We use who for people and which for things.", true, "Đúng: who cho người, which cho vật."],
+  ["We can use that after a comma in non-defining clauses.", false, "Sai: sau dấu phẩy không dùng that."],
+  ["Whose is always followed by a noun.", true, "Đúng: whose + danh từ chỉ sở hữu."],
+  ["We can omit who when it is the subject of the clause.", false, "Sai: đại từ làm chủ ngữ không lược bỏ được."]
+ ]
+},
+25: {
+ intro: "So sánh giúp diễn tả hai đối tượng bằng nhau, hơn kém nhau hoặc một đối tượng nổi bật nhất trong nhóm. Ba dạng chính là so sánh bằng as...as, so sánh hơn với -er/more và so sánh nhất với the -est/the most. Chọn đúng dạng tính từ ngắn hay dài và các trường hợp bất quy tắc là nền tảng của unit này.",
+ sections: [
+  ["So sánh bằng: as + adj/adv + as", "Dùng as + tính từ/trạng từ nguyên thể + as để nói hai đối tượng bằng nhau; phủ định not as/so...as nghĩa không bằng. Có thể thêm trạng từ mức độ trước như just as, twice as, half as. Sau as thứ hai là chủ ngữ + trợ động từ hoặc tân ngữ tùy cấu trúc rút gọn.", [["Lan is as tall as Anna.","Lan cao bằng Anna."],["Tri runs as fast as Tom.","Trí chạy nhanh bằng Tom."],["This bag is not as expensive as that one.","Chiếc túi này không đắt bằng chiếc kia."]]],
+  ["So sánh hơn: tính từ ngắn -er than", "Tính từ một âm tiết và một số tính từ hai âm tiết tận cùng -y, -le, -er, -ow thêm -er: taller, bigger (gấp đôi phụ âm), happier (y thành i). Sau dạng hơn dùng than, và có thể thêm much/far/a lot để nhấn mạnh mức chênh lệch. Không dùng more cùng lúc với -er.", [["Minh is taller than Tri.","Minh cao hơn Trí."],["Today is hotter than yesterday.","Hôm nay nóng hơn hôm qua."],["This exercise is easier than that one.","Bài tập này dễ hơn bài kia."]]],
+  ["So sánh hơn: tính từ dài more...than", "Tính từ hai âm tiết trở lên (trừ các trường hợp trên) dùng more + tính từ + than: more beautiful, more careful. Trạng từ tận cùng -ly cũng dùng more: more quickly, more carefully. Một số tính từ dùng được cả hai dạng như clever, quiet, simple.", [["Anna is more careful than Tom.","Anna cẩn thận hơn Tom."],["This book is more interesting than that one.","Cuốn sách này thú vị hơn cuốn kia."],["Lan speaks English more fluently than Minh.","Lan nói tiếng Anh lưu loát hơn Minh."]]],
+  ["So sánh nhất: the -est / the most", "So sánh nhất dùng the + tính từ ngắn -est hoặc the most + tính từ dài, thường kèm phạm vi in + nơi chốn, of + nhóm, hoặc mệnh đề quan hệ. Bắt buộc có the (trừ một số trường hợp trạng từ) và không dùng than sau dạng nhất. Quy tắc gấp đôi phụ âm và đổi y thành i giống so sánh hơn.", [["Tri is the tallest student in the class.","Trí là học sinh cao nhất lớp."],["This is the most beautiful city in Vietnam.","Đây là thành phố đẹp nhất Việt Nam."],["Anna is the happiest girl of the three.","Anna là cô gái hạnh phúc nhất trong ba người."]]],
+  ["Bất quy tắc: good, bad, far, many/much", "Good/well - better - the best; bad/badly - worse - the worst; far - farther/further - the farthest/furthest; many/much - more - the most; little - less - the least. Farther thiên về khoảng cách vật lý, further thiên về mức độ trừu tượng. Học thuộc bảng này vì chúng xuất hiện rất thường xuyên.", [["Lan is better at English than Minh.","Lan giỏi tiếng Anh hơn Minh."],["Today the weather is worse than yesterday.","Hôm nay thời tiết tệ hơn hôm qua."],["This is the best day of my life.","Đây là ngày tuyệt vời nhất đời tôi."]]],
+  ["Cấu trúc liên quan: less, the same as, different from", "Less + tính từ + than diễn tả kém hơn, trang trọng và ít dùng trong văn nói hơn not as...as. The same as nghĩa giống hệt, different from nghĩa khác với, similar to nghĩa tương tự. Chú ý giới từ đi kèm cố định, không dùng different than trong văn phong chuẩn bài thi.", [["This room is less comfortable than that one.","Phòng này kém thoải mái hơn phòng kia."],["My bag is the same as Lan's.","Túi của tôi giống hệt túi của Lan."],["Kyoto is different from Hanoi.","Kyoto khác với Hà Nội."]]]
+ ],
+ table: [["Dạng","Tính từ ngắn","Tính từ dài"],["Bằng","as tall as","as beautiful as"],["Hơn","taller than","more beautiful than"],["Nhất","the tallest","the most beautiful"],["Bất quy tắc","good - better - best","bad - worse - worst"]],
+ mistakes: [
+  ["Minh is more taller than Tri.","Minh is taller than Tri.","Không dùng more cùng -er, chỉ chọn một dạng."],
+  ["This is most beautiful city.","This is the most beautiful city.","So sánh nhất bắt buộc có the."],
+  ["Lan is as tall than Anna.","Lan is as tall as Anna.","So sánh bằng dùng as...as, không dùng than."],
+  ["Tom is the better student in the class.","Tom is the best student in the class.","Trong cả lớp dùng so sánh nhất the best, không dùng better."]
+ ],
+ quiz: [
+  ["Lan is as tall ___ Anna.", ["as","than","to","from"], 0, "as tall as. (Lan cao bằng Anna.)"],
+  ["Minh is ___ than Tri.", ["tall","taller","tallest","more tall"], 1, "taller than. (Minh cao hơn Trí.)"],
+  ["This book is ___ interesting than that one.", ["most","much","more","many"], 2, "more interesting than. (Cuốn này thú vị hơn cuốn kia.)"],
+  ["Tri is the ___ student in the class.", ["tall","taller","more tall","tallest"], 3, "the tallest. (Trí cao nhất lớp.)"],
+  ["Today is ___ than yesterday.", ["hotter","hot","hottest","more hot"], 0, "hotter, gấp đôi t. (Hôm nay nóng hơn hôm qua.)"],
+  ["Anna is ___ at English than Minh.", ["good","better","best","more good"], 1, "better than. (Anna giỏi tiếng Anh hơn Minh.)"],
+  ["This is the ___ beautiful city here.", ["more","much","most","many"], 2, "the most beautiful. (Thành phố đẹp nhất ở đây.)"],
+  ["The weather today is ___ than yesterday.", ["bad","baddest","more bad","worse"], 3, "worse than. (Thời tiết hôm nay tệ hơn.)"],
+  ["Lan is ___ than her sister.", ["happier","happy","happiest","more happy"], 0, "happier, y thành i. (Lan hạnh phúc hơn chị/em gái.)"],
+  ["My bag is the same ___ Lan's.", ["than","as","to","from"], 1, "the same as. (Túi tôi giống túi Lan.)"],
+  ["Kyoto is different ___ Hanoi.", ["as","than","from","to"], 2, "different from. (Kyoto khác Hà Nội.)"],
+  ["This bag is not as ___ as that one.", ["expensively","more expensive","most expensive","expensive"], 3, "not as expensive as. (Túi này không đắt bằng túi kia.)"]
+ ],
+ fill: [
+  ["Điền dạng hơn: Minh is ___ (tall) than Tri.", "taller", "taller than. (Minh cao hơn Trí.)"],
+  ["Điền dạng nhất: This is the ___ (good) day of my life.", "best", "the best. (Ngày tuyệt vời nhất đời tôi.)"],
+  ["Điền từ: Lan is as fast ___ Tom.", "as", "as fast as. (Lan nhanh bằng Tom.)"],
+  ["Điền dạng hơn: Anna speaks more ___ (fluent) than Minh. Dùng trạng từ.", "fluently", "more fluently. (Anna nói lưu loát hơn Minh.)"]
+ ],
+ arrange: [
+  ["Minh is taller than Tri.","Minh cao hơn Trí."],
+  ["Lan is as tall as Anna.","Lan cao bằng Anna."],
+  ["This is the best day ever.","Đây là ngày tuyệt vời nhất từ trước đến nay."]
+ ],
+ tf: [
+  ["We say taller than, not more taller than.", true, "Đúng: không dùng more cùng -er."],
+  ["Good becomes gooder in the comparative.", false, "Sai: good - better - the best."],
+  ["The superlative usually needs 'the'.", true, "Đúng: the tallest, the most beautiful."],
+  ["We use than after as...as.", false, "Sai: as...as dùng as thứ hai, không dùng than."]
+ ]
+},
+26: {
+ intro: "So sánh kép diễn tả sự thay đổi song song hoặc thay đổi dần dần theo thời gian: càng... càng..., và ngày càng... Đây là cấu trúc nâng cao giúp câu văn giàu hình ảnh và rất hay xuất hiện trong bài viết lại câu. Unit này tập trung vào the + so sánh hơn..., the + so sánh hơn..., dạng -er and -er / more and more, cùng các biến thể với danh từ và động từ.",
+ sections: [
+  ["The...the... với tính từ/trạng từ", "Cấu trúc The + so sánh hơn + S + V, the + so sánh hơn + S + V nghĩa càng... càng..., hai vế thay đổi tỉ lệ thuận hoặc nghịch. Cả hai vế đều bắt đầu bằng the + dạng hơn, không dùng than. Vế đầu là điều kiện, vế sau là kết quả, có thể đảo thứ tự khi nghĩa cho phép.", [["The harder Tri studies, the better his results are.","Trí càng học chăm, kết quả càng tốt."],["The more you practice, the more fluent you become.","Bạn càng luyện tập, bạn càng lưu loát."],["The earlier we leave, the sooner we arrive.","Chúng ta càng đi sớm, càng đến sớm."]]],
+  ["The...the... với danh từ và động từ", "Khi so sánh lượng danh từ dùng the more/less + danh từ; khi nhấn mạnh hành động dùng the more + S + V. Dạng rút gọn The more, the merrier (càng đông càng vui) bỏ động từ khi ngữ cảnh rõ. Chú ý less đi với danh từ không đếm được, fewer với danh từ đếm được số nhiều.", [["The more books Lan reads, the more knowledge she gains.","Lan càng đọc nhiều sách, cô ấy càng có nhiều kiến thức."],["The less time we have, the more carefully we must work.","Chúng ta càng ít thời gian, càng phải làm cẩn thận."],["The more Anna practices speaking, the more confident she feels.","Anna càng luyện nói, cô ấy càng tự tin."]]],
+  ["Ngày càng: -er and -er", "Tính từ ngắn dùng dạng -er and -er để diễn tả mức độ tăng dần theo thời gian: hotter and hotter, bigger and bigger. Cấu trúc này thường đi với động từ get/become/grow và trạng từ thời gian. Không thêm more vào trước dạng -er.", [["The weather is getting hotter and hotter.","Thời tiết ngày càng nóng hơn."],["The city is becoming bigger and bigger.","Thành phố ngày càng lớn hơn."],["Minh is getting taller and taller.","Minh ngày càng cao hơn."]]],
+  ["Ngày càng: more and more + tính từ dài", "Tính từ dài dùng more and more + tính từ: more and more beautiful, more and more difficult. Với danh từ dùng more and more + danh từ số nhiều/không đếm được để nói số lượng tăng dần. Ngược lại, less and less diễn tả giảm dần.", [["English is becoming more and more important.","Tiếng Anh ngày càng quan trọng hơn."],["More and more people use smartphones.","Ngày càng nhiều người dùng điện thoại thông minh."],["The lesson is getting more and more difficult.","Bài học ngày càng khó hơn."]]],
+  ["So sánh hơn gấp bội và mức độ", "Dùng twice as...as, three times as...as để nói gấp hai, gấp ba lần; half as...as là bằng một nửa. Much/far/a lot + so sánh hơn nhấn mạnh chênh lệch lớn, a little/bit + so sánh hơn là chênh lệch nhỏ. Các cụm này giúp so sánh chính xác thay vì chỉ nói hơn chung chung.", [["This room is twice as big as that one.","Phòng này lớn gấp đôi phòng kia."],["Lan is much taller than Anna.","Lan cao hơn Anna rất nhiều."],["Today is a little colder than yesterday.","Hôm nay lạnh hơn hôm qua một chút."]]],
+  ["Lỗi thường gặp và cách viết lại câu", "Khi viết lại câu với the...the..., phải xác định đúng hai yếu tố thay đổi song song và đổi cả hai sang dạng hơn. Không giữ than, không quên the ở vế thứ hai, không dùng so sánh nhất. Câu gốc dạng As... , ... thường chuyển thành the...the... rất tự nhiên.", [["As Tri practiced more, he spoke better. → The more Tri practiced, the better he spoke.","Trí càng luyện tập, cậu ấy nói càng tốt."],["As the price rises, fewer people buy it. → The higher the price is, the fewer people buy it.","Giá càng cao, càng ít người mua."],["As Lan got older, she became wiser. → The older Lan got, the wiser she became.","Lan càng lớn tuổi, cô ấy càng khôn ngoan."]]]
+ ],
+ table: [["Cấu trúc","Ý nghĩa","Ví dụ"],["The + hơn..., the + hơn...","càng... càng...","The harder you work, the luckier you get."],["-er and -er","ngày càng (tính từ ngắn)","hotter and hotter"],["more and more + adj","ngày càng (tính từ dài)","more and more difficult"],["twice as...as","gấp đôi","twice as big as"]],
+ mistakes: [
+  ["The more you practice, more fluent you become.","The more you practice, the more fluent you become.","Vế thứ hai cũng cần the + dạng hơn."],
+  ["The harder Tri studies, the best his results are.","The harder Tri studies, the better his results are.","Dùng so sánh hơn better, không dùng nhất best."],
+  ["The weather is getting more hotter and hotter.","The weather is getting hotter and hotter.","Không dùng more cùng -er."],
+  ["English is becoming more important and more.","English is becoming more and more important.","Trật tự đúng: more and more + tính từ."]
+ ],
+ quiz: [
+  ["The harder you study, ___ your results are.", ["the better","better than","the best","more better"], 0, "the better. (Càng học chăm, kết quả càng tốt.)"],
+  ["The weather is getting ___.", ["hot and hot","hotter and hotter","more hot and hot","hottest and hottest"], 1, "hotter and hotter. (Thời tiết ngày càng nóng.)"],
+  ["English is becoming ___ important.", ["more important and more","most and most","more and more","much and much"], 2, "more and more important. (Tiếng Anh ngày càng quan trọng.)"],
+  ["The more you practice, the ___ you become.", ["fluent","most fluent","fluently","more fluent"], 3, "the more fluent. (Càng luyện càng lưu loát.)"],
+  ["This room is twice ___ big as that one.", ["as","than","more","so"], 0, "twice as big as. (Phòng này gấp đôi phòng kia.)"],
+  ["The earlier we leave, the ___ we arrive.", ["soon","sooner","soonest","more soon"], 1, "the sooner. (Đi càng sớm đến càng sớm.)"],
+  ["More and more ___ use smartphones.", ["person","peoples","people","a people"], 2, "more and more people. (Ngày càng nhiều người dùng điện thoại.)"],
+  ["Lan is much ___ than Anna.", ["tall","tallest","more tall","taller"], 3, "much taller than. (Lan cao hơn Anna nhiều.)"],
+  ["The ___ the price is, the fewer people buy it.", ["higher","high","highest","more high"], 0, "the higher. (Giá càng cao càng ít người mua.)"],
+  ["The city is becoming ___.", ["big and big","bigger and bigger","more big and big","biggest and biggest"], 1, "bigger and bigger. (Thành phố ngày càng lớn.)"],
+  ["The less time we have, the ___ carefully we must work.", ["most","much","more","many"], 2, "the more carefully. (Ít thời gian càng phải cẩn thận.)"],
+  ["Today is a little ___ than yesterday.", ["cold","coldest","more cold","colder"], 3, "a little colder than. (Hôm nay lạnh hơn một chút.)"]
+ ],
+ fill: [
+  ["Điền từ: The harder you work, ___ luckier you get.", "the", "the luckier. (Càng chăm chỉ càng may mắn.)"],
+  ["Điền dạng đúng: It is getting ___ and hotter. (hot)", "hotter", "hotter and hotter. (Trời ngày càng nóng.)"],
+  ["Điền cụm từ: English is more ___ more important now.", "and", "more and more important. (Tiếng Anh ngày càng quan trọng.)"],
+  ["Điền dạng đúng: The more Lan reads, the ___ knowledge she gains. (much)", "more", "the more knowledge. (Đọc càng nhiều càng nhiều kiến thức.)"]
+ ],
+ arrange: [
+  ["The harder you study, the better you get.","Bạn càng học chăm, bạn càng tiến bộ."],
+  ["It is getting hotter and hotter.","Trời ngày càng nóng hơn."],
+  ["The more you practice, the more fluent you become.","Càng luyện tập, bạn càng lưu loát."]
+ ],
+ tf: [
+  ["Both parts of the...the... use the comparative form.", true, "Đúng: cả hai vế đều là the + so sánh hơn."],
+  ["We say more hotter and hotter.", false, "Sai: hotter and hotter, không thêm more."],
+  ["More and more is used before long adjectives.", true, "Đúng: more and more difficult/beautiful."],
+  ["The...the... structure uses than after the comparative.", false, "Sai: cấu trúc này không dùng than."]
+ ]
+},
+27: {
+ intro: "Giả định thức diễn tả điều ước, đề nghị, yêu cầu và tình huống trái với thực tế, thường dùng động từ nguyên thể không chia hoặc lùi thì để thể hiện tính không thật. Unit này gồm suggest/recommend that, wish, If I were, It's time và các cấu trúc trang trọng như It is essential that. Đây là phần ngữ pháp nâng cao giúp câu văn lịch sự, chính xác trong cả nói và viết.",
+ sections: [
+  ["Suggest / recommend / insist that + S + V nguyên thể", "Sau suggest, recommend, insist, demand, propose, require + that, động từ trong mệnh đề that dùng nguyên thể không chia cho mọi ngôi (gọi là subjunctive), phủ định là not + V. Có thể thêm should trong tiếng Anh Anh: suggest that he should go. Không dùng suggest + O + to V.", [["Anna suggested that Tri go home early.","Anna đề nghị Trí về nhà sớm."],["The teacher recommended that Lan read more books.","Giáo viên khuyên Lan đọc thêm sách."],["Minh insisted that Anna not pay for dinner.","Minh nhất quyết Anna không trả tiền bữa tối."]]],
+  ["It is essential / important / necessary that...", "Cấu trúc It is + tính từ chỉ sự cần thiết (essential, important, necessary, vital) + that + S + V nguyên thể, hoặc should + V. Dùng trong văn trang trọng, quy định, lời khuyên mạnh. Phân biệt với It is important for someone to do something là cấu trúc thông thường.", [["It is essential that everyone be on time.","Điều thiết yếu là mọi người phải đúng giờ."],["It is important that Tri not miss the train.","Quan trọng là Trí không được lỡ tàu."],["It is necessary that Lan submit the form today.","Cần thiết là Lan nộp mẫu đơn hôm nay."]]],
+  ["Wish ở hiện tại: wish + quá khứ đơn", "Wish + S + quá khứ đơn diễn tả ước điều trái với hiện tại; be dùng were cho mọi ngôi. Đây thực chất là lùi thì một bậc để thể hiện tính không thật, giống điều kiện loại 2. Không dùng wish + will cho điều ước hiện tại của chính mình.", [["I wish I were taller.","Tôi ước mình cao hơn."],["Lan wishes she had more free time.","Lan ước cô ấy có nhiều thời gian rảnh hơn."],["Tri wishes he lived near the sea.","Trí ước cậu ấy sống gần biển."]]],
+  ["Wish ở quá khứ và tương lai", "Wish + S + had + V3 ước điều trái với quá khứ, mang tiếc nuối. Wish + S + would + V ước ai đó thay đổi hành vi trong tương lai hoặc phàn nàn nhẹ, thường dùng với người khác, không dùng cho chính mình. If only mạnh hơn wish và cùng quy tắc lùi thì.", [["Anna wishes she had studied harder.","Anna ước cô ấy đã học chăm hơn."],["I wish Tom would stop making noise.","Tôi ước Tom ngừng làm ồn."],["If only Minh had come earlier!","Giá như Minh đã đến sớm hơn!"]]],
+  ["If I were you và lời khuyên giả định", "If I were you, I would + V là mẫu khuyên lịch sự kinh điển, were dùng cho mọi ngôi trong giả định. Mở rộng: If I were in your position/shoes... Had better + V nguyên thể cũng khuyên mạnh, phủ định had better not + V. Phân biệt would rather + V (thích làm hơn) với would rather + S + quá khứ đơn (muốn người khác làm).", [["If I were you, I would accept the offer.","Nếu tôi là bạn, tôi sẽ chấp nhận lời đề nghị."],["You had better leave now.","Bạn nên đi ngay bây giờ."],["Lan would rather stay home tonight.","Lan thích ở nhà tối nay hơn."]]],
+  ["It's time + S + quá khứ đơn", "It's time + S + quá khứ đơn nghĩa đã đến lúc ai đó phải làm gì, hàm ý lẽ ra đã làm rồi, thường kèm sắc thái nhắc nhở. Khác với It's time to V chỉ đơn thuần thông báo đến giờ làm việc. It's high time nhấn mạnh hơn, đã quá lúc rồi.", [["It's time we went home.","Đã đến lúc chúng ta về nhà rồi."],["It's time Tri went to bed.","Đã đến lúc Trí đi ngủ rồi."],["It's high time Anna stopped worrying.","Đã quá lúc Anna ngừng lo lắng rồi."]]],
+  ["As if / as though và would rather người khác", "As if/as though + quá khứ đơn diễn tả trông như thể điều không thật ở hiện tại; + quá khứ hoàn thành cho điều không thật ở quá khứ. Would rather + S + quá khứ đơn diễn tả muốn người khác làm gì ở hiện tại/tương lai. Cả hai đều lùi thì để thể hiện tính giả định.", [["Tom talks as if he knew everything.","Tom nói như thể cậu ấy biết mọi thứ."],["Lan looks as though she had not slept.","Lan trông như thể cô ấy đã không ngủ."],["I would rather you came tomorrow.","Tôi muốn bạn đến vào ngày mai hơn."]]]
+ ],
+ table: [["Cấu trúc","Công thức","Ý nghĩa"],["suggest that","suggest that S + V nguyên thể","đề nghị ai làm gì"],["wish hiện tại","wish S + quá khứ đơn/were","ước trái hiện tại"],["wish quá khứ","wish S + had V3","tiếc nuối quá khứ"],["It's time","It's time S + quá khứ đơn","đã đến lúc phải làm"]],
+ mistakes: [
+  ["Anna suggested Tri to go home.","Anna suggested that Tri go home.","Không dùng suggest + O + to V, dùng suggest that + S + V."],
+  ["I wish I am taller.","I wish I were taller.","Wish hiện tại lùi thì, be dùng were."],
+  ["It's time we go home now.","It's time we went home now.","It's time + S + quá khứ đơn."],
+  ["It is essential that he is on time.","It is essential that he be on time.","Giả định thức dùng be nguyên thể cho mọi ngôi."]
+ ],
+ quiz: [
+  ["Anna suggested that Tri ___ home early.", ["go","goes","went yesterday","to go"], 0, "suggest that + V nguyên thể: go. (Anna đề nghị Trí về sớm.)"],
+  ["I wish I ___ taller.", ["am","were","will be","be yesterday"], 1, "wish + were. (Tôi ước mình cao hơn.)"],
+  ["It's time we ___ home.", ["go","goes","went","will go"], 2, "It's time + quá khứ đơn: went. (Đã đến lúc về nhà.)"],
+  ["It is essential that everyone ___ on time.", ["is","are","was","be"], 3, "Giả định thức: be. (Mọi người phải đúng giờ.)"],
+  ["Lan wishes she ___ more time.", ["had","has","will have","have yesterday"], 0, "wish hiện tại: had. (Lan ước có thêm thời gian.)"],
+  ["Anna wishes she ___ harder last year.", ["studies","had studied","will study","study"], 1, "wish quá khứ: had studied. (Anna ước đã học chăm hơn.)"],
+  ["If I ___ you, I would accept.", ["am","was being","were","will be"], 2, "If I were you. (Nếu là bạn tôi sẽ chấp nhận.)"],
+  ["I wish Tom ___ stop making noise.", ["will","shall yesterday","stops","would"], 3, "wish + would cho hành vi người khác. (Ước Tom ngừng làm ồn.)"],
+  ["The teacher recommended that Lan ___ more.", ["read","reads","to read","reading yesterday"], 0, "recommend that + V nguyên thể: read. (Khuyên Lan đọc thêm.)"],
+  ["You had better ___ now.", ["leaves","leave","to leave","left yesterday"], 1, "had better + V nguyên thể: leave. (Bạn nên đi ngay.)"],
+  ["Tom talks as if he ___ everything.", ["knows","know","knew","will know"], 2, "as if + quá khứ đơn: knew. (Nói như thể biết mọi thứ.)"],
+  ["I would rather you ___ tomorrow.", ["come","comes","will come","came"], 3, "would rather + S + quá khứ đơn: came. (Tôi muốn bạn đến mai.)"]
+ ],
+ fill: [
+  ["Điền dạng đúng: Anna suggested that Tri ___ (go) home.", "go", "V nguyên thể go. (Anna đề nghị Trí về nhà.)"],
+  ["Điền dạng đúng: I wish I ___ (be) taller.", "were", "were. (Tôi ước cao hơn.)"],
+  ["Điền dạng đúng: It's time we ___ (go) home.", "went", "went. (Đã đến lúc về nhà.)"],
+  ["Điền dạng đúng: It is essential that he ___ (be) on time.", "be", "be nguyên thể. (Anh ấy phải đúng giờ.)"]
+ ],
+ arrange: [
+  ["I wish I were taller.","Tôi ước mình cao hơn."],
+  ["It's time we went home.","Đã đến lúc chúng ta về nhà."],
+  ["Anna suggested that Tri go early.","Anna đề nghị Trí đi sớm."]
+ ],
+ tf: [
+  ["After suggest that, we use the base form of the verb.", true, "Đúng: suggest that he go, không chia goes."],
+  ["We say: I wish I am rich.", false, "Sai: I wish I were rich."],
+  ["It's time we went means it is already time to go.", true, "Đúng: hàm ý đã đến lúc, lẽ ra đi rồi."],
+  ["We can say suggest someone to do something.", false, "Sai: suggest that someone do something hoặc suggest doing."]
+ ]
+},
+28: {
+ intro: "Câu giao tiếp thường gặp là những mẫu câu cố định dùng hằng ngày để chào hỏi, cảm ơn, xin lỗi, đề nghị và bày tỏ ý kiến một cách lịch sự, tự nhiên. Học theo tình huống và mức độ trang trọng giúp bạn phản xạ nhanh thay vì dịch từng chữ từ tiếng Việt. Unit này phân loại theo chức năng giao tiếp, kèm cách đáp lại phù hợp cho từng mẫu.",
+ sections: [
+  ["Chào hỏi và giới thiệu", "Chào trang trọng dùng Good morning/afternoon/evening, How do you do? khi mới gặp; thân mật dùng Hi, Hello, How are you? How is it going? Đáp lại: I am fine, thanks. And you? Giới thiệu bản thân: My name is..., I am from..., Nice to meet you - đáp Nice to meet you too. Hỏi thăm sức khỏe, công việc giúp mở đầu cuộc trò chuyện tự nhiên.", [["Good morning. How are you today?","Chào buổi sáng. Hôm nay bạn thế nào?"],["My name is Tri. Nice to meet you.","Tôi tên là Trí. Rất vui được gặp bạn."],["How is it going, Lan? - Pretty well, thanks.","Dạo này thế nào, Lan? - Khá tốt, cảm ơn."]]],
+  ["Cảm ơn và đáp lại", "Thank you very much, Thanks a lot, I really appreciate it thể hiện mức độ cảm ơn tăng dần; trang trọng hơn là I am grateful for your help. Đáp lại: You are welcome, No problem, My pleasure, Don't mention it. Khi được khen, đáp Thank you, that is very kind of you thay vì phủ nhận.", [["Thank you very much for your help.","Cảm ơn bạn rất nhiều vì đã giúp đỡ."],["You are welcome. My pleasure.","Không có gì. Tôi rất vui được giúp."],["I really appreciate your kindness, Anna.","Tôi thật sự trân trọng lòng tốt của bạn, Anna."]]],
+  ["Xin lỗi và tha thứ", "Sorry dùng thân mật, I am sorry for + V-ing/danh từ, I apologize for... trang trọng, Excuse me dùng để gây chú ý, xin phép qua hoặc chưa nghe rõ, Pardon? khi nhờ nhắc lại. Đáp lại lời xin lỗi: That's all right, Never mind, No worries, I forgive you. Phân biệt sorry (xin lỗi/hối tiếc) với excuse me (xin phép).", [["I am sorry for being late.","Tôi xin lỗi vì đến muộn."],["Excuse me, could you say that again?","Xin lỗi, bạn có thể nói lại không?"],["Never mind, Tom. That's all right.","Đừng bận tâm, Tom. Không sao đâu."]]],
+  ["Đề nghị, yêu cầu và xin phép", "Yêu cầu lịch sự: Could you...? Would you mind + V-ing? May I...? xin phép; đề nghị giúp: Shall I...? Would you like...? Let me help you. Đáp đồng ý: Sure, Of course, Certainly; từ chối lịch sự: I am afraid I can't, Sorry, I am busy now. Thêm please và thank you để câu mềm mại hơn.", [["Could you help me, please?","Bạn có thể giúp tôi được không?"],["Would you like some tea, Lan?","Lan có muốn uống trà không?"],["May I come in? - Of course, please do.","Tôi vào được không? - Tất nhiên, mời vào."]]],
+  ["Ý kiến, đồng ý và không đồng ý", "Nêu ý kiến: I think..., In my opinion..., As far as I know...; đồng ý: I agree, That's right, Exactly; không đồng ý lịch sự: I see your point, but..., I am not sure about that, I disagree because... Tránh nói You are wrong trực tiếp trong giao tiếp lịch sự. Hỏi ý kiến: What do you think? How about you?", [["In my opinion, Kyoto is a beautiful city.","Theo tôi, Kyoto là một thành phố đẹp."],["I agree with you, Minh.","Tôi đồng ý với bạn, Minh."],["I see your point, but I think differently.","Tôi hiểu ý bạn, nhưng tôi nghĩ khác."]]],
+  ["Mời, hẹn và chào tạm biệt", "Mời: Would you like to...? How about + V-ing? Shall we...?; nhận lời: I would love to, Sounds great; từ chối khéo: I would love to, but... Hẹn gặp: See you tomorrow, Let's meet at...; tạm biệt: Goodbye, See you later, Take care, Have a nice day/weekend. Chúc may mắn: Good luck! Chúc mừng: Congratulations!", [["Would you like to have dinner with us?","Bạn có muốn ăn tối cùng chúng tôi không?"],["Sounds great. See you at seven.","Nghe hay đấy. Gặp bạn lúc bảy giờ."],["Take care, Anna. Have a nice weekend!","Bảo trọng nhé Anna. Chúc cuối tuần vui vẻ!"]]]
+ ],
+ table: [["Chức năng","Mẫu câu","Đáp lại"],["Cảm ơn","Thank you very much.","You are welcome."],["Xin lỗi","I am sorry for being late.","Never mind."],["Đề nghị","Would you like some tea?","Yes, please. / No, thanks."],["Tạm biệt","See you later.","Take care!"]],
+ mistakes: [
+  ["How do you do? - I am fine, thanks.","How do you do? - How do you do?","How do you do khi mới gặp đáp lại bằng chính câu đó, không đáp I am fine."],
+  ["Excuse me for being late.","I am sorry for being late.","Xin lỗi vì lỗi của mình dùng sorry, excuse me là xin phép/gây chú ý."],
+  ["Would you like to drink tea? - Yes, I like.","Would you like some tea? - Yes, please.","Lời mời đáp Yes, please hoặc No, thanks."],
+  ["I am very thank you for your help.","Thank you very much for your help.","Thank you là cụm cố định, nhấn mạnh bằng very much đặt sau, không dùng I am very thank you."]
+ ],
+ quiz: [
+  ["Nice to meet you. - ___", ["Nice to meet you too.","I am fine.","Goodbye.","Sorry."], 0, "Đáp: Nice to meet you too. (Rất vui được gặp bạn - Tôi cũng vậy.)"],
+  ["Thank you very much. - ___", ["Never mind.","You are welcome.","Excuse me.","See you."], 1, "You are welcome. (Cảm ơn - Không có gì.)"],
+  ["I am sorry for being late. - ___", ["Yes, please.","Good luck.","Never mind.","Congratulations."], 2, "Never mind. (Xin lỗi đến muộn - Đừng bận tâm.)"],
+  ["Would you like some tea? - ___", ["I am sorry.","How do you do?","Take care.","Yes, please."], 3, "Yes, please. (Mời trà - Vâng, cảm ơn.)"],
+  ["How are you today? - ___", ["I am fine, thanks.","Nice to meet you.","You are welcome.","Pardon me."], 0, "I am fine, thanks. (Bạn khỏe không? - Tôi khỏe, cảm ơn.)"],
+  ["___ , could you say that again?", ["Thank you","Excuse me","Goodbye","Congratulations"], 1, "Excuse me để nhờ nhắc lại. (Xin lỗi, bạn nói lại được không?)"],
+  ["In my ___, Kyoto is beautiful.", ["mind","head","opinion","idea of me"], 2, "In my opinion. (Theo tôi, Kyoto đẹp.)"],
+  ["Would you like to join us? - I would ___ to.", ["like love","loves","loving","love"], 3, "I would love to. (Bạn tham gia không? - Tôi rất muốn.)"],
+  ["Good luck with your exam! - ___", ["Thank you.","Sorry.","Never mind.","Excuse me."], 0, "Thank you. (Chúc thi tốt - Cảm ơn.)"],
+  ["May I come in? - ___", ["Never mind.","Of course, please do.","You are welcome.","See you later."], 1, "Of course, please do. (Tôi vào được không? - Tất nhiên.)"],
+  ["See you tomorrow. - ___", ["Yes, please.","I agree.","Take care.","Sorry."], 2, "Take care. (Mai gặp nhé - Bảo trọng.)"],
+  ["Congratulations on your success! - ___", ["Never mind.","Excuse me.","Pardon?","Thank you so much."], 3, "Thank you so much. (Chúc mừng thành công - Cảm ơn nhiều.)"]
+ ],
+ fill: [
+  ["Điền đáp lại: Thank you. - You are ___.", "welcome", "You are welcome. (Không có gì.)"],
+  ["Điền từ: I am ___ for being late.", "sorry", "I am sorry for being late. (Xin lỗi vì đến muộn.)"],
+  ["Điền từ: Would you ___ some coffee?", "like", "Would you like some coffee? (Bạn muốn cà phê không?)"],
+  ["Điền từ: Nice to ___ you.", "meet", "Nice to meet you. (Rất vui được gặp bạn.)"]
+ ],
+ arrange: [
+  ["Thank you very much for your help.","Cảm ơn bạn rất nhiều vì đã giúp đỡ."],
+  ["Could you help me, please?","Bạn có thể giúp tôi được không?"],
+  ["Nice to meet you, Lan.","Rất vui được gặp bạn, Lan."]
+ ],
+ tf: [
+  ["You are welcome is a reply to thank you.", true, "Đúng: đáp lại lời cảm ơn."],
+  ["Excuse me is used to apologize for being late.", false, "Sai: xin lỗi đến muộn dùng I am sorry."],
+  ["Would you like...? is used to offer or invite.", true, "Đúng: mời/đề nghị lịch sự."],
+  ["How do you do? is answered with I am fine.", false, "Sai: đáp lại How do you do? khi mới gặp."]
+ ]
+},
+29: {
+ intro: "Tình huống giao tiếp là vận dụng mẫu câu vào bối cảnh thực tế như mua sắm, nhà hàng, khách sạn, hỏi đường, sân bay và bệnh viện. Mỗi tình huống có từ vựng và mẫu câu đặc thù, cùng cách đáp lại của nhân viên phục vụ mà bạn cần nghe hiểu. Học theo cặp hỏi - đáp sẽ giúp bạn tự tin xử lý tình huống thật khi đi du lịch, học tập và làm việc.",
+ sections: [
+  ["Mua sắm", "Hỏi giá: How much is this? Hỏi size/màu: Do you have this in a larger size/blue? Thử đồ: Can I try it on? - Fitting rooms are over there. Mặc cả, giảm giá: Is there a discount? Trả tiền: I will take it, Can I pay by card? - Cash or card? Đổi trả: I would like to return this, kèm hóa đơn receipt.", [["How much is this shirt?","Chiếc áo này giá bao nhiêu?"],["Can I try it on, please?","Tôi có thể thử nó không?"],["I will take it. Can I pay by card?","Tôi sẽ lấy cái này. Tôi trả bằng thẻ được không?"]]],
+  ["Nhà hàng và quán cà phê", "Đặt bàn: I would like to book a table for two. Gọi món: I would like..., Can I have the menu, please? Hỏi món: What do you recommend? Yêu cầu đặc biệt: without sugar, less spicy. Tính tiền: Can I have the bill, please? - Here you are. Khen món: It is delicious.", [["I would like to book a table for two.","Tôi muốn đặt bàn cho hai người."],["Can I have the menu, please?","Cho tôi xem thực đơn được không?"],["Can we have the bill, please?","Cho chúng tôi hóa đơn được không?"]]],
+  ["Khách sạn và lưu trú", "Đặt phòng: I would like a single/double room for two nights. Nhận phòng: I have a reservation under the name Tri. Hỏi tiện ích: Is breakfast included? Does the room have Wi-Fi? Trả phòng: I would like to check out. Yêu cầu thêm: Could I have an extra towel, please?", [["I have a reservation under the name Tri.","Tôi có đặt phòng dưới tên Trí."],["Is breakfast included in the price?","Giá đã bao gồm bữa sáng chưa?"],["I would like to check out, please.","Tôi muốn trả phòng."]]],
+  ["Hỏi đường và giao thông", "Hỏi đường lịch sự: Excuse me, how can I get to the station? Is it far from here? Chỉ đường: Go straight, turn left/right at the corner, it is on your left, next to the bank, opposite the park. Hỏi phương tiện: Which bus goes to...? How long does it take? Mua vé: A single/return ticket to Kyoto, please.", [["Excuse me, how can I get to the station?","Xin lỗi, làm sao tôi đến được ga?"],["Go straight and turn left at the corner.","Đi thẳng rồi rẽ trái ở góc đường."],["A return ticket to Kyoto, please.","Cho tôi một vé khứ hồi đến Kyoto."]]],
+  ["Sân bay, du lịch và khẩn cấp", "Sân bay: Where is the check-in desk? My flight is delayed/cancelled. Hải quan: I am here on holiday/for work. Khẩn cấp: Help! Call an ambulance/the police. Tôi bị mất hộ chiếu: I have lost my passport. Cần bác sĩ: I need a doctor, I have a fever/headache. Giữ bình tĩnh và nói ngắn gọn, rõ ràng.", [["Where is the check-in desk, please?","Quầy làm thủ tục ở đâu ạ?"],["I have lost my passport.","Tôi đã làm mất hộ chiếu."],["I need a doctor. I have a fever.","Tôi cần bác sĩ. Tôi bị sốt."]]],
+  ["Điện thoại, công việc và hẹn gặp", "Nghe điện thoại: Hello, this is Tri speaking. May I speak to Lan? Để lại lời nhắn: Could you take a message? Hẹn gặp: Are you free on Friday? How about meeting at three? Dời hẹn: I am afraid I have to reschedule. Công việc: Could we discuss this later? I will send you an email.", [["Hello, this is Tri speaking.","Xin chào, Trí đang nghe đây."],["May I speak to Lan, please?","Cho tôi nói chuyện với Lan được không?"],["Are you free on Friday afternoon?","Chiều thứ Sáu bạn rảnh không?"]]]
+ ],
+ table: [["Tình huống","Hỏi","Đáp / mẫu liên quan"],["Mua sắm","How much is this?","It is 20 dollars."],["Nhà hàng","Can I have the bill?","Here you are."],["Khách sạn","Is breakfast included?","Yes, from 7 to 9."],["Hỏi đường","How can I get to the station?","Go straight, turn left."]],
+ mistakes: [
+  ["How much this shirt is?","How much is this shirt?","Câu hỏi trực tiếp đảo is lên trước chủ ngữ this shirt."],
+  ["I want book a table.","I would like to book a table.","Dùng would like to + V lịch sự, không thiếu to."],
+  ["Can I have bill?","Can I have the bill, please?","Cần mạo từ the trước bill và please cho lịch sự."],
+  ["Where I can get to station?","How can I get to the station?","Hỏi cách đi dùng How can I get to...? và cần the."]
+ ],
+ quiz: [
+  ["How much ___ this shirt?", ["is","are","does","do"], 0, "How much is this shirt? (Áo này bao nhiêu?)"],
+  ["Can I ___ it on, please?", ["tries","try","trying yesterday","tried to"], 1, "Can I try it on? (Tôi thử được không?)"],
+  ["I would like to book a table ___ two.", ["of","with","for","by"], 2, "a table for two. (Đặt bàn cho hai người.)"],
+  ["Can we have the ___, please? (tính tiền)", ["menu book","ticket","room","bill"], 3, "the bill. (Cho chúng tôi hóa đơn.)"],
+  ["I have a reservation ___ the name Tri.", ["under","on","at","with name"], 0, "under the name Tri. (Đặt phòng dưới tên Trí.)"],
+  ["Is breakfast ___ in the price?", ["include","included","includes","including yesterday"], 1, "Is breakfast included? (Đã gồm bữa sáng chưa?)"],
+  ["Excuse me, how can I ___ to the station?", ["goes","going","get","gets"], 2, "how can I get to...? (Làm sao đến ga?)"],
+  ["Go straight and ___ left at the corner.", ["turns","turning","turned yesterday","turn"], 3, "Mệnh lệnh: turn left. (Đi thẳng rồi rẽ trái.)"],
+  ["A return ticket ___ Kyoto, please.", ["to","for go","at","on"], 0, "a ticket to Kyoto. (Vé khứ hồi đến Kyoto.)"],
+  ["I have lost my ___. (hộ chiếu)", ["ticket book","passport","menu","bill"], 1, "passport. (Tôi mất hộ chiếu.)"],
+  ["May I speak ___ Lan, please?", ["with speak","at","to","for speak"], 2, "speak to Lan. (Cho tôi gặp Lan.)"],
+  ["Are you ___ on Friday afternoon?", ["busy free","freely","freeing","free"], 3, "Are you free...? (Chiều thứ Sáu bạn rảnh không?)"]
+ ],
+ fill: [
+  ["Điền từ: How ___ is this bag?", "much", "How much is this bag? (Túi này bao nhiêu?)"],
+  ["Điền từ: Can I have the ___, please? (thực đơn)", "menu", "the menu. (Cho tôi thực đơn.)"],
+  ["Điền từ: I would like to check ___, please. (trả phòng)", "out", "check out. (Tôi muốn trả phòng.)"],
+  ["Điền từ: Go straight and turn ___ at the corner. (trái)", "left", "turn left. (Rẽ trái ở góc.)"]
+ ],
+ arrange: [
+  ["How much is this shirt?","Chiếc áo này giá bao nhiêu?"],
+  ["Can I have the bill, please?","Cho tôi hóa đơn được không?"],
+  ["I have a reservation under the name Tri.","Tôi có đặt phòng dưới tên Trí."]
+ ],
+ tf: [
+  ["Can I try it on? is used when shopping for clothes.", true, "Đúng: xin thử quần áo."],
+  ["The bill is the list of food in a restaurant.", false, "Sai: bill là hóa đơn, menu là thực đơn."],
+  ["Check out means leave a hotel and pay.", true, "Đúng: trả phòng khách sạn."],
+  ["A single ticket is for going and returning.", false, "Sai: single là một chiều, return là khứ hồi."]
+ ]
+},
+30: {
+ intro: "Thành ngữ là cụm từ nghĩa bóng không suy ra từ từng chữ, còn tục ngữ là câu nói ngắn chứa bài học kinh nghiệm của cộng đồng. Dùng đúng thành ngữ giúp tiếng Anh tự nhiên, sinh động, nhưng lạm dụng hoặc dùng sai ngữ cảnh sẽ gây khó hiểu. Unit này phân loại theo chủ đề đời sống, học tập, công việc và kèm tục ngữ phổ biến nhất với nghĩa tiếng Việt tương đương.",
+ sections: [
+  ["Thành ngữ về cảm xúc và con người", "On cloud nine nghĩa hạnh phúc tột độ, down in the dumps là buồn chán, a couch potato là người lười chỉ thích xem TV, a bookworm là mọt sách. Nhóm này mô tả tính cách, trạng thái rất sinh động trong giao tiếp thân mật. Chú ý sắc thái: couch potato mang tính chê nhẹ.", [["Lan was on cloud nine after passing the exam.","Lan hạnh phúc tột độ sau khi đậu kỳ thi."],["Minh is a bookworm; he reads every day.","Minh là mọt sách; cậu ấy đọc sách mỗi ngày."],["Tom felt down in the dumps yesterday.","Hôm qua Tom cảm thấy buồn chán."]]],
+  ["Thành ngữ về thời gian và cơ hội", "Once in a blue moon là rất hiếm khi, in the nick of time là vừa kịp lúc, kill time là giết thời gian, a golden opportunity là cơ hội vàng. Better late than never là thà muộn còn hơn không. Nhóm này hay gặp trong văn nói và bài đọc hiểu.", [["We eat out once in a blue moon.","Chúng tôi rất hiếm khi ăn ngoài."],["Tri arrived in the nick of time.","Trí đến vừa kịp lúc."],["Do not miss this golden opportunity, Anna.","Đừng bỏ lỡ cơ hội vàng này, Anna."]]],
+  ["Thành ngữ về công việc và học tập", "Hit the books là bắt đầu học chăm, burn the midnight oil là thức khuya làm việc/học, learn by heart là học thuộc lòng, piece of cake là dễ như ăn bánh, break the ice là phá vỡ sự ngượng ngùng ban đầu. Các cụm này xuất hiện dày đặc trong môi trường học đường và công sở.", [["It is time to hit the books, Minh.","Đã đến lúc học bài rồi, Minh."],["The test was a piece of cake for Lan.","Bài kiểm tra dễ như ăn bánh với Lan."],["A funny story helped break the ice.","Một câu chuyện vui đã giúp phá vỡ sự ngượng ngùng."]]],
+  ["Thành ngữ về tiền bạc và đời sống", "Cost an arm and a leg là đắt cắt cổ, save for a rainy day là tiết kiệm phòng lúc khó khăn, make ends meet là xoay xở đủ sống, under the weather là cảm thấy không khỏe. Nghĩa bóng hoàn toàn khác nghĩa đen nên phải học cả cụm kèm ví dụ. Tránh dịch word-by-word sang tiếng Việt.", [["That car costs an arm and a leg.","Chiếc xe đó đắt cắt cổ."],["Tri saves money for a rainy day.","Trí tiết kiệm tiền phòng lúc khó khăn."],["Anna is feeling under the weather today.","Hôm nay Anna cảm thấy không khỏe."]]],
+  ["Tục ngữ về nỗ lực và kiên nhẫn", "Practice makes perfect (có công mài sắt có ngày nên kim), No pain, no gain (không chịu khó thì không thành công), Actions speak louder than words (hành động hơn lời nói), Where there is a will, there is a way (có chí thì nên). Tục ngữ thường dùng để khuyên nhủ, kết bài luận hoặc động viên. Dùng nguyên câu, không tự sửa chữ.", [["Practice makes perfect, so keep speaking English.","Có công mài sắt có ngày nên kim, hãy cứ nói tiếng Anh."],["Actions speak louder than words.","Hành động có giá trị hơn lời nói."],["Where there is a will, there is a way.","Có chí thì nên."]]],
+  ["Tục ngữ về cẩn trọng và quan hệ", "Look before you leap (uốn lưỡi bảy lần trước khi nói / nghĩ kỹ trước khi làm), Better safe than sorry (cẩn tắc vô áy náy), A friend in need is a friend indeed (bạn lúc hoạn nạn mới là bạn thật), Honesty is the best policy (thật thà là thượng sách). Nhóm này chứa bài học ứng xử phổ quát, dễ liên hệ với tục ngữ Việt tương đương.", [["Better safe than sorry, so check again.","Cẩn tắc vô áy náy, hãy kiểm tra lại."],["A friend in need is a friend indeed.","Bạn lúc hoạn nạn mới là bạn thật."],["Honesty is the best policy.","Thật thà là thượng sách."]]],
+  ["Cách dùng đúng ngữ cảnh", "Thành ngữ hợp văn nói, văn thân mật và bài viết sáng tạo, hạn chế trong văn bản học thuật trang trọng, hợp đồng, báo cáo khoa học. Mỗi thành ngữ có sắc thái khen/chê/hài hước riêng, cần kiểm tra ví dụ trước khi dùng. Học theo chủ đề và tự đặt câu về bản thân sẽ nhớ lâu hơn học danh sách rời rạc.", [["Let us call it a day and go home.","Hãy kết thúc công việc hôm nay và về nhà."],["Tom let the cat out of the bag about the party.","Tom lỡ tiết lộ bí mật về bữa tiệc."],["Lan has a heart of gold.","Lan có tấm lòng vàng, rất tốt bụng."]]]
+ ],
+ table: [["Thành ngữ / tục ngữ","Nghĩa","Chủ đề"],["a piece of cake","dễ như ăn bánh","học tập / công việc"],["once in a blue moon","rất hiếm khi","thời gian"],["under the weather","không khỏe","sức khỏe"],["Practice makes perfect","có công mài sắt có ngày nên kim","tục ngữ nỗ lực"]],
+ mistakes: [
+  ["The exam was a piece of bread.","The exam was a piece of cake.","Thành ngữ cố định là a piece of cake, không đổi cake thành bread."],
+  ["I feel under weather today.","I feel under the weather today.","Cụm cố định có the: under the weather."],
+  ["Practice make perfect.","Practice makes perfect.","Chủ ngữ practice số ít nên động từ makes, và tục ngữ giữ nguyên dạng."],
+  ["That bag costs an arm and leg.","That bag costs an arm and a leg.","Thiếu a trước leg trong cụm cố định."]
+ ],
+ quiz: [
+  ["A piece of cake means ___.", ["very easy","very delicious","a birthday party","very expensive"], 0, "very easy. (Dễ như ăn bánh.)"],
+  ["Once in a blue moon means ___.", ["every night","very rarely","at midnight","once a month"], 1, "very rarely. (Rất hiếm khi.)"],
+  ["Under the weather means ___.", ["in the rain","very happy","not feeling well","very cold"], 2, "not feeling well. (Cảm thấy không khỏe.)"],
+  ["Hit the books means ___.", ["throw books away","buy books","read a story","start studying"], 3, "start studying. (Bắt đầu học bài.)"],
+  ["Cost an arm and a leg means ___.", ["be very expensive","be very cheap","hurt your body","be free"], 0, "be very expensive. (Đắt cắt cổ.)"],
+  ["Practice makes ___ .", ["perfectly","perfect","perfection day","a perfect"], 1, "Practice makes perfect. (Có công mài sắt có ngày nên kim.)"],
+  ["A bookworm is a person who ___.", ["sells books","hates reading","reads a lot","writes worms"], 2, "reads a lot. (Mọt sách.)"],
+  ["Break the ice means ___.", ["make ice cubes","start a fight","end a meeting","ease initial awkwardness"], 3, "ease initial awkwardness. (Phá vỡ ngượng ngùng ban đầu.)"],
+  ["Better safe than ___ .", ["sorry","happy","late","rich"], 0, "Better safe than sorry. (Cẩn tắc vô áy náy.)"],
+  ["On cloud nine means ___.", ["very sad","extremely happy","very tired","in the sky"], 1, "extremely happy. (Hạnh phúc tột độ.)"],
+  ["Save for a rainy day means save for ___.", ["a holiday trip","rainy weather","future difficulties","a new umbrella"], 2, "future difficulties. (Tiết kiệm phòng khó khăn.)"],
+  ["Actions speak louder than ___ .", ["voices","songs","people","words"], 3, "Actions speak louder than words. (Hành động hơn lời nói.)"]
+ ],
+ fill: [
+  ["Điền từ: The test was a piece of ___.", "cake", "a piece of cake. (Bài kiểm tra dễ như ăn bánh.)"],
+  ["Điền từ: Practice makes ___.", "perfect", "Practice makes perfect. (Có công mài sắt có ngày nên kim.)"],
+  ["Điền từ: I feel under the ___ today.", "weather", "under the weather. (Tôi cảm thấy không khỏe.)"],
+  ["Điền từ: Better late than ___.", "never", "Better late than never. (Thà muộn còn hơn không.)"]
+ ],
+ arrange: [
+  ["Practice makes perfect every day.","Luyện tập mỗi ngày sẽ thành thạo."],
+  ["The test was a piece of cake.","Bài kiểm tra dễ như ăn bánh."],
+  ["Actions speak louder than words.","Hành động có giá trị hơn lời nói."]
+ ],
+ tf: [
+  ["An idiom's meaning is usually not literal.", true, "Đúng: thành ngữ mang nghĩa bóng."],
+  ["A piece of cake means a delicious dessert only.", false, "Sai: nghĩa thành ngữ là rất dễ."],
+  ["Proverbs often give advice or a life lesson.", true, "Đúng: tục ngữ chứa bài học kinh nghiệm."],
+  ["Idioms are best used heavily in formal contracts.", false, "Sai: văn trang trọng nên hạn chế thành ngữ."]
+ ]
+}
+};
+const UNIT_DETAIL = Object.assign({}, UNIT_DETAIL_A, UNIT_DETAIL_B, UNIT_DETAIL_C);
 const GRAMMAR_UNITS = [].concat(UNITS_A, UNITS_B, UNITS_C);
 const UNIT_TABS = [
-  ['grammar', 'grammar', 'I. Grammar'],
-  ['listen', 'listen', 'II. Listening and speaking'],
-  ['read', 'read', 'III. Reading'],
-  ['write', 'write', 'IV. Writing']
+  ['grammar', 'grammar', 'Tổng quan']
 ];
 let unitCur = null;
 let unitTab = 'grammar';
@@ -1708,88 +3006,173 @@ function viewUnits() {
   const cards = GRAMMAR_UNITS.map(u => {
     const r = unitRec(u[0]);
     const secs = r.sections || {};
-    const secDone = UNIT_TABS.filter(t => secs[t[0]]).length;
+    const secDone = ['grammar', 'listen', 'read', 'write'].filter(k => secs[k]).length;
     return `<button class="unit-card ${r.done ? 'done' : ''}" onclick="openUnit(${u[0]})">
       <span class="unit-card-top"><span class="unit-no">Unit ${u[0]}</span>${r.done ? '<span class="pill ok">✓ ĐÃ HỌC</span>' : r.best != null ? `<span class="pill gold">Cao nhất ${r.best}%</span>` : ''}</span>
       <b class="unit-card-title">${esc(u[1])}</b>
       <span class="unit-card-formula">${esc(u[2])}</span>
       <span class="unit-card-topics">${esc(u[5][0][0])} · ${esc(u[5][1][0])}</span>
       <span class="progress"><i style="width:${Math.round(secDone / 4 * 100)}%"></i></span>
-      <span class="unit-card-meta">${secDone}/4 phần đã luyện</span>
+      <span class="unit-card-meta">${(UNIT_DETAIL[u[0]] || {}).sections ? UNIT_DETAIL[u[0]].sections.length + ' mục phân loại · ' : ''}${secDone}/4 kỹ năng đã luyện</span>
     </button>`;
   }).join('');
   return `<div class="card"><h2>${jjIcon('grammar', 26)} Lộ trình Unit ngữ pháp 1–30</h2>
-    <div class="mut" style="margin-top:6px">Đã hoàn thành ${done}/30 Unit. Mỗi Unit gồm Grammar · Listening and speaking · Reading · Writing.</div></div>
+    <div class="mut" style="margin-top:6px">Đã hoàn thành ${done}/30 Unit. Mỗi Unit gồm Grammar chi tiết theo từng mục phân loại và Bài tập áp dụng.</div></div>
   <div class="unit-grid" style="margin-top:18px">${cards}</div>`;
 }
-function unitTabsHtml(u) {
-  const tabs = UNIT_TABS.concat([['practice', 'write', 'Bài tập']]);
-  return `<div class="unit-tabs" role="tablist">${tabs.map(([id, ic, name]) =>
-    `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}')">${jjIcon(ic, 18)} ${name}</button>`).join('')}</div>`;
+
+const UNIT_ABBR = [
+  ['S', 'Subject — chủ ngữ (người/vật thực hiện hành động)'],
+  ['V', 'Verb — động từ'],
+  ['O', 'Object — tân ngữ (người/vật chịu tác động của động từ)'],
+  ['V-ing', 'động từ thêm -ing (dạng tiếp diễn hoặc danh động từ)'],
+  ['V-ed', 'động từ thêm -ed (quá khứ đơn hoặc quá khứ phân từ của động từ có quy tắc)'],
+  ['V2', 'động từ ở quá khứ đơn (cột 2 bảng động từ bất quy tắc)'],
+  ['V3', 'quá khứ phân từ (cột 3 bảng động từ bất quy tắc), dùng sau have/has/had và trong câu bị động'],
+  ['adj', 'adjective — tính từ'],
+  ['adv', 'adverb — trạng từ'],
+  ['prep', 'preposition — giới từ'],
+  ['HTĐ', 'thì hiện tại đơn'],
+  ['QKĐ', 'thì quá khứ đơn'],
+  ['QKHT', 'thì quá khứ hoàn thành'],
+  ['wh-', 'từ để hỏi bắt đầu bằng wh-: what, where, when, why, who, which, whose, how'],
+  ['FANBOYS', '7 liên từ đẳng lập: for, and, nor, but, or, yet, so'],
+  ['OSASCOMP', 'thứ tự tính từ: Opinion (ý kiến) – Size (kích thước) – Age (tuổi) – Shape (hình dạng) – Color (màu) – Origin (nguồn gốc) – Material (chất liệu) – Purpose (mục đích)']
+];
+function unitAbbrHtml(u, det) {
+  const hay = [u[2]].concat(u[3], det.sections.map(x => x[0] + ' ' + x[1]),
+    det.table ? det.table.flat() : []).join(' ');
+  const found = UNIT_ABBR.filter(([k]) => {
+    if (k === 'S' || k === 'V' || k === 'O') return new RegExp('(^|[^A-Za-z])' + k + '([^A-Za-z]|$)').test(hay);
+    return hay.includes(k);
+  });
+  if (!found.length) return '';
+  return `<h3 style="margin-top:20px">Từ viết tắt trong Unit</h3>
+    <div class="unit-abbr">${found.map(([k, v]) => `<div class="unit-abbr-row"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
 }
+function unitDetail(u) { return UNIT_DETAIL[u[0]] || { intro: '', sections: [], table: null, mistakes: [], quiz: [], fill: [], arrange: [], tf: [] }; }
+function unitTabsHtml(u) {
+  const d = unitDetail(u);
+  const tabs = UNIT_TABS.concat(
+    d.sections.map((sec, i) => ['sec' + i, 'grammar', sec[0].replace(/^\d+\.\s*/, '')]),
+    [['practice', 'write', 'Bài tập']]);
+  return `<div class="unit-tabs" role="tablist">${tabs.map(([id, ic, name]) =>
+    `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}')">${jjIcon(ic, 18)} ${esc(name)}</button>`).join('')}</div>`;
+}
+function unitExamplesHtml(u, examples, secIdx) {
+  return `<div class="lesson-patterns">${examples.map((ex, ei) => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
+    <span class="lp-btns"><button class="speak-btn" onclick="speakUnitDetail(${u[0]},${secIdx},${ei})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>`;
+}
+window.speakUnitDetail = function (n, si, ei) {
+  const u = unitByNo(n); if (!u) return;
+  const ex = unitDetail(u).sections[si] && unitDetail(u).sections[si][2][ei];
+  if (ex) speak(unitText(ex[0]));
+};
 window.openUnit = function (n, tab, fromRoute) {
   const u = unitByNo(Number(n));
   if (!u) { view = 'units'; render(); return; }
   unitCur = u[0];
-  unitTab = UNIT_TABS.some(t => t[0] === tab) || tab === 'practice' ? tab : 'grammar';
+  if (tab === 'listen' || tab === 'read' || tab === 'write') tab = 'practice';
+  const secCount = unitDetail(u).sections.length;
+  unitTab = tab === 'grammar' || tab === 'practice' || (/^sec\d+$/.test(tab || '') && Number(tab.slice(3)) < secCount) ? tab : 'grammar';
   view = 'units';
   if (!fromRoute) navPush('unit/' + u[0] + '/' + unitTab);
   renderNav();
   const r = unitRec(u[0]);
   let body = '';
+  const det = unitDetail(u);
   if (unitTab === 'grammar') {
+    const tableHtml = det.table ? `<h3 style="margin-top:20px">Bảng tóm tắt</h3><div class="unit-table-wrap"><table class="unit-table">
+      <thead><tr>${det.table[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${det.table.slice(1).map(row => `<tr>${row.map(c => `<td>${esc(unitText(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+    const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:20px">Lỗi thường gặp</h3>
+      <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
+        <div class="um-wrong">✕ ${esc(unitText(m[0]))}</div>
+        <div class="um-right">✓ ${esc(unitText(m[1]))}</div>
+        <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
-      <h2>${jjIcon('grammar', 26)} I. Grammar</h2>
+      <h2>${jjIcon('grammar', 26)} Grammar — Tổng quan</h2>
+      ${det.intro ? `<p class="unit-intro">${esc(det.intro)}</p>` : ''}
       <div class="unit-formula">${esc(u[2])}</div>
       <ul class="unit-points">${u[3].map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-      <h3 style="margin-top:18px">Ví dụ</h3>
+      ${unitAbbrHtml(u, det)}
+      ${tableHtml}
+      <h3 style="margin-top:20px">Đầy đủ các dạng / trường hợp trong Unit</h3>
+      <div class="unit-sec-list">${det.sections.map((sec, i) => `<button class="unit-sec-link" onclick="openUnit(${u[0]},'sec${i}')"><span class="unit-sec-no">${i + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
+      <h3 style="margin-top:20px">Ví dụ mở đầu</h3>
       <div class="lesson-patterns">${u[4].map(ex => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
         <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'ex',${u[4].indexOf(ex)})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>
-      <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Grammar (${u[8].length} câu)</button></div>
+      ${mistakesHtml}
+      <div class="unit-actions"><button class="btn" onclick="openUnit(${u[0]},'practice')">▶ Vào Bài tập áp dụng</button>
+      <button class="btn blue" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Ngữ pháp (${u[8].length + det.quiz.length} câu)</button></div>
     </div>`;
-  } else if (unitTab === 'listen') {
-    body = `<div class="card lesson-panel"><h2>${jjIcon('listen', 26)} II. Listening and speaking</h2>` +
+  } else if (/^sec\d+$/.test(unitTab)) {
+    const si = Number(unitTab.slice(3));
+    const sec = det.sections[si];
+    body = `<div class="card lesson-panel">
+      <h2>${jjIcon('grammar', 26)} ${esc(sec[0])}</h2>
+      <p class="unit-intro">${esc(sec[1])}</p>
+      <h3 style="margin-top:16px">Ví dụ</h3>
+      ${unitExamplesHtml(u, sec[2], si)}
+      <div class="unit-actions">
+        ${si > 0 ? `<button class="btn ghost" onclick="openUnit(${u[0]},'sec${si - 1}')">← Mục trước</button>` : `<button class="btn ghost" onclick="openUnit(${u[0]},'grammar')">← Tổng quan</button>`}
+        ${si < det.sections.length - 1 ? `<button class="btn blue" onclick="openUnit(${u[0]},'sec${si + 1}')">Mục tiếp theo →</button>` : `<button class="btn blue" onclick="openUnit(${u[0]},'practice')">Sang Bài tập →</button>`}
+        <button class="btn" onclick="startUnitQuiz(${u[0]},'mix')">▶ Bài tập áp dụng (${det.quiz.length + det.fill.length + det.arrange.length + det.tf.length} câu)</button>
+      </div>
+    </div>`;
+  } else if (unitTab === 'practice') {
+    const rd = u[6], wr = u[7];
+    body = `<div class="lesson-practice-grid lesson-practice-3">
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2>1. Từ vựng</h2>
+        <p class="mut">Từ và cụm trong hội thoại ${esc(u[5][0][0])} · ${esc(u[5][1][0])}</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'vocab')">▶ Bài tập Từ vựng</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('grammar', 36)}</span><h2>2. Ngữ pháp</h2>
+        <p class="mut">${esc(u[1])} — trắc nghiệm áp dụng</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Ngữ pháp (${u[8].length + det.quiz.length} câu)</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>3. Gõ đáp án</h2>
+        <p class="mut">Dịch và viết dạng đúng theo chủ điểm Unit</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'fill')">▶ Gõ đáp án (${det.fill.length} câu)</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('grammar', 36)}</span><h2>4. Sắp xếp câu</h2>
+        <p class="mut">Xếp các từ thành câu đúng cấu trúc Unit</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'arrange')">▶ Sắp xếp câu (${det.arrange.length} câu)</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('read', 36)}</span><h2>5. True / False</h2>
+        <p class="mut">Đúng hay sai về quy tắc và ví dụ của Unit</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'tf')">▶ True / False (${det.tf.length} câu)</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('listen', 36)}</span><h2>6. Listening and speaking</h2>
+        <p class="mut">${esc(u[5][0][0])} · ${esc(u[5][1][0])}</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'listen')">▶ Bài tập Listening (${u[5].length} câu)</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('read', 36)}</span><h2>7. Reading</h2>
+        <p class="mut">${esc(rd[0])}</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'read')">▶ Câu hỏi Reading</button></div>
+      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>8. Writing</h2>
+        <p class="mut">Viết theo mẫu dùng cấu trúc của Unit</p>
+        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'write')">▶ Luyện viết theo mẫu</button></div>
+      <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>9. Tổng hợp</h2>
+        <p class="mut">Đề như bài thi thật: Grammar · Listening · Reading · Writing, đậu ≥80% hoàn thành Unit</p>
+        <button class="btn" onclick="startUnitQuiz(${u[0]},'all')">▶ Làm bài Tổng hợp (${u[8].length + u[5].length + 2} câu)</button></div>
+    </div>
+    <div class="card lesson-panel" style="margin-top:18px"><h2>${jjIcon('listen', 26)} Listening and speaking — hội thoại mẫu</h2>` +
       u[5].map((t, ti) => `<div class="unit-topic"><h3>${ti + 1}. ${esc(t[0])}</h3>
         <div class="unit-actions" style="margin:10px 0"><button class="btn blue small" onclick="speakUnitDialogue(${u[0]},${ti})">${jjIcon('volume', 17)} Nghe hội thoại</button>
         <button class="btn ghost small" onclick="speakUnitDialogue(${u[0]},${ti},true)">Nghe chậm</button></div>
         <div class="unit-dialogue">${t[1].map((line, li) => `<div class="unit-line ${line[0] === 'B' ? 'b' : 'a'}"><span class="unit-speaker">${esc(line[0])}</span>
           <div class="unit-bubble"><b>${esc(unitText(line[1]))}</b><div class="mut">${esc(unitText(line[2]))}</div></div>
           <button class="word-speak" onclick="speakUnitLine(${u[0]},${ti},${li})" title="Nghe câu này" aria-label="Nghe câu này">${jjIcon('volume', 19)}</button></div>`).join('')}</div>
-      </div>`).join('') +
-      `<div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'listen')">▶ Bài tập Listening (${u[5].length} câu)</button></div></div>`;
-  } else if (unitTab === 'read') {
-    const rd = u[6];
-    body = `<div class="card lesson-panel"><h2>${jjIcon('read', 26)} III. Reading</h2>
-      <h3 style="margin-top:8px">${esc(rd[0])}</h3>
+      </div>`).join('') + `</div>
+    <div class="card lesson-panel" style="margin-top:18px"><h2>${jjIcon('read', 26)} Reading — ${esc(rd[0])}</h2>
       <div class="passage">${esc(unitText(rd[1]))}</div>
       <div class="unit-actions"><button class="btn blue small" onclick="speakUnitText(${u[0]},'read')">${jjIcon('volume', 17)} Nghe bài đọc</button>
       <button class="btn ghost small" onclick="toggleUnitVi(this)">Hiện bản dịch</button></div>
-      <div class="passage unit-vi" hidden>${esc(unitText(rd[2]))}</div>
-      <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'read')">▶ Câu hỏi Reading</button></div></div>`;
-  } else if (unitTab === 'practice') {
-    body = `<div class="lesson-practice-grid lesson-practice-3">
-      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2>1. Từ vựng</h2>
-        <p class="mut">Từ và cụm trong hội thoại ${esc(u[5][0][0])} · ${esc(u[5][1][0])}</p>
-        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'vocab')">▶ Bài tập Từ vựng</button></div>
-      <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('grammar', 36)}</span><h2>2. Ngữ pháp</h2>
-        <p class="mut">${esc(u[1])}</p>
-        <button class="btn blue" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Ngữ pháp (${u[8].length} câu)</button></div>
-      <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>3. Tổng hợp</h2>
-        <p class="mut">Grammar · Listening · Reading · Writing của Unit</p>
-        <button class="btn" onclick="startUnitQuiz(${u[0]},'all')">▶ Làm bài Tổng hợp (${u[8].length + u[5].length + 2} câu)</button></div>
-    </div>`;
-  } else {
-    const wr = u[7];
-    body = `<div class="card lesson-panel"><h2>${jjIcon('write', 26)} IV. Writing</h2>
+      <div class="passage unit-vi" hidden>${esc(unitText(rd[2]))}</div></div>
+    <div class="card lesson-panel" style="margin-top:18px"><h2>${jjIcon('write', 26)} Writing</h2>
       <div class="passage">${esc(wr[0])}</div>
       <h3 style="margin-top:16px">Bài mẫu</h3>
       <div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(wr[1]))}</b><span class="mut">${esc(unitText(wr[2]))}</span></div>
-      <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'write')">${jjIcon('volume', 17)} Nghe</button></span></div>
-      <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'write')">▶ Luyện viết theo mẫu</button></div></div>`;
+      <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'write')">${jjIcon('volume', 17)} Nghe</button></span></div></div>`;
   }
   const prev = unitByNo(u[0] - 1), next = unitByNo(u[0] + 1);
   $('#main').innerHTML = `<div class="card lesson-hero"><h2>Unit ${u[0]}. ${esc(u[1])}</h2>
-    <div class="mut" style="margin-top:6px">${r.done ? '✓ Đã hoàn thành · ' : ''}${r.best != null ? 'Điểm tổng hợp cao nhất ' + r.best + '%' : 'Grammar · Listening and speaking · Reading · Writing'}</div>
+    <div class="mut" style="margin-top:6px">${r.done ? '✓ Đã hoàn thành · ' : ''}${r.best != null ? 'Điểm tổng hợp cao nhất ' + r.best + '%' : 'Grammar chi tiết · Bài tập áp dụng'}</div>
     <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'all')">▶ Bài tổng hợp Unit (${u[8].length + u[5].length + 2} câu)</button>
     <button class="btn ghost" onclick="go('units')">Tất cả Unit</button></div></div>
     ${unitTabsHtml(u)}${body}
@@ -1830,12 +3213,31 @@ function unitQuestions(u, section) {
     });
     return qs;
   }
-  if (section === 'grammar' || section === 'all') {
+  const det = unitDetail(u);
+  if (section === 'grammar' || section === 'all' || section === 'mix') {
     u[8].forEach((q, i) => {
       const o = mkOpts(q[1][q[2]], q[1].filter((_, j) => j !== q[2]), u[0] * 100 + i * 7);
       qs.push({ type: 'Unit Grammar', skill: 'Ngữ pháp', q: q[0], opts: o.opts, ans: o.ans, why: q[3], fix: 'Xem lại công thức và ví dụ của Unit rồi làm lại.' });
     });
+    if (section !== 'all') det.quiz.forEach((q, i) => {
+      const o = mkOpts(q[1][q[2]], q[1].filter((_, j) => j !== q[2]), u[0] * 400 + i * 13);
+      qs.push({ type: 'Unit Grammar áp dụng', skill: 'Ngữ pháp', q: q[0], opts: o.opts, ans: o.ans, why: q[3], fix: 'Đọc lại mục phân loại liên quan trong Unit rồi làm lại.' });
+    });
   }
+  if (section === 'fill' || section === 'mix') {
+    det.fill.forEach(f => qs.push({ type: 'Unit Gõ đáp án', skill: 'Viết', q: f[0], accept: [f[1]], why: f[2], fix: 'Xem lại công thức và ví dụ của mục phân loại liên quan.' }));
+  }
+  if (section === 'arrange' || section === 'mix') {
+    det.arrange.forEach((a, i) => {
+      const words = a[0].replace(/[.!?]$/, '').split(/\s+/);
+      qs.push({ type: 'Unit Sắp xếp câu', skill: 'Ngữ pháp', q: 'Sắp xếp các từ thành câu đúng:', arrange: shuffle(words, u[0] * 500 + i * 17), accept: [words.join(' ')],
+        why: `Câu đúng: “${a[0]}” = “${a[1]}”`, fix: 'Tìm chủ ngữ trước, rồi động từ, rồi phần còn lại.' });
+    });
+  }
+  if (section === 'tf' || section === 'mix') {
+    det.tf.forEach(t => qs.push({ type: 'Unit True/False', skill: 'Ngữ pháp', q: 'True or False: ' + t[0], opts: ['True', 'False'], ans: t[1] ? 0 : 1, why: t[2], fix: 'Đối chiếu với quy tắc trong mục phân loại của Unit.' }));
+  }
+  if (section === 'mix') return shuffle(qs, u[0] * 37 + 11);
   if (section === 'listen' || section === 'all') {
     u[5].forEach((t, ti) => {
       const audio = t[1].map(line => (line[0] === 'B' ? 'Man: ' : 'Woman: ') + line[1]).join(' ');
@@ -1857,7 +3259,7 @@ function unitQuestions(u, section) {
 }
 window.startUnitQuiz = function (n, section) {
   const u = unitByNo(Number(n)); if (!u) return;
-  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
+  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', fill: 'Gõ đáp án', arrange: 'Sắp xếp câu', tf: 'True / False', mix: 'Bài tập áp dụng', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
   const questions = unitQuestions(u, section);
   startQuiz({
     title: `Unit ${u[0]}. ${u[1]} — ${names[section] || ''}`,
@@ -1876,8 +3278,9 @@ window.startUnitQuiz = function (n, section) {
         if (pct >= 80) rec.done = true;
       } else {
         rec.sections = rec.sections || {};
-        if (pct >= 80 && UNIT_TABS.some(t => t[0] === section)) rec.sections[section] = true;
-        if (UNIT_TABS.every(t => rec.sections[t[0]])) rec.done = true;
+        const secKey = ['grammar', 'fill', 'arrange', 'tf', 'mix'].includes(section) ? 'grammar' : section;
+        if (pct >= 80 && ['grammar', 'listen', 'read', 'write'].includes(secKey)) rec.sections[secKey] = true;
+        if (['grammar', 'listen', 'read', 'write'].every(k => rec.sections[k])) rec.done = true;
       }
       S.units[u[0]] = rec;
       save();
@@ -2551,7 +3954,7 @@ let lessonKey = '';
 let lessonCur = null;
 const LESSON_TABS = [
   ['overview', 'Tổng quan'], ['vocab', 'Từ vựng'], ['patterns', 'Mẫu câu & Nghe'],
-  ['grammar', 'Ngữ pháp'], ['practice', 'Bài tập']
+  ['practice', 'Bài tập']
 ];
 /* Cuon qua thanh tab bai hoc thi chuyen dang vien tron noi ben phai - ca may tinh lan dien thoai (29/12/2026) */
 function initLessonTabsDock() {
@@ -2603,6 +4006,7 @@ window.openLesson = function (lv, pos, keepPlace) {
   navPush('lesson/' + encodeURIComponent(lv) + '/' + pos);
   const key = lv + '/' + pos;
   if (lessonKey !== key) { lessonKey = key; lessonTab = 'overview'; lessonGroup = 0; }
+  if (!LESSON_TABS.some(t => t[0] === lessonTab)) lessonTab = 'overview';
   lessonCur = [lv, pos];
   const { l, i } = lessonsOf(lv)[pos];
   const rec = S.lessons[lessonId(lv, i)] || {};
@@ -2623,13 +4027,12 @@ window.openLesson = function (lv, pos, keepPlace) {
     <div class="lesson-tiles">
       <button class="lesson-tile" onclick="lessonGo('vocab')"><span class="lt-ic">${jjIcon('vocab', 28)}</span><b>Từ vựng</b><small>${lessonWords.length} từ · ${groupCount} nhóm</small></button>
       <button class="lesson-tile" onclick="lessonGo('patterns')"><span class="lt-ic">${jjIcon('chat', 28)}</span><b>Mẫu câu & Nghe</b><small>${l.p.length} mẫu câu hội thoại</small></button>
-      <button class="lesson-tile" onclick="lessonGo('grammar')"><span class="lt-ic">${jjIcon('grammar', 28)}</span><b>Ngữ pháp</b><small>${esc(l.g.t)}</small></button>
       <button class="lesson-tile" onclick="lessonGo('practice')"><span class="lt-ic">${jjIcon('write', 28)}</span><b>Bài tập</b><small>${rec.done ? 'Đã học ✓ · điểm cao nhất ' + (rec.best || 0) + '%' : 'Đậu ≥80% để mở bài sau'}</small></button>
     </div>
     <div class="lesson-flow">
       <span class="${rec.done ? 'done' : 'now'}">1 · Học từ vựng theo nhóm</span><i>→</i>
-      <span>2 · Nghe mẫu câu</span><i>→</i><span>3 · Nắm ngữ pháp</span><i>→</i>
-      <span class="${rec.done ? 'done' : ''}">4 · Bài tổng hợp ≥80%</span>
+      <span>2 · Nghe mẫu câu</span><i>→</i>
+      <span class="${rec.done ? 'done' : ''}">3 · Bài tổng hợp ≥80%</span>
     </div>${navBtns}</div>`;
 
   const groupTabs = Array.from({ length: groupCount }, (_, g) => {
@@ -2653,11 +4056,6 @@ window.openLesson = function (lv, pos, keepPlace) {
       <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(p[0]).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button>
       <button class="speak-btn" onclick="speak('${esc(p[0]).replace(/'/g, "\\'")}',true)">🐢 Chậm</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
-  const grammarHtml = `<div class="card lesson-panel"><h2>${jjIcon('grammar', 26)} Ngữ pháp: ${esc(l.g.t)}</h2><p>${esc(l.g.note)}</p>
-    <div class="lesson-patterns">${l.g.ex.map(ex => `<div class="lesson-pattern">
-      <div class="lp-text"><b>${esc(ex[0])}</b><span class="mut">${esc(ex[1])}</span></div>
-      <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(ex[0]).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button></div></div>`).join('')}</div>${navBtns}</div>`;
-
   const practiceHtml = `<div class="lesson-practice-grid lesson-practice-3">
     <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2>1. Từ vựng</h2>
       <p class="mut">${lessonWords.length} từ của bài · ${groupCount} nhóm</p>
@@ -2672,7 +4070,7 @@ window.openLesson = function (lv, pos, keepPlace) {
       <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài Tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
 
-  const panels = { overview: overviewHtml, vocab: vocabHtml, patterns: patternsHtml, grammar: grammarHtml, practice: practiceHtml };
+  const panels = { overview: overviewHtml, vocab: vocabHtml, patterns: patternsHtml, practice: practiceHtml };
   $('#main').innerHTML = `
   <div class="hero lesson-hero"><h2 style="margin:0">${esc(l.t)}</h2></div>
   <div class="lesson-tabs" id="lessonTabs" role="tablist">${LESSON_TABS.map(([id, name]) =>
@@ -4110,9 +5508,16 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
 
 /* ---------- Tu tai lai khi co ban moi sau deploy (28/12/2026) ---------- */
 (function initVersionWatch() {
-  let knownVersion = null;
+  // Moc phien ban nhung san trong HTML server tra ve: mo lai app sau deploy
+  // ma HTML/JS con ban cu trong cache thi lan hoi dau tien da biet ngay la
+  // co ban moi (truoc day lan hoi dau chi lay moc nen khong bao gio tai lai).
+  let knownVersion = window.__JJ_VERSION__ || null;
   let pendingVersion = null;
   let checking = false;
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('_v')) { u.searchParams.delete('_v'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  } catch (e) {}
   function isBusy() {
     if (typeof quiz !== 'undefined' && quiz) return true;
     const ae = document.activeElement;
@@ -4129,7 +5534,12 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
     try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
     if (already === pendingVersion) { pendingVersion = null; return; }
     try { sessionStorage.setItem('jj-reloaded-version', pendingVersion); } catch (e) {}
-    location.reload();
+    // Tai lai kem tham so pha cache de trinh duyet/PWA khong lay lai HTML cu.
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('_v', pendingVersion);
+      location.replace(u.pathname + u.search + u.hash);
+    } catch (e) { location.reload(); }
   }
   function onNewVersion(v) {
     pendingVersion = v;
@@ -4138,22 +5548,25 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
   function check() {
     if (checking || document.hidden) return;
     checking = true;
-    fetch('/api/en/version', { cache: 'no-store' })
+    fetch('/api/app-version', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
       .then(j => {
-        if (!j || !j.version) return;
-        if (knownVersion === null) { knownVersion = j.version; return; }
-        if (j.version !== knownVersion && j.version !== pendingVersion) onNewVersion(j.version);
+        const v = j && (j.v || j.version);
+        if (!v) return;
+        if (knownVersion === null) { knownVersion = v; return; }
+        if (v !== knownVersion && v !== pendingVersion) onNewVersion(v);
       })
       .catch(() => {})
       .finally(() => { checking = false; });
   }
   check();
-  setInterval(check, 60000);
-  setInterval(tryReloadPending, 5000);
+  setInterval(check, 10000);
+  setInterval(tryReloadPending, 3000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); tryReloadPending(); } });
   window.addEventListener('focus', () => { check(); tryReloadPending(); });
   window.addEventListener('hashchange', () => setTimeout(tryReloadPending, 300));
+  window.addEventListener('pageshow', () => { check(); tryReloadPending(); });
+  window.addEventListener('online', () => { check(); tryReloadPending(); });
 })();
 
 /* ---------- Khoi dong ---------- */

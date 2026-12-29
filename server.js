@@ -15,6 +15,35 @@ const DEV_LOGIN = process.env.DEV_LOGIN === '1';
 const TEACHER_EMAILS = (process.env.TEACHER_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
+
+// Ma phien ban = bam noi dung toan bo file tinh + server.js, tinh mot lan
+// luc khoi dong (deploy = khoi dong lai nen ma doi ngay, ke ca khi mtime
+// file tren Render khong doi). Client so ma nay voi ma nhung trong HTML.
+const APP_VERSION_HASH = (() => {
+  try {
+    const crypto = require('crypto');
+    const h = crypto.createHash('sha1');
+    const walk = dir => {
+      for (const name of fs.readdirSync(dir).sort()) {
+        const f = path.join(dir, name);
+        const st = fs.statSync(f);
+        if (st.isDirectory()) walk(f);
+        else if (/\.(html|js|css|webmanifest|json)$/.test(name)) { h.update(f); h.update(fs.readFileSync(f)); }
+      }
+    };
+    walk(PUB);
+    h.update(fs.readFileSync(__filename));
+    return h.digest('hex').slice(0, 16);
+  } catch (e) { return String(Date.now()); }
+})();
+function serveHtmlVersioned(req, res, file) {
+  let html = fs.readFileSync(file, 'utf8');
+  html = html.replace('</head>', '<script>window.__JJ_VERSION__="' + APP_VERSION_HASH + '";</script></head>');
+  html = html.replace(/(src|href)="([^"?:]+\.(?:js|css))"/g, (m, attr, url) =>
+    /^https?:\/\//.test(url) ? m : attr + '="' + url + '?v=' + APP_VERSION_HASH + '"');
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma': 'no-cache', 'Expires': '0' });
+  res.end(html);
+}
 const DATA = path.join(ROOT, 'data');
 const UPL = path.join(DATA, 'uploads');
 fs.mkdirSync(UPL, { recursive: true });
@@ -3030,9 +3059,7 @@ async function api(req, res, url) {
     // Ma phien ban BAN DUNG cua trang: ghep moc sua doi cua index.html +
     // server.js - deploy ban moi de file len Render la ca hai deu doi, ma
     // nay khac ngay; client tham do de tu tai lai trang sang ban moi.
-    let v = '0';
-    try { v = ['index.html','zh/index.html','en/index.html','en/app.js','en/data.js','zh-theme.css','theme.css','lang-switch.js','icons.js','icons/icon-512.png','icons/icon-en-512.png','icons/icon-zh-512.png'].map(f=>{try{return Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)}catch(e){return 0}}).join('-') + '-' + String(Math.floor(fs.statSync(__filename).mtimeMs)); } catch (e) {}
-    return sendJSON(res, 200, { v });
+    return sendJSON(res, 200, { v: APP_VERSION_HASH });
   }
 
   // ===== Trang Jun Jun: Tieng Anh + Tieng Trung (28/12/2026) =====
@@ -3050,7 +3077,7 @@ async function api(req, res, url) {
   }
   if (p.startsWith('/api/en/')) {
     const u = sessionUser(req);
-    if (p === '/api/en/version') { let v='0'; try{ v=['en/index.html','en/app.js','en/data.js'].map(f=>Math.floor(fs.statSync(path.join(PUB,f)).mtimeMs)).join('-'); }catch(e){} return sendJSON(res,200,{version:v}); }
+    if (p === '/api/en/version') { return sendJSON(res,200,{version:APP_VERSION_HASH}); }
     if (p === '/api/en/me') return sendJSON(res, 200, { user: u ? { username: u.email, displayName: u.displayName || u.name, avatar: u.enAvatar || u.picture || null, email: u.email, provider: 'google' } : null, googleAuth: !!(GID && GSECRET && BASE_URL) });
     if (p === '/api/en/logout' && method === 'POST') { const tok = cookies(req).lt_session; if (tok) { delete db.sessions[tok]; saveDB(); } res.setHeader('Set-Cookie','lt_session=; HttpOnly; Path=/; Max-Age=0'); return sendJSON(res,200,{ok:true}); }
     if (p === '/api/en/state' && method === 'GET') return sendJSON(res, 200, u ? (u.enState || {}) : {});
@@ -4169,10 +4196,14 @@ const server = http.createServer(async (req, res) => {
     const file = path.join(PUB, rel);
     if (!file.startsWith(PUB) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       const idx = path.join(PUB, rel.startsWith('en/') ? 'en/index.html' : rel.startsWith('zh/') ? 'zh/index.html' : 'index.html');
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      fs.createReadStream(idx).pipe(res); return;
+      serveHtmlVersioned(req, res, idx); return;
     }
-    if (/\.html$/.test(rel) || /\.js$/.test(rel) || /\.css$/.test(rel) || /\.webmanifest$/.test(rel)) res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
+    if (/\.html$/.test(rel)) { serveHtmlVersioned(req, res, file); return; }
+    if (/\.(js|css|webmanifest|json|png|jpg|jpeg|svg|ico)$/.test(rel)) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
     serveFile(req, res, file);
   } catch (e) {
     try { send(res, 500, 'server error'); } catch (e2) {}
