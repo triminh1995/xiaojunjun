@@ -3631,8 +3631,8 @@ function unitBookSkillsHtml(u) {
 const GRAMMAR_UNITS = [].concat(UNITS_A, UNITS_B, UNITS_C);
 const UNIT_TABS = [
   ['grammar', 'grammar', 'Tổng quan'],
-  ['detail', 'read', 'Bài học chi tiết'],
-  ['practice', 'write', 'Bài tập áp dụng']
+  ['detail', 'read', 'Chi tiết'],
+  ['practice', 'write', 'Bài tập']
 ];
 let unitCur = null;
 let unitTab = 'grammar';
@@ -5310,23 +5310,34 @@ const UNIT_BOOK_RICH = {
 };
 function unitRichHtml(u) {
   const rich = UNIT_BOOK_RICH[u[0]];
-  const tables = rich && rich.tables ? rich.tables.slice() : [];
+  let tables = rich && rich.tables ? rich.tables.slice() : [];
   /* Bang cau-nghia cho tung Unit (29/12/2026): Unit 28 da co bang 87 cau
-     giao tiep rieng; cac Unit con lai liet ke cau mau cua bai kem nghia. */
-  if (u[0] !== 28) {
+     giao tiep rieng; cac Unit con lai liet ke cau mau cua bai kem nghia.
+     Cot cuoi la nut nghe phat am cau, thay cot muc trong bai. */
+  if (u[0] === 28) {
+    tables = tables.map(t => ({
+      h: t.h,
+      cols: t.cols.concat(['Nghe']),
+      rows: t.rows.map(r => r.concat([unitText(r[0], r[0] + ' ' + r[1])])),
+      listenCol: t.cols.length
+    }));
+  } else {
     const seen = new Set(); const rows = [];
     unitDetail(u).sections.forEach(sec => (sec[2] || []).forEach(ex => {
       const key = String(ex[0]).toLowerCase();
       if (seen.has(key)) return; seen.add(key);
-      rows.push([unitText(ex[0], ex[0] + ' ' + ex[1]), unitText(ex[1], ex[0] + ' ' + ex[1]), sec[0].replace(/^\d+\.\s*/, '')]);
+      const sentence = unitText(ex[0], ex[0] + ' ' + ex[1]);
+      rows.push([sentence, unitText(ex[1], ex[0] + ' ' + ex[1]), sentence]);
     }));
-    if (rows.length) tables.push({ h: 'Câu mẫu và nghĩa tiếng Việt — ' + u[1], cols: ['Câu mẫu', 'Nghĩa tiếng Việt', 'Mục trong bài'], rows });
+    if (rows.length) tables.push({ h: 'Câu mẫu và nghĩa tiếng Việt — ' + u[1], cols: ['Câu mẫu', 'Nghĩa tiếng Việt', 'Nghe'], rows, listenCol: 2 });
   }
   if (!tables.length) return '';
   return '<div class="unit-rich" id="unit-rich">'
     + tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
       + t.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
-      + t.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('')
+      + t.rows.map(r => '<tr>' + r.map((c, ci) => ci === t.listenCol
+        ? '<td class="unit-listen-cell" style="text-align:center;vertical-align:middle"><button type="button" class="speak-btn" style="min-width:44px;min-height:44px;padding:8px 12px" aria-label="Nghe phát âm: ' + esc(c) + '" data-text="' + esc(c) + '" onclick="speak(this.dataset.text)">' + jjIcon('volume', 17) + ' Nghe</button></td>'
+        : '<td>' + esc(c) + '</td>').join('') + '</tr>').join('')
       + '</tbody></table></div>').join('') + '</div>';
 }
 
