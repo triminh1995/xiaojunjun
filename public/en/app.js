@@ -1159,8 +1159,8 @@ window.openLevel = function (lv) {
 
 /* ---------- Lo trinh Unit ngu phap 1-30 (29/12/2026) ---------- */
 const UNITS_A=[
-[1,"Cấu trúc câu trong tiếng Anh","S + V + (O) + (phụ ngữ)",
-["Câu tiếng Anh cơ bản cần chủ ngữ (S) và động từ (V); tân ngữ (O) xuất hiện khi động từ cần đối tượng.","Trật tự thường là S-V-O, ví dụ I read books; không đảo tân ngữ lên trước động từ như tiếng Việt đôi khi vẫn hiểu được.","Phụ ngữ chỉ nơi chốn, thời gian thường đặt cuối câu: at school, every day, yesterday.","Câu hỏi đảo trợ động từ lên trước chủ ngữ: Do you like tea?; câu phủ định thêm not sau trợ động từ."],
+[1,"Cấu trúc câu trong tiếng Anh","S + V + (O) + (trạng ngữ)",
+["Câu tiếng Anh cơ bản cần chủ ngữ (S) và động từ (V); tân ngữ (O) xuất hiện khi động từ cần đối tượng.","Trật tự thường là S-V-O, ví dụ I read books; không đảo tân ngữ lên trước động từ như tiếng Việt đôi khi vẫn hiểu được.","Trạng ngữ (Adverbial) chỉ nơi chốn, thời gian, cách thức thường đặt cuối câu: at school, every day, yesterday. Phân biệt: trạng từ (adverb) là một từ như yesterday, slowly; trạng ngữ là thành phần của câu, có thể là một trạng từ, một cụm như at home, every evening hoặc một mệnh đề.","Câu hỏi đảo trợ động từ lên trước chủ ngữ: Do you like tea?; câu phủ định thêm not sau trợ động từ."],
 [["Tri reads a book every evening.","Tri đọc một cuốn sách mỗi buổi tối."],["She is a kind teacher.","Cô ấy là một giáo viên tốt bụng."],["We live in a small city.","Chúng tôi sống trong một thành phố nhỏ."],["Do you speak English?","Bạn có nói tiếng Anh không?"]],
 [["Alphabet and phonemic chart",[["A","How do you spell your name?","Bạn đánh vần tên mình thế nào?"],["B","T-R-I. It is Tri.","T-R-I. Đó là Tri."],["A","What sound is in the word cat?","Âm nào có trong từ cat?"],["B","It starts with the /k/ sound.","Nó bắt đầu bằng âm /k/."]],"How does B spell the name?",["T-R-I","T-I-R","R-T-I","T-R-E"],0,"B đánh vần T-R-I."],
 ["Numbers",[["A","What is your phone number?","Số điện thoại của bạn là gì?"],["B","It is zero nine zero, one two three.","Đó là 090, 123."],["A","How many students are here?","Có bao nhiêu học sinh ở đây?"],["B","There are twenty students.","Có hai mươi học sinh."]],"How many students are there?",["Twelve","Twenty","Two","Ten"],1,"B nói twenty, tức hai mươi."]],
@@ -3199,7 +3199,7 @@ const UNIT_BOOK_EXTRA_1={
 ],skills:{listen:["Nghe một người kể kinh nghiệm du lịch, ghi lại mỗi nơi họ đã đến bao nhiêu lần.","Nghe báo cáo tiến độ học tập có so far và until now, điền số bài đã hoàn thành tính đến nay."],read:["Đọc đoạn văn về kinh nghiệm của một học sinh, gạch chân các cụm chỉ số lần và cụm tính đến nay.","Đọc 6 câu và phân loại câu nào cần hiện tại hoàn thành, câu nào cần quá khứ đơn vì có thời điểm cụ thể."],write:["Viết 4 câu về những việc bạn đã làm nhiều lần dùng twice, several times, many times.","Viết đoạn tổng kết việc học tiếng Anh tính đến nay bắt đầu bằng So far, I have...","Viết 3 câu dùng until now về những điều bạn chưa từng làm hoặc chưa từng mắc phải."]}},
 
 8:{sections:[
-["Thói quen trong quá khứ với quá khứ đơn và trạng từ tần suất","Để kể một thói quen đã kết thúc trong quá khứ, ta có thể dùng quá khứ đơn kèm trạng từ tần suất như always, usually, often, every day cùng một mốc thời gian đã qua. Ví dụ When I was a child, I walked to school every day. Cách nói này đơn giản và rõ ràng khi ngữ cảnh đã cho thấy thói quen thuộc về quá khứ. Cần tránh nhầm với hiện tại đơn vốn chỉ thói quen còn đúng ở hiện tại.",[["When Minh was young, he played football every afternoon.","Khi còn nhỏ, Minh chơi bóng đá mỗi buổi chiều."],["Lan usually rode her bicycle to school in those days.","Hồi đó Lan thường đạp xe đến trường."],["We often visited our grandparents on Sundays.","Chúng tôi thường thăm ông bà vào các ngày Chủ nhật."]]],
+["Thói quen trong quá khứ với quá khứ đơn và trạng từ tần suất","Để kể một thói quen đã kết thúc trong quá khứ, ta có thể dùng quá khứ đơn kèm trạng từ/trạng ngữ tần suất như always, usually, often, every day cùng một mốc thời gian đã qua. Ví dụ When I was a child, I walked to school every day. Cách nói này đơn giản và rõ ràng khi ngữ cảnh đã cho thấy thói quen thuộc về quá khứ. Cần tránh nhầm với hiện tại đơn vốn chỉ thói quen còn đúng ở hiện tại.",[["When Minh was young, he played football every afternoon.","Khi còn nhỏ, Minh chơi bóng đá mỗi buổi chiều."],["Lan usually rode her bicycle to school in those days.","Hồi đó Lan thường đạp xe đến trường."],["We often visited our grandparents on Sundays.","Chúng tôi thường thăm ông bà vào các ngày Chủ nhật."]]],
 ["Used to và cách phân biệt với be used to","Used to + động từ nguyên mẫu chỉ thói quen hoặc trạng thái trong quá khứ nay không còn nữa: I used to live in Hue. Dạng phủ định là did not use to và câu hỏi là Did you use to...? Khác hẳn, be used to + danh từ hoặc V-ing nghĩa là quen với việc gì ở hiện tại: I am used to getting up early. Nhầm hai cấu trúc này là lỗi rất phổ biến, hãy nhớ used to đi với động từ nguyên mẫu còn be used to đi với V-ing.",[["Tri used to drink coffee every morning, but now he drinks tea.","Trước đây Tri thường uống cà phê mỗi sáng, nhưng giờ anh ấy uống trà."],["Anna is used to living in a big city.","Anna đã quen với việc sống ở thành phố lớn."],["Did you use to play the piano when you were a child?","Hồi nhỏ bạn có từng chơi piano không?"]]]
 ],quiz:[
 ["When Lan was a child, she ___ to school every day.",["walked","walks","walk tomorrow","is walking now"],0,"Thói quen quá khứ đã kết thúc dùng quá khứ đơn walked. Câu đúng: She walked to school every day. — Cô ấy đi bộ đến trường mỗi ngày."],
@@ -3637,10 +3637,16 @@ const UNIT_TABS = [
 let unitCur = null;
 let unitTab = 'grammar';
 function unitByNo(n) { return GRAMMAR_UNITS.find(u => u[0] === n) || null; }
-function unitText(t) {
+function unitText(t, context) {
   if (!currentUser || !t) return t;
   const account = String(currentUser.displayName || '').trim();
   if (!account || account.length > 40 || account.includes('@')) return t;
+  // Cau co tu hai nhan vat mau khac nhau tro len thi giu nguyen ten mau:
+  // thay ca hai thanh ten tai khoan se thanh trung ten kieu
+  // "Minh and Minh are at home now." Chi cau mot nhan vat moi doi ten.
+  // context la cap cau Anh-Viet/hoi thoai chua doan dang hien thi, de
+  // ban dich va tung dong khong bi doi ten lech voi cau goc.
+  if (sampleNamesIn(context || t).size !== 1) return t;
   return replaceSampleName(String(t), account);
 }
 function unitRec(n) { return (S.units || {})[n] || {}; }
@@ -3668,24 +3674,24 @@ function viewUnits() {
    cach ap dung tung buoc, vi du phan tich tung phan + vi sao dung cau truc do. */
 const UNIT_DEEP_1 = {
 1:{
-fn:"Unit này dạy bộ khung của mọi câu tiếng Anh: ai/cái gì làm gì, tác động lên ai/cái gì, ở đâu và khi nào. Tiếng Anh bắt buộc có chủ ngữ và động từ, và trật tự các thành phần cố định hơn tiếng Việt, nên nắm khung S + V + (O) + phụ ngữ là nền để học mọi thì về sau.",
+fn:"Unit này dạy bộ khung của mọi câu tiếng Anh: ai/cái gì làm gì, tác động lên ai/cái gì, ở đâu và khi nào. Tiếng Anh bắt buộc có chủ ngữ và động từ, và trật tự các thành phần cố định hơn tiếng Việt, nên nắm khung S + V + (O) + trạng ngữ là nền để học mọi thì về sau.",
 parts:[
 ["S — chủ ngữ","Người/vật thực hiện hành động hoặc được nói tới; đứng đầu câu, trả lời 'ai/cái gì?'. Dấu hiệu: danh từ hoặc đại từ I/you/he/she/it/we/they ngay trước động từ. Tiếng Anh không bỏ chủ ngữ như tiếng Việt ('Đi học đây' phải là 'I go to school')."],
 ["V — động từ chính","Hành động hoặc trạng thái của chủ ngữ; đứng ngay sau S, trả lời 'làm gì / thế nào?'. Động từ quyết định câu có cần tân ngữ hay không: sleep, arrive tự đủ nghĩa; read, help cần đối tượng phía sau."],
 ["O — tân ngữ","Người/vật chịu tác động của động từ, trả lời 'động từ + ai/cái gì?'. Đứng ngay sau V, trước nơi chốn/thời gian: read a book, help Lan. Một số động từ (give, send, show, teach) có hai tân ngữ: người nhận (IO) đứng trước, vật (DO) đứng sau."],
 ["C — bổ ngữ sau be","Sau be (am/is/are/was/were) không có tân ngữ mà có bổ ngữ mô tả chủ ngữ: nghề nghiệp, tính chất, nơi chốn (She is a teacher / kind / at home). Bổ ngữ nói chủ ngữ là ai/thế nào, không phải đối tượng bị tác động."],
-["Phụ ngữ — nơi chốn, thời gian, cách thức","Thông tin bổ sung đặt cuối câu theo thứ tự: cách thức → nơi chốn → thời gian (carefully at school every day). Dấu hiệu: cụm giới từ at/in/on + nơi, hoặc trạng từ yesterday, every day, slowly."],
+["Trạng ngữ (Adverbial) — nơi chốn, thời gian, cách thức","Thành phần chỉ cách thức, nơi chốn, thời gian, thường đặt cuối câu theo thứ tự: cách thức → nơi chốn → thời gian (carefully at school every day). Trạng ngữ có thể là một trạng từ (yesterday, slowly), một cụm giới từ/danh từ (at home, every evening) hoặc một mệnh đề; trạng từ (adverb) chỉ là một loại từ gồm một từ, còn trạng ngữ là vai trò của cả thành phần đó trong câu."],
 ["Trợ động từ trong phủ định/câu hỏi","Câu phủ định thêm not sau trợ động từ (do not, is not); câu hỏi đảo trợ động từ lên trước S (Do you like tea?). Động từ chính sau do/does/did luôn về nguyên mẫu không -s/-ed."]
 ],
 apply:[
 "Bước 1: Xác định chủ ngữ — hỏi 'ai/cái gì thực hiện việc này?' và đặt S ở đầu câu, không bỏ trống.",
 "Bước 2: Chọn động từ và kiểm tra nó có cần tân ngữ không: nếu hành động tác động lên người/vật khác (read, buy, help) thì đặt O ngay sau V; nếu tự đủ nghĩa (sleep, arrive) thì bỏ qua O.",
-"Bước 3: Thêm phụ ngữ ở cuối theo thứ tự cách thức → nơi chốn → thời gian; không chen phụ ngữ giữa V và O.",
+"Bước 3: Thêm trạng ngữ ở cuối theo thứ tự cách thức → nơi chốn → thời gian; không chen trạng ngữ giữa V và O.",
 "Bước 4: Nếu là câu hỏi/phủ định, mượn trợ động từ do/does/did (hoặc đảo be) và đưa động từ chính về nguyên mẫu; đọc lại kiểm tra đủ S + V chưa."
 ],
 analysis:[
-{en:"Lan reads an English book at home every evening.",vi:"Lan đọc một cuốn sách tiếng Anh ở nhà mỗi buổi tối.",why:"Câu này dùng khung S + V + O + nơi chốn + thời gian vì hành động 'đọc' tác động lên một vật cụ thể là cuốn sách, nên bắt buộc có tân ngữ đứng ngay sau động từ. Nếu nói 'Lan reads every evening' thì câu vẫn đúng nhưng mất thông tin đọc cái gì; còn đặt 'at home' chen giữa reads và an English book là sai trật tự tiếng Anh.",seg:[["Lan","S — chủ ngữ","Người thực hiện hành động đọc; đứng đầu câu, là chủ ngữ số ít nên động từ phía sau thêm -s."],["reads","V — động từ chính","Hành động Lan làm; thêm -s vì chủ ngữ Lan tương đương she. Động từ read cần tân ngữ nên ngay sau nó phải có vật được đọc."],["an English book","O — tân ngữ","Vật chịu tác động của việc đọc, trả lời 'reads what?'. Đứng ngay sau động từ, trước nơi chốn và thời gian."],["at home","Phụ ngữ nơi chốn","Cho biết đọc ở đâu; cụm giới từ at + nơi, đặt sau tân ngữ theo trật tự chuẩn."],["every evening.","Phụ ngữ thời gian","Cho biết khi nào/tần suất; đặt cuối câu, sau nơi chốn."]]},
-{en:"Tri gave Anna a small gift yesterday.",vi:"Hôm qua Tri tặng Anna một món quà nhỏ.",why:"Động từ give là động từ hai tân ngữ: vừa có người nhận (Anna) vừa có vật được tặng (a small gift), nên câu dùng khung S + V + IO + DO. Cách nói tương đương 'Tri gave a small gift to Anna yesterday' cũng đúng, nhưng khi người nhận đứng trước vật thì không dùng to; ngược lại vật đứng trước thì bắt buộc có to trước người nhận.",seg:[["Tri","S — chủ ngữ","Người thực hiện hành động tặng."],["gave","V — động từ chính (quá khứ của give)","Hành động tặng đã xảy ra; gave là dạng quá khứ bất quy tắc của give."],["Anna","IO — tân ngữ gián tiếp (người nhận)","Người nhận món quà; đứng ngay sau động từ, trước vật được tặng, và không có giới từ to ở cách nói này."],["a small gift","DO — tân ngữ trực tiếp (vật)","Vật được tặng, trả lời 'gave what?'; đứng sau người nhận."],["yesterday.","Phụ ngữ thời gian","Mốc thời gian quá khứ, đặt cuối câu và là dấu hiệu cho thấy động từ phải ở quá khứ (gave)."]]}
+{en:"Lan reads an English book at home every evening.",vi:"Lan đọc một cuốn sách tiếng Anh ở nhà mỗi buổi tối.",why:"Câu này dùng khung S + V + O + nơi chốn + thời gian vì hành động 'đọc' tác động lên một vật cụ thể là cuốn sách, nên bắt buộc có tân ngữ đứng ngay sau động từ. Nếu nói 'Lan reads every evening' thì câu vẫn đúng nhưng mất thông tin đọc cái gì; còn đặt 'at home' chen giữa reads và an English book là sai trật tự tiếng Anh.",seg:[["Lan","S — chủ ngữ","Người thực hiện hành động đọc; đứng đầu câu, là chủ ngữ số ít nên động từ phía sau thêm -s."],["reads","V — động từ chính","Hành động Lan làm; thêm -s vì chủ ngữ Lan tương đương she. Động từ read cần tân ngữ nên ngay sau nó phải có vật được đọc."],["an English book","O — tân ngữ","Vật chịu tác động của việc đọc, trả lời 'reads what?'. Đứng ngay sau động từ, trước nơi chốn và thời gian."],["at home","Trạng ngữ nơi chốn (Adverbial)","Cho biết đọc ở đâu; đây là cụm giới từ at + nơi làm trạng ngữ, không phải một trạng từ đơn lẻ, đặt sau tân ngữ theo trật tự chuẩn."],["every evening.","Trạng ngữ thời gian (Adverbial)","Cho biết khi nào/tần suất; đây là cụm danh từ every + evening làm trạng ngữ, không phải một trạng từ đơn lẻ, đặt cuối câu sau nơi chốn."]]},
+{en:"Tri gave Anna a small gift yesterday.",vi:"Hôm qua Tri tặng Anna một món quà nhỏ.",why:"Động từ give là động từ hai tân ngữ: vừa có người nhận (Anna) vừa có vật được tặng (a small gift), nên câu dùng khung S + V + IO + DO. Cách nói tương đương 'Tri gave a small gift to Anna yesterday' cũng đúng, nhưng khi người nhận đứng trước vật thì không dùng to; ngược lại vật đứng trước thì bắt buộc có to trước người nhận.",seg:[["Tri","S — chủ ngữ","Người thực hiện hành động tặng."],["gave","V — động từ chính (quá khứ của give)","Hành động tặng đã xảy ra; gave là dạng quá khứ bất quy tắc của give."],["Anna","IO — tân ngữ gián tiếp (người nhận)","Người nhận món quà; đứng ngay sau động từ, trước vật được tặng, và không có giới từ to ở cách nói này."],["a small gift","DO — tân ngữ trực tiếp (vật)","Vật được tặng, trả lời 'gave what?'; đứng sau người nhận."],["yesterday.","Trạng ngữ thời gian","Mốc thời gian quá khứ, đặt cuối câu và là dấu hiệu cho thấy động từ phải ở quá khứ (gave)."]]}
 ]
 },
 2:{
@@ -3726,7 +3732,7 @@ apply:[
 "Bước 4: Đọc lại câu: danh từ đếm được số ít không bao giờ đứng trơ trọi — phải có a/an, the, my, this... đứng trước."
 ],
 analysis:[
-{en:"Minh bought a new phone yesterday, but the phone stopped working today.",vi:"Hôm qua Minh mua một chiếc điện thoại mới, nhưng chiếc điện thoại đó hôm nay ngừng hoạt động.",why:"Đây là mẫu kinh điển a → the: lần đầu nhắc chiếc điện thoại thì dùng a vì người nghe chưa biết là chiếc nào; lần thứ hai dùng the vì đã xác định rõ là chiếc vừa mua. Nếu dùng the ngay từ đầu, người nghe sẽ thắc mắc 'chiếc nào?'; nếu dùng a ở lần hai, câu nghe như một chiếc điện thoại khác hẳn.",seg:[["Minh","Danh từ riêng — chủ ngữ","Tên người, không dùng mạo từ."],["bought","Động từ quá khứ","Hành động mua đã xảy ra hôm qua."],["a new phone","a + tính từ + danh từ số ít — nhắc lần đầu","a báo hiệu một chiếc điện thoại chưa xác định, người nghe mới nghe lần đầu; new đứng giữa mạo từ và danh từ."],["yesterday, but","Phụ ngữ thời gian + liên từ tương phản","yesterday chốt mốc quá khứ; but nối hai ý trái ngược nhau."],["the phone","the + danh từ — đã xác định","the chỉ đúng chiếc điện thoại vừa nhắc ở vế trước, cả hai bên đều biết là chiếc nào."],["stopped working today.","Động từ + phụ ngữ thời gian","Sự việc xảy ra hôm nay, đối lập với yesterday ở vế đầu."]]},
+{en:"Minh bought a new phone yesterday, but the phone stopped working today.",vi:"Hôm qua Minh mua một chiếc điện thoại mới, nhưng chiếc điện thoại đó hôm nay ngừng hoạt động.",why:"Đây là mẫu kinh điển a → the: lần đầu nhắc chiếc điện thoại thì dùng a vì người nghe chưa biết là chiếc nào; lần thứ hai dùng the vì đã xác định rõ là chiếc vừa mua. Nếu dùng the ngay từ đầu, người nghe sẽ thắc mắc 'chiếc nào?'; nếu dùng a ở lần hai, câu nghe như một chiếc điện thoại khác hẳn.",seg:[["Minh","Danh từ riêng — chủ ngữ","Tên người, không dùng mạo từ."],["bought","Động từ quá khứ","Hành động mua đã xảy ra hôm qua."],["a new phone","a + tính từ + danh từ số ít — nhắc lần đầu","a báo hiệu một chiếc điện thoại chưa xác định, người nghe mới nghe lần đầu; new đứng giữa mạo từ và danh từ."],["yesterday, but","Trạng ngữ thời gian + liên từ tương phản","yesterday chốt mốc quá khứ; but nối hai ý trái ngược nhau."],["the phone","the + danh từ — đã xác định","the chỉ đúng chiếc điện thoại vừa nhắc ở vế trước, cả hai bên đều biết là chiếc nào."],["stopped working today.","Động từ + trạng ngữ thời gian","Sự việc xảy ra hôm nay, đối lập với yesterday ở vế đầu."]]},
 {en:"Lan plays the piano very well and she loves music.",vi:"Lan chơi piano rất hay và cô ấy yêu âm nhạc.",why:"Câu này đặt cạnh nhau hai quy tắc ngược nhau: nhạc cụ đi với the cố định (play the piano) trong khi music nói chung chung là danh từ không đếm được nên không mạo từ. Nếu nói 'plays piano' thì thiếu the theo chuẩn Anh–Mỹ thông dụng; nếu nói 'loves the music' thì nghĩa đổi thành yêu một bản nhạc cụ thể nào đó đã xác định.",seg:[["Lan","Danh từ riêng — chủ ngữ","Tên người, không mạo từ."],["plays","Động từ chính","Thêm -s vì chủ ngữ Lan (she); play ở đây nghĩa là chơi nhạc cụ."],["the piano","the + nhạc cụ","Cụm cố định play the + tên nhạc cụ: the piano, the guitar, the violin."],["very well","Trạng từ mức độ + cách thức","Bổ nghĩa cho plays: chơi hay đến mức nào."],["and she loves","Liên từ + đại từ chủ ngữ + động từ","she thay cho Lan; loves thêm -s theo she."],["music.","Danh từ không đếm được, không mạo từ","Âm nhạc nói chung chung, không phải một bản nhạc cụ thể, nên bỏ mạo từ và không thêm -s."]]}
 ]
 },
@@ -3748,7 +3754,7 @@ apply:[
 ],
 analysis:[
 {en:"We don't have much time, but we have a few good ideas.",vi:"Chúng tôi không có nhiều thời gian, nhưng chúng tôi có một vài ý tưởng hay.",why:"Câu đối lập hai loại danh từ: time không đếm được nên đi với much trong câu phủ định, còn ideas đếm được số nhiều nên đi với a few. Chọn a few (có a) để mang nghĩa tích cực 'một vài ý tưởng, đủ để làm việc'; nếu bỏ a thành few ideas, nghĩa sẽ thành 'rất ít ý tưởng' mang sắc thái bi quan, ngược ý câu.",seg:[["We","Đại từ chủ ngữ số nhiều","Nhóm người nói, đi với động từ nguyên mẫu have."],["don't have","Phủ định hiện tại đơn","do not rút gọn + have nguyên mẫu; câu phủ định là môi trường điển hình của much/any."],["much time,","much + danh từ không đếm được","time (thời gian) không đếm được nên dùng much, không dùng many; không thêm -s cho time."],["but we have","Liên từ tương phản + khẳng định","but chuyển sang ý tích cực đối lập với vế trước."],["a few good ideas.","a few + tính từ + danh từ số nhiều","ideas đếm được nên dùng a few (một vài, sắc thái tích cực); good đứng giữa lượng từ và danh từ."]]},
-{en:"Every student in the class has some homework today.",vi:"Mỗi học sinh trong lớp hôm nay đều có một ít bài tập về nhà.",why:"every nhấn mạnh không sót học sinh nào và bắt buộc đi với danh từ số ít student cùng động từ số ít has, dù nghĩa là nói về cả lớp. some dùng trong câu khẳng định trước homework — danh từ không đếm được nên không có a, không thêm -s; nếu đổi thành any thì câu khẳng định này sẽ sai chuẩn.",seg:[["Every student","every + danh từ số ít","every luôn đi với danh từ số ít dù nghĩa bao quát cả nhóm; nhấn mạnh từng học sinh một, không sót ai."],["in the class","Cụm giới từ bổ nghĩa","Xác định nhóm học sinh nào: trong lớp này (the vì lớp đã xác định)."],["has","Động từ số ít","Chia theo every student (số ít) nên dùng has, không dùng have."],["some homework","some + danh từ không đếm được","some trong câu khẳng định; homework không đếm được nên không a/an, không -s."],["today.","Phụ ngữ thời gian","Mốc thời gian hôm nay, đặt cuối câu."]]}
+{en:"Every student in the class has some homework today.",vi:"Mỗi học sinh trong lớp hôm nay đều có một ít bài tập về nhà.",why:"every nhấn mạnh không sót học sinh nào và bắt buộc đi với danh từ số ít student cùng động từ số ít has, dù nghĩa là nói về cả lớp. some dùng trong câu khẳng định trước homework — danh từ không đếm được nên không có a, không thêm -s; nếu đổi thành any thì câu khẳng định này sẽ sai chuẩn.",seg:[["Every student","every + danh từ số ít","every luôn đi với danh từ số ít dù nghĩa bao quát cả nhóm; nhấn mạnh từng học sinh một, không sót ai."],["in the class","Cụm giới từ bổ nghĩa","Xác định nhóm học sinh nào: trong lớp này (the vì lớp đã xác định)."],["has","Động từ số ít","Chia theo every student (số ít) nên dùng has, không dùng have."],["some homework","some + danh từ không đếm được","some trong câu khẳng định; homework không đếm được nên không a/an, không -s."],["today.","Trạng ngữ thời gian","Mốc thời gian hôm nay, đặt cuối câu."]]}
 ]
 },
 5:{
@@ -3768,7 +3774,7 @@ apply:[
 "Bước 4: Đặt trạng từ tần suất đúng chỗ: trước động từ thường, sau be; every + thời gian đặt cuối câu."
 ],
 analysis:[
-{en:"Tom usually gets up at six and he walks to school every day.",vi:"Tom thường dậy lúc sáu giờ và anh ấy đi bộ đến trường mỗi ngày.",why:"usually và every day cho thấy đây là thói quen lặp lại hằng ngày, đúng chức năng của hiện tại đơn; nếu dùng hiện tại tiếp diễn (is getting up) sẽ nghe như chỉ đang xảy ra ngay lúc này, sai với ý thói quen. Cả hai động từ đều thêm -s vì chủ ngữ Tom/he là ngôi thứ ba số ít.",seg:[["Tom","Chủ ngữ số ít","Tên người, tương đương he, nên động từ phía sau phải thêm -s."],["usually","Trạng từ tần suất","Nghĩa 'thường thường'; đặt trước động từ thường gets, là dấu hiệu của hiện tại đơn."],["gets up","Động từ + tiểu từ","get up nghĩa là thức dậy; thêm -s thành gets vì chủ ngữ Tom."],["at six","Cụm giới từ thời gian","Giờ giấc dùng at: at six, at 7.30."],["and he walks","Liên từ + đại từ chủ ngữ + động từ -s","he thay cho Tom; walks thêm -s theo he."],["to school every day.","Cụm chỉ hướng + phụ ngữ tần suất","to school chỉ hướng đi; every day đặt cuối câu, khẳng định thói quen lặp lại."]]},
+{en:"Tom usually gets up at six and he walks to school every day.",vi:"Tom thường dậy lúc sáu giờ và anh ấy đi bộ đến trường mỗi ngày.",why:"usually và every day cho thấy đây là thói quen lặp lại hằng ngày, đúng chức năng của hiện tại đơn; nếu dùng hiện tại tiếp diễn (is getting up) sẽ nghe như chỉ đang xảy ra ngay lúc này, sai với ý thói quen. Cả hai động từ đều thêm -s vì chủ ngữ Tom/he là ngôi thứ ba số ít.",seg:[["Tom","Chủ ngữ số ít","Tên người, tương đương he, nên động từ phía sau phải thêm -s."],["usually","Trạng từ tần suất","Nghĩa 'thường thường'; đặt trước động từ thường gets, là dấu hiệu của hiện tại đơn."],["gets up","Động từ + tiểu từ","get up nghĩa là thức dậy; thêm -s thành gets vì chủ ngữ Tom."],["at six","Cụm giới từ thời gian","Giờ giấc dùng at: at six, at 7.30."],["and he walks","Liên từ + đại từ chủ ngữ + động từ -s","he thay cho Tom; walks thêm -s theo he."],["to school every day.","Cụm chỉ hướng + trạng ngữ tần suất","to school chỉ hướng đi; every day đặt cuối câu, khẳng định thói quen lặp lại."]]},
 {en:"Does Anna speak Japanese at work?",vi:"Anna có nói tiếng Nhật ở nơi làm việc không?",why:"Đây là câu hỏi hiện tại đơn về thói quen/khả năng thường xuyên, nên mượn trợ động từ Does đưa lên đầu câu vì chủ ngữ Anna là ngôi thứ ba số ít. Động từ chính speak giữ nguyên mẫu, không thêm -s, vì Does đã mang dấu hiệu ngôi thứ ba rồi; viết 'Does Anna speaks' là lỗi thừa -s rất hay gặp.",seg:[["Does","Trợ động từ câu hỏi","Dạng của do dành cho he/she/it; đứng đầu câu để tạo câu hỏi Yes/No."],["Anna","Chủ ngữ số ít","Người được hỏi về; đứng sau trợ động từ trong câu hỏi."],["speak","Động từ chính nguyên mẫu","Sau Does, động từ bỏ -s và về nguyên mẫu speak (không phải speaks)."],["Japanese","Danh từ ngôn ngữ — tân ngữ","Tên ngôn ngữ viết hoa, không dùng mạo từ."],["at work?","Cụm giới từ nơi chốn","Nơi làm việc nói chung dùng at work, không có the."]]}
 ]
 },
@@ -3790,7 +3796,7 @@ apply:[
 ],
 analysis:[
 {en:"Look! Lan is running to the station now.",vi:"Nhìn kìa! Lan đang chạy đến nhà ga bây giờ.",why:"Look! và now là dấu hiệu việc đang diễn ra đúng lúc nói, nên phải dùng hiện tại tiếp diễn is running chứ không phải hiện tại đơn runs (runs sẽ nghe như thói quen chạy bộ hằng ngày). run gấp đôi n thành running vì tận cùng là phụ âm đơn sau nguyên âm ngắn u.",seg:[["Look!","Thán từ thu hút chú ý","Báo hiệu việc đang xảy ra trước mắt, dấu hiệu kinh điển của hiện tại tiếp diễn."],["Lan","Chủ ngữ số ít","Người đang chạy; tương đương she nên be là is."],["is running","be + V-ing","is chia theo Lan; running gấp đôi chữ n theo quy tắc phụ âm đơn sau nguyên âm ngắn."],["to the station","Cụm giới từ chỉ hướng","to chỉ hướng chạy tới; the station vì nhà ga xác định mà cả hai cùng biết."],["now.","Trạng từ thời gian","Ngay lúc này; chốt dấu hiệu tiếp diễn, đặt cuối câu."]]},
-{en:"We are meeting Anna at the airport tomorrow morning.",vi:"Sáng mai chúng tôi sẽ gặp Anna ở sân bay.",why:"Dù tomorrow morning là tương lai, câu dùng hiện tại tiếp diễn vì cuộc gặp đã sắp xếp, hẹn trước chắc chắn — đây là cách nói kế hoạch gần tự nhiên nhất trong tiếng Anh giao tiếp. Nếu dùng will meet sẽ nghe như quyết định vừa nảy ra hoặc lời hứa, kém chắc chắn hơn về mặt sắp xếp.",seg:[["We","Đại từ chủ ngữ số nhiều","Nhóm người nói; be tương ứng là are."],["are meeting","be + V-ing (kế hoạch đã sắp xếp)","are theo we; meeting diễn tả cuộc hẹn đã định sẵn, không phải đang gặp ngay lúc nói."],["Anna","Tân ngữ","Người được gặp, đứng sau động từ."],["at the airport","Cụm giới từ nơi chốn","Địa điểm gặp; the airport vì sân bay xác định trong ngữ cảnh."],["tomorrow morning.","Phụ ngữ thời gian tương lai","Cho biết kế hoạch thuộc tương lai gần; chính mốc này giúp phân biệt nghĩa kế hoạch với nghĩa đang diễn ra."]]}
+{en:"We are meeting Anna at the airport tomorrow morning.",vi:"Sáng mai chúng tôi sẽ gặp Anna ở sân bay.",why:"Dù tomorrow morning là tương lai, câu dùng hiện tại tiếp diễn vì cuộc gặp đã sắp xếp, hẹn trước chắc chắn — đây là cách nói kế hoạch gần tự nhiên nhất trong tiếng Anh giao tiếp. Nếu dùng will meet sẽ nghe như quyết định vừa nảy ra hoặc lời hứa, kém chắc chắn hơn về mặt sắp xếp.",seg:[["We","Đại từ chủ ngữ số nhiều","Nhóm người nói; be tương ứng là are."],["are meeting","be + V-ing (kế hoạch đã sắp xếp)","are theo we; meeting diễn tả cuộc hẹn đã định sẵn, không phải đang gặp ngay lúc nói."],["Anna","Tân ngữ","Người được gặp, đứng sau động từ."],["at the airport","Cụm giới từ nơi chốn","Địa điểm gặp; the airport vì sân bay xác định trong ngữ cảnh."],["tomorrow morning.","Trạng ngữ thời gian tương lai","Cho biết kế hoạch thuộc tương lai gần; chính mốc này giúp phân biệt nghĩa kế hoạch với nghĩa đang diễn ra."]]}
 ]
 },
 7:{
@@ -3822,7 +3828,7 @@ parts:[
 ["Dấu hiệu thời gian quá khứ","yesterday, last night/week/year, ...ago (two days ago), in 2019, when I was a child. Thấy các mốc này là chọn quá khứ đơn, không dùng hiện tại hoàn thành."],
 ["was/were — be ở quá khứ","I/he/she/it was; you/we/they were. Phủ định was not (wasn't), were not (weren't); câu hỏi đảo was/were lên trước S. Không mượn did với be."],
 ["did — phủ định và câu hỏi","Phủ định: S + did not (didn't) + V nguyên mẫu; câu hỏi: Did + S + V nguyên mẫu? Động từ chính trở về nguyên mẫu vì did đã mang dấu quá khứ: Did you go? (không phải Did you went?)."],
-["Chuỗi hành động và thói quen quá khứ","Kể chuyện theo trình tự dùng quá khứ đơn nối tiếp: He woke up, ate breakfast and left. Thói quen đã chấm dứt cũng dùng quá khứ đơn kèm trạng từ: I played football every Sunday when I was young."]
+["Chuỗi hành động và thói quen quá khứ","Kể chuyện theo trình tự dùng quá khứ đơn nối tiếp: He woke up, ate breakfast and left. Thói quen đã chấm dứt cũng dùng quá khứ đơn kèm trạng ngữ tần suất: I played football every Sunday when I was young."]
 ],
 apply:[
 "Bước 1: Tìm mốc thời gian quá khứ xác định (yesterday, last..., ago) hoặc xác định việc đã kết thúc hẳn — đó là tín hiệu chọn quá khứ đơn.",
@@ -3831,8 +3837,8 @@ apply:[
 "Bước 4: Kiểm tra không còn -s theo chủ ngữ và không dùng have/has + V3 khi đã có mốc thời gian xác định."
 ],
 analysis:[
-{en:"Minh visited his grandmother last Sunday and cooked lunch for her.",vi:"Chủ nhật tuần trước Minh thăm bà của anh ấy và nấu bữa trưa cho bà.",why:"last Sunday là mốc quá khứ xác định và cả hai việc đã kết thúc, nên dùng quá khứ đơn visited, cooked; hiện tại hoàn thành không được đi với last Sunday. Hai động từ nối bằng and cùng chia quá khứ để kể chuỗi hành động theo trình tự, chủ ngữ Minh chỉ cần nêu một lần.",seg:[["Minh","Chủ ngữ","Người thực hiện cả hai hành động."],["visited","Động từ quá khứ quy tắc","visit thêm -ed thành visited; dạng này dùng cho mọi chủ ngữ, không thêm -s."],["his grandmother","Tính từ sở hữu + tân ngữ","his đứng trước danh từ grandmother chỉ bà của Minh; cụm này là tân ngữ của visited."],["last Sunday","Phụ ngữ thời gian quá khứ xác định","Mốc thời gian chốt thì quá khứ đơn và loại trừ hiện tại hoàn thành."],["and cooked lunch","Liên từ + động từ quá khứ thứ hai + tân ngữ","cooked chia quá khứ song song với visited; lunch là bữa ăn nên không mạo từ."],["for her.","Giới từ + đại từ tân ngữ","for chỉ người hưởng lợi; her là dạng tân ngữ của she, đứng sau giới từ."]]},
-{en:"Did Anna call you yesterday?",vi:"Hôm qua Anna có gọi cho bạn không?",why:"Câu hỏi quá khứ đơn mượn Did đưa lên đầu, và động từ chính call giữ nguyên mẫu vì Did đã mang dấu quá khứ; viết 'Did Anna called' là lỗi thừa dấu quá khứ. yesterday xác nhận việc thuộc quá khứ xác định nên không thể dùng hiện tại hoàn thành 'Has Anna called you yesterday?'.",seg:[["Did","Trợ động từ quá khứ","Đứng đầu câu tạo câu hỏi Yes/No; did dùng cho mọi chủ ngữ."],["Anna","Chủ ngữ","Người thực hiện cuộc gọi, đứng sau Did."],["call","Động từ chính nguyên mẫu","Sau Did, động từ về nguyên mẫu call, không thêm -ed."],["you","Đại từ tân ngữ","Người nhận cuộc gọi; you giữ nguyên dạng ở vị trí tân ngữ."],["yesterday?","Phụ ngữ thời gian","Mốc quá khứ xác định, dấu hiệu của quá khứ đơn."]]}
+{en:"Minh visited his grandmother last Sunday and cooked lunch for her.",vi:"Chủ nhật tuần trước Minh thăm bà của anh ấy và nấu bữa trưa cho bà.",why:"last Sunday là mốc quá khứ xác định và cả hai việc đã kết thúc, nên dùng quá khứ đơn visited, cooked; hiện tại hoàn thành không được đi với last Sunday. Hai động từ nối bằng and cùng chia quá khứ để kể chuỗi hành động theo trình tự, chủ ngữ Minh chỉ cần nêu một lần.",seg:[["Minh","Chủ ngữ","Người thực hiện cả hai hành động."],["visited","Động từ quá khứ quy tắc","visit thêm -ed thành visited; dạng này dùng cho mọi chủ ngữ, không thêm -s."],["his grandmother","Tính từ sở hữu + tân ngữ","his đứng trước danh từ grandmother chỉ bà của Minh; cụm này là tân ngữ của visited."],["last Sunday","Trạng ngữ thời gian quá khứ xác định","Mốc thời gian chốt thì quá khứ đơn và loại trừ hiện tại hoàn thành."],["and cooked lunch","Liên từ + động từ quá khứ thứ hai + tân ngữ","cooked chia quá khứ song song với visited; lunch là bữa ăn nên không mạo từ."],["for her.","Giới từ + đại từ tân ngữ","for chỉ người hưởng lợi; her là dạng tân ngữ của she, đứng sau giới từ."]]},
+{en:"Did Anna call you yesterday?",vi:"Hôm qua Anna có gọi cho bạn không?",why:"Câu hỏi quá khứ đơn mượn Did đưa lên đầu, và động từ chính call giữ nguyên mẫu vì Did đã mang dấu quá khứ; viết 'Did Anna called' là lỗi thừa dấu quá khứ. yesterday xác nhận việc thuộc quá khứ xác định nên không thể dùng hiện tại hoàn thành 'Has Anna called you yesterday?'.",seg:[["Did","Trợ động từ quá khứ","Đứng đầu câu tạo câu hỏi Yes/No; did dùng cho mọi chủ ngữ."],["Anna","Chủ ngữ","Người thực hiện cuộc gọi, đứng sau Did."],["call","Động từ chính nguyên mẫu","Sau Did, động từ về nguyên mẫu call, không thêm -ed."],["you","Đại từ tân ngữ","Người nhận cuộc gọi; you giữ nguyên dạng ở vị trí tân ngữ."],["yesterday?","Trạng ngữ thời gian","Mốc quá khứ xác định, dấu hiệu của quá khứ đơn."]]}
 ]
 },
 9:{
@@ -4726,12 +4732,12 @@ function unitDeepHtml(u, part) {
     <div><h3>Cách áp dụng từng bước</h3>
     <ol class="unit-apply">${d.apply.map(a => `<li>${esc(a.replace(/^Bước \d+:\s*/, ''))}</li>`).join('')}</ol></div>
     <div><h3>Ví dụ phân tích từng thành phần</h3>
-    ${d.analysis.map(a => `<div class="unit-analysis">
-      <div class="unit-analysis-en">${esc(unitText(a.en))}</div>
-      <div class="unit-analysis-vi">${esc(unitText(a.vi))}</div>
-      <div class="unit-segs">${a.seg.map(sg => `<div class="unit-seg"><b>${esc(unitText(sg[0]))}</b><span class="seg-label">${esc(sg[1])}</span><span>${esc(sg[2])}</span></div>`).join('')}</div>
-      <div class="unit-why"><b>Vì sao dùng cấu trúc này?</b> ${esc(a.why)}</div>
-    </div>`).join('')}</div>
+    ${d.analysis.map(a => { const actx = [a.en, a.vi, a.why].concat(a.seg.flat()).join(' '); return `<div class="unit-analysis">
+      <div class="unit-analysis-en">${esc(unitText(a.en, actx))}</div>
+      <div class="unit-analysis-vi">${esc(unitText(a.vi, actx))}</div>
+      <div class="unit-segs">${a.seg.map(sg => `<div class="unit-seg"><b>${esc(unitText(sg[0], actx))}</b><span class="seg-label">${esc(sg[1])}</span><span>${esc(unitText(sg[2], actx))}</span></div>`).join('')}</div>
+      <div class="unit-why"><b>Vì sao dùng cấu trúc này?</b> ${esc(unitText(a.why, actx))}</div>
+    </div>`; }).join('')}</div>
   </div>`;
 }
 
@@ -4743,7 +4749,7 @@ const UNIT_ABBR = [
   ['V-ed', 'động từ thêm -ed (quá khứ đơn hoặc quá khứ phân từ của động từ có quy tắc)'],
   ['V2', 'động từ ở quá khứ đơn (cột 2 bảng động từ bất quy tắc)'],
   ['V3', 'quá khứ phân từ (cột 3 bảng động từ bất quy tắc), dùng sau have/has/had và trong câu bị động'],
-  ['Adv', 'Adverbial — trạng ngữ (thành phần chỉ cách thức, nơi chốn, thời gian, lý do… bổ nghĩa cho động từ hoặc cả câu; khác adv là trạng từ, một loại từ)', ['trạng ngữ', 'Adverbial']],
+  ['Adv', 'Adverbial — trạng ngữ (thành phần câu chỉ cách thức, nơi chốn, thời gian, lý do… bổ nghĩa cho động từ hoặc cả câu; có thể là một trạng từ, một cụm như at home/every evening hoặc một mệnh đề)', ['trạng ngữ', 'Adverbial']],
   ['C', 'Complement — bổ ngữ (thành phần bổ sung nghĩa để câu hoặc động từ trọn nghĩa, ví dụ tính từ/danh từ đứng sau be)', ['bổ ngữ', 'Complement']],
   ['IO', 'Indirect Object — tân ngữ gián tiếp (người nhận trong câu hai tân ngữ)', ['tân ngữ gián tiếp', 'indirect object']],
   ['DO', 'Direct Object — tân ngữ trực tiếp (vật/nội dung chịu tác động của động từ)', ['tân ngữ trực tiếp', 'direct object']],
@@ -4754,7 +4760,7 @@ const UNIT_ABBR = [
   ['conj', 'conjunction — liên từ', ['conjunction']],
   ['aux', 'auxiliary verb — trợ động từ (do/does/did, be, have… hỗ trợ động từ chính)', ['trợ động từ', 'auxiliary']],
   ['adj', 'adjective — tính từ'],
-  ['adv', 'adverb — trạng từ (một loại từ; khi làm thành phần câu thì gọi là trạng ngữ — Adv)'],
+  ['adv', 'adverb — trạng từ (một loại từ gồm một từ như yesterday, slowly; khi đứng trong câu làm thành phần chỉ thời gian/cách thức… thì thành phần đó là trạng ngữ — Adv)'],
   ['prep', 'preposition — giới từ'],
   ['HTĐ', 'thì hiện tại đơn'],
   ['QKĐ', 'thì quá khứ đơn'],
@@ -4781,19 +4787,21 @@ function unitTabsHtml(u) {
     `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}',false,true)">${jjIcon(ic, 18)} ${esc(name)}</button>`).join('')}</div>`;
 }
 function unitExamplesHtml(u, examples, secIdx) {
-  return `<div class="lesson-patterns">${examples.map((ex, ei) => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
+  return `<div class="lesson-patterns">${examples.map((ex, ei) => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0], ex[0] + ' ' + ex[1]))}</b><span class="mut">${esc(unitText(ex[1], ex[0] + ' ' + ex[1]))}</span></div>
     <span class="lp-btns"><button class="speak-btn" onclick="speakUnitDetail(${u[0]},${secIdx},${ei})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>`;
 }
 window.speakUnitDetail = function (n, si, ei) {
   const u = unitByNo(n); if (!u) return;
   const ex = unitDetail(u).sections[si] && unitDetail(u).sections[si][2][ei];
-  if (ex) speak(unitText(ex[0]));
+  if (ex) speak(unitText(ex[0], ex[0] + ' ' + ex[1]));
 };
 window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
   const u = unitByNo(Number(n));
   if (!u) { view = 'units'; render(); return; }
   unitCur = u[0];
   const keepY = keepPlace ? window.scrollY : 0;
+  const dockedClick = !!(keepPlace && document.getElementById('unitTabs') &&
+    document.getElementById('unitTabs').classList.contains('dock'));
   if (tab === 'listen' || tab === 'read' || tab === 'write') tab = 'practice';
   if (/^sec\d+$/.test(tab || '')) { anchorSec = Number(tab.slice(3)); tab = 'detail'; }
   unitTab = tab === 'grammar' || tab === 'detail' || tab === 'practice' ? tab : 'grammar';
@@ -4806,11 +4814,11 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
   if (unitTab === 'grammar') {
     const tableHtml = det.table ? `<h3 style="margin-top:20px">Bảng tóm tắt</h3><div class="unit-table-wrap"><table class="unit-table">
       <thead><tr>${det.table[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-      <tbody>${det.table.slice(1).map(row => `<tr>${row.map(c => `<td>${esc(unitText(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+      <tbody>${det.table.slice(1).map(row => `<tr>${row.map(c => `<td>${esc(unitText(c, row.join(' ')))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
     const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:20px">Lỗi thường gặp</h3>
       <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
-        <div class="um-wrong">✕ ${esc(unitText(m[0]))}</div>
-        <div class="um-right">✓ ${esc(unitText(m[1]))}</div>
+        <div class="um-wrong">✕ ${esc(unitText(m[0], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
+        <div class="um-right">✓ ${esc(unitText(m[1], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
         <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
       <h2>${jjIcon('grammar', 26)} Tổng quan</h2>
@@ -4824,15 +4832,15 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
       <h3 style="margin-top:20px">Đầy đủ các dạng / trường hợp trong Unit</h3>
       <div class="unit-sec-list">${det.sections.map((sec, i) => `<button class="unit-sec-link" onclick="openUnit(${u[0]},'detail',false,false,${i})"><span class="unit-sec-no">${i + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
       <h3 style="margin-top:20px">Ví dụ mở đầu</h3>
-      <div class="lesson-patterns">${u[4].map(ex => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
+      <div class="lesson-patterns">${u[4].map(ex => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0], ex[0] + ' ' + ex[1]))}</b><span class="mut">${esc(unitText(ex[1], ex[0] + ' ' + ex[1]))}</span></div>
         <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'ex',${u[4].indexOf(ex)})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>
       <div class="unit-actions"><button class="btn blue" onclick="openUnit(${u[0]},'detail')">▶ Bài học chi tiết</button></div>
     </div>`;
   } else if (unitTab === 'detail') {
     const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:22px">Lỗi thường gặp</h3>
       <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
-        <div class="um-wrong">✕ ${esc(unitText(m[0]))}</div>
-        <div class="um-right">✓ ${esc(unitText(m[1]))}</div>
+        <div class="um-wrong">✕ ${esc(unitText(m[0], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
+        <div class="um-right">✓ ${esc(unitText(m[1], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
         <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
       <h2>${jjIcon('read', 26)} Bài học chi tiết</h2>
@@ -4878,7 +4886,8 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
     const el = document.getElementById('unit-sec-' + anchorSec);
     window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90));
     initUnitTabsDock();
-  } else if (keepPlace) { window.scrollTo(0, keepY); initUnitTabsDock(); }
+  } else if (dockedClick) { scrollToTabContent('unitTabsSpacer'); initUnitTabsDock(); }
+  else if (keepPlace) { window.scrollTo(0, keepY); initUnitTabsDock(); }
   else window.scrollTo(0, 0);
 };
 window.toggleUnitVi = function (btn) {
@@ -4890,16 +4899,18 @@ window.toggleUnitVi = function (btn) {
 window.speakUnitText = function (n, kind, idx) {
   const u = unitByNo(n); if (!u) return;
   const text = kind === 'ex' ? u[4][idx][0] : kind === 'read' ? u[6][1] : u[7][1];
-  speak(unitText(text));
+  speak(unitText(text, kind === 'ex' ? u[4][idx][0] + ' ' + u[4][idx][1] : text));
 };
 window.speakUnitLine = function (n, ti, li) {
   const u = unitByNo(n); if (!u) return;
   const line = u[5][ti][1][li];
-  speak((line[0] === 'B' ? 'Man: ' : 'Woman: ') + unitText(line[1]));
+  const dctx = u[5][ti][1].map(l => l[1] + ' ' + l[2]).join(' ');
+  speak((line[0] === 'B' ? 'Man: ' : 'Woman: ') + unitText(line[1], dctx));
 };
 window.speakUnitDialogue = function (n, ti, slow) {
   const u = unitByNo(n); if (!u) return;
-  const text = u[5][ti][1].map(line => (line[0] === 'B' ? 'Man: ' : 'Woman: ') + unitText(line[1])).join(' ');
+  const dctx2 = u[5][ti][1].map(l => l[1] + ' ' + l[2]).join(' ');
+  const text = u[5][ti][1].map(line => (line[0] === 'B' ? 'Man: ' : 'Woman: ') + unitText(line[1], dctx2)).join(' ');
   speak(text, slow);
 };
 
@@ -5008,24 +5019,22 @@ function bookGen(u, part, count, sharedSeen, seed) {
   const salt = { grammar: 0, listen: 3, read: 5, write: 7 }[part] || 0;
   const variantEx = (ex, v) => {
     if (!v) return ex;
-    const names = ['Tri','Lan','Minh','Anna','Tom','Mary','John','Sara','David','Emma'];
-    let en = ex[0], vi = ex[1];
-    const found = names.find(n => new RegExp('\\b' + n + '\\b').test(en));
-    if (found) {
-      const repl = names[(names.indexOf(found) + v) % names.length];
-      en = en.replace(new RegExp('\\b' + found + '\\b'), repl);
-      vi = vi.replace(found, repl);
-      return [en, vi];
-    }
-    const tails = [[' every morning',' mỗi buổi sáng'],[' at school',' ở trường'],[' with my friends',' với bạn bè của tôi'],
-      [' in the evening',' vào buổi tối'],[' on Sundays',' vào các ngày Chủ nhật'],[' after class',' sau giờ học']];
-    const tail = tails[(v - 1) % tails.length];
-    if (/\.$/.test(en) && !/\?$/.test(en)) {
-      en = en.replace(/\.$/, tail[0] + '.');
-      vi = vi.replace(/\.$/, tail[1] + '.');
-      return [en, vi];
-    }
-    return ex;
+    // Chi doi ten khi cau co dung mot nhan vat mau: cau hai nhan vat
+    // (Both Lan and Anna...) giu nguyen, tranh trung ten. Khong ghep
+    // duoi cau (every morning/at school...) vi de thanh cau vo nghia.
+    if (sampleNamesIn(ex[0] + ' ' + ex[1]).size !== 1) return ex;
+    const male = ['Tri','Minh','Tom','John','David'];
+    const female = ['Lan','Anna','Mary','Sara','Emma'];
+    const names = male.concat(female);
+    const found = names.find(n => new RegExp('\\b' + n + '\\b').test(ex[0]));
+    if (!found) return ex;
+    // Giu dung gioi tinh neu cau co dai tu he/she/his/her hoac anh ay/co ay.
+    const gendered = /\b(he|she|his|her|him|herself|himself)\b/i.test(ex[0]) || /(anh ấy|cô ấy|chị ấy|em gái|anh trai)/.test(ex[1]);
+    const pool = gendered ? (male.includes(found) ? male : female) : names;
+    const repl = pool[(pool.indexOf(found) + v) % pool.length];
+    if (repl === found) return ex;
+    const re = new RegExp('\\b' + found + '\\b', 'g');
+    return [ex[0].replace(re, repl), ex[1].replace(re, repl)];
   };
   const exAt = i => {
     const idx = ((Math.abs(i + salt * 101 + u[0] * 17 + (runSeed % 100003)) * 2654435761) >>> 0) % (exs.length * 7);
@@ -5044,7 +5053,8 @@ function bookGen(u, part, count, sharedSeen, seed) {
   };
   function mcq(type, skill, q, correct, wrongs, why, seed, extra) {
     const o = mkOpts(correct, wrongs, seed);
-    if (o.opts.length < 2) return false;
+    const need = /True\/False\/Not Given/.test(type) ? 3 : /True\/False/.test(type) ? 2 : 4;
+    if (o.opts.length < need) return false;
     return push(Object.assign({ type, skill, q, opts: o.opts, ans: o.ans, why }, extra || {}));
   }
   function typed(type, skill, q, accept, why, extra) {
@@ -5085,6 +5095,11 @@ function bookGen(u, part, count, sharedSeen, seed) {
         const w = words.slice(); const t = w[j]; w[j] = w[j + 1]; w[j + 1] = t;
         const v = w.join(' ') + '.'; if (v !== ex[0] && !variants.includes(v)) variants.push(v);
       }
+      for (let t = 0; t < 24 && variants.length < 3; t++) {
+        const v = shuffle(words, u[0] * 1600 + i * 31 + t * 7).join(' ') + '.';
+        if (v !== ex[0] && !variants.includes(v)) variants.push(v);
+      }
+      if (variants.length < 3) return makers.meaning(i);
       return mcq('Sửa lỗi — chọn câu đúng', 'Ngữ pháp', 'Câu nào đúng ngữ pháp?', ex[0], variants,
         whyEx(ex, 'Các câu còn lại sai trật tự từ.'), u[0] * 1600 + i);
     },
@@ -5165,8 +5180,9 @@ function bookGen(u, part, count, sharedSeen, seed) {
       const ex = exAt(i + 14); const words = bookWords(ex[0]);
       if (words.length < 5) return makers.meaning(i);
       const cut = Math.max(2, Math.floor(words.length / 2));
-      const head = words.slice(0, cut).join(' '), tail = words.slice(cut).join(' ') + '.';
-      const tails = otherExs(ex, i, 8).map(e2 => { const w2 = bookWords(e2[0]); return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + '.'; });
+      const punct = /[?!]$/.test(ex[0]) ? ex[0].slice(-1) : '.';
+      const head = words.slice(0, cut).join(' '), tail = words.slice(cut).join(' ') + punct;
+      const tails = otherExs(ex, i, 8).map(e2 => { const w2 = bookWords(e2[0]); return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + (/[?!]$/.test(e2[0]) ? e2[0].slice(-1) : '.'); });
       return mcq('Nối hai nửa câu', 'Đọc', 'Nối nửa câu sau cho hợp nghĩa: “' + head + ' …”', tail, tails,
         whyEx(ex, ''), u[0] * 1900 + i);
     },
@@ -5241,16 +5257,32 @@ function bookGen(u, part, count, sharedSeen, seed) {
       const isTrue = i % 3 !== 2;
       let statement = sent;
       if (!isTrue) {
-        const words = bookWords(sent);
-        const b = bookBlank([sent, ''], i);
-        const wrong = distractors(wordPool, b.word, 1, u[0] * 2400 + i)[0] || 'never';
-        statement = words.map((w, j) => j === b.at ? wrong : w).join(' ') + '.';
+        // Tao nhan dinh sai nhung van dung ngu phap: bo/phu dinh tro dong
+        // tu, doi so, hoac doi ten rieng; khong thay tu ngau nhien gay
+        // cau vo nghia kieu "The photo keys reminds him...".
+        if (/\bnot\b/i.test(sent)) statement = sent.replace(/\s+not\b/i, '');
+        else if (/\b(am|is|are|was|were|has|have|had|can|could|will|would|should|must)\b/i.test(sent))
+          statement = sent.replace(/\b(am|is|are|was|were|has|have|had|can|could|will|would|should|must)\b/i, '$1 not');
+        else if (/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(sent))
+          statement = sent.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i,
+            m => ({one:'two',two:'three',three:'four',four:'five',five:'six',six:'seven',seven:'eight',eight:'nine',nine:'ten',ten:'eleven'})[m.toLowerCase()]);
+        else {
+          const words = bookWords(sent);
+          const nameAt = words.findIndex((w, j) => j > 0 && /^[A-Z]/.test(w));
+          if (nameAt > 0) statement = words.map((w, j) => j === nameAt ? (w === 'Anna' ? 'Tom' : 'Anna') : w).join(' ') + '.';
+          else {
+            const verbAt = words.findIndex(w => BOOK_VERBS.includes(w.toLowerCase()));
+            if (verbAt > 0) statement = words.slice(0, verbAt).concat(['does', 'not', words[verbAt]]).concat(words.slice(verbAt + 1)).join(' ') + '.';
+            else statement = 'It is not true that ' + sent.charAt(0).toLowerCase() + sent.slice(1);
+          }
+        }
+        if (statement === sent) statement = 'It is not true that ' + sent.charAt(0).toLowerCase() + sent.slice(1);
       }
       const useNG = u[0] >= 20 && i % 4 === 3;
       return mcq(useNG ? 'Reading — True/False/Not Given' : 'Reading — True/False', 'Đọc',
         'Đọc đoạn văn và phán đoán: “' + statement + '”', isTrue ? 'True' : 'False',
         useNG ? ['True', 'False', 'Not Given'].filter(x => x !== (isTrue ? 'True' : 'False')) : [isTrue ? 'False' : 'True'],
-        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. ' + (isTrue ? 'Nhận định đúng với nội dung đoạn văn. ' : 'Nhận định sai: một từ đã bị thay đổi so với đoạn văn. ')
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. ' + (isTrue ? 'Nhận định đúng với nội dung đoạn văn. ' : 'Nhận định sai so với nội dung đoạn văn. ')
           + 'Câu gốc: “' + sent + '”' + (rdVi(sent) ? ' Dịch: “' + rdVi(sent) + '”' : ''),
         u[0] * 2500 + i, { passage: u[6][1] });
     },
@@ -5443,7 +5475,7 @@ function unitClassTableHtml(u) {
     const use = String(sec[1] || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
     return '<tr><td><b>' + (i + 1) + '. ' + esc(sec[0].replace(/^\d+\.\s*/, '')) + '</b></td>'
       + '<td>' + esc(use) + '</td>'
-      + '<td><b>' + esc(unitText(ex[0])) + '</b><br><span class="mut">' + esc(unitText(ex[1])) + '</span></td></tr>';
+      + '<td><b>' + esc(unitText(ex[0], ex[0] + ' ' + ex[1])) + '</b><br><span class="mut">' + esc(unitText(ex[1], ex[0] + ' ' + ex[1])) + '</span></td></tr>';
   }).join('');
   return '<h3 style="margin-top:22px">Bảng phân loại / tóm tắt trực quan</h3>'
     + '<div class="unit-table-wrap"><table class="unit-table unit-class-table">'
@@ -5689,10 +5721,17 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     // 3 Go tu theo nghia
     qs.push({ type: 'Gõ từ tiếng Anh', skill: 'Viết', q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
       why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: “${w[4]}”${dich(w[4])}`, fix: 'Viết lại từ 3 lần và đọc to để nhớ mặt chữ.' });
-    // 4 Dien cho trong trong cau vi du
-    const blanked = w[4].replace(new RegExp(w[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____');
+    // 4 Dien cho trong trong cau vi du: che ca tu da chia (years/cooks/
+    // finished) thay vi de duoi -s/-ed dinh vao cho trong (_____s).
+    const escRe = w[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const tokenMatch = w[4].match(new RegExp('\\b(' + escRe + '(?:s|es|ed|d|ing|er|est|ly)?)\\b', 'i'));
+    const blanked = tokenMatch ? w[4].replace(tokenMatch[0], '_____') : w[4];
     if (blanked !== w[4]) {
-      o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 4), seed + 5);
+      const token = tokenMatch[0];
+      const suffix = token.slice(w[0].length);
+      const cap = /^[A-Z]/.test(token);
+      const formOf = x => { const f = suffix ? x + suffix : x; return cap ? f.charAt(0).toUpperCase() + f.slice(1) : f; };
+      o = mkOpts(token, distractors(enPool, w[0], 3, seed + 4).map(formOf), seed + 5);
       qs.push({ type: 'Điền chỗ trống', skill: 'Ngữ pháp', q: `Điền từ thích hợp: “${blanked}”`, opts: o.opts, ans: o.ans,
         why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Câu đúng: “${w[4]}”${dich(w[4])}` });
     }
@@ -5825,7 +5864,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   const dict = DICTATION_BANK[dictIdx];
   qs.push({ type: 'Nghe chép đoạn dài', skill: 'Nghe', audio: dict, q: 'Nghe và gõ lại cả đoạn tiếng Anh (2 câu):', accept: [dict],
     why: `Đoạn đúng: “${dict}” Dịch: “${DICTATION_VI[dictIdx]}”`, fix: 'Nghe từng câu, ghi từ khóa trước rồi ghép lại; chú ý âm cuối và mạo từ.' });
-  const mixed = shuffle(qs, seedBase + 99);
+  const mixed = shuffle(qs.filter(q => !q.opts || q.opts.length >= 4 || q.type === 'True/False' || q.type === 'Yes/No'), seedBase + 99);
   // Dam bao du dang: lay vong tron theo type truoc
   const byType = {}; mixed.forEach(q => { (byType[q.type] = byType[q.type] || []).push(q); });
   const types = Object.keys(byType); const picked = [];
@@ -5940,7 +5979,7 @@ function personalizeQuestion(q) {
     .concat(q.opts || []).concat(q.accept || []).concat(q.arrange || []);
   if (fields.some(f => f && String(f).includes(account))) return q;
   const names = new Set();
-  fields.forEach(f => sampleNamesIn(f).forEach(n => names.add(n)));
+  fields.concat(q.accept || []).forEach(f => sampleNamesIn(f).forEach(n => names.add(n)));
   if (names.size !== 1) return q;
   const out = Object.assign({}, q);
   ['q', 'passage', 'audio', 'why', 'fix'].forEach(k => { if (out[k]) out[k] = replaceSampleName(out[k], account); });
@@ -6086,6 +6125,19 @@ function quizOptionsHtml(q, pick) {
     '<button class="opt' + (pick && pick.opt === i ? ' selected' : '') + '" id="opt' + i + '" onclick="answerOpt(' + i + ')" aria-pressed="' + (pick && pick.opt === i ? 'true' : 'false') + '">'
     + '<span class="opt-letter">' + 'ABCD'[i] + '</span><span class="opt-text">' + quizBlankHtml(optDisplay(o)) + '</span></button>').join('') + '</div>';
 }
+function arrangeSelectedHtml() {
+  return quiz.arrangeSel.length
+    ? quiz.arrangeSel.map((w, pos) => `<button type="button" class="wchip selected-wchip" onclick="unpickWord(${pos})" title="Bấm để trả lại từ này" aria-label="Trả lại từ ${esc(w)}">${esc(w)}</button>`).join('')
+    : '<span class="quiz-arrange-empty">…</span>';
+}
+function syncArrangePick() {
+  if (!quiz.deferGrade) return;
+  const q = quiz.questions[quiz.idx];
+  if (!quiz.arrangeSel.length) { delete quiz.picks[quiz.idx]; paintQuizMeta(); return; }
+  const val = quiz.arrangeSel.join(' ');
+  quiz.picks[quiz.idx] = { q, correct: norm(val) === norm(q.accept[0]), userText: val, arrangeSel: quiz.arrangeSel.slice(), arrangeSelIdx: quiz.arrangeSelIdx.slice() };
+  paintQuizMeta();
+}
 function renderQuiz() {
   renderNav();
   const m = $('#main');
@@ -6094,6 +6146,16 @@ function renderQuiz() {
   quiz.answered = false;
   const pick = quiz.deferGrade ? quiz.picks[quiz.idx] : null;
   quiz.arrangeSel = pick && pick.arrangeSel ? pick.arrangeSel.slice() : [];
+  quiz.arrangeSelIdx = pick && Array.isArray(pick.arrangeSelIdx) ? pick.arrangeSelIdx.slice() : [];
+  if (q.arrange && quiz.arrangeSel.length && quiz.arrangeSelIdx.length !== quiz.arrangeSel.length) {
+    const taken = new Set();
+    quiz.arrangeSelIdx = quiz.arrangeSel.map(w => {
+      const ci = q.arrange.findIndex((x, xi) => x === w && !taken.has(xi));
+      if (ci >= 0) taken.add(ci);
+      return ci;
+    }).filter(ci => ci >= 0);
+    quiz.arrangeSel = quiz.arrangeSelIdx.map(ci => q.arrange[ci]);
+  }
   let body = '';
   if (q.kind) body += `<div style="margin-bottom:8px"><span class="pill blue">${esc(q.kind)}</span></div>`;
   if (q.visual) body += q.visual;
@@ -6106,12 +6168,10 @@ function renderQuiz() {
   if (q.opts) {
     body += quizOptionsHtml(q, pick);
   } else if (q.arrange) {
-    const usedChips = new Set();
-    if (pick && pick.arrangeSel) pick.arrangeSel.forEach(w => { const ci = q.arrange.findIndex((x, xi) => x === w && !usedChips.has(xi)); if (ci >= 0) usedChips.add(ci); });
-    body += `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Câu của bạn</div><div class="answer-line" id="arrLine">${quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : '<span class="quiz-arrange-empty">…</span>'}</div></div>
+    const usedChips = new Set(quiz.arrangeSelIdx);
+    body += `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Câu của bạn</div><div class="answer-line" id="arrLine">${arrangeSelectedHtml()}</div></div>
       <div class="quiz-arrange-zone"><div class="quiz-zone-label">Từ gợi ý</div><div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip${usedChips.has(i) ? ' used' : ''}" id="chip${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join('')}</div></div>
-      <div class="quiz-arrange-actions">${quiz.deferGrade ? '' : '<button class="btn blue" onclick="answerArrange()">Chấm điểm</button>'}
-      <button class="btn ghost" onclick="resetArrange()">↩ Làm lại</button></div>`;
+      ${quiz.deferGrade ? '' : '<div class="quiz-arrange-actions"><button class="btn blue" onclick="answerArrange()">Chấm điểm</button></div>'}`;
   } else {
     const longWrite = (q.accept && q.accept[0] && q.accept[0].length > 80) || /đoạn văn|bài mẫu|Writing/i.test(String(q.type || ''));
     if (longWrite) {
@@ -6214,22 +6274,24 @@ window.answerType = function () {
 window.pickWord = function (i) {
   if (quiz.answered) return;
   const chip = $('#chip' + i);
-  if (chip.classList.contains('used')) return;
+  if (!chip || chip.classList.contains('used')) return;
   chip.classList.add('used');
+  if (!Array.isArray(quiz.arrangeSelIdx)) quiz.arrangeSelIdx = [];
+  quiz.arrangeSelIdx.push(i);
   quiz.arrangeSel.push(quiz.questions[quiz.idx].arrange[i]);
-  $('#arrLine').innerHTML = quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : '<span class="quiz-arrange-empty">…</span>';
-  if (quiz.deferGrade) {
-    const q = quiz.questions[quiz.idx]; const val = quiz.arrangeSel.join(' ');
-    quiz.picks[quiz.idx] = { q, correct: norm(val) === norm(q.accept[0]), userText: val, arrangeSel: quiz.arrangeSel.slice() };
-    paintQuizMeta();
-  }
+  $('#arrLine').innerHTML = arrangeSelectedHtml();
+  syncArrangePick();
 };
-window.resetArrange = function () {
+window.unpickWord = function (pos) {
   if (quiz.answered) return;
-  quiz.arrangeSel = [];
-  if (quiz.deferGrade) { delete quiz.picks[quiz.idx]; paintQuizMeta(); }
-  quiz.questions[quiz.idx].arrange.forEach((_, i) => $('#chip' + i).classList.remove('used'));
-  $('#arrLine').innerHTML = '<span class="quiz-arrange-empty">…</span>';
+  if (!Array.isArray(quiz.arrangeSelIdx) || pos < 0 || pos >= quiz.arrangeSel.length) return;
+  const chipIdx = quiz.arrangeSelIdx[pos];
+  quiz.arrangeSel.splice(pos, 1);
+  quiz.arrangeSelIdx.splice(pos, 1);
+  const chip = $('#chip' + chipIdx);
+  if (chip) chip.classList.remove('used');
+  $('#arrLine').innerHTML = arrangeSelectedHtml();
+  syncArrangePick();
 };
 window.answerArrange = function () {
   if (quiz.answered) return;
@@ -6321,12 +6383,25 @@ function initTabsDock(tabsId, spacerId, bodyClass) {
     const el = document.getElementById(tabsId);
     const sp = document.getElementById(spacerId);
     if (!el || !sp) { document.body.classList.remove(bodyClass); return; }
-    if (!el.classList.contains('dock') && !el.dataset.dockY) {
-      el.dataset.dockY = String(el.getBoundingClientRect().top + window.scrollY);
-      sp.style.height = (el.offsetHeight + 28) + 'px';
-    }
-    const dockY = parseFloat(el.dataset.dockY || '0');
-    const shouldDock = window.scrollY > dockY - 24;
+    /* Do moc dock theo vi tri tu nhien cua thanh tab: tam thoi bo sticky/fixed
+       roi do lai. Neu do truc tiep luc thanh dang dinh (sau khi bam chuyen tab
+       o vi tri cuon sau), rect.top la vi tri dinh tren man hinh nen moc bi
+       cong don scrollY, thanh tron xuat hien rat tre hoac khong xuat hien,
+       thanh ngang dinh de len noi dung (29/12/2026). */
+    const prevPos = el.style.position;
+    const wasDocked = el.classList.contains('dock');
+    if (!wasDocked) document.body.classList.remove(bodyClass);
+    el.style.position = 'static';
+    const naturalY = el.getBoundingClientRect().top + window.scrollY;
+    const naturalH = wasDocked ? 0 : el.offsetHeight;
+    el.style.position = prevPos;
+    if (!wasDocked) el.dataset.dockY = String(naturalY);
+    if (naturalH) sp.style.height = (naturalH + 28) + 'px';
+    /* Chuyen dang vien tron som ngay khi cuon qua thanh tab: khi mep tren
+       thanh tab con cach dinh vung hien thi khoang 120px la dock luon,
+       khong doi thanh ngang dinh len sat tren roi moi chuyen. */
+    const stickyTop = window.innerWidth <= 820 ? 58 : 12;
+    const shouldDock = window.scrollY > naturalY - stickyTop - 120;
     el.classList.toggle('dock', shouldDock);
     sp.classList.toggle('on', shouldDock);
     document.body.classList.toggle(bodyClass, shouldDock);
@@ -6344,6 +6419,15 @@ function initTabsDock(tabsId, spacerId, bodyClass) {
 }
 function initLessonTabsDock() { initTabsDock('lessonTabs', 'lessonTabsSpacer', 'lesson-docked'); }
 function initUnitTabsDock() { initTabsDock('unitTabs', 'unitTabsSpacer', 'unit-docked'); }
+/* Bam tab trong vien tron mini: chuyen tab va cuon ve dau noi dung tab do
+   (dau panel ngay duoi thanh tab), thanh van o dang vien tron ben phai. */
+function scrollToTabContent(spacerId) {
+  const sp = document.getElementById(spacerId);
+  const panel = sp && sp.nextElementSibling;
+  if (!panel) return;
+  const offset = window.innerWidth <= 820 ? 70 : 16;
+  window.scrollTo(0, Math.max(0, panel.getBoundingClientRect().top + window.scrollY - offset));
+}
 window.lessonGo = function (tab) {
   lessonTab = tab;
   if (lessonCur) openLesson(lessonCur[0], lessonCur[1], true);
@@ -6429,10 +6513,8 @@ window.openLesson = function (lv, pos, keepPlace) {
     `<button role="tab" aria-selected="${lessonTab === id}" class="${lessonTab === id ? 'on' : ''}" onclick="lessonGo('${id}')">${name}</button>`).join('')}</div>
   ${panels[lessonTab] || overviewHtml}`;
   initLessonTabsDock();
-  if (keepPlace) {
-    const t = document.getElementById('lessonTabs');
-    if (t) { const y = parseFloat(t.dataset.dockY || '0'); window.scrollTo(0, Math.max(0, y + 40)); initLessonTabsDock(); }
-  } else window.scrollTo(0, 0);
+  if (keepPlace) { scrollToTabContent('lessonTabsSpacer'); initLessonTabsDock(); }
+  else window.scrollTo(0, 0);
 };
 function lessonWordObjs(lv, pos) { return lessonWordList(lv, pos); }
 function lessonSynthesisQuestions(lv, pos, count, seed) {
@@ -7557,6 +7639,12 @@ function examToQuiz(qs) {
   // 0-1-2-3 gan nhu deu, de doan theo thu tu) va anh xa lai chi so dap an dung.
   const base = Date.now() % 100000;
   return qs.map((q, i) => {
+    if (q.opts) {
+      const keep = q.opts.map((o, oi) => [o, oi]).filter(([o]) => !['—', '-', ''].includes(String(o).trim()));
+      if (keep.length && keep.length !== q.opts.length) {
+        q = Object.assign({}, q, { opts: keep.map(([o]) => o), ans: keep.findIndex(([, oi]) => oi === q.ans) });
+      }
+    }
     const fixed = !q.opts || /Yes\/No|Matching information|Tranh mô tả|Map\/Diagram/.test(q.kind || '');
     const order = fixed ? (q.opts || []).map((_, oi) => oi) : shuffle(q.opts.map((_, oi) => oi), base + i * 17 + 3);
     return { type: q.part, skill: q.skill, kind: q.kind, q: q.q, audio: q.audio, passage: q.passage, visual: q.visual,
