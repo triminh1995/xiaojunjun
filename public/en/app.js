@@ -4799,8 +4799,11 @@ function unitPartLabelHtml(label, desc) {
     }
   }
   let expanded = label;
+  /* Chi mo rong viet tat dung rieng (S-V-O, V-ing...), khong dung vao chu
+     cai dau cua tu tieng Viet co dau: San bay, Cau hoi, Voi be, Neu y kien
+     (loi dinh chu Subjectan bay, 29/12/2026). */
   for (const k of ['V-ing', 'V-ed', 'IO', 'DO', 'SC', 'OC', 'Adv', 'V2', 'V3', 'aux', 'adj', 'adv', 'prep', 'pron', 'conj', 'S', 'V', 'O', 'C', 'N']) {
-    expanded = expanded.replace(new RegExp('(^|[^A-Za-z])' + k.replace('-', '\\-') + '(?=$|[^A-Za-z])', 'g'),
+    expanded = expanded.replace(new RegExp('(^|[^A-Za-z\u00C0-\u1EF9])' + k.replace('-', '\\-') + '(?=$|[^A-Za-z\u00C0-\u1EF9])', 'g'),
       (m, pre) => pre + full[k]);
   }
   if (expanded !== label) {
@@ -5188,14 +5191,99 @@ const UNIT_BOOK_RICH = {
   ['otherwise','Hiện tại: otherwise + S + would + V','Quá khứ: otherwise + S + would have + V3'],
   ['It’s (high/about) time','+ S + quá khứ đơn','It’s time for somebody to do something (mẫu thường)']]}]},
 28:{tables:[
- {h:'Ngân hàng câu giao tiếp theo chức năng (tra cứu nhanh)',cols:['Chức năng','Câu mẫu tự soạn','Mức độ'],rows:[
-  ['Chào hỏi, tạm biệt','Long time no see! · Take care! · See you around!','Thân mật'],
-  ['Cảm ơn, xin lỗi','Thanks a lot. · Sorry about that. · No worries.','Trung tính/thân mật'],
-  ['Đồng ý, không đồng ý','Sounds good. · I’m afraid I can’t. · Not really.','Lịch sự'],
-  ['Ngạc nhiên, cảm thán','Really? · What a surprise! · How nice!','Đời thường'],
-  ['Hỏi lại, làm rõ','Sorry, what do you mean? · Could you say that again?','Lịch sự'],
-  ['Chúc, động viên','Good luck! · Well done! · Keep it up!','Thân thiện'],
-  ['Lưu ý dùng','Câu rút gọn/lóng chỉ dùng thân mật; tránh câu thô trong ngữ cảnh trang trọng','Gắn nhãn lịch sự/trung tính/lóng']]}]},
+ {h:'Câu giao tiếp thường gặp — chào hỏi và hỏi thăm',cols:['Câu giao tiếp','Nghĩa tiếng Việt','Mức độ / dùng khi'],rows:[
+  ['How’s it going?','Dạo này mọi việc thế nào?','Thân mật, hỏi thăm chung'],
+  ['What’s up?','Có chuyện gì mới không?','Rất thân mật, bạn bè'],
+  ['Long time no see!','Lâu rồi không gặp!','Thân mật'],
+  ['What have you been up to?','Dạo này bạn đang bận làm gì?','Thân mật'],
+  ['Same as usual.','Vẫn như mọi khi thôi.','Đáp hỏi thăm'],
+  ['Nothing much.','Không có gì đặc biệt cả.','Đáp What’s up?'],
+  ['Not bad.','Cũng không tệ.','Đáp hỏi thăm'],
+  ['Pretty good, thanks.','Khá tốt, cảm ơn bạn.','Đáp hỏi thăm'],
+  ['How about you?','Còn bạn thì sao?','Hỏi lại người đối diện'],
+  ['Nice to see you again.','Rất vui được gặp lại bạn.','Lịch sự, thân thiện'],
+  ['Fancy meeting you here!','Không ngờ lại gặp bạn ở đây!','Ngạc nhiên, thân mật'],
+  ['Take care!','Bảo trọng nhé!','Chào tạm biệt thân thiện'],
+  ['See you around!','Hẹn sớm gặp lại nhé!','Tạm biệt thân mật'],
+  ['Have a good one!','Chúc bạn một ngày thật tốt!','Thân mật, hay dùng ở Mỹ']]},
+ {h:'Câu giao tiếp thường gặp — cảm ơn, xin lỗi và lịch sự',cols:['Câu giao tiếp','Nghĩa tiếng Việt','Mức độ / dùng khi'],rows:[
+  ['Thanks a lot.','Cảm ơn bạn nhiều nhé.','Thân thiện'],
+  ['I really appreciate it.','Tôi thật sự trân trọng điều đó.','Lịch sự, chân thành'],
+  ['You’re welcome.','Không có gì đâu.','Đáp lời cảm ơn'],
+  ['Don’t mention it.','Đừng bận tâm, chuyện nhỏ thôi.','Đáp lời cảm ơn'],
+  ['No problem.','Không sao, không vấn đề gì.','Đáp cảm ơn/xin lỗi'],
+  ['Sorry about that.','Xin lỗi về chuyện đó nhé.','Thân mật'],
+  ['My apologies.','Tôi thành thật xin lỗi.','Trang trọng hơn'],
+  ['Excuse me.','Xin lỗi, cho tôi hỏi / cho tôi qua.','Gây chú ý, xin phép'],
+  ['After you.','Mời bạn đi trước.','Nhường đường, lịch sự'],
+  ['Please go first.','Xin mời bạn đi trước.','Lịch sự'],
+  ['Sorry to bother you.','Xin lỗi đã làm phiền bạn.','Lịch sự'],
+  ['Thanks for letting me go first.','Cảm ơn bạn đã nhường tôi đi trước.','Lịch sự'],
+  ['You’re a lifesaver!','Bạn đúng là cứu tinh của tôi!','Cảm ơn khi được giúp lớn'],
+  ['Enjoy your meal!','Chúc bạn ngon miệng!','Trước bữa ăn']]},
+ {h:'Câu giao tiếp thường gặp — đồng ý, không đồng ý và ý kiến',cols:['Câu giao tiếp','Nghĩa tiếng Việt','Mức độ / dùng khi'],rows:[
+  ['Absolutely!','Chắc chắn rồi!','Đồng ý mạnh'],
+  ['Definitely!','Nhất định là vậy!','Đồng ý mạnh'],
+  ['Of course!','Tất nhiên rồi!','Đồng ý, cho phép'],
+  ['Exactly!','Đúng y như vậy!','Đồng ý hoàn toàn'],
+  ['Sounds good.','Nghe được đấy.','Đồng ý với đề xuất'],
+  ['I guess so.','Tôi đoán là vậy.','Đồng ý chưa chắc chắn'],
+  ['I suppose so.','Chắc là vậy.','Đồng ý dè dặt'],
+  ['Not really.','Không hẳn vậy.','Không đồng ý nhẹ nhàng'],
+  ['No way!','Không đời nào! / Thật á?','Phản đối mạnh hoặc ngạc nhiên'],
+  ['Not a bit.','Không một chút nào.','Phủ định hoàn toàn'],
+  ['I can’t say for sure.','Tôi không dám chắc.','Khi chưa rõ'],
+  ['Who knows?','Ai mà biết được?','Không ai chắc chắn'],
+  ['Is that so?','Vậy thật sao?','Ngạc nhiên, hỏi lại'],
+  ['Really?','Thật không?','Ngạc nhiên, xác nhận'],
+  ['You can say that again!','Chuẩn không cần chỉnh!','Đồng ý rất mạnh, thân mật']]},
+ {h:'Câu giao tiếp thường gặp — cảm xúc và phản ứng',cols:['Câu giao tiếp','Nghĩa tiếng Việt','Mức độ / dùng khi'],rows:[
+  ['What a relief!','Thật nhẹ cả người!','Khi hết lo lắng'],
+  ['How cute!','Dễ thương quá!','Khen, cảm thán'],
+  ['What a surprise!','Thật bất ngờ!','Cảm thán'],
+  ['That’s great!','Tuyệt quá!','Phản ứng tích cực'],
+  ['Well done!','Làm tốt lắm!','Khen thành quả'],
+  ['Good job!','Làm tốt lắm!','Khen việc vừa làm'],
+  ['Congratulations!','Chúc mừng bạn!','Chúc mừng thành công'],
+  ['Poor you!','Tội nghiệp bạn quá!','Thương cảm, thân mật'],
+  ['I’m so bored.','Tôi chán quá.','Thân mật'],
+  ['I’m in a hurry.','Tôi đang vội.','Giải thích cần đi nhanh'],
+  ['I’m just kidding.','Tôi chỉ đùa thôi.','Sau câu nói đùa'],
+  ['Just for fun!','Chỉ để cho vui thôi!','Giải thích mục đích'],
+  ['That’s too good to be true!','Tốt đến mức khó tin!','Ngạc nhiên, nghi ngờ'],
+  ['That can’t be true!','Chuyện đó không thể đúng được!','Không tin, phản bác'],
+  ['It serves you right.','Đáng đời bạn lắm.','Cẩn thận: dễ gây khó chịu']]},
+ {h:'Câu giao tiếp thường gặp — đề nghị, yêu cầu và động viên',cols:['Câu giao tiếp','Nghĩa tiếng Việt','Mức độ / dùng khi'],rows:[
+  ['Come over here.','Lại đây nào.','Gọi người đến gần'],
+  ['Come over.','Ghé chơi nhé.','Mời đến nhà/nơi của mình'],
+  ['Don’t go yet.','Đừng đi vội nhé.','Giữ người ở lại'],
+  ['Speak up, please.','Xin nói to hơn một chút.','Khi nghe không rõ'],
+  ['Let me see.','Để tôi xem / nghĩ đã.','Khi cần suy nghĩ'],
+  ['Give me a minute.','Cho tôi một phút nhé.','Xin thêm thời gian'],
+  ['Got a minute?','Bạn có rảnh một phút không?','Hỏi nhanh, thân mật'],
+  ['It won’t take long.','Sẽ không mất nhiều thời gian đâu.','Trấn an người chờ'],
+  ['Go for it!','Cứ thử đi!','Động viên hành động'],
+  ['Try your best!','Hãy cố hết sức nhé!','Động viên'],
+  ['Keep it up!','Cứ phát huy như vậy nhé!','Khen và động viên'],
+  ['Mark my words.','Nhớ lời tôi nói đấy.','Nhấn mạnh dự đoán'],
+  ['Do as I ask, please.','Xin làm theo lời tôi nhé.','Yêu cầu, thêm please cho mềm'],
+  ['Be good!','Ngoan nhé!','Dặn trẻ em, thân mật'],
+  ['Say cheese!','Cười lên nào!','Khi chụp ảnh']]},
+ {h:'Câu giao tiếp thường gặp — cách nói đời thường',cols:['Câu giao tiếp','Nghĩa tiếng Việt','Mức độ / dùng khi'],rows:[
+  ['About when?','Vào khoảng lúc nào?','Hỏi thời gian gần đúng'],
+  ['How come?','Sao lại thế?','Hỏi lý do, thân mật'],
+  ['What’s on your mind?','Bạn đang nghĩ/lo chuyện gì vậy?','Hỏi tâm trạng'],
+  ['What’s going on?','Chuyện gì đang xảy ra vậy?','Hỏi tình hình'],
+  ['Cheers!','Nâng ly nào! / Cảm ơn nhé!','Chúc rượu hoặc cảm ơn thân mật'],
+  ['The more, the merrier!','Càng đông càng vui!','Mời thêm người tham gia'],
+  ['Once in a lifetime!','Cơ hội ngàn năm có một!','Nhấn mạnh hiếm có'],
+  ['In the nick of time.','Vừa kịp lúc.','Đúng thời điểm cuối'],
+  ['Hit or miss.','Được chăng hay chớ, hên xui.','Kết quả không chắc'],
+  ['Always the same.','Lúc nào cũng vậy.','Nhận xét thói quen'],
+  ['Kids will be kids.','Trẻ con thì vẫn là trẻ con thôi.','Thông cảm nghịch ngợm'],
+  ['No littering.','Cấm xả rác.','Biển báo, quy định'],
+  ['Take it or leave it.','Chịu thì lấy, không thì thôi.','Cứng rắn, cẩn thận khi dùng'],
+  ['It’s none of your business.','Đó không phải việc của bạn.','Cẩn thận: khá gay gắt']]}]},
 29:{tables:[
  {h:'Cách nói — cách đáp theo tình huống',cols:['Tình huống','Cách nói','Cách đáp'],rows:[
   ['Điện thoại','Hello, may I speak to Lan?','Speaking. / Hold on, please. / She isn’t here right now.'],
@@ -5222,9 +5310,21 @@ const UNIT_BOOK_RICH = {
 };
 function unitRichHtml(u) {
   const rich = UNIT_BOOK_RICH[u[0]];
-  if (!rich || !rich.tables || !rich.tables.length) return '';
+  const tables = rich && rich.tables ? rich.tables.slice() : [];
+  /* Bang cau-nghia cho tung Unit (29/12/2026): Unit 28 da co bang 87 cau
+     giao tiep rieng; cac Unit con lai liet ke cau mau cua bai kem nghia. */
+  if (u[0] !== 28) {
+    const seen = new Set(); const rows = [];
+    unitDetail(u).sections.forEach(sec => (sec[2] || []).forEach(ex => {
+      const key = String(ex[0]).toLowerCase();
+      if (seen.has(key)) return; seen.add(key);
+      rows.push([unitText(ex[0], ex[0] + ' ' + ex[1]), unitText(ex[1], ex[0] + ' ' + ex[1]), sec[0].replace(/^\d+\.\s*/, '')]);
+    }));
+    if (rows.length) tables.push({ h: 'Câu mẫu và nghĩa tiếng Việt — ' + u[1], cols: ['Câu mẫu', 'Nghĩa tiếng Việt', 'Mục trong bài'], rows });
+  }
+  if (!tables.length) return '';
   return '<div class="unit-rich" id="unit-rich">'
-    + rich.tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
+    + tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
       + t.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
       + t.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('')
       + '</tbody></table></div>').join('') + '</div>';
