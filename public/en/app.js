@@ -885,7 +885,7 @@ window.addEventListener('popstate', () => {
 window.toggleKnown = function (key) { if (S.topicKnown[key]) delete S.topicKnown[key]; else S.topicKnown[key] = true; save(); const y = window.scrollY; applyRoute(currentRoute); window.scrollTo(0, y); refreshWordPopup(); };
 window.addOneSrs = function (key) { if (!S.srs[key]) S.srs[key] = { due: Date.now(), step: 0 }; save(); renderNav(); refreshWordPopup(); };
 window.showWord = function (key) {
-  const w = allWords().find(x => x.key === key); if (!w) return;
+  const w = allWords().find(x => x.key === key); if (!w || !$('#searchResult')) return;
   $('#searchResult').innerHTML = `<div class="card" style="margin-bottom:18px"><div class="words">${wordCard(w)}</div></div>`;
   $('#searchResult').scrollIntoView({ behavior: 'smooth' });
 };
@@ -905,7 +905,7 @@ function viewHome() {
   const topicCards = D.topics.slice(0, 6).map(t => topicCard(t)).join('');
   return `
   <div class="hero"><h2>Chào ${esc(displayName())}, hôm nay học ${S.settings.minutes} phút nhé 💪</h2>
-  <p>${cur ? `Bài tiếp theo: <b style="color:#fff">${esc(cur.lv)} · ${esc(cur.lesson.t)}</b> — ${esc(cur.lesson.d)}` : readyLv ? `Bạn đã học hết cấp ${readyPrev}. Làm <b style="color:#fff">bài test tổng hợp 30 câu</b> để mở khóa cấp ${readyLv.id}.` : 'Bạn đã hoàn thành toàn bộ lộ trình. Tuyệt vời!'}</p>
+  <p>${cur ? `Bài tiếp theo: <b style="color:#fff">${esc(cur.lesson.t)}</b>` : readyLv ? `Bạn đã học hết cấp ${readyPrev}. Làm <b style="color:#fff">bài test tổng hợp 30 câu</b> để mở khóa cấp ${readyLv.id}.` : 'Bạn đã hoàn thành toàn bộ lộ trình. Tuyệt vời!'}</p>
   <div class="hero-stats"><span>${icon('flame', 18)} ${streak()} ngày liên tục</span><span>${icon('check', 18)} ${doneLessons}/${D.lessons.length} bài đã học</span><span>${icon('clock', 18)} Mục tiêu ${S.settings.minutes} phút/ngày</span></div>
   <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1">
     ${cur ? `<button class="btn" onclick="openLesson('${cur.lv}',${cur.pos})">▶ Học bài tiếp theo</button>` : readyLv ? `<button class="btn" onclick="startLevelTest('${readyPrev}')">📝 Làm test mở khóa ${readyLv.id}</button>` : ''}
@@ -974,7 +974,7 @@ function viewRoadmap() {
         ${s === 'locked' ? jjIcon('lock', 16) + ' Xem mục lục' : s === 'ready' ? jjIcon('write', 16) + ' Làm test mở khóa' : 'Vào học →'}</button>
     </div>`;
   }).join('');
-  return topbar() + `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2></div>
+  return `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2></div>
   <div class="levels" style="margin-top:18px">${cards}</div>`;
 }
 /* ---------- Popup muc luc bai hoc theo cap (28/12/2026) ---------- */
@@ -2755,7 +2755,7 @@ function viewSpeak() {
   const phrases = [];
   D.lessons.forEach(l => l.p.forEach(p => phrases.push({ en: p[0], vi: p[1], lv: l.lv })));
   const p = phrases[speakIdx % phrases.length];
-  return topbar() + `<div class="card" style="text-align:center"><h2>${jjIcon('speak', 26)} Luyện nói theo mẫu</h2>
+  return `<div class="card" style="text-align:center"><h2>${jjIcon('speak', 26)} Luyện nói theo mẫu</h2>
     <span class="pill blue">${esc(p.lv)}</span>
     <div style="font-size:26px;font-weight:800;color:var(--navy);margin:16px 0 6px">${esc(p.en)}</div>
     <div class="mut">${esc(p.vi)}</div>
@@ -2793,7 +2793,7 @@ window.recordSpeak = function (target) {
 /* ---------- Thong ke tai khoan ---------- */
 function viewStats() {
   if (!currentUser) {
-    return topbar() + `<div class="card" style="text-align:center;padding:38px 22px">
+    return `<div class="card" style="text-align:center;padding:38px 22px">
       <div style="display:flex;justify-content:center;margin-bottom:14px">${logoSvg(72)}</div>
       <h2>Thống kê tài khoản</h2>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -2872,7 +2872,7 @@ function viewStats() {
       <span class="num">${h.pct}% · ${when}</span></div>`;
   }).join('') : '<div class="mut" style="padding:8px 0">Chưa có lần thi thử nào.</div>';
   const bars = skillTiles();
-  return topbar() + `
+  return `
   <div class="hero"><h2>Thống kê của ${esc(currentUser.displayName)}</h2>
     <p style="margin:8px 0 0"><button class="btn ghost small" onclick="pickAvatar()">Đổi ảnh đại diện</button></p>
     <p>${cur ? `Đang học cấp <b style="color:#fff">${esc(cur.lv)}</b> · bài tiếp theo: <b style="color:#fff">${esc(cur.lesson.t)}</b>` : 'Đã hoàn thành toàn bộ lộ trình.'}</p>
@@ -2908,7 +2908,7 @@ function viewStats() {
 /* ---------- Cai dat ---------- */
 function viewSettings() {
   const goals = [['giaotiep', '🗣️ Giao tiếp thành thạo'], ['toeic', '🎯 Thi TOEIC'], ['ielts', '🎓 Thi IELTS'], ['congviec', '💼 Phục vụ công việc']];
-  return topbar() + `<div class="card"><h2>⚙️ Cài đặt học tập</h2>
+  return `<div class="card"><h2>⚙️ Cài đặt học tập</h2>
     <div class="setrow"><div><b>Mục tiêu học</b><div class="mut">Chọn nhiều mục cùng lúc</div></div>
       <div class="seg">${goals.map(([id, name]) => `<button class="${S.settings.goals.includes(id) ? 'on' : ''}" onclick="toggleGoal('${id}')">${name}</button>`).join('')}</div></div>
     <div class="setrow"><div><b>Thời gian học mỗi ngày</b><div class="mut">Quyết định độ dài bài làm tổng hợp</div></div>

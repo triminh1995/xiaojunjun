@@ -152,6 +152,53 @@ function loadDB() {
     LEVEL_LADDER.slice(1).forEach((title, i) => db.levels.push({ id: uid(), title, order: i + 2 }));
     saveDB();
   }
+  // Bai hoc khoi dau cho cap HSK dang TRONG (29/12/2026): seed goc chi co
+  // 3 bai HSK 1 nen HSK 2-6 hien "0 bai hoc / Chua co bai hoc" tren dien
+  // thoai du kho tu HSK van du. Cap nao chua co bai nao thi bo sung 3 bai
+  // khoi dau da xuat ban; cap da co bai (giao vien soan) giu nguyen, khong
+  // chen them. Chay mot lan: sau khi bo sung cap khong con trong nua.
+  {
+    const STARTER = {
+      'HSK 2': [
+        ['Bài 1: Đi mua sắm', 'Hỏi giá và mua đồ dùng hằng ngày.', [['买', 'mǎi', 'Mua'], ['卖', 'mài', 'Bán'], ['多少钱', 'duōshao qián', 'Bao nhiêu tiền'], ['贵', 'guì', 'Đắt'], ['便宜', 'piányi', 'Rẻ'], ['衣服', 'yīfu', 'Quần áo']], [['A', '这件衣服多少钱?', 'Zhè jiàn yīfu duōshao qián?', 'Bộ quần áo này bao nhiêu tiền?'], ['B', '一百块,不贵。', 'Yìbǎi kuài, bú guì.', 'Một trăm tệ, không đắt.']]],
+        ['Bài 2: Thời gian và lịch trình', 'Nói về giờ giấc, ngày tháng và kế hoạch.', [['时间', 'shíjiān', 'Thời gian'], ['今天', 'jīntiān', 'Hôm nay'], ['明天', 'míngtiān', 'Ngày mai'], ['昨天', 'zuótiān', 'Hôm qua'], ['忙', 'máng', 'Bận'], ['休息', 'xiūxi', 'Nghỉ ngơi']], [['A', '你明天忙吗?', 'Nǐ míngtiān máng ma?', 'Ngày mai bạn có bận không?'], ['B', '不忙,我休息。', 'Bù máng, wǒ xiūxi.', 'Không bận, mình nghỉ.']]],
+        ['Bài 3: Đi lại', 'Hỏi đường và phương tiện đi lại.', [['去', 'qù', 'Đi'], ['来', 'lái', 'Đến'], ['学校', 'xuéxiào', 'Trường học'], ['医院', 'yīyuàn', 'Bệnh viện'], ['远', 'yuǎn', 'Xa'], ['近', 'jìn', 'Gần']], [['A', '学校远吗?', 'Xuéxiào yuǎn ma?', 'Trường học có xa không?'], ['B', '不远,很近。', 'Bù yuǎn, hěn jìn.', 'Không xa, rất gần.']]]
+      ],
+      'HSK 3': [
+        ['Bài 1: Sức khỏe', 'Nói về cơ thể và cảm giác mệt, ốm.', [['身体', 'shēntǐ', 'Cơ thể'], ['累', 'lèi', 'Mệt'], ['生病', 'shēngbìng', 'Bị ốm'], ['药', 'yào', 'Thuốc'], ['舒服', 'shūfu', 'Thoải mái'], ['休息', 'xiūxi', 'Nghỉ ngơi']], [['A', '你怎么了?', 'Nǐ zěnme le?', 'Bạn sao vậy?'], ['B', '我有点儿累,想休息。', 'Wǒ yǒudiǎnr lèi, xiǎng xiūxi.', 'Mình hơi mệt, muốn nghỉ.']]],
+        ['Bài 2: Công việc', 'Giới thiệu nghề nghiệp và nơi làm việc.', [['工作', 'gōngzuò', 'Công việc'], ['公司', 'gōngsī', 'Công ty'], ['经理', 'jīnglǐ', 'Giám đốc'], ['同事', 'tóngshì', 'Đồng nghiệp'], ['会议', 'huìyì', 'Cuộc họp'], ['忙', 'máng', 'Bận rộn']], [['A', '你在哪儿工作?', 'Nǐ zài nǎr gōngzuò?', 'Bạn làm việc ở đâu?'], ['B', '我在一家公司工作。', 'Wǒ zài yì jiā gōngsī gōngzuò.', 'Mình làm việc ở một công ty.']]],
+        ['Bài 3: Du lịch', 'Kế hoạch đi chơi và phương tiện.', [['旅游', 'lǚyóu', 'Du lịch'], ['飞机', 'fēijī', 'Máy bay'], ['火车', 'huǒchē', 'Tàu hỏa'], ['票', 'piào', 'Vé'], ['行李', 'xíngli', 'Hành lý'], ['宾馆', 'bīnguǎn', 'Khách sạn']], [['A', '你打算去哪儿旅游?', 'Nǐ dǎsuàn qù nǎr lǚyóu?', 'Bạn định đi du lịch ở đâu?'], ['B', '我想坐火车去北京。', 'Wǒ xiǎng zuò huǒchē qù Běijīng.', 'Mình muốn đi tàu hỏa tới Bắc Kinh.']]]
+      ],
+      'HSK 4': [
+        ['Bài 1: Môi trường', 'Bàn về bảo vệ môi trường và thói quen xanh.', [['环境', 'huánjìng', 'Môi trường'], ['污染', 'wūrǎn', 'Ô nhiễm'], ['保护', 'bǎohù', 'Bảo vệ'], ['节约', 'jiéyuē', 'Tiết kiệm'], ['垃圾', 'lājī', 'Rác'], ['绿色', 'lǜsè', 'Màu xanh lá / xanh sạch']], [['A', '我们应该保护环境。', 'Wǒmen yīnggāi bǎohù huánjìng.', 'Chúng ta nên bảo vệ môi trường.'], ['B', '对,要节约用水。', 'Duì, yào jiéyuē yòng shuǐ.', 'Đúng, phải tiết kiệm nước.']]],
+        ['Bài 2: Kinh tế', 'Từ vựng kinh doanh và thị trường cơ bản.', [['经济', 'jīngjì', 'Kinh tế'], ['市场', 'shìchǎng', 'Thị trường'], ['价格', 'jiàgé', 'Giá cả'], ['竞争', 'jìngzhēng', 'Cạnh tranh'], ['发展', 'fāzhǎn', 'Phát triển'], ['收入', 'shōurù', 'Thu nhập']], [['A', '今年市场发展得很快。', 'Jīnnián shìchǎng fāzhǎn de hěn kuài.', 'Năm nay thị trường phát triển rất nhanh.'], ['B', '是的,竞争也更激烈了。', 'Shì de, jìngzhēng yě gèng jīliè le.', 'Đúng vậy, cạnh tranh cũng gay gắt hơn.']]],
+        ['Bài 3: Giáo dục', 'Học tập, thi cử và lựa chọn ngành học.', [['教育', 'jiàoyù', 'Giáo dục'], ['专业', 'zhuānyè', 'Chuyên ngành'], ['考试', 'kǎoshì', 'Kỳ thi'], ['毕业', 'bìyè', 'Tốt nghiệp'], ['努力', 'nǔlì', 'Nỗ lực'], ['成绩', 'chéngjì', 'Thành tích / điểm số']], [['A', '你大学学什么专业?', 'Nǐ dàxué xué shénme zhuānyè?', 'Đại học bạn học chuyên ngành gì?'], ['B', '我学教育专业,明年毕业。', 'Wǒ xué jiàoyù zhuānyè, míngnián bìyè.', 'Mình học ngành giáo dục, năm sau tốt nghiệp.']]]
+      ],
+      'HSK 5': [
+        ['Bài 1: Xã hội', 'Thảo luận các vấn đề xã hội và đời sống.', [['社会', 'shèhuì', 'Xã hội'], ['压力', 'yālì', 'Áp lực'], ['机会', 'jīhuì', 'Cơ hội'], ['责任', 'zérèn', 'Trách nhiệm'], ['习惯', 'xíguàn', 'Thói quen'], ['改变', 'gǎibiàn', 'Thay đổi']], [['A', '现在年轻人的压力很大。', 'Xiànzài niánqīngrén de yālì hěn dà.', 'Áp lực của người trẻ hiện nay rất lớn.'], ['B', '所以更要把握机会。', 'Suǒyǐ gèng yào bǎwò jīhuì.', 'Vì vậy càng phải nắm bắt cơ hội.']]],
+        ['Bài 2: Khoa học', 'Công nghệ và nghiên cứu khoa học.', [['科学', 'kēxué', 'Khoa học'], ['技术', 'jìshù', 'Kỹ thuật'], ['研究', 'yánjiū', 'Nghiên cứu'], ['发明', 'fāmíng', 'Phát minh'], ['数据', 'shùjù', 'Dữ liệu'], ['网络', 'wǎngluò', 'Mạng internet']], [['A', '网络技术发展得真快。', 'Wǎngluò jìshù fāzhǎn de zhēn kuài.', 'Công nghệ mạng phát triển thật nhanh.'], ['B', '数据也变得越来越重要。', 'Shùjù yě biàn de yuèláiyuè zhòngyào.', 'Dữ liệu cũng ngày càng quan trọng.']]],
+        ['Bài 3: Văn hóa', 'Văn hóa, truyền thống và nghệ thuật.', [['文化', 'wénhuà', 'Văn hóa'], ['传统', 'chuántǒng', 'Truyền thống'], ['艺术', 'yìshù', 'Nghệ thuật'], ['节日', 'jiérì', 'Ngày lễ'], ['风俗', 'fēngsú', 'Phong tục'], ['历史', 'lìshǐ', 'Lịch sử']], [['A', '春节是中国最重要的节日。', 'Chūnjié shì Zhōngguó zuì zhòngyào de jiérì.', 'Tết Nguyên đán là ngày lễ quan trọng nhất của Trung Quốc.'], ['B', '每个地方的风俗都不一样。', 'Měi gè dìfang de fēngsú dōu bù yíyàng.', 'Phong tục mỗi nơi đều khác nhau.']]]
+      ],
+      'HSK 6': [
+        ['Bài 1: Triết lý sống', 'Quan điểm sống và giá trị cá nhân.', [['人生', 'rénshēng', 'Cuộc đời'], ['理想', 'lǐxiǎng', 'Lý tưởng'], ['坚持', 'jiānchí', 'Kiên trì'], ['勇气', 'yǒngqì', 'Dũng khí'], ['智慧', 'zhìhuì', 'Trí tuệ'], ['幸福', 'xìngfú', 'Hạnh phúc']], [['A', '实现理想需要坚持。', 'Shíxiàn lǐxiǎng xūyào jiānchí.', 'Thực hiện lý tưởng cần kiên trì.'], ['B', '还要有面对困难的勇气。', 'Hái yào yǒu miànduì kùnnan de yǒngqì.', 'Còn cần dũng khí đối mặt khó khăn.']]],
+        ['Bài 2: Kinh tế toàn cầu', 'Thương mại quốc tế và xu hướng toàn cầu.', [['全球', 'quánqiú', 'Toàn cầu'], ['贸易', 'màoyì', 'Thương mại'], ['投资', 'tóuzī', 'Đầu tư'], ['风险', 'fēngxiǎn', 'Rủi ro'], ['趋势', 'qūshì', 'Xu hướng'], ['合作', 'hézuò', 'Hợp tác']], [['A', '全球贸易面临新的风险。', 'Quánqiú màoyì miànlín xīn de fēngxiǎn.', 'Thương mại toàn cầu đối mặt rủi ro mới.'], ['B', '各国更需要加强合作。', 'Gèguó gèng xūyào jiāqiáng hézuò.', 'Các nước càng cần tăng cường hợp tác.']]],
+        ['Bài 3: Môi trường và tương lai', 'Biến đổi khí hậu và phát triển bền vững.', [['气候', 'qìhòu', 'Khí hậu'], ['资源', 'zīyuán', 'Tài nguyên'], ['能源', 'néngyuán', 'Năng lượng'], ['可持续', 'kě chíxù', 'Bền vững'], ['未来', 'wèilái', 'Tương lai'], ['挑战', 'tiǎozhàn', 'Thách thức']], [['A', '气候变化是全球的挑战。', 'Qìhòu biànhuà shì quánqiú de tiǎozhàn.', 'Biến đổi khí hậu là thách thức toàn cầu.'], ['B', '我们要走可持续发展的道路。', 'Wǒmen yào zǒu kě chíxù fāzhǎn de dàolù.', 'Chúng ta phải đi con đường phát triển bền vững.']]]
+      ]
+    };
+    let seededLessons = false;
+    for (const lv of db.levels) {
+      const pack = STARTER[lv.title];
+      if (!pack || db.lessons.some(l => l.levelId === lv.id)) continue;
+      pack.forEach(([title, intro, vocab, dialogue], i) => {
+        db.lessons.push({ id: uid(), levelId: lv.id, title, order: i + 1, published: true, intro,
+          vocab: vocab.map(([han, pinyin, mean]) => ({ han, pinyin, mean })),
+          dialogue: dialogue.map(([who, han, pinyin, mean]) => ({ who, han, pinyin, mean })),
+          grammar: [], files: [] });
+      });
+      seededLessons = true;
+    }
+    if (seededLessons) saveDB();
+  }
   if (!Array.isArray(db.materials)) db.materials = [];
   if (!Array.isArray(db.typeWords)) db.typeWords = [];
   if (!Array.isArray(db.listenItems)) db.listenItems = [];

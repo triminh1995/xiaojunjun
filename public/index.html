@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#062A66">
 <meta name="application-name" content="Jun Jun">
 <meta name="apple-mobile-web-app-title" content="Jun Jun">
@@ -81,10 +82,10 @@
     background:linear-gradient(90deg,var(--navy) 0 55%,var(--blue) 55% 82%,var(--orange) 82% 100%);
   }
 
-  .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px);position:relative;z-index:1}
+  .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 max(clamp(16px,4vw,40px),env(safe-area-inset-right,0px)) 0 max(clamp(16px,4vw,40px),env(safe-area-inset-left,0px));position:relative;z-index:1}
 
   /* ---------- thanh trên ---------- */
-  header.topbar{padding:20px 0 8px}
+  header.topbar{padding:calc(20px + env(safe-area-inset-top,0px)) 0 8px}
   .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
   .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
@@ -114,13 +115,12 @@
     background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;font-weight:800;font-size:15px}
   .account-name{font-size:14px;font-weight:700;color:var(--navy);max-width:180px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .account-role{font-size:11px;font-weight:700;color:var(--orange-dark);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .btn-logout{font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;
     padding:8px 13px;border-radius:999px;background:var(--bg);white-space:nowrap;transition:color .15s ease,background .15s ease}
   .btn-logout:hover{color:#C62828;background:#FDECEC}
 
   /* ---------- tiêu đề ---------- */
-  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,5vh,52px) 0 30px}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,5vh,52px) 0 calc(30px + env(safe-area-inset-bottom,0px))}
   .hero{text-align:center;max-width:760px;margin:0 auto clamp(26px,4.5vh,44px)}
   .hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;line-height:1.14;color:var(--navy);
     letter-spacing:-.025em;margin:20px 0 14px;text-wrap:balance}
@@ -199,7 +199,6 @@
     #account-area{margin-left:auto}
     .btn-google{padding:9px 14px;font-size:13px}
     .account-name{max-width:110px}
-    .account-role{display:none}
     main{justify-content:flex-start;padding-top:26px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -370,11 +369,6 @@
     return isFinite(n) && n > 0 ? Math.round(n) : 0;
   }
   function fmt(n) { return num(n).toLocaleString('vi-VN'); }
-  function roleLabel(role) {
-    if (!role) return '';
-    var map = { student: 'Học viên', teacher: 'Giáo viên', admin: 'Quản trị', user: 'Học viên' };
-    return map[String(role).toLowerCase()] || String(role);
-  }
 
   var GOOGLE_SVG =
     '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">' +
@@ -426,9 +420,6 @@
     nameEl.title = name;
     box.appendChild(nameEl);
 
-    var role = roleLabel(user && user.role);
-    if (role) box.appendChild(el('span', 'account-role', role));
-
     var logout = el('a', 'btn-logout', 'Đăng xuất');
     logout.href = '/auth/logout';
     box.appendChild(logout);
@@ -476,8 +467,7 @@
       if (zh.levelTitle) parts.push('Cấp độ: ' + String(zh.levelTitle));
       if (zh.attemptsDone) parts.push('đã làm ' + fmt(zh.attemptsDone) + ' lượt bài tập');
       var zhText = parts.length ? parts.join(' · ') : 'Đã sẵn sàng học tiếp';
-      var zhRole = roleLabel(zh.role);
-      setProgress(zhProgress, zhText, zhRole ? ' · ' + zhRole : '');
+      setProgress(zhProgress, zhText, '');
     } else if (user) {
       setProgress(zhProgress, 'Chưa bắt đầu', ' — vào học bài đầu tiên nhé');
     } else {
