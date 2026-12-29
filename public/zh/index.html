@@ -1918,13 +1918,13 @@ function appVerBlocked() {
 }
 function tryReloadAppVersion() {
   if (!_appVPending || appVerBlocked()) return;
-  let already = '';
-  try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
-  if (already === _appVPending) { _appVPending = null; return; }
-  try { sessionStorage.setItem('jj-reloaded-version', _appVPending); } catch (e) {}
+  let tries = 0;
+  try { const rec = JSON.parse(sessionStorage.getItem('jj-reload-tries') || '{}'); if (rec.v === _appVPending) { tries = rec.n || 0; if (tries > 0 && Date.now() - (rec.t || 0) < 3000) return; } } catch (e) {}
+  if (tries >= 8) return;
+  try { sessionStorage.setItem('jj-reload-tries', JSON.stringify({ v: _appVPending, n: tries + 1, t: Date.now() })); } catch (e) {}
   try {
     const u = new URL(location.href);
-    u.searchParams.set('_v', _appVPending);
+    u.searchParams.set('_v', _appVPending + '-' + Date.now());
     location.replace(u.pathname + u.search + u.hash);
   } catch (e) { location.reload(); }
 }

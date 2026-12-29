@@ -28,7 +28,7 @@ const APP_VERSION_HASH = (() => {
         const f = path.join(dir, name);
         const st = fs.statSync(f);
         if (st.isDirectory()) walk(f);
-        else if (/\.(html|js|css|webmanifest|json)$/.test(name)) { h.update(f); h.update(fs.readFileSync(f)); }
+        else if (/\.(html|js|css|webmanifest|json)$/.test(name)) { h.update(path.relative(ROOT,f)); h.update(fs.readFileSync(f)); }
       }
     };
     walk(PUB);

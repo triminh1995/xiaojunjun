@@ -563,13 +563,16 @@
     /* Chốt sessionStorage: mỗi mã phiên bản chỉ reload đúng một lần,
        tránh vòng lặp nếu máy chủ/cache trả mã qua lại. */
     try {
-      if (window.sessionStorage.getItem('appVersionReloadedFor') === version) return;
-      window.sessionStorage.setItem('appVersionReloadedFor', version);
+      var rec = {};
+      try { rec = JSON.parse(window.sessionStorage.getItem('jj-reload-tries') || '{}'); } catch (e) {}
+      var tries = rec.v === version ? (rec.n || 0) : 0;
+      if (tries >= 8 || (tries > 0 && Date.now() - (rec.t || 0) < 3000)) return;
+      window.sessionStorage.setItem('jj-reload-tries', JSON.stringify({ v: version, n: tries + 1, t: Date.now() }));
       window.sessionStorage.setItem('appVersionSeen', version);
     } catch (e) {}
     try {
       var u = new URL(window.location.href);
-      u.searchParams.set('_v', version);
+      u.searchParams.set('_v', version + '-' + Date.now());
       window.location.replace(u.pathname + u.search + u.hash);
     } catch (e) { window.location.reload(); }
   }

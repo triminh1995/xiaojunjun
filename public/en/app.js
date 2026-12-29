@@ -1036,7 +1036,7 @@ function topicCard(t) {
   const known = words.filter(w => wordStatus(w) === 'mastered').length;
   const pct = words.length ? Math.round(known / words.length * 100) : 0;
   return `<button class="topic vocab-card" onclick="openTopic('${t.id}')">
-    <span class="vocab-card-top"><span class="vocab-ic">${topicIcon(t, 32)}</span><b class="vocab-name">${esc(t.name)}</b><span class="vocab-arrow" aria-hidden="true">→</span></span>
+    <span class="vocab-card-top"><span class="vocab-ic">${topicIcon(t, 32)}</span><b class="vocab-name" title="${esc(t.name)}">${esc(t.name)}</b><span class="vocab-arrow" aria-hidden="true">→</span></span>
     <span class="vocab-meta"><span><strong>${words.length.toLocaleString('vi')}</strong> từ</span><span class="vocab-dot">·</span><span>đã thuộc <strong>${known.toLocaleString('vi')}</strong></span></span>
     <span class="vocab-prog"><span class="progress"><i style="width:${pct}%"></i></span><span class="vocab-pct">${pct}%</span></span>
   </button>`;
@@ -7967,7 +7967,7 @@ function viewVocab() {
     const known = words.filter(w => wordStatus(w) === 'mastered').length;
     const pct = words.length ? Math.round(known / words.length * 100) : 0;
     return `<button class="topic bank-card vocab-card vocab-bank" onclick="bankFilter={q:'',topic:'ALL',status:'ALL',page:1};openLevelWords('${lv}')">
-      <span class="vocab-card-top"><span class="vocab-ic bank">${levelIcon(lv, 34)}</span><b class="vocab-name">Kho từ ${lv}</b><span class="vocab-arrow" aria-hidden="true">→</span></span>
+      <span class="vocab-card-top"><span class="vocab-ic bank">${levelIcon(lv, 34)}</span><b class="vocab-name" title="Kho từ ${lv}"><span class="bank-prefix">Kho từ </span>${lv}</b><span class="vocab-arrow" aria-hidden="true">→</span></span>
       <span class="vocab-meta"><span><strong>${words.length.toLocaleString('vi')}</strong> từ</span><span class="vocab-dot">·</span><span>đã thuộc <strong>${known.toLocaleString('vi')}</strong></span></span>
       <span class="vocab-prog"><span class="progress"><i style="width:${pct}%"></i></span><span class="vocab-pct">${pct}%</span></span>
     </button>`;
@@ -8585,14 +8585,14 @@ window.setVoice = function (v) { S.settings.voice = v; save(); render(); };
      5 giay va khi chuyen man hinh, xong viec la tu tai lai. */
   function tryReloadPending() {
     if (!pendingVersion || isBusy()) return;
-    let already = '';
-    try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
-    if (already === pendingVersion) { pendingVersion = null; return; }
-    try { sessionStorage.setItem('jj-reloaded-version', pendingVersion); } catch (e) {}
+    let tries = 0;
+    try { const rec = JSON.parse(sessionStorage.getItem('jj-reload-tries') || '{}'); if (rec.v === pendingVersion) { tries = rec.n || 0; if (tries > 0 && Date.now() - (rec.t || 0) < 3000) return; } } catch (e) {}
+    if (tries >= 8) return;
+    try { sessionStorage.setItem('jj-reload-tries', JSON.stringify({ v: pendingVersion, n: tries + 1, t: Date.now() })); } catch (e) {}
     // Tai lai kem tham so pha cache de trinh duyet/PWA khong lay lai HTML cu.
     try {
       const u = new URL(location.href);
-      u.searchParams.set('_v', pendingVersion);
+      u.searchParams.set('_v', pendingVersion + '-' + Date.now());
       location.replace(u.pathname + u.search + u.hash);
     } catch (e) { location.reload(); }
   }
