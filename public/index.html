@@ -122,10 +122,6 @@
   /* ---------- tiêu đề ---------- */
   main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,5vh,52px) 0 30px}
   .hero{text-align:center;max-width:760px;margin:0 auto clamp(26px,4.5vh,44px)}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);
-    color:var(--navy);font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
-    padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(6,42,102,.07)}
-  .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:0 0 auto}
   .hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;line-height:1.14;color:var(--navy);
     letter-spacing:-.025em;margin:20px 0 14px;text-wrap:balance}
   .hero h1 .hl{color:var(--blue);position:relative;white-space:nowrap}
@@ -166,10 +162,6 @@
   .card-zh .card-kicker{color:var(--orange-dark)}
   .card-title{font-size:clamp(24px,3.4vw,31px);font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.2}
   .card-title .sub{display:block;font-size:15px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:4px}
-  .card-desc{font-size:15px;line-height:1.65;color:var(--muted);font-weight:500;margin:13px 0 16px}
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
-  .chip{font-size:12px;font-weight:700;color:var(--navy);background:var(--bg);
-    border:1px solid var(--line);padding:5px 11px;border-radius:999px;white-space:nowrap}
 
   .progress{margin-top:auto;background:#F6FAFF;border:1.5px solid var(--line);border-radius:18px;
     padding:14px 16px;margin-bottom:18px;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:9px}
@@ -214,6 +206,61 @@
     .card,.btn svg,.bar-fill,.btn-google{transition:none}
     .card:hover{transform:none}
   }
+
+  /* card-redesign-29-12: hai the ngon ngu tre trung nang dong */
+  .card{border:none;color:#fff;min-height:238px;isolation:isolate;
+    padding:clamp(26px,3.4vw,38px);border-radius:32px}
+  .card-en{background:linear-gradient(135deg,#003DA5 0%,#0066FF 55%,#29B6FF 115%);
+    box-shadow:0 24px 48px rgba(0,82,204,.34)}
+  .card-zh{background:linear-gradient(135deg,#D35400 0%,#FF6B00 55%,#FF9A3D 115%);
+    box-shadow:0 24px 48px rgba(230,95,0,.34)}
+  .card::before{content:"";position:absolute;top:-55%;right:-14%;left:auto;
+    width:52%;height:210%;transform:rotate(18deg);z-index:-1;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 13px,transparent 13px 34px)}
+  .card::after{content:"";position:absolute;right:-58px;bottom:-78px;width:190px;height:190px;
+    border-radius:50%;border:26px solid rgba(255,255,255,.14);z-index:-1}
+  .card:hover{transform:translateY(-6px)}
+  .card-en:hover{border-color:transparent;box-shadow:0 32px 60px rgba(0,82,204,.42)}
+  .card-zh:hover{border-color:transparent;box-shadow:0 32px 60px rgba(230,95,0,.42)}
+  .last-badge{background:#fff;color:var(--navy);border:none;z-index:2;
+    box-shadow:0 8px 18px rgba(6,42,102,.22)}
+  .card-head{margin-bottom:28px;gap:20px}
+  .card-icon{width:84px;height:84px;flex-basis:84px;border-radius:26px;
+    background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5);
+    box-shadow:0 16px 30px rgba(6,42,102,.22),inset 0 1px 0 rgba(255,255,255,.45);
+    transform:rotate(-4deg);transition:transform .2s ease}
+  .card-zh .card-icon{transform:rotate(4deg)}
+  .card:hover .card-icon{transform:rotate(0deg) scale(1.05)}
+  .card-en .card-icon,.card-zh .card-icon{background:rgba(255,255,255,.18)}
+  .card-icon .glyph{font-size:34px}
+  .card-zh .card-icon .glyph{font-size:30px}
+  .card-kicker{color:rgba(255,255,255,.86);font-size:12.5px;letter-spacing:.24em;margin-bottom:8px}
+  .card-en .card-kicker,.card-zh .card-kicker{color:rgba(255,255,255,.86)}
+  .card-title{color:#fff;font-size:clamp(31px,3.8vw,40px);text-shadow:0 3px 14px rgba(6,42,102,.25)}
+  .progress{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.34);
+    backdrop-filter:blur(4px)}
+  .progress-text{color:#fff}
+  .progress-text .dim{color:rgba(255,255,255,.82)}
+  .bar{background:rgba(255,255,255,.32)}
+  .card-en .bar-fill,.card-zh .bar-fill{background:#fff}
+  .btn{background:#fff;font-size:18px;padding:17px 24px;box-shadow:0 16px 32px rgba(6,42,102,.26)}
+  .card-en .btn{color:#0052CC;background:#fff}
+  .card-zh .btn{color:#D35400;background:#fff}
+  .card-en:hover .btn,.card-zh:hover .btn{background:#fff}
+  @media (max-width:720px){
+    .card{min-height:0;padding:24px 22px;border-radius:28px}
+    .card-head{margin-bottom:22px;gap:16px}
+    .card-icon{width:66px;height:66px;flex-basis:66px;border-radius:21px}
+    .card-icon .glyph{font-size:28px}
+    .card-zh .card-icon .glyph{font-size:25px}
+    .card-title{font-size:30px}
+    .btn{font-size:17px;padding:15px 22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card-icon{transition:none}
+    .card:hover .card-icon{transform:rotate(-4deg)}
+    .card-zh:hover .card-icon{transform:rotate(4deg)}
+  }
 </style>
 </head>
 <body>
@@ -247,13 +294,12 @@
 <main>
   <div class="wrap">
     <section class="hero">
-      <span class="eyebrow"><i aria-hidden="true"></i> Một tài khoản · Hai ngôn ngữ</span>
       <h1>Bạn muốn học <span class="hl">ngôn ngữ nào</span> hôm nay?</h1>
     </section>
 
     <section class="cards" aria-label="Chọn ngôn ngữ">
       <!-- Tiếng Anh -->
-      <a class="card card-en" href="/en/" data-lang="en" aria-label="Vào học Tiếng Anh — Jun Jun">
+      <a class="card card-en" href="/en/" data-lang="en" aria-label="Vào Tiếng Anh — Jun Jun">
         <span class="last-badge">Lần trước bạn học ở đây</span>
         <span class="card-head">
           <span class="card-icon" aria-hidden="true"><span class="glyph">Aa</span></span>
@@ -262,25 +308,19 @@
             <h2 class="card-title">Tiếng Anh</h2>
           </span>
         </span>
-        <p class="card-desc">Từ mất gốc đến giao tiếp trôi chảy, TOEIC và IELTS — học theo lộ trình
-           từng bước, có luyện từ vựng và bài kiểm tra sau mỗi bài.</p>
-        <span class="chips" aria-hidden="true">
-          <span class="chip">A1 → C2</span><span class="chip">TOEIC</span>
-          <span class="chip">IELTS</span><span class="chip">Giao tiếp</span>
-        </span>
         <span class="progress">
           <span class="progress-text" id="en-progress">Đang tải tiến độ…</span>
           <span class="bar" id="en-bar" aria-hidden="true"><span class="bar-fill" id="en-bar-fill"></span></span>
         </span>
-        <span class="btn">Vào học
+        <span class="btn">Vào
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 12h15m-6-7 7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 12h15m-6-7 7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
       </a>
 
       <!-- Tiếng Trung -->
-      <a class="card card-zh" href="/zh/" data-lang="zh" aria-label="Vào học Tiếng Trung — Jun Jun">
+      <a class="card card-zh" href="/zh/" data-lang="zh" aria-label="Vào Tiếng Trung — Jun Jun">
         <span class="last-badge">Lần trước bạn học ở đây</span>
         <span class="card-head">
           <span class="card-icon" aria-hidden="true"><span class="glyph">中文</span></span>
@@ -289,19 +329,13 @@
             <h2 class="card-title">Tiếng Trung</h2>
           </span>
         </span>
-        <p class="card-desc">Học tiếng Trung từ nền tảng: phát âm, từ vựng, ngữ pháp và luyện tập
-           theo cấp độ, từng bước chắc chắn mỗi ngày.</p>
-        <span class="chips" aria-hidden="true">
-          <span class="chip">Phát âm</span><span class="chip">Từ vựng</span>
-          <span class="chip">Ngữ pháp</span><span class="chip">Luyện tập</span>
-        </span>
         <span class="progress">
           <span class="progress-text" id="zh-progress">Đang tải tiến độ…</span>
           <span class="bar" id="zh-bar" aria-hidden="true"><span class="bar-fill" id="zh-bar-fill"></span></span>
         </span>
-        <span class="btn">Vào học
+        <span class="btn">Vào
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 12h15m-6-7 7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 12h15m-6-7 7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
       </a>
