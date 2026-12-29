@@ -305,6 +305,50 @@ function streak() {
 }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3200); }
 
+/* Popup xac nhan trong trang (29/12/2026): thay confirm() mac dinh cua trinh
+   duyet bang popup theo phong cach trang. Tra ve Promise<boolean>: true khi
+   bam nut dong y, false khi huy / bam nen ngoai / phim Esc. Nut huy duoc
+   focus mac dinh de tranh nop nham khi go Enter. */
+function jjConfirm(opts) {
+  opts = opts || {};
+  return new Promise(resolve => {
+    const back = document.createElement('div');
+    back.className = 'jj-confirm-back modal-back';
+    back.innerHTML = `<div class="jj-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="jjConfirmTitle" aria-describedby="jjConfirmMsg">
+      <div class="jj-confirm-ic" aria-hidden="true">?</div>
+      <h2 id="jjConfirmTitle">${esc(opts.title || 'Xác nhận')}</h2>
+      <p class="jj-confirm-msg" id="jjConfirmMsg">${opts.messageHtml || esc(opts.message || '')}</p>
+      <div class="jj-confirm-actions">
+        <button type="button" class="btn ghost" data-jj="cancel">${esc(opts.cancelLabel || 'Huỷ')}</button>
+        <button type="button" class="btn" data-jj="ok">${esc(opts.okLabel || 'Đồng ý')}</button>
+      </div>
+    </div>`;
+    const prevFocus = document.activeElement;
+    function done(val) {
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
+      resolve(val);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+      else if (e.key === 'Tab') {
+        const btns = [...back.querySelectorAll('button')];
+        const i = btns.indexOf(document.activeElement);
+        e.preventDefault();
+        btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
+      }
+    }
+    back.addEventListener('click', e => { if (e.target === back) done(false); });
+    back.querySelector('[data-jj="cancel"]').addEventListener('click', () => done(false));
+    back.querySelector('[data-jj="ok"]').addEventListener('click', () => done(true));
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(back);
+    back.querySelector('[data-jj="cancel"]').focus();
+  });
+}
+window.jjConfirm = jjConfirm;
+
 /* ---------- Phat am: giong theo vai nam/nu ---------- */
 const FEMALE_VOICE_HINTS = ['female', 'zira', 'samantha', 'karen', 'moira', 'fiona', 'serena', 'kate', 'amy', 'emma', 'joanna', 'salli', 'ivy', 'aria', 'jenny', 'michelle', 'libby', 'sonia', 'veena', 'heera', 'catherine', 'susan', 'allison', 'ava', 'joelle', 'tessa', 'alice', 'lucy', 'hazel'];
 const MALE_VOICE_HINTS = ['male', 'david', 'daniel', 'alex', 'fred', 'george', 'ryan', 'christopher', 'eric', 'guy', 'brian', 'matthew', 'justin', 'joey', 'russell', 'arthur', 'james', 'thomas', 'oliver', 'harry', 'william', 'liam', 'noah', 'aaron', 'gordon'];
@@ -978,8 +1022,7 @@ function viewRoadmap() {
         ${s === 'locked' ? jjIcon('lock', 16) + ' Xem mục lục' : s === 'ready' ? jjIcon('write', 16) + ' Làm test mở khóa' : 'Vào học →'}</button>
     </div>`;
   }).join('');
-  return `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2>
-    <div class="unit-banner"><div><b>${jjIcon('grammar', 22)} Lộ trình Unit ngữ pháp 1–30</b><div class="mut">Mỗi Unit: Grammar chi tiết theo từng mục phân loại · Bài tập áp dụng đầy đủ dạng</div></div><button class="btn blue small" onclick="go('units')">Vào học →</button></div></div>
+  return `<div class="card"><h2>${jjIcon('roadmap', 26)} Lộ trình đầy đủ A1 → C2</h2></div>
   <div class="levels" style="margin-top:18px">${cards}</div>`;
 }
 /* ---------- Popup muc luc bai hoc theo cap (28/12/2026) ---------- */
@@ -1692,12 +1735,12 @@ const UNIT_DETAIL_A = {
  sections: [
   ["1. S + V: câu không cần tân ngữ", "Một số động từ nội động từ tự đủ nghĩa, không cần tân ngữ phía sau, ví dụ sleep, arrive, rain, smile. Sau các động từ này thường là trạng từ chỉ cách thức, nơi chốn hoặc thời gian. Không thêm tân ngữ thừa và không đặt trạng từ chen giữa động từ với giới từ đi kèm cố định.", [["Tri sleeps early every night.", "Tri ngủ sớm mỗi tối."], ["Anna arrived at the station at six.", "Anna đến nhà ga lúc sáu giờ."], ["It rains a lot in June.", "Tháng Sáu trời mưa nhiều."]]],
   ["2. S + V + O: câu có tân ngữ trực tiếp", "Đa số động từ hành động cần tân ngữ để trả lời câu hỏi ai hoặc cái gì, ví dụ read a book, help Lan. Tân ngữ đứng ngay sau động từ, trước trạng từ chỉ nơi chốn và thời gian. Trật tự chuẩn thường là S + V + O + nơi chốn + thời gian.", [["Minh reads an English book every evening.", "Minh đọc một cuốn sách tiếng Anh mỗi tối."], ["Lan helps Tom with his homework.", "Lan giúp Tom làm bài tập về nhà."], ["Tri bought a new bicycle yesterday.", "Hôm qua Tri mua một chiếc xe đạp mới."]]],
-  ["3. Hai tân ngữ và tân ngữ kèm giới từ", "Các động từ như give, send, show, teach có thể có tân ngữ gián tiếp (người nhận) đứng trước tân ngữ trực tiếp (vật), hoặc dùng giới từ to/for đặt sau vật. Hai cách đều đúng nhưng trật tự không được trộn lẫn. Với explain, describe, suggest thường chỉ dùng giới từ to trước người nhận.", [["Anna gave Tom a useful dictionary.", "Anna tặng Tom một cuốn từ điển hữu ích."], ["Anna gave a useful dictionary to Tom.", "Anna tặng một cuốn từ điển hữu ích cho Tom."], ["Minh explained the rule to Lan.", "Minh giải thích quy tắc cho Lan."]]],
-  ["4. S + be + tính từ / danh từ / nơi chốn", "Động từ be (am, is, are) nối chủ ngữ với tính từ, danh từ hoặc cụm chỉ nơi chốn, và phải chia theo chủ ngữ. Không dùng hai động từ chính liên tiếp như is go; muốn nói đang đi phải dùng is going. Tính từ đứng sau be, không thêm trạng từ very vào danh từ.", [["Lan is happy today.", "Hôm nay Lan vui."], ["Tom is a careful driver.", "Tom là một tài xế cẩn thận."], ["Tri and Minh are at home now.", "Tri và Minh hiện đang ở nhà."]]],
-  ["5. Vị trí trạng từ: cách thức, nơi chốn, thời gian", "Trạng từ thường xếp theo thứ tự cách thức, nơi chốn rồi thời gian ở cuối câu, ví dụ carefully at home yesterday. Trạng từ tần suất như always, usually đứng trước động từ thường nhưng sau be. Trạng từ thời gian có thể đưa lên đầu câu để nhấn mạnh, khi đó vẫn giữ nguyên trật tự S + V.", [["Anna speaks English fluently at work.", "Anna nói tiếng Anh trôi chảy ở nơi làm việc."], ["Minh usually studies in the library after class.", "Minh thường học ở thư viện sau giờ học."], ["Yesterday, Lan visited her grandmother.", "Hôm qua Lan thăm bà của mình."]]],
+  ["3. Hai tân ngữ: IO (người nhận) và DO (vật)", "Các động từ như give, send, show, teach có thể có tân ngữ gián tiếp — IO (người nhận) đứng trước tân ngữ trực tiếp — DO (vật), hoặc dùng giới từ to/for đặt sau vật. Hai cách đều đúng nhưng trật tự không được trộn lẫn. Với explain, describe, suggest thường chỉ dùng giới từ to trước người nhận.", [["Anna gave Tom a useful dictionary.", "Anna tặng Tom một cuốn từ điển hữu ích."], ["Anna gave a useful dictionary to Tom.", "Anna tặng một cuốn từ điển hữu ích cho Tom."], ["Minh explained the rule to Lan.", "Minh giải thích quy tắc cho Lan."]]],
+  ["4. S + be + C: bổ ngữ sau be", "Động từ be (am, is, are) nối chủ ngữ với bổ ngữ (C — Complement) là tính từ, danh từ hoặc cụm chỉ nơi chốn; bổ ngữ này còn gọi là bổ ngữ chủ ngữ (SC) vì nó bổ nghĩa cho chủ ngữ, và phải chia theo chủ ngữ. Không dùng hai động từ chính liên tiếp như is go; muốn nói đang đi phải dùng is going. Tính từ đứng sau be, không thêm trạng từ very vào danh từ.", [["Lan is happy today.", "Hôm nay Lan vui."], ["Tom is a careful driver.", "Tom là một tài xế cẩn thận."], ["Tri and Minh are at home now.", "Tri và Minh hiện đang ở nhà."]]],
+  ["5. Trạng ngữ (Adv): cách thức, nơi chốn, thời gian", "Trạng ngữ (Adv — Adverbial) là thành phần chỉ cách thức, nơi chốn, thời gian, lý do… bổ nghĩa cho động từ hoặc cả câu; trạng ngữ thường xếp theo thứ tự cách thức, nơi chốn rồi thời gian ở cuối câu, ví dụ carefully at home yesterday. Trạng từ tần suất như always, usually đứng trước động từ thường nhưng sau be. Trạng từ thời gian có thể đưa lên đầu câu để nhấn mạnh, khi đó vẫn giữ nguyên trật tự S + V.", [["Anna speaks English fluently at work.", "Anna nói tiếng Anh trôi chảy ở nơi làm việc."], ["Minh usually studies in the library after class.", "Minh thường học ở thư viện sau giờ học."], ["Yesterday, Lan visited her grandmother.", "Hôm qua Lan thăm bà của mình."]]],
   ["6. Phủ định, câu hỏi và mệnh lệnh", "Câu phủ định và câu hỏi với động từ thường cần trợ động từ do/does/did, sau đó động từ chính trở về dạng nguyên mẫu. Câu hỏi yes/no đưa trợ động từ hoặc be lên trước chủ ngữ, còn câu hỏi wh- đặt từ hỏi ở đầu. Câu mệnh lệnh bắt đầu bằng động từ nguyên mẫu và thường không có chủ ngữ.", [["Tom does not like coffee.", "Tom không thích cà phê."], ["Does Lan speak Japanese?", "Lan có nói tiếng Nhật không?"], ["Please close the door quietly.", "Hãy đóng cửa nhẹ nhàng."]]]
  ],
- table: [["Mẫu câu", "Công thức", "Ví dụ"], ["Không tân ngữ", "S + V", "Tri sleeps early."], ["Có tân ngữ", "S + V + O", "Lan reads a book."], ["Hai tân ngữ", "S + V + người + vật", "Minh gave Anna a pen."], ["Với be", "S + be + adj/noun", "Tom is kind."]],
+ table: [["Mẫu câu", "Công thức", "Ví dụ"], ["Không tân ngữ", "S + V", "Tri sleeps early."], ["Có tân ngữ", "S + V + O", "Lan reads a book."], ["Hai tân ngữ", "S + V + người + vật", "Minh gave Anna a pen."], ["Với be", "S + be + C (bổ ngữ)", "Tom is kind."]],
  mistakes: [
   ["Lan reads book every day.", "Lan reads a book every day.", "Danh từ đếm được số ít book cần mạo từ a; không để danh từ trần trong vị trí tân ngữ."],
   ["Minh is go to school now.", "Minh is going to school now.", "Sau be phải dùng V-ing cho hành động đang diễn ra, không dùng động từ nguyên mẫu go."],
@@ -2283,7 +2326,7 @@ const UNIT_DETAIL_B = {
   ["3. Size - Age - Shape", "Sau opinion là size (big, small, long), rồi age (old, new, young), rồi shape (round, square, thin). Ví dụ a small old round table: nhỏ - cũ - tròn.", [["Anna has a small round table.", "Anna có một chiếc bàn tròn nhỏ."], ["Tom lives in a big new house.", "Tom sống trong ngôi nhà mới lớn."], ["Minh drew a long thin line.", "Minh vẽ một đường dài mỏng."]]],
   ["4. Color - Origin - Material", "Màu sắc đứng trước nguồn gốc, nguồn gốc trước chất liệu: a red Vietnamese silk dress. Chất liệu như wooden, plastic, leather, silk đứng gần danh từ hơn màu và nguồn gốc.", [["Lan wears a red silk dress.", "Lan mặc váy lụa đỏ."], ["Tri has a brown leather bag.", "Tri có túi da nâu."], ["This is a Japanese wooden chair.", "Đây là ghế gỗ Nhật Bản."]]],
   ["5. Purpose và danh từ bổ nghĩa", "Tính từ/danh từ chỉ mục đích đứng sát danh từ chính nhất: a coffee cup, a swimming pool, a tennis shoe. Nhóm này thường tạo thành cụm cố định, không tách ra.", [["Anna drinks from a coffee cup.", "Anna uống bằng cốc cà phê."], ["We swim in a swimming pool.", "Chúng tôi bơi trong hồ bơi."], ["Tom bought new tennis shoes.", "Tom mua giày tennis mới."]]],
-  ["6. Tính từ sau động từ liên kết", "Sau be, look, feel, seem, become, tính từ đứng sau động từ và bổ nghĩa cho chủ ngữ: She is beautiful. Khi hai tính từ cùng loại, nối bằng and: big and red.", [["Lan looks beautiful today.", "Hôm nay Lan trông xinh đẹp."], ["The house is big and old.", "Ngôi nhà lớn và cũ."], ["Tri feels happy and relaxed.", "Tri cảm thấy vui và thư giãn."]]]
+  ["6. Tính từ sau động từ liên kết (bổ ngữ chủ ngữ — SC)", "Sau be, look, feel, seem, become, tính từ đứng sau động từ làm bổ ngữ chủ ngữ (SC — Subject Complement) và bổ nghĩa cho chủ ngữ: She is beautiful. Khi hai tính từ cùng loại, nối bằng and: big and red.", [["Lan looks beautiful today.", "Hôm nay Lan trông xinh đẹp."], ["The house is big and old.", "Ngôi nhà lớn và cũ."], ["Tri feels happy and relaxed.", "Tri cảm thấy vui và thư giãn."]]]
  ],
  table: [["Thứ tự", "Loại", "Ví dụ"], ["1", "Opinion", "beautiful, lovely"], ["2-3", "Size - Age", "small, old"], ["4-5", "Shape - Color", "round, red"], ["6-8", "Origin - Material - Purpose", "Vietnamese, silk, coffee"]],
  mistakes: [["a red big car", "a big red car", "Size đứng trước Color: big red car."], ["a wooden small table", "a small wooden table", "Size đứng trước Material."], ["She has hairs long black.", "She has long black hair.", "Tính từ đứng trước danh từ, hair không đếm được."], ["a Vietnamese beautiful girl", "a beautiful Vietnamese girl", "Opinion đứng trước Origin."]],
@@ -2989,7 +3032,9 @@ const UNIT_DETAIL_C = {
 const UNIT_DETAIL = Object.assign({}, UNIT_DETAIL_A, UNIT_DETAIL_B, UNIT_DETAIL_C);
 const GRAMMAR_UNITS = [].concat(UNITS_A, UNITS_B, UNITS_C);
 const UNIT_TABS = [
-  ['grammar', 'grammar', 'Tổng quan']
+  ['grammar', 'grammar', 'Tổng quan'],
+  ['detail', 'read', 'Chi tiết nội dung bài học'],
+  ['practice', 'write', 'Bài tập']
 ];
 let unitCur = null;
 let unitTab = 'grammar';
@@ -3021,6 +3066,1077 @@ function viewUnits() {
   <div class="unit-grid" style="margin-top:18px">${cards}</div>`;
 }
 
+/* Kien thuc Unit chi tiet (29/12/2026): chuc nang tung thanh phan/cau truc,
+   cach ap dung tung buoc, vi du phan tich tung phan + vi sao dung cau truc do. */
+const UNIT_DEEP_1 = {
+1:{
+fn:"Unit này dạy bộ khung của mọi câu tiếng Anh: ai/cái gì làm gì, tác động lên ai/cái gì, ở đâu và khi nào. Tiếng Anh bắt buộc có chủ ngữ và động từ, và trật tự các thành phần cố định hơn tiếng Việt, nên nắm khung S + V + (O) + phụ ngữ là nền để học mọi thì về sau.",
+parts:[
+["S — chủ ngữ","Người/vật thực hiện hành động hoặc được nói tới; đứng đầu câu, trả lời 'ai/cái gì?'. Dấu hiệu: danh từ hoặc đại từ I/you/he/she/it/we/they ngay trước động từ. Tiếng Anh không bỏ chủ ngữ như tiếng Việt ('Đi học đây' phải là 'I go to school')."],
+["V — động từ chính","Hành động hoặc trạng thái của chủ ngữ; đứng ngay sau S, trả lời 'làm gì / thế nào?'. Động từ quyết định câu có cần tân ngữ hay không: sleep, arrive tự đủ nghĩa; read, help cần đối tượng phía sau."],
+["O — tân ngữ","Người/vật chịu tác động của động từ, trả lời 'động từ + ai/cái gì?'. Đứng ngay sau V, trước nơi chốn/thời gian: read a book, help Lan. Một số động từ (give, send, show, teach) có hai tân ngữ: người nhận (IO) đứng trước, vật (DO) đứng sau."],
+["C — bổ ngữ sau be","Sau be (am/is/are/was/were) không có tân ngữ mà có bổ ngữ mô tả chủ ngữ: nghề nghiệp, tính chất, nơi chốn (She is a teacher / kind / at home). Bổ ngữ nói chủ ngữ là ai/thế nào, không phải đối tượng bị tác động."],
+["Phụ ngữ — nơi chốn, thời gian, cách thức","Thông tin bổ sung đặt cuối câu theo thứ tự: cách thức → nơi chốn → thời gian (carefully at school every day). Dấu hiệu: cụm giới từ at/in/on + nơi, hoặc trạng từ yesterday, every day, slowly."],
+["Trợ động từ trong phủ định/câu hỏi","Câu phủ định thêm not sau trợ động từ (do not, is not); câu hỏi đảo trợ động từ lên trước S (Do you like tea?). Động từ chính sau do/does/did luôn về nguyên mẫu không -s/-ed."]
+],
+apply:[
+"Bước 1: Xác định chủ ngữ — hỏi 'ai/cái gì thực hiện việc này?' và đặt S ở đầu câu, không bỏ trống.",
+"Bước 2: Chọn động từ và kiểm tra nó có cần tân ngữ không: nếu hành động tác động lên người/vật khác (read, buy, help) thì đặt O ngay sau V; nếu tự đủ nghĩa (sleep, arrive) thì bỏ qua O.",
+"Bước 3: Thêm phụ ngữ ở cuối theo thứ tự cách thức → nơi chốn → thời gian; không chen phụ ngữ giữa V và O.",
+"Bước 4: Nếu là câu hỏi/phủ định, mượn trợ động từ do/does/did (hoặc đảo be) và đưa động từ chính về nguyên mẫu; đọc lại kiểm tra đủ S + V chưa."
+],
+analysis:[
+{en:"Lan reads an English book at home every evening.",vi:"Lan đọc một cuốn sách tiếng Anh ở nhà mỗi buổi tối.",why:"Câu này dùng khung S + V + O + nơi chốn + thời gian vì hành động 'đọc' tác động lên một vật cụ thể là cuốn sách, nên bắt buộc có tân ngữ đứng ngay sau động từ. Nếu nói 'Lan reads every evening' thì câu vẫn đúng nhưng mất thông tin đọc cái gì; còn đặt 'at home' chen giữa reads và an English book là sai trật tự tiếng Anh.",seg:[["Lan","S — chủ ngữ","Người thực hiện hành động đọc; đứng đầu câu, là chủ ngữ số ít nên động từ phía sau thêm -s."],["reads","V — động từ chính","Hành động Lan làm; thêm -s vì chủ ngữ Lan tương đương she. Động từ read cần tân ngữ nên ngay sau nó phải có vật được đọc."],["an English book","O — tân ngữ","Vật chịu tác động của việc đọc, trả lời 'reads what?'. Đứng ngay sau động từ, trước nơi chốn và thời gian."],["at home","Phụ ngữ nơi chốn","Cho biết đọc ở đâu; cụm giới từ at + nơi, đặt sau tân ngữ theo trật tự chuẩn."],["every evening.","Phụ ngữ thời gian","Cho biết khi nào/tần suất; đặt cuối câu, sau nơi chốn."]]},
+{en:"Tri gave Anna a small gift yesterday.",vi:"Hôm qua Tri tặng Anna một món quà nhỏ.",why:"Động từ give là động từ hai tân ngữ: vừa có người nhận (Anna) vừa có vật được tặng (a small gift), nên câu dùng khung S + V + IO + DO. Cách nói tương đương 'Tri gave a small gift to Anna yesterday' cũng đúng, nhưng khi người nhận đứng trước vật thì không dùng to; ngược lại vật đứng trước thì bắt buộc có to trước người nhận.",seg:[["Tri","S — chủ ngữ","Người thực hiện hành động tặng."],["gave","V — động từ chính (quá khứ của give)","Hành động tặng đã xảy ra; gave là dạng quá khứ bất quy tắc của give."],["Anna","IO — tân ngữ gián tiếp (người nhận)","Người nhận món quà; đứng ngay sau động từ, trước vật được tặng, và không có giới từ to ở cách nói này."],["a small gift","DO — tân ngữ trực tiếp (vật)","Vật được tặng, trả lời 'gave what?'; đứng sau người nhận."],["yesterday.","Phụ ngữ thời gian","Mốc thời gian quá khứ, đặt cuối câu và là dấu hiệu cho thấy động từ phải ở quá khứ (gave)."]]}
+]
+},
+2:{
+fn:"Unit này dạy cách gọi tên người/vật (danh từ) và cách thay thế chúng bằng đại từ để khỏi lặp lại. Điểm khó nhất với người Việt là danh từ đếm được phải có dạng số nhiều khi nhiều hơn một, còn danh từ không đếm được thì không thêm -s và luôn đi với động từ số ít.",
+parts:[
+["Danh từ đếm được (countable)","Đếm được thành từng cái: a book, two books, three students. Số ít bắt buộc có a/an hoặc the/my/this đứng trước; số nhiều đa số thêm -s/-es (box→boxes, city→cities), một số bất quy tắc: man→men, child→children, tooth→teeth."],
+["Danh từ không đếm được (uncountable)","Chất lỏng, vật liệu, khái niệm trừu tượng: water, rice, information, advice, homework. Không dùng a/an, không thêm -s, động từ chia số ít (The water is cold). Muốn đếm phải mượn đơn vị: a glass of water, a piece of advice."],
+["Đại từ chủ ngữ","I, you, he, she, it, we, they — đứng đầu câu làm S, thay cho danh từ đã nhắc. Dạng này quyết định cách chia động từ: he/she/it + V-s/es, còn I/you/we/they + V nguyên mẫu."],
+["Đại từ tân ngữ","me, you, him, her, it, us, them — đứng sau động từ hoặc giới từ, thay cho người/vật chịu tác động: I help her, talk to them. Không dùng dạng chủ ngữ ở vị trí này (sai: I help she)."],
+["Tính từ sở hữu và đại từ sở hữu","Tính từ sở hữu my/your/his/her/its/our/their luôn đứng trước danh từ (my book). Đại từ sở hữu mine/yours/his/hers/ours/theirs đứng một mình thay cả cụm (This book is mine = my book)."],
+["Đại từ phản thân và chỉ định","myself, yourself, himself... dùng khi S và O là cùng một người (He hurt himself) hoặc nhấn mạnh 'tự mình'. this/that (số ít, gần/xa) và these/those (số nhiều) chỉ định vật cụ thể: this book, those students."]
+],
+apply:[
+"Bước 1: Nhìn danh từ và hỏi 'đếm được từng cái không?' — đếm được thì quyết định số ít (thêm a/an/the) hay số nhiều (thêm -s/-es hoặc dạng bất quy tắc); không đếm được thì giữ nguyên, không a/an, không -s.",
+"Bước 2: Khi danh từ đã nhắc rồi và muốn thay thế, xác định vị trí: làm chủ ngữ thì dùng I/he/she/they..., đứng sau động từ/giới từ thì dùng me/him/her/them....",
+"Bước 3: Nói về sở hữu: còn danh từ phía sau thì dùng my/her/their + danh từ; không còn danh từ thì dùng mine/hers/theirs đứng một mình.",
+"Bước 4: Kiểm tra động từ khớp với danh từ/đại từ: số ít và không đếm được đi với is/has/V-s; số nhiều đi với are/have/V nguyên mẫu."
+],
+analysis:[
+{en:"Anna has two children and she loves them very much.",vi:"Anna có hai đứa con và cô ấy rất yêu chúng.",why:"Câu này cho thấy cả hai mặt của Unit: danh từ đếm được số nhiều bất quy tắc (children, không phải childs) và đại từ thay thế để tránh lặp (she thay Anna, them thay two children). Nếu lặp nguyên danh từ 'Anna loves two children' câu vẫn hiểu được nhưng nặng và thiếu tự nhiên; dùng đại từ tân ngữ them vì vị trí sau động từ loves đòi dạng tân ngữ, không phải they.",seg:[["Anna","Danh từ riêng — chủ ngữ","Tên người cụ thể, không dùng mạo từ; là chủ ngữ số ít nên động từ has (không phải have)."],["has","Động từ chính","Dạng của have dành cho he/she/it và danh từ số ít như Anna."],["two children","Danh từ đếm được số nhiều bất quy tắc","child đổi thành children khi số nhiều, không thêm -s; có số đếm two đứng trước vì đếm được."],["and she","Liên từ + đại từ chủ ngữ","she thay cho Anna ở mệnh đề thứ hai để khỏi lặp tên; đứng đầu mệnh đề nên dùng dạng chủ ngữ."],["loves","Động từ chính","Thêm -s vì chủ ngữ she; love cần tân ngữ phía sau."],["them very much.","Đại từ tân ngữ + trạng từ","them thay cho two children, đứng sau động từ nên dùng dạng tân ngữ (không phải they); very much bổ nghĩa mức độ cho loves."]]},
+{en:"This information is useful, so please write it in your notebook.",vi:"Thông tin này hữu ích, vì vậy hãy viết nó vào vở của bạn.",why:"information là danh từ không đếm được nên không có a/an, không thêm -s và động từ is chia số ít, dù nghĩa tiếng Việt 'thông tin' không cho biết ít hay nhiều. Đại từ it thay cho information ở mệnh đề sau; nếu viết 'informations are' là lỗi điển hình của người học vì áp quy tắc số nhiều lên danh từ không đếm được.",seg:[["This information","Đại từ chỉ định + danh từ không đếm được","this chỉ định thông tin cụ thể này; information không thêm -s, không dùng a/an vì không đếm được từng cái."],["is useful,","Động từ be + tính từ bổ ngữ","is chia số ít theo information; useful mô tả tính chất của thông tin."],["so please write","Liên từ kết quả + mệnh lệnh lịch sự","so nối nguyên nhân–kết quả; please + động từ nguyên mẫu write tạo câu yêu cầu lịch sự, chủ ngữ you được lược bỏ trong mệnh lệnh."],["it","Đại từ tân ngữ","Thay cho this information, đứng sau động từ write nên dùng dạng tân ngữ it."],["in your notebook.","Giới từ + tính từ sở hữu + danh từ","your đứng trước danh từ notebook để chỉ sở hữu (vở của bạn); in chỉ nơi viết vào."]]}
+]
+},
+3:{
+fn:"Unit này dạy khi nào đặt a/an, khi nào đặt the và khi nào không đặt mạo từ nào trước danh từ. Nguyên tắc cốt lõi: a/an giới thiệu một vật chưa xác định, the chỉ vật mà cả người nói và người nghe đều biết rõ là vật nào, còn nói chung chung thì bỏ mạo từ.",
+parts:[
+["a/an — nhắc lần đầu, chưa xác định","Dùng trước danh từ đếm được số ít khi nhắc lần đầu hoặc nói một vật bất kỳ: I saw a dog. Chọn a hay an theo âm đầu, không theo chữ cái: an hour (âm /aʊ/), a university (âm /juː/)."],
+["a/an — nghề nghiệp, số lượng, tần suất","Nói nghề nghiệp bắt buộc có a/an: She is a teacher. Cũng dùng với nghĩa 'một': a hundred, và tần suất: twice a week, 60 km an hour."],
+["the — đã xác định, đã nhắc","Dùng khi vật đã nhắc trước đó hoặc cả hai bên đều biết rõ: I saw a dog. The dog was big. Cũng dùng khi có cụm bổ nghĩa xác định phía sau: the book on the table, the students in my class."],
+["the — duy nhất, nhất, thứ tự, nhạc cụ","Vật duy nhất: the sun, the moon; so sánh nhất: the best; số thứ tự: the first; chơi nhạc cụ: play the piano. Đây là các trường hợp cố định phải nhớ kèm the."],
+["Không mạo từ — nói chung, trừu tượng","Danh từ số nhiều hoặc không đếm được nói chung chung thì bỏ mạo từ: Dogs are friendly, Water is important, Love is... Nếu thêm the sẽ thành nói về nhóm cụ thể đã xác định."],
+["Không mạo từ — bữa ăn, thể thao, môn học, ngôn ngữ","have breakfast/lunch/dinner, play football, study English/math, go to school/bed/work (đi với mục đích chính). Tên riêng, tên nước, thành phố, đường phố cũng thường không mạo từ: Vietnam, Hanoi, Oxford Street."]
+],
+apply:[
+"Bước 1: Hỏi danh từ có đếm được số ít không — nếu không (số nhiều/không đếm được) thì loại a/an, chỉ còn chọn the hoặc không mạo từ.",
+"Bước 2: Hỏi người nghe có biết chính xác vật nào không: đã nhắc rồi, duy nhất, có bổ nghĩa xác định → the; nhắc lần đầu, một vật bất kỳ, nghề nghiệp → a/an (chọn theo âm đầu).",
+"Bước 3: Nếu nói chung chung về cả loại, hoặc thuộc nhóm bữa ăn/thể thao/môn học/ngôn ngữ/tên riêng → không mạo từ.",
+"Bước 4: Đọc lại câu: danh từ đếm được số ít không bao giờ đứng trơ trọi — phải có a/an, the, my, this... đứng trước."
+],
+analysis:[
+{en:"Minh bought a new phone yesterday, but the phone stopped working today.",vi:"Hôm qua Minh mua một chiếc điện thoại mới, nhưng chiếc điện thoại đó hôm nay ngừng hoạt động.",why:"Đây là mẫu kinh điển a → the: lần đầu nhắc chiếc điện thoại thì dùng a vì người nghe chưa biết là chiếc nào; lần thứ hai dùng the vì đã xác định rõ là chiếc vừa mua. Nếu dùng the ngay từ đầu, người nghe sẽ thắc mắc 'chiếc nào?'; nếu dùng a ở lần hai, câu nghe như một chiếc điện thoại khác hẳn.",seg:[["Minh","Danh từ riêng — chủ ngữ","Tên người, không dùng mạo từ."],["bought","Động từ quá khứ","Hành động mua đã xảy ra hôm qua."],["a new phone","a + tính từ + danh từ số ít — nhắc lần đầu","a báo hiệu một chiếc điện thoại chưa xác định, người nghe mới nghe lần đầu; new đứng giữa mạo từ và danh từ."],["yesterday, but","Phụ ngữ thời gian + liên từ tương phản","yesterday chốt mốc quá khứ; but nối hai ý trái ngược nhau."],["the phone","the + danh từ — đã xác định","the chỉ đúng chiếc điện thoại vừa nhắc ở vế trước, cả hai bên đều biết là chiếc nào."],["stopped working today.","Động từ + phụ ngữ thời gian","Sự việc xảy ra hôm nay, đối lập với yesterday ở vế đầu."]]},
+{en:"Lan plays the piano very well and she loves music.",vi:"Lan chơi piano rất hay và cô ấy yêu âm nhạc.",why:"Câu này đặt cạnh nhau hai quy tắc ngược nhau: nhạc cụ đi với the cố định (play the piano) trong khi music nói chung chung là danh từ không đếm được nên không mạo từ. Nếu nói 'plays piano' thì thiếu the theo chuẩn Anh–Mỹ thông dụng; nếu nói 'loves the music' thì nghĩa đổi thành yêu một bản nhạc cụ thể nào đó đã xác định.",seg:[["Lan","Danh từ riêng — chủ ngữ","Tên người, không mạo từ."],["plays","Động từ chính","Thêm -s vì chủ ngữ Lan (she); play ở đây nghĩa là chơi nhạc cụ."],["the piano","the + nhạc cụ","Cụm cố định play the + tên nhạc cụ: the piano, the guitar, the violin."],["very well","Trạng từ mức độ + cách thức","Bổ nghĩa cho plays: chơi hay đến mức nào."],["and she loves","Liên từ + đại từ chủ ngữ + động từ","she thay cho Lan; loves thêm -s theo she."],["music.","Danh từ không đếm được, không mạo từ","Âm nhạc nói chung chung, không phải một bản nhạc cụ thể, nên bỏ mạo từ và không thêm -s."]]}
+]
+},
+4:{
+fn:"Unit này dạy cách nói số lượng mà không cần con số chính xác: một ít, nhiều, ít, mỗi, tất cả. Chọn lượng từ đúng phụ thuộc vào hai điều: danh từ đếm được hay không đếm được, và câu khẳng định, phủ định hay câu hỏi.",
+parts:[
+["some / any — một ít, một vài","some dùng trong câu khẳng định và lời mời/đề nghị (Would you like some tea?); any dùng trong câu phủ định và câu hỏi thông thường (I don't have any money. Do you have any questions?). Cả hai đi được với danh từ số nhiều và không đếm được."],
+["much / many — nhiều","many + danh từ đếm được số nhiều (many books); much + danh từ không đếm được (much water). Trong câu khẳng định thông thường người ta ưa a lot of hơn much/many, nhưng much/many vẫn chuẩn trong câu hỏi và phủ định: How many...? not much."],
+["few / a few, little / a little — ít","few/little (không có a) mang nghĩa tiêu cực 'quá ít, gần như không có'; a few/a little nghĩa tích cực 'một ít, đủ dùng'. few/a few + đếm được số nhiều; little/a little + không đếm được."],
+["each / every — mỗi","Cả hai + danh từ số ít và động từ số ít: each student, every day. each nhấn từng cá thể riêng lẻ (thường khi số lượng nhỏ, xác định); every nhấn toàn thể không sót một ai/cái nào và dùng cho tần suất: every morning."],
+["a lot of / lots of / plenty of — rất nhiều","Đi với cả đếm được số nhiều lẫn không đếm được, dùng thoải mái trong câu khẳng định: a lot of friends, a lot of time. plenty of còn hàm ý 'thừa đủ, không lo thiếu'."],
+["no / none, both / either / neither, all","no + danh từ = không có chút nào (no money); none đứng một mình. both = cả hai, either = một trong hai, neither = không cái nào trong hai (động từ số ít với either/neither khi làm chủ ngữ); all = tất cả (từ ba trở lên)."]
+],
+apply:[
+"Bước 1: Xác định danh từ đếm được số nhiều hay không đếm được — đây là điều kiện tiên quyết: many/few cho đếm được, much/little cho không đếm được.",
+"Bước 2: Nhìn dạng câu: khẳng định ưu tiên some/a lot of; phủ định và câu hỏi ưu tiên any, much, many.",
+"Bước 3: Quyết định sắc thái 'ít': muốn nói ít nhưng đủ, tích cực → a few/a little; ít đến mức đáng lo, gần như không → few/little.",
+"Bước 4: Kiểm tra động từ phía sau: each/every + danh từ số ít đi với động từ số ít; lượng từ + danh từ số nhiều đi với động từ số nhiều."
+],
+analysis:[
+{en:"We don't have much time, but we have a few good ideas.",vi:"Chúng tôi không có nhiều thời gian, nhưng chúng tôi có một vài ý tưởng hay.",why:"Câu đối lập hai loại danh từ: time không đếm được nên đi với much trong câu phủ định, còn ideas đếm được số nhiều nên đi với a few. Chọn a few (có a) để mang nghĩa tích cực 'một vài ý tưởng, đủ để làm việc'; nếu bỏ a thành few ideas, nghĩa sẽ thành 'rất ít ý tưởng' mang sắc thái bi quan, ngược ý câu.",seg:[["We","Đại từ chủ ngữ số nhiều","Nhóm người nói, đi với động từ nguyên mẫu have."],["don't have","Phủ định hiện tại đơn","do not rút gọn + have nguyên mẫu; câu phủ định là môi trường điển hình của much/any."],["much time,","much + danh từ không đếm được","time (thời gian) không đếm được nên dùng much, không dùng many; không thêm -s cho time."],["but we have","Liên từ tương phản + khẳng định","but chuyển sang ý tích cực đối lập với vế trước."],["a few good ideas.","a few + tính từ + danh từ số nhiều","ideas đếm được nên dùng a few (một vài, sắc thái tích cực); good đứng giữa lượng từ và danh từ."]]},
+{en:"Every student in the class has some homework today.",vi:"Mỗi học sinh trong lớp hôm nay đều có một ít bài tập về nhà.",why:"every nhấn mạnh không sót học sinh nào và bắt buộc đi với danh từ số ít student cùng động từ số ít has, dù nghĩa là nói về cả lớp. some dùng trong câu khẳng định trước homework — danh từ không đếm được nên không có a, không thêm -s; nếu đổi thành any thì câu khẳng định này sẽ sai chuẩn.",seg:[["Every student","every + danh từ số ít","every luôn đi với danh từ số ít dù nghĩa bao quát cả nhóm; nhấn mạnh từng học sinh một, không sót ai."],["in the class","Cụm giới từ bổ nghĩa","Xác định nhóm học sinh nào: trong lớp này (the vì lớp đã xác định)."],["has","Động từ số ít","Chia theo every student (số ít) nên dùng has, không dùng have."],["some homework","some + danh từ không đếm được","some trong câu khẳng định; homework không đếm được nên không a/an, không -s."],["today.","Phụ ngữ thời gian","Mốc thời gian hôm nay, đặt cuối câu."]]}
+]
+},
+5:{
+fn:"Thì hiện tại đơn nói về thói quen lặp lại, sự thật luôn đúng và sở thích lâu dài — những việc không gắn với một thời điểm cụ thể. Dấu hiệu nhận biết là always, usually, often, every day/week, và động từ thêm -s/-es khi chủ ngữ là he/she/it hoặc danh từ số ít.",
+parts:[
+["S + V nguyên mẫu (I/you/we/they)","Chủ ngữ I, you, we, they và danh từ số nhiều dùng động từ nguyên mẫu không thêm gì: They live in Hanoi. Đây là dạng gốc trong từ điển."],
+["S + V-s/es (he/she/it)","Chủ ngữ ngôi thứ ba số ít thêm -s: reads, plays; tận cùng -o/-s/-x/-ch/-sh thêm -es: goes, watches; phụ âm + y đổi thành -ies: studies. Đây là lỗi sai phổ biến nhất của thì này."],
+["do/does — phủ định và câu hỏi","Phủ định: S + do/does not + V nguyên mẫu (He does not play). Câu hỏi: Do/Does + S + V nguyên mẫu? (Does she like tea?). Khi đã có does, động từ chính bỏ -s vì does đã gánh dấu hiệu ngôi thứ ba."],
+["be: am/is/are","Động từ be chia riêng: I am, he/she/it is, you/we/they are; phủ định thêm not sau be, câu hỏi đảo be lên trước S. Không dùng do/does với be (sai: Does she is happy?)."],
+["Trạng từ tần suất và vị trí","always (luôn luôn), usually, often, sometimes, rarely, never đặt trước động từ thường (She often reads) nhưng sau be (She is often late). every day/week/month đặt cuối câu."],
+["Lịch trình và sự thật","Giờ tàu, lịch học, chương trình dùng hiện tại đơn dù nói về tương lai: The train leaves at 7. Sự thật khoa học cũng vậy: Water boils at 100°C."]
+],
+apply:[
+"Bước 1: Hỏi việc này có phải thói quen/sự thật/sở thích lâu dài không, và tìm dấu hiệu always/usually/every day — nếu đúng thì chọn hiện tại đơn thay vì tiếp diễn.",
+"Bước 2: Nhìn chủ ngữ: he/she/it/danh từ số ít → động từ thêm -s/-es theo quy tắc chính tả; còn lại giữ nguyên mẫu.",
+"Bước 3: Nếu phủ định hoặc hỏi, mượn do/does theo chủ ngữ và đưa động từ chính về nguyên mẫu (bỏ -s đã thêm).",
+"Bước 4: Đặt trạng từ tần suất đúng chỗ: trước động từ thường, sau be; every + thời gian đặt cuối câu."
+],
+analysis:[
+{en:"Tom usually gets up at six and he walks to school every day.",vi:"Tom thường dậy lúc sáu giờ và anh ấy đi bộ đến trường mỗi ngày.",why:"usually và every day cho thấy đây là thói quen lặp lại hằng ngày, đúng chức năng của hiện tại đơn; nếu dùng hiện tại tiếp diễn (is getting up) sẽ nghe như chỉ đang xảy ra ngay lúc này, sai với ý thói quen. Cả hai động từ đều thêm -s vì chủ ngữ Tom/he là ngôi thứ ba số ít.",seg:[["Tom","Chủ ngữ số ít","Tên người, tương đương he, nên động từ phía sau phải thêm -s."],["usually","Trạng từ tần suất","Nghĩa 'thường thường'; đặt trước động từ thường gets, là dấu hiệu của hiện tại đơn."],["gets up","Động từ + tiểu từ","get up nghĩa là thức dậy; thêm -s thành gets vì chủ ngữ Tom."],["at six","Cụm giới từ thời gian","Giờ giấc dùng at: at six, at 7.30."],["and he walks","Liên từ + đại từ chủ ngữ + động từ -s","he thay cho Tom; walks thêm -s theo he."],["to school every day.","Cụm chỉ hướng + phụ ngữ tần suất","to school chỉ hướng đi; every day đặt cuối câu, khẳng định thói quen lặp lại."]]},
+{en:"Does Anna speak Japanese at work?",vi:"Anna có nói tiếng Nhật ở nơi làm việc không?",why:"Đây là câu hỏi hiện tại đơn về thói quen/khả năng thường xuyên, nên mượn trợ động từ Does đưa lên đầu câu vì chủ ngữ Anna là ngôi thứ ba số ít. Động từ chính speak giữ nguyên mẫu, không thêm -s, vì Does đã mang dấu hiệu ngôi thứ ba rồi; viết 'Does Anna speaks' là lỗi thừa -s rất hay gặp.",seg:[["Does","Trợ động từ câu hỏi","Dạng của do dành cho he/she/it; đứng đầu câu để tạo câu hỏi Yes/No."],["Anna","Chủ ngữ số ít","Người được hỏi về; đứng sau trợ động từ trong câu hỏi."],["speak","Động từ chính nguyên mẫu","Sau Does, động từ bỏ -s và về nguyên mẫu speak (không phải speaks)."],["Japanese","Danh từ ngôn ngữ — tân ngữ","Tên ngôn ngữ viết hoa, không dùng mạo từ."],["at work?","Cụm giới từ nơi chốn","Nơi làm việc nói chung dùng at work, không có the."]]}
+]
+},
+6:{
+fn:"Thì hiện tại tiếp diễn nói về việc đang diễn ra ngay lúc nói hoặc quanh thời điểm hiện tại, và cả kế hoạch tương lai gần đã sắp xếp chắc chắn. Công thức cốt lõi là am/is/are + V-ing; thiếu be hoặc thiếu -ing đều sai.",
+parts:[
+["S + am/is/are + V-ing","be chia theo chủ ngữ (I am, he/she/it is, you/we/they are) rồi cộng động từ thêm -ing: She is reading. be là phần bắt buộc, không được bỏ như tiếng Việt 'Cô ấy đang đọc'."],
+["Chính tả thêm -ing","Đa số thêm thẳng -ing: reading, playing; tận cùng e câm bỏ e: make→making, write→writing; phụ âm đơn sau nguyên âm ngắn gấp đôi: run→running, swim→swimming; ie đổi thành y: lie→lying."],
+["Phủ định và câu hỏi","Phủ định thêm not sau be: He is not (isn't) sleeping. Câu hỏi đảo be lên trước S: Are you listening? Không mượn do/does cho thì này."],
+["Đang xảy ra lúc nói / quanh hiện tại","Dấu hiệu: now, right now, at the moment, Look!, Listen! Cũng dùng cho việc đang diễn ra quanh giai đoạn này dù không đúng giây nói: I'm studying English this year."],
+["Kế hoạch tương lai gần đã sắp xếp","Việc đã hẹn, đã đặt lịch chắc chắn: We are flying to Hanoi tomorrow. Khác will (quyết định tức thời, dự đoán), tiếp diễn tương lai nhấn mạnh đã sắp xếp xong."],
+["Động từ trạng thái không dùng tiếp diễn","know, like, love, want, need, believe, understand chỉ trạng thái, không có quá trình đang diễn ra nên dùng hiện tại đơn: I know the answer (không nói I am knowing). always + tiếp diễn còn dùng để phàn nàn: He is always losing his keys!"]
+],
+apply:[
+"Bước 1: Hỏi việc có đang diễn ra ngay lúc nói/quanh hiện tại, hoặc là kế hoạch đã sắp xếp chắc chắn không; tìm dấu hiệu now, at the moment, Look!, tomorrow kèm lịch hẹn.",
+"Bước 2: Kiểm tra động từ có phải động từ trạng thái (know, like, want) không — nếu phải, quay về hiện tại đơn.",
+"Bước 3: Chia be theo chủ ngữ (am/is/are) rồi thêm -ing vào động từ theo quy tắc chính tả (bỏ e câm, gấp đôi phụ âm khi cần).",
+"Bước 4: Phủ định thêm not sau be; câu hỏi đảo be lên trước chủ ngữ; kiểm tra câu có đủ cả be lẫn -ing chưa."
+],
+analysis:[
+{en:"Look! Lan is running to the station now.",vi:"Nhìn kìa! Lan đang chạy đến nhà ga bây giờ.",why:"Look! và now là dấu hiệu việc đang diễn ra đúng lúc nói, nên phải dùng hiện tại tiếp diễn is running chứ không phải hiện tại đơn runs (runs sẽ nghe như thói quen chạy bộ hằng ngày). run gấp đôi n thành running vì tận cùng là phụ âm đơn sau nguyên âm ngắn u.",seg:[["Look!","Thán từ thu hút chú ý","Báo hiệu việc đang xảy ra trước mắt, dấu hiệu kinh điển của hiện tại tiếp diễn."],["Lan","Chủ ngữ số ít","Người đang chạy; tương đương she nên be là is."],["is running","be + V-ing","is chia theo Lan; running gấp đôi chữ n theo quy tắc phụ âm đơn sau nguyên âm ngắn."],["to the station","Cụm giới từ chỉ hướng","to chỉ hướng chạy tới; the station vì nhà ga xác định mà cả hai cùng biết."],["now.","Trạng từ thời gian","Ngay lúc này; chốt dấu hiệu tiếp diễn, đặt cuối câu."]]},
+{en:"We are meeting Anna at the airport tomorrow morning.",vi:"Sáng mai chúng tôi sẽ gặp Anna ở sân bay.",why:"Dù tomorrow morning là tương lai, câu dùng hiện tại tiếp diễn vì cuộc gặp đã sắp xếp, hẹn trước chắc chắn — đây là cách nói kế hoạch gần tự nhiên nhất trong tiếng Anh giao tiếp. Nếu dùng will meet sẽ nghe như quyết định vừa nảy ra hoặc lời hứa, kém chắc chắn hơn về mặt sắp xếp.",seg:[["We","Đại từ chủ ngữ số nhiều","Nhóm người nói; be tương ứng là are."],["are meeting","be + V-ing (kế hoạch đã sắp xếp)","are theo we; meeting diễn tả cuộc hẹn đã định sẵn, không phải đang gặp ngay lúc nói."],["Anna","Tân ngữ","Người được gặp, đứng sau động từ."],["at the airport","Cụm giới từ nơi chốn","Địa điểm gặp; the airport vì sân bay xác định trong ngữ cảnh."],["tomorrow morning.","Phụ ngữ thời gian tương lai","Cho biết kế hoạch thuộc tương lai gần; chính mốc này giúp phân biệt nghĩa kế hoạch với nghĩa đang diễn ra."]]}
+]
+},
+7:{
+fn:"Thì hiện tại hoàn thành nối quá khứ với hiện tại: việc đã xảy ra nhưng thời điểm chính xác không quan trọng, hoặc kết quả/kinh nghiệm còn giá trị đến bây giờ. Công thức là have/has + V3 (quá khứ phân từ), và tuyệt đối không đi kèm mốc thời gian quá khứ xác định như yesterday, last week.",
+parts:[
+["S + have/has + V3","I/you/we/they have, he/she/it has, cộng V3: finished, seen, gone. V3 của động từ quy tắc giống dạng -ed; bất quy tắc phải học thuộc: go–went–gone, see–saw–seen, eat–ate–eaten."],
+["Kinh nghiệm tính đến hiện tại","ever (đã từng, trong câu hỏi), never (chưa bao giờ): Have you ever been to Japan? I have never eaten sushi. Không nêu thời điểm cụ thể vì trọng tâm là 'đã từng hay chưa' tính đến nay."],
+["Kết quả hiện tại: just / already / yet","just = vừa mới (I've just finished); already = đã rồi, sớm hơn mong đợi, đặt giữa have và V3; yet = chưa/vẫn chưa, đặt cuối câu phủ định và câu hỏi: I haven't finished yet."],
+["since và for — kéo dài đến nay","since + mốc bắt đầu (since 2020, since Monday); for + khoảng thời gian (for three years, for a week). Việc bắt đầu trong quá khứ và còn tiếp diễn hoặc còn đúng đến hiện tại: I have lived here since 2020."],
+["recently / lately / so far / up to now","Các trạng từ chỉ khoảng thời gian chưa kết thúc tính đến nay: I have seen him recently. So far = cho đến nay, thường mở đầu hoặc cuối câu."],
+["Phân biệt với quá khứ đơn","Có mốc thời gian quá khứ xác định (yesterday, last night, in 2019, ago) → quá khứ đơn. Không có mốc, hoặc mốc còn kéo đến nay (today, this week, since...) → hiện tại hoàn thành. Đây là ranh giới quan trọng nhất của Unit."]
+],
+apply:[
+"Bước 1: Kiểm tra câu có mốc thời gian quá khứ xác định không (yesterday, last..., ...ago) — có thì dùng quá khứ đơn, dừng tại đây.",
+"Bước 2: Xác định ý nghĩa: kinh nghiệm đã từng/chưa từng, kết quả còn thấy ở hiện tại, hay việc kéo dài từ quá khứ đến nay (since/for).",
+"Bước 3: Chia have/has theo chủ ngữ rồi cộng V3; tra V3 bất quy tắc nếu động từ không theo quy tắc -ed.",
+"Bước 4: Đặt trạng từ đúng vị trí: just/already/never giữa have và V3; yet cuối câu; since/for + thời gian ở cuối câu."
+],
+analysis:[
+{en:"Tri has lived in Kyoto since 2021.",vi:"Tri đã sống ở Kyoto từ năm 2021 (đến nay vẫn sống ở đó).",why:"Câu dùng hiện tại hoàn thành vì việc sống ở Kyoto bắt đầu năm 2021 và còn tiếp diễn đến hiện tại, nối quá khứ với bây giờ; since đi với mốc bắt đầu 2021. Nếu dùng quá khứ đơn 'Tri lived in Kyoto in 2021' sẽ hiểu là anh ấy từng sống ở đó năm 2021 và nay có thể đã chuyển đi — nghĩa khác hẳn.",seg:[["Tri","Chủ ngữ số ít","Người được nói tới; tương đương he nên trợ động từ là has."],["has lived","has + V3","has chia theo Tri; lived là V3 của live (quy tắc thêm -d), diễn tả trạng thái kéo dài đến nay."],["in Kyoto","Cụm giới từ nơi chốn","Nơi sinh sống; tên thành phố không dùng mạo từ."],["since 2021.","since + mốc thời gian bắt đầu","since chỉ điểm bắt đầu của khoảng thời gian còn kéo đến hiện tại; phân biệt với for + độ dài (for five years)."]]},
+{en:"Have you ever tried Vietnamese coffee?",vi:"Bạn đã từng thử cà phê Việt Nam chưa?",why:"Câu hỏi về kinh nghiệm tính đến hiện tại nên dùng hiện tại hoàn thành với ever; người hỏi quan tâm 'đã từng hay chưa', không hỏi khi nào. Nếu dùng quá khứ đơn 'Did you try...?' sẽ hàm ý một dịp cụ thể trong quá khứ mà hai bên cùng biết, không phải hỏi kinh nghiệm cả đời đến nay.",seg:[["Have","Trợ động từ câu hỏi","have đưa lên đầu câu tạo câu hỏi Yes/No; đi với you nên giữ have, không phải has."],["you","Chủ ngữ","Người được hỏi, đứng sau trợ động từ."],["ever","Trạng từ kinh nghiệm","Nghĩa 'đã từng' trong câu hỏi; đặt giữa trợ động từ và V3."],["tried","V3 của try","try đổi y thành i rồi thêm -ed: tried; đây là dạng bắt buộc sau have."],["Vietnamese coffee?","Tân ngữ","coffee ở đây là danh từ không đếm được nói chung nên không mạo từ; Vietnamese viết hoa vì tính từ quốc tịch."]]}
+]
+},
+8:{
+fn:"Thì quá khứ đơn kể việc đã xảy ra và kết thúc hẳn trong quá khứ, thường kèm mốc thời gian rõ ràng như yesterday, last week, ago. Động từ chia dạng quá khứ V2 (thêm -ed hoặc bất quy tắc) và giữ nguyên dạng đó cho mọi chủ ngữ.",
+parts:[
+["S + V2/ed — mọi chủ ngữ như nhau","Động từ quy tắc thêm -ed: watched, played; bất quy tắc học thuộc: go→went, buy→bought, see→saw. Khác hiện tại đơn, quá khứ đơn không thêm -s theo chủ ngữ: I went, she went, they went."],
+["Chính tả thêm -ed","Tận cùng e chỉ thêm -d: live→lived; phụ âm + y đổi thành -ied: study→studied; phụ âm đơn sau nguyên âm ngắn gấp đôi: stop→stopped, plan→planned."],
+["Dấu hiệu thời gian quá khứ","yesterday, last night/week/year, ...ago (two days ago), in 2019, when I was a child. Thấy các mốc này là chọn quá khứ đơn, không dùng hiện tại hoàn thành."],
+["was/were — be ở quá khứ","I/he/she/it was; you/we/they were. Phủ định was not (wasn't), were not (weren't); câu hỏi đảo was/were lên trước S. Không mượn did với be."],
+["did — phủ định và câu hỏi","Phủ định: S + did not (didn't) + V nguyên mẫu; câu hỏi: Did + S + V nguyên mẫu? Động từ chính trở về nguyên mẫu vì did đã mang dấu quá khứ: Did you go? (không phải Did you went?)."],
+["Chuỗi hành động và thói quen quá khứ","Kể chuyện theo trình tự dùng quá khứ đơn nối tiếp: He woke up, ate breakfast and left. Thói quen đã chấm dứt cũng dùng quá khứ đơn kèm trạng từ: I played football every Sunday when I was young."]
+],
+apply:[
+"Bước 1: Tìm mốc thời gian quá khứ xác định (yesterday, last..., ago) hoặc xác định việc đã kết thúc hẳn — đó là tín hiệu chọn quá khứ đơn.",
+"Bước 2: Đổi động từ sang V2: quy tắc thêm -ed đúng chính tả, bất quy tắc tra bảng (go→went, take→took).",
+"Bước 3: Nếu phủ định/hỏi, mượn did và đưa động từ chính về nguyên mẫu; riêng be thì dùng was/were, không dùng did.",
+"Bước 4: Kiểm tra không còn -s theo chủ ngữ và không dùng have/has + V3 khi đã có mốc thời gian xác định."
+],
+analysis:[
+{en:"Minh visited his grandmother last Sunday and cooked lunch for her.",vi:"Chủ nhật tuần trước Minh thăm bà của anh ấy và nấu bữa trưa cho bà.",why:"last Sunday là mốc quá khứ xác định và cả hai việc đã kết thúc, nên dùng quá khứ đơn visited, cooked; hiện tại hoàn thành không được đi với last Sunday. Hai động từ nối bằng and cùng chia quá khứ để kể chuỗi hành động theo trình tự, chủ ngữ Minh chỉ cần nêu một lần.",seg:[["Minh","Chủ ngữ","Người thực hiện cả hai hành động."],["visited","Động từ quá khứ quy tắc","visit thêm -ed thành visited; dạng này dùng cho mọi chủ ngữ, không thêm -s."],["his grandmother","Tính từ sở hữu + tân ngữ","his đứng trước danh từ grandmother chỉ bà của Minh; cụm này là tân ngữ của visited."],["last Sunday","Phụ ngữ thời gian quá khứ xác định","Mốc thời gian chốt thì quá khứ đơn và loại trừ hiện tại hoàn thành."],["and cooked lunch","Liên từ + động từ quá khứ thứ hai + tân ngữ","cooked chia quá khứ song song với visited; lunch là bữa ăn nên không mạo từ."],["for her.","Giới từ + đại từ tân ngữ","for chỉ người hưởng lợi; her là dạng tân ngữ của she, đứng sau giới từ."]]},
+{en:"Did Anna call you yesterday?",vi:"Hôm qua Anna có gọi cho bạn không?",why:"Câu hỏi quá khứ đơn mượn Did đưa lên đầu, và động từ chính call giữ nguyên mẫu vì Did đã mang dấu quá khứ; viết 'Did Anna called' là lỗi thừa dấu quá khứ. yesterday xác nhận việc thuộc quá khứ xác định nên không thể dùng hiện tại hoàn thành 'Has Anna called you yesterday?'.",seg:[["Did","Trợ động từ quá khứ","Đứng đầu câu tạo câu hỏi Yes/No; did dùng cho mọi chủ ngữ."],["Anna","Chủ ngữ","Người thực hiện cuộc gọi, đứng sau Did."],["call","Động từ chính nguyên mẫu","Sau Did, động từ về nguyên mẫu call, không thêm -ed."],["you","Đại từ tân ngữ","Người nhận cuộc gọi; you giữ nguyên dạng ở vị trí tân ngữ."],["yesterday?","Phụ ngữ thời gian","Mốc quá khứ xác định, dấu hiệu của quá khứ đơn."]]}
+]
+},
+9:{
+fn:"Thì quá khứ tiếp diễn tả một hành động đang diễn ra dở dang tại một thời điểm trong quá khứ, thường làm nền cho một hành động ngắn khác cắt ngang. Công thức là was/were + V-ing, đối lập với quá khứ đơn vốn kể việc đã hoàn tất.",
+parts:[
+["S + was/were + V-ing","I/he/she/it was, you/we/they were, cộng V-ing: She was cooking. Chính tả -ing giống hiện tại tiếp diễn: make→making, run→running."],
+["Đang diễn ra tại thời điểm quá khứ","Mốc giờ cụ thể trong quá khứ: At 8 pm last night, I was studying. Nhấn mạnh quá trình đang dở dang tại đúng thời điểm đó, không nói việc đã xong hay chưa."],
+["when + quá khứ đơn: hành động ngắn cắt ngang","Mẫu kể chuyện kinh điển: hành động dài (quá khứ tiếp diễn) bị hành động ngắn (quá khứ đơn) cắt ngang: I was sleeping when the phone rang. when thường đi với vế quá khứ đơn."],
+["while + quá khứ tiếp diễn: hai việc song song","while nối hai hành động dài diễn ra cùng lúc: While Lan was cooking, Tom was washing dishes. while thường đi với vế tiếp diễn."],
+["Bối cảnh kể chuyện","Mở đầu câu chuyện bằng quá khứ tiếp diễn để vẽ bối cảnh (trời đang mưa, mọi người đang...), rồi quá khứ đơn kể sự kiện chính xảy ra trong bối cảnh đó."],
+["always + quá khứ tiếp diễn: phàn nàn","He was always losing his keys — phàn nàn về thói quen gây bực trong quá khứ, tương tự always + hiện tại tiếp diễn ở hiện tại. Động từ trạng thái (know, like) vẫn không dùng tiếp diễn."]
+],
+apply:[
+"Bước 1: Xác định có hành động nào đang dở dang tại một thời điểm quá khứ không — dấu hiệu: at + giờ + last night, when/while, bối cảnh kể chuyện.",
+"Bước 2: Phân vai: hành động dài làm nền dùng was/were + V-ing; hành động ngắn cắt ngang hoặc sự kiện chính dùng quá khứ đơn V2.",
+"Bước 3: Chia was/were theo chủ ngữ rồi thêm -ing đúng chính tả; phủ định thêm not sau was/were, câu hỏi đảo was/were lên trước S.",
+"Bước 4: Kiểm tra liên từ: while đi với vế tiếp diễn, when thường đi với vế quá khứ đơn; động từ trạng thái giữ quá khứ đơn."
+],
+analysis:[
+{en:"Lan was cooking dinner when Tom came home.",vi:"Lan đang nấu bữa tối thì Tom về nhà.",why:"Câu dùng đúng mẫu nền–cắt ngang: việc nấu ăn kéo dài dở dang (was cooking) làm nền, việc Tom về nhà là điểm ngắn cắt ngang (came, quá khứ đơn) sau when. Nếu cả hai đều quá khứ đơn 'Lan cooked dinner when Tom came home' sẽ hiểu nấu ăn xảy ra sau khi Tom về, mất ý đang nấu dở thì Tom về.",seg:[["Lan","Chủ ngữ số ít","Người đang nấu ăn; be quá khứ tương ứng là was."],["was cooking","was + V-ing — hành động nền","Diễn tả quá trình nấu đang dở dang trong quá khứ, chưa nói xong hay chưa."],["dinner","Tân ngữ","Bữa tối; bữa ăn không dùng mạo từ."],["when","Liên từ thời gian","Giới thiệu hành động ngắn cắt ngang; when thường đi với vế quá khứ đơn."],["Tom came home.","Chủ ngữ + động từ quá khứ đơn + trạng từ","came là quá khứ bất quy tắc của come, chỉ điểm thời gian ngắn cắt ngang việc nấu; home không có giới từ to."]]},
+{en:"While Minh was studying, Anna was listening to music.",vi:"Trong khi Minh đang học, Anna đang nghe nhạc.",why:"while nối hai hành động dài diễn ra song song cùng lúc nên cả hai vế đều dùng quá khứ tiếp diễn was studying / was listening. Nếu đổi một vế sang quá khứ đơn, quan hệ song song sẽ lệch thành một việc ngắn cắt ngang việc kia, không còn đúng ý 'trong khi... thì...' của câu gốc.",seg:[["While","Liên từ song song","while báo hiệu hai hành động dài cùng diễn ra; vế sau while thường dùng tiếp diễn."],["Minh was studying,","Chủ ngữ + was + V-ing","Hành động học kéo dài của Minh; was chia theo chủ ngữ số ít."],["Anna was listening","Chủ ngữ + was + V-ing","Hành động nghe kéo dài song song của Anna, cùng khoảng thời gian với vế đầu."],["to music.","Giới từ cố định + tân ngữ","listen luôn đi với to trước vật được nghe; music không đếm được, nói chung nên không mạo từ."]]}
+]
+},
+10:{
+fn:"Thì quá khứ hoàn thành đánh dấu việc đã hoàn tất trước một mốc hoặc một việc khác trong quá khứ — tức là 'quá khứ của quá khứ'. Công thức là had + V3 cho mọi chủ ngữ, và nó chỉ có ý nghĩa khi có một mốc quá khứ thứ hai để so sánh trước–sau.",
+parts:[
+["S + had + V3 — mọi chủ ngữ","had dùng cho tất cả I/you/he/she/we/they, cộng V3: had finished, had gone, had seen. Phủ định had not (hadn't) + V3; câu hỏi Had + S + V3?"],
+["Việc xảy ra trước một mốc quá khứ","Hai việc trong quá khứ: việc trước dùng had + V3, việc sau dùng quá khứ đơn: The film had started before we arrived. Nếu chỉ có một việc quá khứ đơn lẻ, không cần quá khứ hoàn thành."],
+["before / after / by the time / when","after + quá khứ hoàn thành, mệnh đề chính quá khứ đơn: After she had finished, she went out. by the time + quá khứ đơn, mệnh đề chính had + V3: By the time he called, I had left."],
+["Nguyên nhân và kết quả trong quá khứ","Việc trước là nguyên nhân của trạng thái sau: He was tired because he had worked all day. because + had + V3 giải thích lý do đã tích lũy từ trước."],
+["just / already / never / ever","Đặt giữa had và V3: had just left (vừa mới rời đi trước mốc đó), had already eaten, had never seen (chưa từng tính đến mốc quá khứ đó)."],
+["Tường thuật và điều kiện loại 3","Câu tường thuật lùi thì: 'I finished' → He said he had finished. Điều kiện loại 3: If + had + V3, would have + V3. Phân biệt: nếu thứ tự trước–sau đã rõ nhờ before/after và chỉ kể trình tự đơn giản, quá khứ đơn đôi khi đủ; had + V3 nhấn mạnh việc trước đã hoàn tất hẳn."]
+],
+apply:[
+"Bước 1: Đếm số mốc quá khứ: chỉ khi có hai việc/mốc trong quá khứ và cần làm rõ việc nào trước mới dùng quá khứ hoàn thành; một việc đơn lẻ dùng quá khứ đơn.",
+"Bước 2: Gán vai: việc xảy ra trước, đã hoàn tất trước mốc kia → had + V3; việc/mốc sau → quá khứ đơn V2.",
+"Bước 3: Viết had + V3 (had cho mọi chủ ngữ), tra V3 bất quy tắc; đặt just/already/never giữa had và V3 nếu có.",
+"Bước 4: Kiểm tra liên từ: after thường đi với vế had + V3, by the time/when đi với vế quá khứ đơn; đọc lại xem thứ tự trước–sau có rõ không."
+],
+analysis:[
+{en:"By the time Tri arrived at the station, the train had already left.",vi:"Đến lúc Tri đến nhà ga thì tàu đã rời đi rồi.",why:"Có hai việc quá khứ: tàu rời đi trước, Tri đến sau; việc trước dùng had already left, mốc sau dùng quá khứ đơn arrived sau by the time. Nếu viết cả hai quá khứ đơn 'the train left' câu vẫn hiểu được nhờ by the time, nhưng had + V3 nhấn mạnh tàu đã đi hẳn trước khi Tri tới, giải thích vì sao anh ấy lỡ tàu.",seg:[["By the time","Cụm liên từ mốc thời gian","Nghĩa 'đến lúc... thì'; vế sau by the time dùng quá khứ đơn làm mốc so sánh."],["Tri arrived","Chủ ngữ + động từ quá khứ đơn","Việc xảy ra sau (Tri đến ga); arrived là mốc quá khứ để so sánh trước–sau."],["at the station,","Cụm giới từ nơi chốn","Địa điểm đến; the station vì nhà ga xác định."],["the train","Chủ ngữ vế chính","Chủ thể của việc xảy ra trước; the vì chuyến tàu cụ thể cả hai cùng biết."],["had already left.","had + already + V3","had dùng cho mọi chủ ngữ; already đặt giữa had và V3 nhấn mạnh đã rời đi từ trước; left là V3 bất quy tắc của leave."]]},
+{en:"Anna was hungry because she had not eaten lunch.",vi:"Anna đói vì cô ấy đã không ăn trưa.",why:"Cảm giác đói là trạng thái ở mốc quá khứ (was hungry), còn việc bỏ bữa trưa xảy ra trước đó và là nguyên nhân, nên dùng had not eaten. Nếu nói 'because she did not eat lunch' vẫn đúng ngữ pháp nhưng chỉ kể hai việc ngang hàng; quá khứ hoàn thành làm rõ quan hệ nguyên nhân đã tích lũy trước thời điểm đói.",seg:[["Anna was hungry","Chủ ngữ + was + tính từ","Trạng thái đói tại mốc quá khứ đang kể; was là be quá khứ cho chủ ngữ số ít."],["because","Liên từ nguyên nhân","Giới thiệu lý do; vế sau because là việc xảy ra trước gây ra trạng thái đói."],["she had not eaten","Đại từ chủ ngữ + had not + V3","she thay cho Anna; had not (hadn't) phủ định quá khứ hoàn thành; eaten là V3 bất quy tắc của eat (eat–ate–eaten)."],["lunch.","Tân ngữ","Bữa trưa; bữa ăn không dùng mạo từ."]]}
+]
+}
+};
+const UNIT_DEEP_2 = {
+11: {
+  fn: "Tương lai đơn với will dùng để đặt một hành động hoặc sự việc vào thời gian sau thời điểm nói, nhất là khi người nói vừa quyết định ngay lúc nói, đưa ra lời hứa, đề nghị giúp đỡ hoặc dự đoán theo ý kiến cá nhân. Will không tự mang nghĩa hành động; nó là trợ động từ báo hiệu tương lai, còn động từ chính phía sau mới cho biết sẽ làm gì. Dấu hiệu thường gặp là tomorrow, tonight, next week, soon, I think, probably và I promise.",
+  parts: [
+    ["will / 'll", "Trợ động từ chỉ tương lai, đứng ngay sau chủ ngữ và dùng giống nhau cho I, you, he, she, we, they. Trong văn nói thường rút gọn thành 'll gắn vào chủ ngữ, ví dụ I'll, she'll. Dấu hiệu: thấy will là biết hành động chưa xảy ra."],
+    ["V nguyên mẫu không to", "Động từ chính đứng sau will để nói hành động cụ thể, luôn giữ dạng gốc: will call, will be, will help. Không thêm -s/-es, không thêm -ed và không chèn to, dù chủ ngữ là he hay she."],
+    ["will not / won't + V", "Dạng phủ định để nói việc sẽ không xảy ra hoặc người nói từ chối/không hứa làm. Won't là dạng rút gọn thông dụng của will not. Ví dụ: Minh won't come = Minh sẽ không đến."],
+    ["Will + S + V?", "Dạng câu hỏi: đưa will lên trước chủ ngữ để hỏi về tương lai hoặc nhờ ai làm gì một cách lịch sự. Trả lời ngắn: Yes, I will. / No, I won't. Câu hỏi có từ để hỏi: What will you do?"],
+    ["Quyết định tức thì, lời hứa, đề nghị", "Chức năng giao tiếp quan trọng nhất của will: quyết định ngay khi nói (The phone is ringing. I'll answer it.), lời hứa (I will help you.) và đề nghị giúp (I'll carry your bag.). Dấu hiệu là tình huống vừa phát sinh, chưa có kế hoạch từ trước."],
+    ["Dự đoán theo ý kiến + trạng từ tương lai", "Will dùng cho dự đoán dựa trên suy nghĩ, niềm tin hơn là bằng chứng nhìn thấy, thường đi với I think, probably, maybe, tomorrow, next year, in the future. Ví dụ: I think it will rain tomorrow."]
+  ],
+  apply: [
+    "Bước 1: Xác định ý định nói — đây là quyết định vừa nảy ra, lời hứa, lời đề nghị, yêu cầu lịch sự hay dự đoán theo ý kiến? Nếu đúng một trong các ý này, chọn will.",
+    "Bước 2: Viết chủ ngữ trước, rồi đặt will (hoặc 'll) ngay sau chủ ngữ; will không thay đổi theo ngôi nên không cần chia.",
+    "Bước 3: Đặt động từ chính ở dạng nguyên mẫu không to ngay sau will, rồi thêm tân ngữ và trạng từ thời gian nếu có: S + will + V + O + tomorrow/tonight.",
+    "Bước 4: Kiểm tra dạng câu — phủ định dùng won't + V, câu hỏi đưa Will lên đầu; rà lại để chắc chắn không có to, -s hay -ed thừa sau will."
+  ],
+  analysis: [
+    {
+      en: "Tri will call Lan tonight.",
+      vi: "Tri sẽ gọi cho Lan tối nay.",
+      why: "Câu này dùng will vì người nói đang thông báo một quyết định hoặc lời hứa về việc sẽ làm tối nay, chứ không nhấn mạnh rằng việc đã được sắp xếp từ trước. Nếu Tri đã hẹn lịch cố định với Lan từ trước, có thể nói Tri is going to call Lan tonight để nhấn mạnh kế hoạch có sẵn. Cả hai đều đúng ngữ pháp, khác nhau ở sắc thái: will thiên về quyết định/lời hứa, going to thiên về kế hoạch đã định.",
+      seg: [
+        ["Tri", "S — chủ ngữ", "Người thực hiện hành động gọi điện; đứng đầu câu theo trật tự S + V."],
+        ["will call", "V — tương lai đơn", "Will báo hiệu tương lai, call là động từ chính ở dạng nguyên mẫu không to cho biết hành động là gọi điện; không viết will calls hay will to call."],
+        ["Lan", "O — tân ngữ", "Người nhận cuộc gọi, trả lời câu hỏi gọi cho ai; đứng ngay sau động từ call."],
+        ["tonight.", "Trạng từ thời gian", "Cho biết thời điểm trong tương lai gần là tối nay; trạng từ thời gian thường đặt cuối câu."]
+      ]
+    },
+    {
+      en: "Will you help me carry this bag?",
+      vi: "Bạn giúp mình mang chiếc túi này được không?",
+      why: "Will ở đầu câu biến câu thành lời yêu cầu lịch sự nhờ người nghe làm một việc ngay lúc nói, khi người nói vừa gặp khó khăn với chiếc túi. Nếu hỏi bằng cấu trúc are you going to help me thì nghe như đang hỏi về kế hoạch/ý định đã có từ trước, kém tự nhiên trong tình huống nhờ giúp tức thì. Đây là cách dùng will rất phổ biến trong giao tiếp hằng ngày.",
+      seg: [
+        ["Will", "Trợ động từ tương lai", "Đứng đầu câu để tạo câu hỏi yêu cầu; chức năng là hỏi ý sẵn lòng giúp, không phải hỏi thông tin về tương lai xa."],
+        ["you", "S — chủ ngữ", "Người được nhờ giúp; trong câu hỏi, chủ ngữ đứng sau will."],
+        ["help me", "V + O — động từ chính và tân ngữ", "Help ở dạng nguyên mẫu sau will; me là người được giúp, trả lời câu hỏi giúp ai."],
+        ["carry this bag?", "Cụm động từ bổ sung", "Nói rõ việc cần giúp là mang chiếc túi này; sau help có thể dùng động từ nguyên mẫu không to như carry."]
+      ]
+    }
+  ]
+},
+12: {
+  fn: "Tương lai gần be going to dùng để nói kế hoạch hoặc ý định đã quyết định trước thời điểm nói, và dự đoán có dấu hiệu rõ ràng ngay ở hiện tại. Khác với will là quyết định tức thì, going to cho người nghe thấy người nói đã nghĩ trước hoặc đã nhìn thấy bằng chứng. Cấu trúc gồm động từ be chia theo chủ ngữ, cụm going to cố định và động từ nguyên mẫu.",
+  parts: [
+    ["am / is / are", "Động từ be mở đầu cấu trúc và phải chia theo chủ ngữ: I am, he/she/it is, we/you/they are. Đây là phần duy nhất thay đổi trong cấu trúc; bỏ be là sai, ví dụ không nói Lan going to study."],
+    ["going to", "Cụm cố định báo hiệu ý định/kế hoạch sắp thực hiện, đứng sau be và không thay đổi. Trong văn viết chuẩn phải giữ đủ going to, không viết gonna. Going ở đây không còn nghĩa đang đi."],
+    ["V nguyên mẫu không to thêm", "Động từ chính sau going to ở dạng gốc: going to study, going to buy, going to rain. Chữ to đã nằm trong cụm going to nên không thêm to lần nữa và không thêm -s/-ed vào động từ."],
+    ["be not going to / Be + S + going to...?", "Phủ định thêm not sau be: She is not going to come. Câu hỏi đưa be lên đầu: Are you going to travel? Trả lời ngắn: Yes, I am. / No, I'm not."],
+    ["Kế hoạch, ý định có trước", "Chức năng chính: việc đã quyết định, đã chuẩn bị hoặc đã hẹn trước khi nói. Dấu hiệu là ngữ cảnh có sự chuẩn bị như đã mua vé, đã đăng ký, đã hẹn lịch; thường đi với tonight, next week, next year."],
+    ["Dự đoán có bằng chứng hiện tại", "Dùng khi nhìn thấy dấu hiệu ngay trước mắt và kết luận việc sắp xảy ra, thường mở đầu bằng Look! hoặc Watch out!. Ví dụ mây đen kéo đến thì nói It is going to rain, chắc chắn hơn dự đoán bằng will."]
+  ],
+  apply: [
+    "Bước 1: Tự hỏi việc này đã được quyết định/chuẩn bị từ trước, hay mình đang nhìn thấy dấu hiệu rõ ràng nó sắp xảy ra? Nếu có một trong hai, chọn be going to thay vì will.",
+    "Bước 2: Chọn be đúng theo chủ ngữ: I am, he/she/it hoặc một người/vật is, we/you/they hoặc nhiều người/vật are.",
+    "Bước 3: Thêm cụm going to rồi động từ nguyên mẫu và phần còn lại: S + am/is/are + going to + V + O + thời gian.",
+    "Bước 4: Kiểm tra câu phủ định/câu hỏi chỉ thay đổi ở be (is not, Are you...?), còn going to và động từ chính giữ nguyên."
+  ],
+  analysis: [
+    {
+      en: "Lan is going to study in Kyoto next year.",
+      vi: "Lan sẽ học ở Kyoto vào năm tới (đã có kế hoạch).",
+      why: "Câu dùng is going to vì việc học ở Kyoto được hiểu là kế hoạch Lan đã quyết định và chuẩn bị từ trước, chẳng hạn đã nộp hồ sơ hoặc đã chọn trường. Nếu nói Lan will study in Kyoto next year thì vẫn đúng nhưng nghe như một thông báo/dự đoán chung, không nhấn mạnh sự chuẩn bị. Khi kể kế hoạch cá nhân đã định sẵn, be going to là lựa chọn tự nhiên hơn.",
+      seg: [
+        ["Lan", "S — chủ ngữ số ít", "Người có kế hoạch học; là một người nên động từ be đi kèm phải là is."],
+        ["is going to", "Cấu trúc tương lai gần", "Is chia theo chủ ngữ Lan, going to là cụm cố định báo hiệu kế hoạch đã quyết định trước."],
+        ["study", "V — động từ chính nguyên mẫu", "Hành động trong kế hoạch là học; giữ dạng gốc study, không viết studies hay to study sau going to."],
+        ["in Kyoto", "Cụm giới từ chỉ nơi chốn", "Cho biết nơi sẽ học; in dùng trước tên thành phố."],
+        ["next year.", "Trạng từ thời gian", "Mốc thời gian tương lai là năm tới, đặt cuối câu để chốt khi nào kế hoạch diễn ra."]
+      ]
+    },
+    {
+      en: "Look! The glass is going to fall.",
+      vi: "Nhìn kìa! Cái ly sắp rơi rồi.",
+      why: "Người nói dùng is going to vì đang nhìn thấy bằng chứng ngay trước mắt, chẳng hạn cái ly đặt sát mép bàn và đang nghiêng dần, nên kết luận nó sắp rơi. Nếu nói The glass will fall thì đó chỉ là dự đoán chung chung, không gắn với dấu hiệu đang nhìn thấy. Từ Look ở đầu câu chính là dấu hiệu điển hình của dự đoán có bằng chứng.",
+      seg: [
+        ["Look!", "Câu mệnh lệnh thu hút chú ý", "Kêu người nghe nhìn ngay vào dấu hiệu hiện tại; đây là manh mối cho thấy dự đoán dựa trên bằng chứng."],
+        ["The glass", "S — chủ ngữ số ít", "Vật sắp rơi; một cái ly nên be đi kèm là is."],
+        ["is going to", "Cấu trúc tương lai gần", "Báo hiệu sự việc sắp xảy ra ngay sau thời điểm nói, dựa trên điều đang nhìn thấy."],
+        ["fall.", "V — động từ chính nguyên mẫu", "Hành động sắp xảy ra là rơi; giữ dạng gốc fall sau going to."]
+      ]
+    }
+  ]
+},
+13: {
+  fn: "Hòa hợp chủ ngữ và động từ nghĩa là động từ phải khớp với chủ ngữ thật về số ít/số nhiều và ngôi, đặc biệt ở thì hiện tại đơn và với động từ be, have. Nguyên tắc cốt lõi: chủ ngữ số ít ngôi thứ ba đi với is/has/động từ thêm -s, chủ ngữ số nhiều đi với are/have/động từ nguyên mẫu. Lỗi phổ biến nhất là chia động từ theo danh từ đứng gần nhất thay vì chủ ngữ thật của câu.",
+  parts: [
+    ["Chủ ngữ số ít → is / has / V-s", "He, she, it và một người/vật duy nhất là số ít: Lan is, Tri has, the box looks. Ở hiện tại đơn, động từ thường thêm -s/-es. Dấu hiệu: chủ ngữ trả lời được là một đối tượng duy nhất."],
+    ["Chủ ngữ số nhiều → are / have / V nguyên mẫu", "We, you, they và danh từ số nhiều dùng are, have và động từ không thêm -s: They are, students have, birds fly. Riêng I đi với am nhưng động từ thường vẫn nguyên mẫu: I play."],
+    ["and → số nhiều; or/nor → theo chủ ngữ gần nhất", "Hai chủ ngữ nối bằng and thường gộp thành số nhiều: Tri and Lan are. Với or/nor, động từ hòa hợp với chủ ngữ đứng gần động từ nhất: Either Lan or her friends are, nhưng Either her friends or Lan is."],
+    ["Cụm giới từ chen giữa không đổi chủ ngữ", "Cụm như of books, in my class, with her friends chỉ bổ nghĩa, không phải chủ ngữ. Phải nhìn danh từ đứng đầu cụm chủ ngữ: The box of books is..., vì chủ ngữ thật là box số ít dù books số nhiều đứng gần động từ."],
+    ["each / every / everyone / somebody → số ít", "Each student, every day, everyone, somebody, nobody đều được xem là số ít nên dùng is/has/V-s: Everyone is here. Đây là bẫy hay gặp vì nghĩa nghe như nhiều người nhưng ngữ pháp vẫn số ít."],
+    ["there is / there are + danh từ phía sau", "Trong cấu trúc there is/are, động từ hòa hợp với danh từ đứng sau nó: There is a book, There are two books. Danh từ không đếm được như water, information, news dùng động từ số ít: The news is good."]
+  ],
+  apply: [
+    "Bước 1: Tìm chủ ngữ thật của câu bằng cách hỏi ai/cái gì thực hiện hành động; gạch bỏ tạm thời các cụm giới từ chen giữa như of..., in..., with... để không bị danh từ gần động từ đánh lừa.",
+    "Bước 2: Xác định chủ ngữ là số ít hay số nhiều, đồng thời kiểm tra trường hợp đặc biệt: and thì số nhiều, or/nor thì nhìn chủ ngữ gần nhất, each/every/everyone thì số ít.",
+    "Bước 3: Chọn dạng động từ tương ứng: số ít dùng is/has/V-s, số nhiều dùng are/have/V nguyên mẫu; với there is/are thì nhìn danh từ ngay phía sau.",
+    "Bước 4: Đọc lại cả câu và thử thay chủ ngữ bằng he/she/it hoặc they để kiểm tra động từ có khớp không trước khi chốt đáp án."
+  ],
+  analysis: [
+    {
+      en: "The box of books is on the table.",
+      vi: "Cái hộp đựng sách ở trên bàn.",
+      why: "Động từ phải là is vì chủ ngữ thật là the box, một cái hộp số ít, còn of books chỉ là cụm giới từ bổ nghĩa cho biết hộp đựng gì. Nhiều người mới học thấy books số nhiều đứng ngay trước động từ nên chọn are, nhưng đó là cái bẫy kinh điển của bài này. Nếu chủ ngữ đổi thành The boxes of books thì mới dùng are.",
+      seg: [
+        ["The box", "S — chủ ngữ thật, số ít", "Một cái hộp duy nhất là đối tượng chính của câu; đây là thành phần quyết định dạng động từ."],
+        ["of books", "Cụm giới từ bổ nghĩa", "Cho biết hộp đựng sách; books số nhiều nhưng chỉ nằm trong cụm bổ nghĩa nên không điều khiển động từ."],
+        ["is", "V — động từ be số ít", "Khớp với the box số ít; không dùng are theo books đứng gần."],
+        ["on the table.", "Cụm giới từ chỉ nơi chốn", "Cho biết vị trí của cái hộp là trên bề mặt bàn nên dùng on."]
+      ]
+    },
+    {
+      en: "Either Lan or her friends are coming today.",
+      vi: "Hoặc Lan hoặc các bạn của cô ấy sẽ đến hôm nay.",
+      why: "Với cấu trúc either...or, động từ hòa hợp với chủ ngữ đứng gần động từ nhất, ở đây là her friends số nhiều nên dùng are coming. Nếu đảo thứ tự thành Either her friends or Lan is coming today thì động từ phải đổi thành is vì Lan số ít đứng gần nhất. Đây là điểm khác hẳn and, nơi hai chủ ngữ luôn gộp thành số nhiều.",
+      seg: [
+        ["Either Lan", "Chủ ngữ thứ nhất trong cặp either...or", "Lựa chọn thứ nhất là Lan, số ít, nhưng đứng xa động từ nên không quyết định dạng động từ trong câu này."],
+        ["or her friends", "Chủ ngữ thứ hai, đứng gần động từ", "Lựa chọn thứ hai là các bạn của Lan, số nhiều; vì đứng gần động từ nhất nên đây là thành phần điều khiển hòa hợp."],
+        ["are coming", "V — hiện tại tiếp diễn số nhiều", "Are khớp với her friends số nhiều; coming cho biết việc đến đã được sắp xếp cho hôm nay."],
+        ["today.", "Trạng từ thời gian", "Mốc thời gian hôm nay, đặt cuối câu."]
+      ]
+    }
+  ]
+},
+14: {
+  fn: "Khi nhiều tính từ cùng đứng trước một danh từ, tiếng Anh xếp chúng theo trật tự cố định OSASCOMP: ý kiến, kích thước, tuổi, hình dạng, màu sắc, nguồn gốc, chất liệu, mục đích, rồi mới đến danh từ. Tính từ luôn đứng trước danh từ và không bao giờ thêm -s số nhiều. Không cần dùng đủ tám loại; chỉ cần giữ đúng thứ tự tương đối của những tính từ có mặt trong câu.",
+  parts: [
+    ["Opinion — ý kiến, cảm nhận", "Đứng đầu tiên, gần mạo từ nhất: beautiful, lovely, nice, terrible, interesting. Đây là đánh giá chủ quan của người nói nên đứng xa danh từ nhất, ví dụ a beautiful house."],
+    ["Size — kích thước, rồi Age — tuổi, Shape — hình dạng", "Nhóm mô tả hình thể theo thứ tự size (big, small, long), age (old, new, young), shape (round, square). Ví dụ: a small old round table = kích thước trước tuổi, tuổi trước hình dạng."],
+    ["Color — màu sắc, rồi Origin — nguồn gốc", "Màu đứng sau hình dạng và trước nguồn gốc: a red Vietnamese dress, an old black Japanese car. Origin là nơi xuất xứ như Vietnamese, Japanese, American."],
+    ["Material — chất liệu, Purpose — mục đích", "Đứng sát danh từ nhất vì gắn chặt với bản chất của vật: wooden table (chất liệu gỗ), leather bag, a writing desk (bàn để viết). Danh từ bổ nghĩa cũng đứng ở vị trí này: a coffee cup."],
+    ["a/an + tính từ + danh từ", "Mạo từ a/an đứng trước tính từ đầu tiên và chọn theo âm đầu của tính từ đó, không theo danh từ: an old house vì old bắt đầu bằng nguyên âm, a big house vì big bắt đầu bằng phụ âm."],
+    ["Tính từ không thêm -s; sau be thì không xếp chuỗi dài", "Tính từ trước danh từ số nhiều vẫn giữ nguyên: two red cars, không viết reds cars. Sau động từ liên kết be/look/feel, thường chỉ dùng một tính từ làm bổ ngữ: The bag is beautiful, không xếp chuỗi OSASCOMP ở vị trí này."]
+  ],
+  apply: [
+    "Bước 1: Liệt kê các tính từ muốn dùng và gán mỗi tính từ vào một nhóm OSASCOMP: ý kiến, kích thước, tuổi, hình dạng, màu, nguồn gốc, chất liệu, mục đích.",
+    "Bước 2: Sắp xếp các tính từ theo đúng thứ tự nhóm từ trái sang phải, bỏ qua những nhóm không có tính từ nào; tính từ càng khách quan, càng gắn với vật thì càng đứng gần danh từ.",
+    "Bước 3: Đặt mạo từ a/an ở đầu cụm theo âm đầu của tính từ đầu tiên, và đặt danh từ ở cuối cụm.",
+    "Bước 4: Kiểm tra lại: tính từ không thêm -s, không đảo màu lên trước kích thước hay ý kiến xuống sau màu; đọc thành tiếng xem có tự nhiên không."
+  ],
+  analysis: [
+    {
+      en: "Lan bought a beautiful small red bag.",
+      vi: "Lan đã mua một chiếc túi đỏ nhỏ xinh đẹp.",
+      why: "Ba tính từ được xếp theo OSASCOMP: beautiful là ý kiến đứng đầu, small là kích thước đứng giữa, red là màu đứng sát danh từ bag nhất. Tiếng Việt nói ngược lại là túi đỏ nhỏ xinh đẹp, nên người học hay viết a red small beautiful bag theo trật tự tiếng Việt, nhưng tiếng Anh nghe rất gượng. Chỉ cần nhớ ý kiến luôn đi trước kích thước và màu luôn đứng gần danh từ hơn kích thước.",
+      seg: [
+        ["Lan bought a", "S + V + mạo từ", "Lan là chủ ngữ, bought là động từ quá khứ của buy, a mở đầu cụm danh từ chỉ một chiếc túi chưa xác định cụ thể."],
+        ["beautiful", "Tính từ ý kiến (Opinion)", "Đánh giá chủ quan xinh đẹp của người nói nên đứng đầu chuỗi tính từ, xa danh từ nhất."],
+        ["small", "Tính từ kích thước (Size)", "Mô tả kích thước nhỏ, đứng sau ý kiến và trước màu theo OSASCOMP."],
+        ["red", "Tính từ màu sắc (Color)", "Màu đỏ là đặc điểm khách quan gắn với chiếc túi nên đứng sát danh từ nhất trong ba tính từ."],
+        ["bag.", "Danh từ chính (Noun)", "Vật được mô tả là chiếc túi; mọi tính từ phía trước đều bổ nghĩa cho danh từ này và không thêm -s."]
+      ]
+    },
+    {
+      en: "Tom has an old round wooden table.",
+      vi: "Tom có một chiếc bàn gỗ tròn cũ.",
+      why: "Chuỗi tính từ đi đúng thứ tự tuổi, hình dạng, chất liệu: old trước round, round trước wooden, và chất liệu gỗ đứng sát danh từ table nhất vì nó là bản chất cấu thành của chiếc bàn. Mạo từ phải là an vì tính từ đầu tiên old bắt đầu bằng âm nguyên âm, dù danh từ table bắt đầu bằng phụ âm. Nếu viết a wooden round old table thì sai cả trật tự lẫn mạo từ.",
+      seg: [
+        ["Tom has", "S + V", "Tom là chủ ngữ, has là động từ sở hữu chia theo chủ ngữ số ít ngôi thứ ba."],
+        ["an", "Mạo từ bất định", "Dùng an vì từ ngay sau nó là old bắt đầu bằng âm nguyên âm; mạo từ chọn theo tính từ đầu tiên chứ không theo danh từ."],
+        ["old", "Tính từ tuổi (Age)", "Cho biết chiếc bàn đã cũ; nhóm tuổi đứng trước hình dạng và chất liệu."],
+        ["round", "Tính từ hình dạng (Shape)", "Mô tả mặt bàn hình tròn, đứng sau tuổi và trước chất liệu."],
+        ["wooden", "Tính từ chất liệu (Material)", "Cho biết bàn làm bằng gỗ; chất liệu đứng sát danh từ nhất trong chuỗi này."],
+        ["table.", "Danh từ chính (Noun)", "Vật được mô tả là chiếc bàn, đứng cuối cụm sau tất cả tính từ."]
+      ]
+    }
+  ]
+},
+15: {
+  fn: "Giới từ là những từ nhỏ đứng trước danh từ hoặc cụm danh từ để nối nó với phần còn lại của câu, cho biết quan hệ về thời gian, nơi chốn, phương tiện, mục đích hay người nhận. Ba giới từ in, on, at có logic riêng: at là điểm cụ thể, on là ngày hoặc bề mặt, in là khoảng thời gian dài hoặc không gian bao quanh. Học giới từ theo cụm cố định như at school, by bus, interested in sẽ hiệu quả hơn dịch từng chữ từ tiếng Việt.",
+  parts: [
+    ["at — điểm thời gian và điểm nơi chốn", "Dùng cho giờ giấc và thời điểm cụ thể: at seven, at noon, at night; và địa điểm xem như một điểm: at school, at the station, at home. Dấu hiệu: mốc chính xác, không phải khoảng dài."],
+    ["on — ngày tháng và bề mặt", "Dùng cho thứ, ngày cụ thể: on Monday, on 5 May, on my birthday; và vật nằm trên bề mặt hoặc trên đường: on the table, on the wall, on the street. Dấu hiệu: có ngày cụ thể hoặc có bề mặt tiếp xúc."],
+    ["in — khoảng thời gian dài và không gian bao quanh", "Dùng cho tháng, năm, mùa, buổi: in June, in 2026, in the morning; và nơi chốn có không gian bao quanh: in the room, in Hanoi, in Vietnam. Dấu hiệu: khoảng rộng, chứa được vật bên trong."],
+    ["by — phương tiện và hạn chót; with — công cụ và người đi cùng", "By + phương tiện không có mạo từ: by bus, by train, by bike; by + thời điểm nghĩa là không muộn hơn: by Friday. With chỉ công cụ cầm tay (write with a pen) hoặc người đi cùng (go with Anna)."],
+    ["for — mục đích, người nhận, khoảng thời gian", "For + danh từ/V-ing chỉ mục đích: a gift for Lan, study for the exam; for + khoảng thời gian chỉ độ dài: for two hours. Phân biệt với since + mốc bắt đầu: since Monday."],
+    ["Cụm cố định sau tính từ và động từ", "Nhiều tính từ/động từ đi kèm một giới từ cố định phải học thuộc cả cụm: interested in, good at, afraid of, depend on, listen to, wait for. Đổi giới từ là sai dù dịch nghĩa nghe có vẻ hợp lý."]
+  ],
+  apply: [
+    "Bước 1: Xác định quan hệ cần diễn đạt: thời gian, nơi chốn, phương tiện, mục đích, người nhận hay cụm cố định sau tính từ/động từ.",
+    "Bước 2: Nếu là thời gian/nơi chốn, xét độ lớn của mốc: điểm cụ thể dùng at, ngày hoặc bề mặt dùng on, khoảng dài hoặc không gian bao quanh dùng in.",
+    "Bước 3: Nếu là phương tiện dùng by không mạo từ, công cụ hoặc người đi cùng dùng with, mục đích/người nhận/khoảng thời gian dùng for; kiểm tra xem có phải cụm cố định phải học thuộc không.",
+    "Bước 4: Đặt giới từ ngay trước danh từ/cụm danh từ của nó và đọc lại cả cụm, tránh dịch từng chữ từ tiếng Việt như in Monday hay by a bus."
+  ],
+  analysis: [
+    {
+      en: "Tri has a class at seven on Monday.",
+      vi: "Tri có một buổi học lúc bảy giờ vào thứ Hai.",
+      why: "Câu dùng hai giới từ thời gian khác nhau vì hai mốc có độ lớn khác nhau: seven là giờ cụ thể, một điểm trên đồng hồ nên dùng at; Monday là một ngày trong tuần nên dùng on. Người học hay nói in Monday theo thói quen dịch chữ vào, nhưng tiếng Anh quy định ngày dùng on, còn tháng/năm mới dùng in, ví dụ in June. Nhớ thang at giờ, on ngày, in tháng/năm sẽ tránh được hầu hết lỗi.",
+      seg: [
+        ["Tri", "S — chủ ngữ", "Người có buổi học, đứng đầu câu."],
+        ["has a class", "V + O — động từ và tân ngữ", "Has chia theo chủ ngữ số ít Tri; a class là buổi học mà Tri có."],
+        ["at seven", "Cụm giới từ chỉ giờ", "At dùng cho điểm thời gian cụ thể là bảy giờ; trả lời câu hỏi lúc mấy giờ."],
+        ["on Monday.", "Cụm giới từ chỉ ngày", "On dùng cho thứ trong tuần; trả lời câu hỏi vào ngày nào, đứng sau cụm giờ theo thứ tự từ nhỏ đến lớn."]
+      ]
+    },
+    {
+      en: "Lan goes to school by bus with Anna.",
+      vi: "Lan đi học bằng xe buýt cùng với Anna.",
+      why: "By bus diễn đạt phương tiện di chuyển và trong cấu trúc này không có mạo từ a/the trước bus, vì người nói chỉ nêu cách đi chứ không nhắc một chiếc xe cụ thể. With Anna cho biết người đi cùng, một quan hệ hoàn toàn khác nên phải dùng with chứ không dùng by. Nếu nói in a bus thì nghĩa chuyển thành đang ngồi bên trong một chiếc xe buýt cụ thể, không còn là cách nói phương tiện thông thường.",
+      seg: [
+        ["Lan", "S — chủ ngữ", "Người thực hiện việc đi học."],
+        ["goes to school", "V + cụm chỉ đích đến", "Goes chia theo chủ ngữ số ít; to school cho biết đích đến là trường học, không dùng mạo từ vì đi học theo đúng mục đích của trường."],
+        ["by bus", "Cụm giới từ chỉ phương tiện", "By + phương tiện không mạo từ, trả lời câu hỏi đi bằng gì; không viết by a bus trong nghĩa này."],
+        ["with Anna.", "Cụm giới từ chỉ người đi cùng", "With giới thiệu Anna là người đi cùng Lan, trả lời câu hỏi đi cùng ai."]
+      ]
+    }
+  ]
+},
+16: {
+  fn: "Sau một số động từ, động từ thứ hai phải ở dạng V-ing gọi là danh động từ; sau một số động từ khác phải dùng to + V nguyên mẫu; và một số động từ dùng được cả hai nhưng đổi nghĩa. Nhóm V-ing thường chỉ hoạt động đang diễn ra hoặc trải nghiệm, nhóm to V thường hướng tới mục tiêu hoặc việc chưa làm. Quy tắc chắc chắn nhất: sau giới từ, động từ luôn chuyển thành V-ing.",
+  parts: [
+    ["Động từ + V-ing", "Enjoy, finish, avoid, mind, keep, practice, suggest, imagine, give up đi với V-ing: enjoy reading, finish doing. Dấu hiệu: hoạt động được xem như một trải nghiệm hoặc việc đang diễn ra, không phải mục tiêu tương lai."],
+    ["Động từ + to V", "Want, need, hope, decide, plan, promise, learn, agree, refuse, would like đi với to V: want to learn, decide to study. Dấu hiệu: việc hướng tới phía trước, chưa thực hiện tại thời điểm nói."],
+    ["Sau giới từ luôn là V-ing", "Bất kỳ động từ nào đứng sau giới từ in, on, at, about, of, before, after, without đều thêm -ing: interested in learning, before going, thank you for helping. Đây là quy tắc không có ngoại lệ trong chương trình này."],
+    ["stop / remember / forget + V-ing hay to V đổi nghĩa", "Stop doing là dừng hẳn việc đang làm, stop to do là dừng việc khác để làm việc này. Remember doing là nhớ đã làm trong quá khứ, remember to do là nhớ phải làm việc sắp tới. Chọn dạng theo nghĩa muốn nói, không chọn tùy tiện."],
+    ["Động từ + tân ngữ + to V", "Ask, tell, want, expect, allow, advise + người + to V: Lan asked me to help. Tân ngữ là người thực hiện hành động thứ hai. Thiếu tân ngữ hoặc thiếu to đều làm câu sai cấu trúc."],
+    ["make / let + tân ngữ + V nguyên mẫu không to", "Make somebody do là bắt ai làm gì, let somebody do là cho phép ai làm gì; cả hai không có to trước động từ thứ hai: The teacher made us rewrite. Đây là ngoại lệ cần nhớ riêng so với nhóm ask/tell."]
+  ],
+  apply: [
+    "Bước 1: Tìm động từ chính thứ nhất trong câu và xác định nó thuộc nhóm nào: nhóm V-ing như enjoy/finish, nhóm to V như want/decide, hay nhóm đổi nghĩa như stop/remember.",
+    "Bước 2: Kiểm tra từ đứng ngay trước động từ thứ hai: nếu là giới từ thì chắc chắn dùng V-ing, bất kể động từ phía trước là gì.",
+    "Bước 3: Nếu động từ thuộc nhóm đổi nghĩa, tự hỏi nghĩa muốn nói: việc đã/đang làm thì V-ing, việc sắp làm hoặc mục đích thì to V.",
+    "Bước 4: Viết động từ thứ hai đúng dạng đã chọn, kiểm tra có tân ngữ chen giữa không (ask me to help) và trường hợp make/let thì bỏ to."
+  ],
+  analysis: [
+    {
+      en: "Tri enjoys reading English stories before bed.",
+      vi: "Tri thích đọc truyện tiếng Anh trước khi đi ngủ.",
+      why: "Enjoy thuộc nhóm động từ bắt buộc đi với V-ing, nên phải nói enjoys reading chứ không nói enjoys to read, vì việc đọc được xem như một hoạt động/trải nghiệm mà Tri thích thú khi thực hiện. Nếu đổi động từ chính thành wants thì cấu trúc lại là wants to read, vì want thuộc nhóm to V hướng tới mong muốn. Vì vậy chọn V-ing hay to V phụ thuộc vào động từ đứng trước, không phụ thuộc vào bản thân việc đọc.",
+      seg: [
+        ["Tri", "S — chủ ngữ", "Người thích đọc truyện; chủ ngữ số ít nên động từ chính thêm -s."],
+        ["enjoys", "V chính — nhóm đi với V-ing", "Enjoy diễn đạt sự thích thú và quy định động từ theo sau phải là V-ing; -s ở enjoys là dấu hòa hợp với chủ ngữ Tri."],
+        ["reading English stories", "Danh động từ + tân ngữ", "Reading là dạng V-ing đóng vai trò tân ngữ của enjoys, trả lời câu hỏi thích làm gì; English stories là thứ được đọc."],
+        ["before bed.", "Cụm chỉ thời gian", "Cho biết thói quen đọc diễn ra trước giờ đi ngủ; before ở đây là giới từ nên nếu theo sau là động từ thì phải dùng V-ing như before sleeping."]
+      ]
+    },
+    {
+      en: "Lan stopped to drink some water.",
+      vi: "Lan dừng lại để uống chút nước.",
+      why: "Stop to drink nghĩa là Lan đang làm một việc khác, chẳng hạn đang chạy hoặc đang đi, rồi dừng lại với mục đích uống nước; to drink chỉ mục đích của việc dừng. Nếu nói Lan stopped drinking water thì nghĩa đổi hẳn thành Lan đã ngừng uống nước, có thể vì đã uống đủ. Đây là cặp đổi nghĩa kinh điển: stop + to V là dừng để làm việc mới, stop + V-ing là chấm dứt việc đang làm.",
+      seg: [
+        ["Lan", "S — chủ ngữ", "Người dừng lại; hành động chính trong quá khứ."],
+        ["stopped", "V chính — quá khứ đơn", "Cho biết Lan đã dừng việc đang làm; stop thuộc nhóm đổi nghĩa nên dạng động từ phía sau quyết định ý của cả câu."],
+        ["to drink", "Động từ nguyên mẫu chỉ mục đích", "To drink trả lời câu hỏi dừng lại để làm gì; đây là việc mới sắp thực hiện sau khi dừng, không phải việc bị chấm dứt."],
+        ["some water.", "O — tân ngữ", "Thứ Lan uống là một ít nước; some dùng trước danh từ không đếm được water trong câu khẳng định."]
+      ]
+    }
+  ]
+},
+17: {
+  fn: "Cấu tạo từ là cách tạo từ mới bằng cách thêm tiền tố vào đầu hoặc hậu tố vào cuối một gốc từ quen thuộc. Tiền tố chủ yếu thay đổi nghĩa, chẳng hạn un- tạo nghĩa trái ngược và re- nghĩa là làm lại; hậu tố chủ yếu thay đổi loại từ, chẳng hạn -ness biến tính từ thành danh từ và -ly biến tính từ thành trạng từ. Nắm các mảnh ghép này giúp đoán nghĩa từ mới khi đọc và chọn đúng loại từ khi viết.",
+  parts: [
+    ["Tiền tố phủ định un-, in-, im-, dis-", "Tạo nghĩa trái ngược với gốc: unhappy, unfair, incorrect, invisible, impossible (im- trước m/p), disagree, disappear. Không phải từ nào cũng dùng un- nên cần học theo từng từ cụ thể."],
+    ["Tiền tố re-, pre-, mis-, over-, under-", "Re- là lại (rewrite, reread), pre- là trước (preview), mis- là sai (misunderstand), over- là quá mức (overcook), under- là dưới/thiếu (underpaid). Tiền tố đổi nghĩa nhưng thường không đổi loại từ."],
+    ["Hậu tố danh từ -er/-or, -tion, -ness, -ment", "Biến động từ/tính từ thành danh từ: teacher, actor chỉ người; education, decision chỉ sự việc; happiness từ happy; development từ develop. Dấu hiệu: vị trí trong câu cần một danh từ làm chủ ngữ hoặc tân ngữ."],
+    ["Hậu tố tính từ -ful, -less, -able, -ous, -ive", "Useful là có ích, useless là vô ích, comfortable là thoải mái, dangerous là nguy hiểm, active là năng động. Cặp -ful và -less thường trái nghĩa nhau trên cùng một gốc: careful và careless."],
+    ["Hậu tố trạng từ -ly; động từ -ize/-ify", "Thêm -ly vào tính từ tạo trạng từ bổ nghĩa cho động từ: careful thành carefully, quick thành quickly. Hậu tố -ize/-ify tạo động từ: modernize, simplify. Vị trí sau động từ chính thường cần trạng từ -ly."],
+    ["Thay đổi chính tả khi thêm hậu tố", "Tính từ tận cùng y đổi thành i trước -ness/-ly: happy thành happiness, easy thành easily. Động từ tận cùng e thường bỏ e trước -ing/-able; một số từ gấp đôi phụ âm cuối: stop thành stopped. Kiểm tra chính tả ở bước cuối."]
+  ],
+  apply: [
+    "Bước 1: Tách từ cần xét thành ba phần nếu có thể: tiền tố ở đầu, gốc từ ở giữa, hậu tố ở cuối; xác định nghĩa của gốc quen thuộc trước.",
+    "Bước 2: Đọc tiền tố để suy ra nghĩa thay đổi: phủ định, làm lại, trước, sai hay quá mức; đồng thời nhớ tiền tố thường không đổi loại từ.",
+    "Bước 3: Nhìn vị trí trống trong câu để quyết định loại từ cần thiết, rồi chọn hậu tố tương ứng: cần danh từ dùng -ness/-tion/-ment, tính từ dùng -ful/-less/-able, trạng từ dùng -ly.",
+    "Bước 4: Áp dụng quy tắc chính tả khi ghép: đổi y thành i, bỏ e cuối hoặc gấp đôi phụ âm nếu cần, rồi đọc lại cả câu xem từ mới có đúng loại và đúng nghĩa không."
+  ],
+  analysis: [
+    {
+      en: "Lan was unhappy because the lesson was unclear.",
+      vi: "Lan không hài lòng vì bài học không rõ ràng.",
+      why: "Cả hai từ unhappy và unclear đều dùng tiền tố un- để đảo nghĩa của tính từ gốc: happy thành unhappy là không vui/không hài lòng, clear thành unclear là không rõ ràng. Tiền tố không làm đổi loại từ nên cả hai vẫn là tính từ đứng sau was làm bổ ngữ cho chủ ngữ. Nếu bỏ un- đi, nghĩa câu sẽ đảo ngược hoàn toàn thành Lan vui vì bài học rõ ràng.",
+      seg: [
+        ["Lan", "S — chủ ngữ", "Người có cảm xúc được mô tả trong mệnh đề chính."],
+        ["was", "V — động từ liên kết quá khứ", "Nối chủ ngữ Lan với tính từ phía sau; was là dạng quá khứ của be cho chủ ngữ số ít."],
+        ["unhappy", "Tính từ có tiền tố phủ định", "Un- cộng happy tạo nghĩa trái ngược là không hài lòng; đứng sau was làm bổ ngữ chủ ngữ nên phải là tính từ."],
+        ["because", "Liên từ chỉ lý do", "Mở đầu mệnh đề giải thích nguyên nhân khiến Lan không hài lòng."],
+        ["the lesson was unclear.", "Mệnh đề lý do: S + was + tính từ", "The lesson là chủ ngữ, was là động từ liên kết, unclear là un- cộng clear nghĩa là không rõ ràng; cấu trúc song song với mệnh đề chính giúp câu dễ theo dõi."]
+      ]
+    },
+    {
+      en: "Tri carefully rewrote his homework.",
+      vi: "Tri đã cẩn thận viết lại bài tập về nhà của mình.",
+      why: "Câu này ghép hai mảnh cấu tạo từ khác nhau: carefully là tính từ careful thêm hậu tố -ly thành trạng từ để bổ nghĩa cho hành động viết, còn rewrote là tiền tố re- nghĩa là lại gắn vào write rồi chia quá khứ thành rewrote. Nếu viết Tri careful rewrote thì sai loại từ vì sau chủ ngữ cần trạng từ bổ nghĩa cho động từ, không dùng tính từ trần. Nhận ra tiền tố đổi nghĩa và hậu tố đổi loại từ sẽ giúp tách nghĩa câu rất nhanh.",
+      seg: [
+        ["Tri", "S — chủ ngữ", "Người thực hiện hành động viết lại."],
+        ["carefully", "Trạng từ: careful + -ly", "Hậu tố -ly biến tính từ careful thành trạng từ, cho biết Tri viết một cách cẩn thận; trạng từ bổ nghĩa cho động từ rewrote."],
+        ["rewrote", "V quá khứ: re- + write", "Tiền tố re- cho nghĩa viết lại, gốc write chia quá khứ bất quy tắc thành wrote nên cả từ là rewrote."],
+        ["his homework.", "O — tân ngữ", "Thứ được viết lại là bài tập về nhà của Tri; his là tính từ sở hữu đứng trước danh từ."]
+      ]
+    }
+  ]
+},
+18: {
+  fn: "Liên từ nối các từ, cụm từ và mệnh đề lại với nhau để thể hiện quan hệ ý như thêm ý, trái ngược, lựa chọn, nguyên nhân, kết quả, thời gian hay điều kiện. Cần phân biệt liên từ đẳng lập nối hai thành phần ngang hàng, liên từ phụ thuộc mở đầu mệnh đề phụ, và trạng từ liên kết như however, therefore cần dấu chấm hoặc chấm phẩy. Chọn liên từ đúng quan hệ ý và đặt dấu phẩy đúng chỗ là hai điểm quyết định câu có mạch lạc hay không.",
+  parts: [
+    ["Liên từ đẳng lập FANBOYS", "For, and, nor, but, or, yet, so nối hai thành phần ngang hàng: and thêm ý, but/yet trái ngược, or lựa chọn, so kết quả. Khi nối hai mệnh đề độc lập, thường có dấu phẩy trước liên từ: She was tired, but she continued."],
+    ["because / since / as — nguyên nhân", "Because, since, as đi với mệnh đề đầy đủ S + V để chỉ lý do: because he was sick. Phân biệt because of đi với danh từ/cụm danh từ/V-ing: because of his sickness. Không dùng because và so trong cùng một câu chuẩn."],
+    ["although / though / even though — nhượng bộ", "Mở đầu mệnh đề nhượng bộ chỉ điều trái ngược với kết quả ở mệnh đề chính: Although it rained, we went out. Không dùng but ở mệnh đề chính khi đã có although, vì hai từ cùng đánh dấu tương phản sẽ thừa."],
+    ["when / while / before / after / until / as soon as — thời gian", "Nối mệnh đề thời gian với mệnh đề chính: Call me when you arrive. Trong mệnh đề thời gian nói về tương lai, dùng hiện tại đơn thay vì will: when he comes, không nói when he will come."],
+    ["if / unless — điều kiện; so that — mục đích", "If mở đầu điều kiện, unless nghĩa là nếu không/trừ khi: Unless you hurry, you will be late. So that đi với mệnh đề chỉ mục đích, còn in order to đi với động từ nguyên mẫu."],
+    ["both...and / either...or / neither...nor; however / therefore", "Cặp liên từ tương quan nối hai thành phần song song cùng loại: both tea and coffee, either Lan or Minh. However và therefore là trạng từ liên kết, cần dấu chấm hoặc chấm phẩy trước và dấu phẩy sau, không nối câu như but/so."]
+  ],
+  apply: [
+    "Bước 1: Xác định quan hệ ý giữa hai ý cần nối: thêm ý, trái ngược, lựa chọn, nguyên nhân, kết quả, thời gian, điều kiện hay nhượng bộ.",
+    "Bước 2: Kiểm tra thành phần phía sau chỗ nối là mệnh đề đầy đủ S + V, cụm danh từ hay động từ nguyên mẫu, để chọn đúng dạng như because so với because of, so that so với in order to.",
+    "Bước 3: Đặt liên từ vào đúng vị trí và xử lý dấu phẩy: mệnh đề phụ đứng đầu câu thì có phẩy ngăn cách, hai mệnh đề độc lập nối bằng FANBOYS thì phẩy đứng trước liên từ.",
+    "Bước 4: Rà lỗi thừa liên từ như because...so hoặc although...but, và kiểm tra tính song song khi dùng both...and, either...or, neither...nor."
+  ],
+  analysis: [
+    {
+      en: "Anna was tired, but she finished her homework.",
+      vi: "Anna đã mệt, nhưng cô ấy vẫn làm xong bài tập về nhà.",
+      why: "But được dùng vì hai mệnh đề có ý trái ngược nhau: mệt thường dẫn tới nghỉ, nhưng Anna vẫn làm xong bài, và cả hai mệnh đề đều độc lập ngang hàng nên liên từ đẳng lập but là lựa chọn đúng. Có thể viết lại bằng Although Anna was tired, she finished her homework với cùng nghĩa nhượng bộ, nhưng khi đã dùng although thì không được thêm but ở mệnh đề chính. Dấu phẩy trước but là dấu hiệu hai mệnh đề độc lập được nối với nhau.",
+      seg: [
+        ["Anna was tired,", "Mệnh đề độc lập thứ nhất", "Có đủ chủ ngữ Anna và động từ was tired, tự đứng thành câu được; dấu phẩy ở cuối chuẩn bị nối sang mệnh đề thứ hai."],
+        ["but", "Liên từ đẳng lập chỉ tương phản", "Báo hiệu ý phía sau trái ngược với kỳ vọng từ ý phía trước: mệt nhưng vẫn làm xong bài."],
+        ["she finished", "Mệnh đề độc lập thứ hai: S + V", "She thay cho Anna để tránh lặp tên, finished là động từ quá khứ cho biết hành động đã hoàn thành."],
+        ["her homework.", "O — tân ngữ", "Thứ Anna làm xong là bài tập về nhà của cô ấy; her là tính từ sở hữu."]
+      ]
+    },
+    {
+      en: "Minh stayed home because he was sick.",
+      vi: "Minh ở nhà vì anh ấy bị ốm.",
+      why: "Because được dùng vì phía sau là một mệnh đề đầy đủ he was sick giải thích nguyên nhân Minh ở nhà. Nếu muốn dùng cụm danh từ thì phải đổi thành because of his sickness, vì because of không đi với mệnh đề S + V. Cũng không thêm so vào đầu câu thành câu có cả so ở đầu lẫn because ở giữa trong văn viết chuẩn, vì because đã đảm nhiệm quan hệ nguyên nhân.",
+      seg: [
+        ["Minh stayed home", "Mệnh đề chính: S + V + nơi chốn", "Ý chính của câu là Minh ở nhà; stayed là quá khứ của stay, home chỉ nơi ở lại."],
+        ["because", "Liên từ phụ thuộc chỉ nguyên nhân", "Mở đầu mệnh đề phụ giải thích lý do; because bắt buộc đi với mệnh đề đầy đủ phía sau."],
+        ["he was sick.", "Mệnh đề phụ chỉ lý do: S + V + tính từ", "He thay cho Minh, was sick cho biết tình trạng bị ốm là nguyên nhân của việc ở nhà."]
+      ]
+    }
+  ]
+},
+19: {
+  fn: "Động từ khuyết thiếu như can, could, must, should, may, might đứng trước động từ chính để thêm sắc thái khả năng, bắt buộc, khuyên bảo, xin phép hoặc suy đoán, thay vì chỉ nêu hành động đơn thuần. Sau modal luôn là động từ nguyên mẫu không to, modal không chia theo chủ ngữ và không đứng hai modal cạnh nhau; riêng have to và ought to là trường hợp có to cần nhớ riêng. Chọn modal là chọn mức độ chắc chắn và sức nặng của lời nói.",
+  parts: [
+    ["can / could — khả năng, xin phép, yêu cầu", "Can chỉ khả năng hiện tại và xin phép thân mật: I can swim, Can I go? Could là khả năng trong quá khứ và cách yêu cầu lịch sự hơn: Could you help me? Dấu hiệu: nói về việc làm được hay không."],
+    ["must / have to — bắt buộc", "Must thường là bắt buộc từ người nói hoặc quy định mạnh, have to là bắt buộc do hoàn cảnh bên ngoài như lịch trình, luật lệ. Have to chia theo chủ ngữ và thì: has to, had to; must không chia."],
+    ["must not khác do not have to", "Must not là cấm, tuyệt đối không được làm: You must not smoke here. Do not have to là không cần thiết, làm hay không tùy ý: You don't have to come. Đây là cặp dễ nhầm nguy hiểm nhất của bài."],
+    ["should / ought to — khuyên bảo", "Dùng để đưa lời khuyên hoặc nói điều nên làm: You should rest, You ought to study. Should nhẹ hơn must: là gợi ý tốt chứ không phải mệnh lệnh hay quy định bắt buộc."],
+    ["may / might — xin phép và khả năng xảy ra", "May dùng xin phép trang trọng: May I come in? May/might còn chỉ khả năng xảy ra chưa chắc chắn: Lan might come tonight. Might thường nghe dè dặt, ít chắc hơn may một chút."],
+    ["Cấu trúc modal + V nguyên mẫu; suy đoán must be / can't be", "Sau modal không có to và không thêm -s: She can sing, không nói cans hay can to sing. Suy đoán chắc chắn dùng must be (chắc hẳn là), phủ định chắc chắn dùng can't be (không thể nào là), chưa chắc dùng may/might be."]
+  ],
+  apply: [
+    "Bước 1: Xác định sắc thái muốn diễn đạt: khả năng, bắt buộc, cấm, không cần thiết, khuyên bảo, xin phép, khả năng xảy ra hay suy đoán.",
+    "Bước 2: Chọn modal đúng mức độ: chắc chắn/bắt buộc mạnh dùng must, khuyên bảo dùng should, chưa chắc dùng may/might, khả năng dùng can/could; đặc biệt phân biệt must not với don't have to.",
+    "Bước 3: Đặt modal ngay sau chủ ngữ rồi đến động từ nguyên mẫu không to; không chia modal theo chủ ngữ và không đặt hai modal cạnh nhau.",
+    "Bước 4: Kiểm tra dạng phủ định và câu hỏi: phủ định thêm not sau modal như cannot, must not, should not; câu hỏi đưa modal lên đầu như Can you...?, Should I...?"
+  ],
+  analysis: [
+    {
+      en: "You must not use your phone during the test.",
+      vi: "Bạn không được dùng điện thoại trong lúc làm bài kiểm tra.",
+      why: "Must not ở đây diễn đạt điều cấm theo quy định phòng thi: dùng điện thoại là vi phạm, hoàn toàn không được phép. Nếu đổi thành You do not have to use your phone thì nghĩa lật ngược thành bạn không cần dùng điện thoại, dùng hay không cũng được, sai hẳn ý quy định. Phân biệt must not là cấm với don't have to là không cần là điểm mấu chốt của câu này.",
+      seg: [
+        ["You", "S — chủ ngữ", "Người bị áp dụng quy định cấm; modal phía sau không chia theo chủ ngữ nên giữ nguyên dạng."],
+        ["must not", "Modal phủ định chỉ điều cấm", "Must diễn đạt bắt buộc mạnh, thêm not thành cấm tuyệt đối; đây là phần mang sức nặng quy định của câu."],
+        ["use", "V — động từ chính nguyên mẫu", "Hành động bị cấm là sử dụng; đứng sau modal ở dạng gốc, không có to và không thêm -s."],
+        ["your phone", "O — tân ngữ", "Vật bị cấm sử dụng là điện thoại của bạn; your là tính từ sở hữu."],
+        ["during the test.", "Cụm giới từ chỉ thời gian", "Giới hạn thời gian áp dụng điều cấm là trong suốt bài kiểm tra; during đi với danh từ chỉ sự kiện."]
+      ]
+    },
+    {
+      en: "Lan might come to the party tonight.",
+      vi: "Lan có thể sẽ đến bữa tiệc tối nay (chưa chắc).",
+      why: "Might được dùng vì người nói không chắc Lan có đến hay không, chỉ nêu một khả năng xảy ra; mức chắc chắn thấp hơn nhiều so với Lan will come là khẳng định sẽ đến. May come cũng diễn đạt khả năng tương tự và đúng ngữ pháp, còn might nghe dè dặt, ít chắc hơn một chút. Nếu Lan đã xác nhận chắc chắn tham dự thì nên dùng will hoặc is going to thay vì might.",
+      seg: [
+        ["Lan", "S — chủ ngữ", "Người có thể đến bữa tiệc; modal phía sau không thêm -s dù chủ ngữ số ít."],
+        ["might", "Modal chỉ khả năng chưa chắc", "Thêm sắc thái không chắc chắn vào hành động đến; đây là thành phần quyết định mức độ tin cậy của thông tin."],
+        ["come", "V — động từ chính nguyên mẫu", "Hành động có thể xảy ra là đến; giữ dạng gốc sau might, không viết comes hay to come."],
+        ["to the party", "Cụm giới từ chỉ đích đến", "Cho biết nơi Lan có thể đến là bữa tiệc; to chỉ hướng di chuyển tới một địa điểm/sự kiện cụ thể."],
+        ["tonight.", "Trạng từ thời gian", "Mốc thời gian tối nay, đặt cuối câu; sự chưa chắc nằm ở might chứ không nằm ở thời gian."]
+      ]
+    }
+  ]
+},
+20: {
+  fn: "Câu tường thuật phần 1 dùng said và told để thuật lại lời người khác đã nói mà không dùng dấu ngoặc kép. Khi động từ tường thuật ở quá khứ, động từ trong mệnh đề được thuật thường lùi một thì, đồng thời đại từ và trạng từ thời gian, nơi chốn phải đổi theo góc nhìn của người thuật lại. Mục tiêu là giữ nguyên ý của câu gốc nhưng đặt nó đúng vào thời điểm và vị trí của người đang kể.",
+  parts: [
+    ["said (that) — không có tân ngữ chỉ người nghe", "Said đứng một mình rồi đến mệnh đề: Lan said that she was tired. Không nói said me và không đặt người nghe ngay sau said. That có thể giữ hoặc bỏ trong văn nói: Anna said she would come."],
+    ["told + O + (that) — bắt buộc có người nghe", "Told luôn cần tân ngữ chỉ người được nói: Tri told me that he was busy. Không nói He told that... vì thiếu người nghe. Nhớ cặp cố định: said that, told somebody that."],
+    ["Lùi thì hiện tại thành quá khứ", "Khi said/told ở quá khứ: am/is thành was, are thành were, hiện tại đơn thành quá khứ đơn, hiện tại tiếp diễn thành quá khứ tiếp diễn, have/has + V3 thành had + V3. Ví dụ I am busy thành she was busy."],
+    ["Lùi will, can, may và quá khứ đơn", "Will thành would, can thành could, may thành might; quá khứ đơn thường lùi thành quá khứ hoàn thành had + V3 trong văn viết cẩn thận: I saw him thành she had seen him. Must thường giữ nguyên hoặc đổi thành had to tùy nghĩa."],
+    ["Đổi đại từ và tính từ sở hữu", "Đại từ đổi theo người thuật lại: I của người nói gốc thành he/she, my thành his/her, we thành they, you thành người nghe tương ứng. Phải xác định ai nói, nói với ai trước khi đổi."],
+    ["Đổi trạng từ thời gian/nơi chốn; khi không lùi thì", "Now thành then, today thành that day, tomorrow thành the next day, yesterday thành the day before, here thành there. Nếu điều được thuật vẫn còn đúng ở hiện tại hoặc động từ tường thuật ở hiện tại, có thể không lùi thì: She says she is busy."]
+  ],
+  apply: [
+    "Bước 1: Xác định ai là người nói gốc, nói với ai, và câu gốc ở thì nào; gạch chân đại từ, động từ và trạng từ thời gian/nơi chốn cần đổi.",
+    "Bước 2: Chọn động từ tường thuật: không nhắc người nghe dùng said (that), có nhắc người nghe dùng told + người nghe + (that).",
+    "Bước 3: Đổi đại từ và tính từ sở hữu theo góc nhìn người thuật lại, rồi lùi động từ một thì nếu said/told ở quá khứ: is thành was, will thành would, can thành could.",
+    "Bước 4: Đổi trạng từ như tomorrow thành the next day, here thành there, bỏ dấu ngoặc kép và dấu hai chấm, rồi đọc lại xem ý có còn đúng với câu gốc không."
+  ],
+  analysis: [
+    {
+      en: "Lan said that she was tired.",
+      vi: "Lan nói rằng cô ấy mệt.",
+      why: "Câu gốc là Lan nói: I am tired, và khi thuật lại bằng said ở quá khứ thì I đổi thành she theo người nói là Lan, còn am lùi thì thành was. Said được chọn vì câu không nhắc người nghe cụ thể; nếu muốn nêu người nghe thì phải đổi thành Lan told me that she was tired. Giữ nguyên she is tired chỉ phù hợp khi nhấn mạnh Lan hiện tại vẫn còn mệt, còn cách lùi thì was là chuẩn mực của bài này.",
+      seg: [
+        ["Lan", "S — người nói gốc", "Người đã nói câu gốc; mọi đại từ trong mệnh đề thuật lại đều quy chiếu về Lan."],
+        ["said", "Động từ tường thuật quá khứ", "Báo hiệu đây là lời thuật lại và kích hoạt quy tắc lùi thì; said không có tân ngữ chỉ người nghe đi kèm."],
+        ["that", "Liên từ nối mệnh đề thuật lại", "Giới thiệu nội dung được thuật; that có thể bỏ trong văn nói mà câu vẫn đúng."],
+        ["she was tired.", "Mệnh đề thuật lại đã đổi đại từ và lùi thì", "She thay cho I trong câu gốc, was là dạng lùi thì của am, tired là tính từ chỉ trạng thái mệt của Lan lúc nói."]
+      ]
+    },
+    {
+      en: "Tri told me that he would come the next day.",
+      vi: "Tri nói với tôi rằng anh ấy sẽ đến vào ngày hôm sau.",
+      why: "Câu gốc là Tri nói: I will come tomorrow, và khi thuật lại thì told bắt buộc có tân ngữ me chỉ người nghe, I đổi thành he, will lùi thành would và tomorrow đổi thành the next day vì ngày mai của lúc nói gốc không còn là ngày mai của lúc thuật lại. Nếu viết said me thay cho told me hoặc giữ nguyên tomorrow thì đều sai quy tắc. Đây là câu mẫu gói đủ ba thay đổi quan trọng nhất: told + người nghe, lùi thì và đổi trạng từ thời gian.",
+      seg: [
+        ["Tri", "S — người nói gốc", "Người đã hứa sẽ đến; là điểm quy chiếu để đổi đại từ trong mệnh đề thuật lại."],
+        ["told me", "Động từ tường thuật + người nghe", "Told bắt buộc đi với tân ngữ me cho biết Tri nói với tôi; thiếu me câu sẽ sai cấu trúc."],
+        ["that", "Liên từ nối mệnh đề thuật lại", "Mở đầu nội dung lời hứa được thuật lại; có thể bỏ trong văn nói thân mật."],
+        ["he would come", "Mệnh đề thuật lại: đại từ + lùi thì", "He thay cho I của Tri, would là dạng lùi thì của will, come giữ nguyên mẫu sau would."],
+        ["the next day.", "Trạng từ thời gian đã đổi", "Thay cho tomorrow trong câu gốc, chỉ ngày hôm sau so với thời điểm Tri nói, không phải ngày mai so với hôm nay."]
+      ]
+    }
+  ]
+}
+};
+const UNIT_DEEP_3 = {
+ 21: {
+  fn: "Câu tường thuật phần 2 dùng để kể lại câu hỏi và mệnh lệnh của người khác bằng lời của mình, không giữ dấu hỏi, dấu chấm than hay nguyên văn trong ngoặc kép. Nó giúp người nghe biết ai đã hỏi hoặc bảo ai làm gì, đồng thời cho thấy thái độ của người nói qua động từ tường thuật như asked, told, advised hay invited. Điểm khó nhất là phải đổi trật tự từ về dạng câu khẳng định, lùi thì khi động từ tường thuật ở quá khứ và đổi đại từ, trạng từ thời gian cho đúng ngữ cảnh kể lại.",
+  parts: [
+   ["asked + if/whether + S + V lùi thì", "Dùng để thuật lại câu hỏi Yes/No, tức câu hỏi gốc bắt đầu bằng trợ động từ như Do, Are, Can, Will và trả lời được bằng Yes hoặc No. If và whether đều nghĩa là liệu, có... không; whether trang trọng hơn và bắt buộc khi có or not ở cuối, ví dụ whether Tri could come or not. Dấu hiệu nhận biết: sau if/whether là chủ ngữ rồi mới đến động từ, tuyệt đối không đảo ngữ như câu hỏi trực tiếp."],
+   ["asked + từ để hỏi (what/where/when/why/who/how) + S + V lùi thì", "Dùng để thuật lại câu hỏi Wh-, giữ nguyên từ để hỏi ở đầu mệnh đề thuật lại vì nó cho biết thông tin được hỏi là gì, ở đâu, khi nào hay vì sao. Ngay sau từ để hỏi phải đặt chủ ngữ + động từ như câu khẳng định và bỏ do/does/did, ví dụ where Minh lived chứ không phải where did Minh live. Nếu who/what tự làm chủ ngữ thì trật tự vốn đã giống câu khẳng định nên chỉ cần lùi thì."],
+   ["Lùi thì và đổi trạng từ", "Khi động từ tường thuật ở quá khứ như asked, told, thì trong phần thuật lại thường lùi một bậc để cho thấy lời nói đó thuộc về quá khứ: hiện tại đơn thành quá khứ đơn, will thành would, can thành could, hiện tại hoàn thành và quá khứ đơn thành quá khứ hoàn thành. Trạng từ cũng phải đổi theo điểm nhìn lúc kể: today thành that day, tomorrow thành the next day, yesterday thành the day before, here thành there, this thành that. Đại từ đổi theo người kể, ví dụ I trong lời gốc có thể thành he/she khi người khác thuật lại."],
+   ["told/asked/advised + O + to V", "Dùng để thuật lại mệnh lệnh, yêu cầu, lời khuyên khẳng định, trong đó tân ngữ O là người nhận lệnh và to V là việc người đó phải làm. Told mang sắc thái ra lệnh hoặc bảo thẳng, asked lịch sự hơn kiểu nhờ, advised là khuyên, reminded là nhắc, ordered là ra lệnh trang trọng. Dấu hiệu bắt buộc: phải có người nhận lệnh đứng giữa, không nói told to V khi thiếu tân ngữ."],
+   ["told/asked + O + not to V", "Dùng để thuật lại mệnh lệnh phủ định bắt đầu bằng Don't + V trong câu gốc, với not đặt ngay trước to V để phủ định việc sắp làm. Không dùng do not to V hay to not V trong văn phong chuẩn của bài thi. Warn và remind cũng đi theo mẫu này, ví dụ warned Lan not to touch the wire nghĩa là cảnh báo Lan không được chạm vào dây điện."],
+   ["invited/offered/promised/refused/suggested", "Các động từ đặc biệt này thuật lại đúng ý định của lời nói gốc thay vì chỉ nói chung chung là said. Invited + O + to V là mời ai làm gì, offered + to V là đề nghị giúp, promised + to V là hứa, refused + to V là từ chối, còn Let's... thường thành suggested + V-ing hoặc suggested that + S + should V. Chọn đúng động từ giúp câu thuật lại truyền đạt được thái độ mà không cần thêm lời giải thích dài."]
+  ],
+  apply: [
+   "Bước 1: Xác định loại câu gốc trước khi viết: nếu trả lời được Yes/No thì chuẩn bị if/whether, nếu bắt đầu bằng what/where/when/why/who/how thì giữ từ để hỏi đó, nếu là mệnh lệnh Don't... hoặc động từ nguyên mẫu mở đầu thì chuẩn bị mẫu told/asked + O + (not) to V.",
+   "Bước 2: Chọn động từ tường thuật đúng thái độ và viết người liên quan: asked cho câu hỏi, told cho lệnh thẳng, asked cho lời nhờ lịch sự, advised cho lời khuyên, invited cho lời mời; với mệnh lệnh nhớ đặt tân ngữ chỉ người nhận lệnh ngay sau động từ tường thuật.",
+   "Bước 3: Viết phần thuật lại theo trật tự câu khẳng định S + V, bỏ trợ động từ do/does/did và dấu hỏi, rồi lùi thì một bậc nếu động từ tường thuật ở quá khứ, ví dụ is thành was, will thành would, can thành could.",
+   "Bước 4: Rà soát lần cuối đại từ và trạng từ theo người kể và thời điểm kể: đổi I/you, today/tomorrow/yesterday/here cho khớp, kiểm tra mệnh lệnh phủ định đã là not to V chưa và câu không còn đảo ngữ kiểu where did he live."
+  ],
+  analysis: [
+   {
+    en: "Tom asked if Lan was busy that day.",
+    vi: "Tom hỏi liệu hôm đó Lan có bận không.",
+    why: "Câu gốc hẳn là một câu hỏi Yes/No kiểu Are you busy today, Lan, nên khi thuật lại phải dùng if để giữ ý liệu có bận hay không mà không cần dấu hỏi. Nếu viết Tom asked Lan, Are you busy today thì đó là trích nguyên văn, còn cách tường thuật này gọn hơn khi kể lại một cuộc hội thoại đã qua và cho thấy thời gian đã dịch chuyển qua that day. Trật tự Lan was cũng cho người đọc biết đây là lời kể lại chứ không còn là câu hỏi trực tiếp.",
+    seg: [
+     ["Tom asked", "chủ ngữ + động từ tường thuật", "Tom là người đặt câu hỏi và asked cho biết hành động hỏi đã xảy ra trong quá khứ, nên phần sau phải lùi thì. Asked cũng báo hiệu phía sau là nội dung câu hỏi được thuật lại, không phải lời Tom nói nguyên văn."],
+     ["if", "từ nối câu hỏi Yes/No", "If ở đây nghĩa là liệu, có... không, dùng thay cho trợ động từ Are ở đầu câu hỏi gốc. Nó biến câu hỏi thành một mệnh đề phụ thuộc vào asked nên không còn dấu hỏi ở cuối câu."],
+     ["Lan", "chủ ngữ của mệnh đề thuật lại", "Lan là người được hỏi về, đứng ngay sau if theo trật tự câu khẳng định. Đặt Lan trước động từ là dấu hiệu quan trọng nhất để tránh lỗi đảo ngữ kiểu if was Lan busy."],
+     ["was busy", "động từ lùi thì + tính từ", "Was là dạng quá khứ của is trong câu gốc Are you busy, được lùi thì vì asked ở quá khứ. Busy là tính từ chỉ trạng thái bận, đi sau động từ be nên phải giữ was busy chứ không bỏ be."],
+     ["that day.", "trạng từ thời gian đã đổi", "That day thay cho today trong lời gốc vì người kể đang đứng ở thời điểm sau ngày hôm đó. Nếu giữ nguyên today, người nghe sẽ hiểu nhầm là ngày hôm nay của lúc kể."]
+    ]
+   },
+   {
+    en: "The teacher told Tri not to be late again.",
+    vi: "Giáo viên bảo Trí không được đến muộn nữa.",
+    why: "Câu gốc là mệnh lệnh phủ định kiểu Don't be late again, Tri, nên cấu trúc told + người nhận lệnh + not to V thuật lại đúng cả nội dung lẫn sắc thái bảo ban của giáo viên. Nếu nói The teacher said Tri not late thì sai ngữ pháp và mất ý ra lệnh, còn The teacher told Tri to not be late nghe không chuẩn trong bài thi. Told cũng mạnh hơn asked, hợp với quan hệ giáo viên và học sinh hơn là một lời nhờ lịch sự.",
+    seg: [
+     ["The teacher told", "chủ ngữ + động từ tường thuật mệnh lệnh", "The teacher là người ra lệnh và told cho thấy đây là lời bảo thẳng, có tính bắt buộc hơn asked. Told trong mẫu này luôn cần tân ngữ chỉ người ngay phía sau."],
+     ["Tri", "tân ngữ chỉ người nhận lệnh", "Tri là người phải thực hiện yêu cầu, đứng giữa told và cụm not to be late. Thiếu Tri câu sẽ sai vì không rõ giáo viên bảo ai."],
+     ["not to be", "phủ định của to V", "Not đặt ngay trước to be để phủ định mệnh lệnh gốc Don't be, tạo thành mẫu chuẩn not to V. Be ở dạng nguyên mẫu sau to nên không chia thành is hay was dù told ở quá khứ."],
+     ["late again.", "tính từ + trạng từ", "Late chỉ trạng thái đến muộn, đi sau be để tạo thành be late nghĩa là bị muộn. Again cho biết việc đến muộn đã từng xảy ra trước đó và giáo viên yêu cầu không lặp lại."]
+    ]
+   }
+  ]
+ },
+ 22: {
+  fn: "Câu bị động đưa đối tượng chịu tác động lên làm chủ ngữ để nhấn mạnh việc gì đã xảy ra với nó, thay vì nhấn mạnh ai đã làm việc đó. Cấu trúc cốt lõi là be chia theo thì cộng với quá khứ phân từ V3/ed, còn người thực hiện chỉ nêu bằng by + tân ngữ khi thông tin đó thật sự quan trọng. Dạng này rất phổ biến trong tin tức, văn viết trang trọng và mô tả quy trình, nơi kết quả quan trọng hơn người làm.",
+  parts: [
+   ["S (đối tượng chịu tác động) + be + V3/ed", "Đây là khung bắt buộc của mọi câu bị động: chủ ngữ là vật hoặc người nhận hành động, be mang thì của câu và V3/ed mang nghĩa hành động đã tác động lên chủ ngữ. Dấu hiệu nhận biết là be đi ngay trước V3/ed như is cleaned, was built, has been finished. Chỉ động từ có tân ngữ mới chuyển bị động được, động từ như sleep, arrive không có tân ngữ nên không dùng mẫu này."],
+   ["be chia theo thì: am/is/are, was/were, will be, modal + be", "Be là phần duy nhất thay đổi để thể hiện thời gian: hiện tại đơn dùng am/is/are + V3, quá khứ đơn dùng was/were + V3, tương lai dùng will be + V3, sau can/must/should dùng be nguyên thể + V3. V3 phía sau giữ nguyên ở mọi thì nên lỗi thường gặp nhất là chia nhầm be theo chủ ngữ số ít hay số nhiều. Ví dụ The tickets can be bought online, can quyết định khả năng còn be bought là phần bị động."],
+   ["being + V3 và been + V3", "Being xuất hiện trong bị động tiếp diễn để cho thấy hành động đang diễn ra tại một thời điểm, như is being painted là đang được sơn. Been xuất hiện trong bị động hoàn thành để cho thấy hành động đã hoàn tất và còn liên quan đến hiện tại, như has been finished là đã được hoàn thành. Nhớ mẹo ngắn: tiếp diễn thêm being, hoàn thành thêm been, cả hai đều đứng trước V3."],
+   ["by + tác nhân và with + công cụ", "By + người hoặc tổ chức cho biết ai thực hiện hành động, chỉ giữ lại khi tác nhân quan trọng, gây bất ngờ hoặc cần ghi công, ví dụ written by a famous singer. Khi người làm không rõ, hiển nhiên hoặc là people/someone/they chung chung thì bỏ hẳn by + tác nhân cho câu gọn. With + vật chỉ công cụ dùng để làm, như broken with a stone, không thay thế cho by chỉ người."],
+   ["Động từ hai tân ngữ: give/send/show/buy/make", "Với động từ có tân ngữ người và tân ngữ vật, cách tự nhiên nhất là đưa người lên làm chủ ngữ, ví dụ Tri was given a new bike. Nếu đưa vật lên trước thì phải thêm giới từ to hoặc for trước người, như A letter was sent to Lan, A cake was made for Minh. Buy và make thường dùng for, give và send thường dùng to."],
+   ["get + V3, have something done, It is said that", "Get + V3 dùng trong văn nói cho sự việc bất ngờ hoặc tiêu cực như get hurt, get fired. Have/get + vật + V3 diễn tả thuê hoặc nhờ người khác làm hộ, ví dụ had her hair cut là đi cắt tóc chứ không tự cắt. It is said/believed/thought that + mệnh đề dùng để thuật lại điều người ta nói mà không nêu nguồn cụ thể, rất hay gặp trong báo chí."]
+  ],
+  apply: [
+   "Bước 1: Tìm tân ngữ trong câu chủ động và đưa nó lên đầu làm chủ ngữ mới, đồng thời kiểm tra động từ có tân ngữ thật không; nếu câu gốc không có tân ngữ thì không chuyển bị động được.",
+   "Bước 2: Xác định thì của động từ gốc rồi chọn dạng be tương ứng và chia đúng theo chủ ngữ mới số ít hay số nhiều, ví dụ hiện tại đơn is/are, quá khứ đơn was/were, tương lai will be, sau modal là be nguyên thể.",
+   "Bước 3: Đổi động từ chính thành V3/ed đặt ngay sau be, thêm being nếu câu gốc ở thì tiếp diễn hoặc been nếu câu gốc ở thì hoàn thành, và giữ nguyên các trạng từ thời gian, nơi chốn ở vị trí tự nhiên.",
+   "Bước 4: Quyết định có nêu by + người làm hay không: giữ lại nếu người làm là thông tin quan trọng hoặc gây bất ngờ, bỏ đi nếu không rõ hoặc hiển nhiên, rồi đọc lại câu để chắc chắn chủ ngữ mới thật sự là đối tượng chịu tác động."
+  ],
+  analysis: [
+   {
+    en: "The bridge was built in 1990.",
+    vi: "Cây cầu được xây vào năm 1990.",
+    why: "Câu bị động được dùng vì điều đáng nói là cây cầu và năm nó được xây, còn đội thi công cụ thể không quan trọng hoặc không được nhắc tới. Nếu nói chủ động They built the bridge in 1990 thì người nghe sẽ tự hỏi they là ai, trong khi câu bị động tránh được chủ ngữ mơ hồ đó. Đây là cách viết điển hình trong sách lịch sử, tin tức và mô tả công trình.",
+    seg: [
+     ["The bridge", "chủ ngữ chịu tác động", "The bridge vốn là tân ngữ của hành động xây, nay được đưa lên đầu câu để làm trung tâm thông tin. Cây cầu không tự xây chính nó nên người đọc hiểu ngay đây là câu bị động."],
+     ["was built", "be quá khứ + V3", "Was cho biết sự việc thuộc về quá khứ và hợp với chủ ngữ số ít the bridge, còn built là V3 của build mang nghĩa được xây. Thiếu was câu sẽ thành mệnh đề thiếu động từ, thiếu built câu sẽ mất hành động chính."],
+     ["in 1990.", "trạng từ thời gian", "In 1990 chốt mốc thời gian cây cầu hoàn thành và cũng là lý do was phải ở quá khứ đơn. Cụm này giữ nguyên vị trí cuối câu như trong câu chủ động."]
+    ]
+   },
+   {
+    en: "Lan had her hair cut yesterday.",
+    vi: "Hôm qua Lan đã đi cắt tóc.",
+    why: "Cấu trúc have something done được dùng vì Lan không tự cầm kéo cắt tóc mình mà nhờ thợ cắt, và điều Lan muốn kể là kết quả mái tóc đã được cắt xong. Nếu nói Lan cut her hair yesterday, người nghe sẽ hiểu Lan tự cắt tóc, nghĩa hoàn toàn khác. Mẫu này cũng dùng cho việc thuê sửa xe, may áo hay sơn nhà khi người làm hộ không cần nêu tên.",
+    seg: [
+     ["Lan", "chủ ngữ người sắp xếp việc", "Lan là người chủ động đi làm dịch vụ và là chủ sở hữu mái tóc, nhưng không phải người trực tiếp thực hiện hành động cắt. Vị trí đầu câu cho thấy câu kể từ góc nhìn của Lan."],
+     ["had", "động từ have ở quá khứ", "Had là quá khứ của have trong mẫu have something done, cho biết việc cắt tóc đã xảy ra hôm qua. Had ở đây không nghĩa là có sở hữu mà nghĩa là nhờ hoặc thuê người làm."],
+     ["her hair", "vật chịu tác động", "Her hair là thứ được cắt, đứng giữa had và cut theo đúng trật tự have + vật + V3. Her cho biết mái tóc thuộc về Lan chứ không phải của người khác."],
+     ["cut", "V3 của động từ chính", "Cut là V3 của cut, dạng này trùng với nguyên mẫu nên dễ bị tưởng là động từ thường, nhưng vị trí sau her hair cho thấy nó mang nghĩa bị động được cắt. Chính V3 này phân biệt câu với Lan had her hair yesterday nghĩa là Lan có mái tóc."],
+     ["yesterday.", "trạng từ thời gian", "Yesterday xác nhận thời điểm trong quá khứ và khớp với had, giúp người nghe đặt sự việc vào đúng ngày hôm qua."]
+    ]
+   }
+  ]
+ },
+ 23: {
+  fn: "Câu điều kiện diễn tả quan hệ nếu thì, trong đó mệnh đề if nêu điều kiện và mệnh đề chính nêu kết quả sẽ xảy ra, có thể xảy ra hoặc chỉ tưởng tượng. Bốn loại 0, 1, 2, 3 khác nhau ở mức độ có thật và thời gian của điều kiện, và sự khác nhau đó thể hiện qua thì của động từ ở cả hai mệnh đề. Hiểu đúng bản chất thật hay giả, hiện tại hay quá khứ, sẽ giúp bạn chọn đúng loại thay vì học vẹt công thức.",
+  parts: [
+   ["Loại 0: If + hiện tại đơn, hiện tại đơn", "Dùng cho sự thật hiển nhiên, quy luật tự nhiên và thói quen luôn đúng, ví dụ If you heat ice, it melts. Cả hai mệnh đề đều ở hiện tại đơn vì kết quả luôn xảy ra mỗi khi điều kiện xảy ra, và if có thể thay bằng when mà nghĩa gần như không đổi. Dấu hiệu nhận biết: không có will ở mệnh đề chính."],
+   ["Loại 1: If + hiện tại đơn, will/can/may + V", "Dùng cho điều kiện có khả năng thành hiện thực trong tương lai và kết quả dự kiến đi kèm, ví dụ If it rains tomorrow, we will stay home. Mệnh đề if dùng hiện tại đơn dù nói về tương lai, tuyệt đối không đặt will ngay sau if trong mẫu chuẩn. Mệnh đề chính cũng có thể là câu mệnh lệnh như If you see Anna, please tell her."],
+   ["Loại 2: If + quá khứ đơn, would/could/might + V", "Dùng cho giả định trái với hiện tại hoặc khó xảy ra, ví dụ If I were rich, I would travel around the world. Quá khứ đơn ở đây không chỉ thời gian quá khứ mà là cách lùi thì để đánh dấu tính không thật. Động từ be dùng were cho mọi ngôi trong văn phong chuẩn, đặc biệt trong mẫu khuyên If I were you, I would + V."],
+   ["Loại 3: If + had + V3, would/could/might + have + V3", "Dùng cho giả định trái với quá khứ, tức điều đã không xảy ra và kết quả tưởng tượng của nó, thường mang sắc thái tiếc nuối hoặc trách móc. Đây là loại duy nhất cả hai mệnh đề đều chứa dạng hoàn thành: had + V3 ở mệnh đề if và have + V3 sau would/could/might ở mệnh đề chính. Dấu hiệu nhận biết là had đứng ngay sau chủ ngữ trong mệnh đề if."],
+   ["Unless = if...not", "Unless nghĩa là trừ khi, nếu không, và bản thân nó đã chứa ý phủ định nên mệnh đề sau unless dùng khẳng định, không thêm not nữa. Ví dụ Unless you hurry, you will miss the bus tương đương If you do not hurry, you will miss the bus. Unless thường dùng với loại 0 và loại 1, ít dùng cho giả định loại 2 và 3."],
+   ["provided that/as long as/in case và đảo ngữ", "Provided that, providing that, as long as nghĩa là miễn là, on condition that nghĩa là với điều kiện là, đều nhấn mạnh điều kiện bắt buộc phải thỏa mãn. In case nghĩa là phòng khi, khác if ở chỗ hành động phòng bị được làm trước khi sự việc xảy ra, ví dụ Take an umbrella in case it rains. Đảo ngữ trang trọng bỏ if và đảo trợ động từ lên trước chủ ngữ như Were I you, Had I known, Should you need help."]
+  ],
+  apply: [
+   "Bước 1: Hỏi điều kiện có thật hay chỉ tưởng tượng và thuộc thời gian nào: luôn đúng thì chọn loại 0, có thể xảy ra trong tương lai chọn loại 1, trái với hiện tại chọn loại 2, trái với quá khứ đã qua chọn loại 3.",
+   "Bước 2: Viết mệnh đề if trước theo đúng thì của loại đã chọn: hiện tại đơn cho loại 0 và 1, quá khứ đơn với were cho be ở loại 2, had + V3 ở loại 3, và nhớ không đặt will ngay sau if.",
+   "Bước 3: Viết mệnh đề chính tương ứng: hiện tại đơn cho loại 0, will/can/may + V nguyên mẫu cho loại 1, would/could/might + V cho loại 2, would/could/might + have + V3 cho loại 3.",
+   "Bước 4: Kiểm tra dấu phẩy và các từ thay thế: mệnh đề if đứng trước thì ngăn cách bằng dấu phẩy, đứng sau thì thường không cần; nếu dùng unless thì bỏ not trong mệnh đề điều kiện, nếu dùng in case thì chắc chắn hành động chính là việc phòng bị làm trước."
+  ],
+  analysis: [
+   {
+    en: "If Tri studies hard, he will pass the exam.",
+    vi: "Nếu Trí học chăm, cậu ấy sẽ đậu kỳ thi.",
+    why: "Điều kiện loại 1 được dùng vì việc Trí học chăm là điều hoàn toàn có thể xảy ra trong tương lai và kết quả đậu kỳ thi là dự đoán hợp lý đi kèm. Nếu dùng loại 2 If Tri studied hard, he would pass, câu sẽ hàm ý Trí hiện không học chăm và đây chỉ là giả tưởng, sắc thái kém tin tưởng hơn hẳn. Người nói chọn loại 1 để động viên và cho thấy kết quả nằm trong tầm tay.",
+    seg: [
+     ["If Tri studies hard,", "mệnh đề điều kiện loại 1", "If mở đầu điều kiện, Tri là chủ ngữ và studies ở hiện tại đơn dù nói về việc học sắp tới, đúng quy tắc không dùng will sau if. Hard là trạng từ bổ nghĩa cho studies, cho biết mức độ chăm chỉ cần thiết, và dấu phẩy ngăn mệnh đề điều kiện với mệnh đề chính."],
+     ["he", "chủ ngữ mệnh đề chính", "He thay cho Tri để tránh lặp tên, mở đầu phần kết quả của câu điều kiện. Chủ ngữ này đứng trước will theo trật tự khẳng định thông thường."],
+     ["will pass", "will + V nguyên mẫu chỉ kết quả tương lai", "Will cho thấy kết quả được dự đoán sẽ xảy ra nếu điều kiện thành hiện thực, còn pass giữ nguyên mẫu không chia sau will. Đây là dấu hiệu phân biệt loại 1 với loại 0 không có will."],
+     ["the exam.", "tân ngữ của pass", "The exam là kỳ thi cụ thể mà Trí sắp thi, làm rõ pass ở đây nghĩa là thi đậu chứ không phải đi qua. Mạo từ the cho thấy cả người nói và người nghe đều biết kỳ thi nào."]
+    ]
+   },
+   {
+    en: "If Anna had studied harder, she could have passed the exam.",
+    vi: "Nếu Anna đã học chăm hơn, cô ấy đã có thể đậu kỳ thi.",
+    why: "Điều kiện loại 3 được dùng vì kỳ thi đã qua, Anna thực tế đã không học chăm hơn và cũng đã không đậu, nên cả điều kiện lẫn kết quả đều là tưởng tượng trái với quá khứ. Nếu dùng loại 1 If Anna studies harder, she will pass, câu sẽ nói về một kỳ thi trong tương lai và mất hẳn sắc thái tiếc nuối. Could thay cho would cho thấy kết quả chỉ là khả năng có thể đạt được chứ không chắc chắn tuyệt đối.",
+    seg: [
+     ["If Anna had studied harder,", "mệnh đề điều kiện loại 3", "Had studied là quá khứ hoàn thành, lùi sâu hơn quá khứ đơn để đánh dấu điều kiện trái với quá khứ đã khép lại. Harder là dạng so sánh hơn của hard, cho biết mức chăm chỉ cần có cao hơn mức Anna thực tế đã bỏ ra."],
+     ["she", "chủ ngữ mệnh đề chính", "She thay cho Anna, mở đầu phần kết quả tưởng tượng. Việc lặp lại chủ ngữ rõ ràng giúp người nghe không nhầm ai là người có thể đã đậu."],
+     ["could have passed", "could + have + V3 chỉ kết quả tưởng tượng trong quá khứ", "Could diễn tả khả năng, have passed là dạng hoàn thành đặt kết quả vào quá khứ không có thật. Thiếu have câu sẽ thành could pass nói về hiện tại hoặc tương lai, sai hẳn loại điều kiện."],
+     ["the exam.", "tân ngữ của passed", "The exam chỉ kỳ thi đã diễn ra mà Anna đã trượt, khép lại mối liên hệ nhân quả tưởng tượng giữa việc học và kết quả."]
+    ]
+   }
+  ]
+ },
+ 24: {
+  fn: "Mệnh đề quan hệ là mệnh đề phụ đứng ngay sau một danh từ để bổ nghĩa, giúp xác định danh từ đó là ai, cái gì hoặc bổ sung thông tin về nó. Nhờ mệnh đề quan hệ, hai câu ngắn rời rạc được nối thành một câu mạch lạc và chính xác mà không phải lặp lại danh từ. Chọn đúng who, which, that, whose, where, when phụ thuộc vào danh từ phía trước là người hay vật và vai trò của đại từ quan hệ trong mệnh đề.",
+  parts: [
+   ["who/whom cho người", "Who thay cho danh từ chỉ người khi người đó làm chủ ngữ hoặc tân ngữ trong mệnh đề quan hệ, ví dụ The girl who is singing is Lan. Whom chỉ làm tân ngữ và trang trọng hơn, bắt buộc sau giới từ trong văn viết chuẩn như the man to whom I spoke. Trong giao tiếp hằng ngày who thường thay cả whom ở vị trí tân ngữ, còn whom gần như không xuất hiện trong văn nói thân mật."],
+   ["which/that cho vật và sự việc", "Which thay cho vật, sự việc và cả một mệnh đề phía trước, ví dụ He passed the exam, which made his parents happy. That thay được cho cả người lẫn vật nhưng chỉ trong mệnh đề xác định không có dấu phẩy, và thường được ưu tiên sau so sánh nhất, the only, the first. Sau dấu phẩy của mệnh đề không xác định chỉ dùng which, tuyệt đối không dùng that."],
+   ["whose + danh từ chỉ sở hữu", "Whose đứng trước một danh từ để chỉ sự sở hữu của người hoặc vật phía trước, thay cho his, her, their, its, ví dụ the student whose bag was lost. Whose không bao giờ đứng một mình mà luôn đi kèm danh từ phía sau, và không được nhầm với who's nghĩa là who is hoặc who has. Mẫu này giúp tránh cấu trúc dài dòng of which."],
+   ["where/when/why chỉ nơi chốn, thời gian, lý do", "Where thay cho in/at/on which để bổ nghĩa cho danh từ nơi chốn, when thay cho in/on/at which cho danh từ thời gian, why thay cho for which sau the reason. Sau where/when/why là một mệnh đề đã đủ chủ ngữ và động từ, ví dụ the school where Lan studied. Nếu động từ trong mệnh đề còn thiếu tân ngữ chỉ nơi chốn thì phải dùng which kèm giới từ thay vì where."],
+   ["Mệnh đề xác định và không xác định", "Mệnh đề xác định chứa thông tin cần thiết để biết danh từ nào, không có dấu phẩy, dùng được that và lược bỏ được đại từ tân ngữ. Mệnh đề không xác định chỉ bổ sung thêm thông tin cho danh từ đã rõ, đặt giữa hai dấu phẩy, không dùng that và không lược bỏ đại từ. Bỏ mệnh đề không xác định câu vẫn rõ nghĩa, bỏ mệnh đề xác định câu sẽ mơ hồ không biết nói về ai hay cái gì."],
+   ["Lược bỏ đại từ và giới từ đi kèm", "Khi who/which/that làm tân ngữ trong mệnh đề xác định, có thể lược bỏ hoàn toàn, ví dụ The book I bought yesterday is interesting. Khi đại từ làm chủ ngữ thì không bao giờ lược bỏ vì mệnh đề sẽ thiếu chủ ngữ. Giới từ có thể đứng cuối mệnh đề trong văn nói như the house I live in, hoặc đứng trước which/whom trong văn trang trọng như the house in which Tom was born."]
+  ],
+  apply: [
+   "Bước 1: Xác định danh từ cần bổ nghĩa là người, vật, nơi chốn, thời gian hay sở hữu, và viết mệnh đề quan hệ ngay sau danh từ đó chứ không tách ra cuối câu.",
+   "Bước 2: Kiểm tra vai trò còn thiếu trong mệnh đề quan hệ: thiếu chủ ngữ chỉ người thì dùng who, thiếu tân ngữ thì dùng whom/which/that hoặc lược bỏ, chỉ sở hữu thì dùng whose + danh từ, chỉ nơi chốn hay thời gian thì dùng where hoặc when.",
+   "Bước 3: Quyết định mệnh đề là xác định hay không xác định: nếu bỏ đi mà không biết danh từ nào thì không dùng dấu phẩy và được dùng that, nếu danh từ đã rõ như tên riêng hay my brother thì đặt mệnh đề giữa hai dấu phẩy và không dùng that.",
+   "Bước 4: Đọc lại toàn câu để kiểm tra mệnh đề quan hệ không thừa chủ ngữ hay tân ngữ lặp lại danh từ phía trước, ví dụ không viết the girl who she is singing, và động từ trong mệnh đề chia đúng theo danh từ được bổ nghĩa."
+  ],
+  analysis: [
+   {
+    en: "The girl who is singing is Lan.",
+    vi: "Cô gái đang hát là Lan.",
+    why: "Mệnh đề quan hệ xác định được dùng vì có thể có nhiều cô gái và thông tin đang hát giúp người nghe nhận ra đúng cô gái nào là Lan. Nếu tách thành hai câu rời kiểu The girl is singing rồi She is Lan, câu vẫn hiểu được nhưng rời rạc và phải dùng thêm đại từ she. Không có dấu phẩy quanh who is singing vì bỏ mệnh đề này đi câu The girl is Lan sẽ không còn đủ thông tin để xác định.",
+    seg: [
+     ["The girl", "danh từ được bổ nghĩa, chủ ngữ chính", "The girl là nhân vật trung tâm của câu nhưng tự nó chưa đủ cụ thể để biết là cô gái nào. Toàn bộ mệnh đề quan hệ phía sau sinh ra để làm rõ danh từ này."],
+     ["who is singing", "mệnh đề quan hệ xác định", "Who thay cho the girl và làm chủ ngữ của is singing, cho biết đặc điểm nhận diện là đang hát. Vì who làm chủ ngữ nên không thể lược bỏ, và is chia số ít theo the girl."],
+     ["is", "động từ chính của câu", "Is thứ hai này mới là động từ chính nối chủ ngữ the girl với tên Lan, dễ bị nhầm với is trong mệnh đề quan hệ. Nhận ra hai động từ is thuộc hai mệnh đề khác nhau là chìa khóa đọc đúng câu này."],
+     ["Lan.", "bổ ngữ chỉ tên", "Lan là đáp án cho câu hỏi cô gái đang hát là ai, khép lại ý xác định danh tính mà mệnh đề quan hệ đã chuẩn bị."]
+    ]
+   },
+   {
+    en: "Anna is the girl whose father is a teacher.",
+    vi: "Anna là cô gái có bố là giáo viên.",
+    why: "Whose được dùng vì mối quan hệ cần diễn tả là sở hữu: người bố thuộc về cô gái, và whose father gói gọn ý đó trong hai từ. Nếu nói the girl who her father is a teacher thì sai ngữ pháp vì thừa her, còn the girl with a father who is a teacher dài dòng và kém tự nhiên hơn. Mẫu whose + danh từ đặc biệt hữu ích khi giới thiệu người qua gia đình, đồ vật hay đặc điểm sở hữu.",
+    seg: [
+     ["Anna", "chủ ngữ chính", "Anna là người được giới thiệu, đứng đầu câu để người nghe biết ngay nhân vật chính. Phần còn lại của câu giải thích Anna là ai trong số những cô gái được nhắc tới."],
+     ["is", "động từ nối chính", "Is nối Anna với cụm danh từ the girl phía sau, khẳng định hai cách gọi này chỉ cùng một người."],
+     ["the girl", "bổ ngữ, danh từ được bổ nghĩa", "The girl là danh từ mà mệnh đề quan hệ sắp bổ nghĩa, mạo từ the cho thấy đây là một cô gái cụ thể đã được xác định bằng thông tin phía sau."],
+     ["whose father", "đại từ quan hệ sở hữu + danh từ", "Whose thay cho her và chỉ sự sở hữu, father là danh từ bắt buộc đi kèm sau whose. Cụm whose father làm chủ ngữ của mệnh đề quan hệ, nghĩa là bố của cô gái ấy."],
+     ["is a teacher.", "động từ + bổ ngữ của mệnh đề quan hệ", "Is chia số ít theo father, a teacher cho biết nghề nghiệp của người bố. Thông tin này là dấu hiệu nhận diện giúp phân biệt Anna với các cô gái khác."]
+    ]
+   }
+  ]
+ },
+ 25: {
+  fn: "So sánh giúp diễn tả hai đối tượng bằng nhau, hơn kém nhau hoặc một đối tượng nổi bật nhất trong một nhóm. Ba dạng chính là so sánh bằng as...as, so sánh hơn với -er hoặc more kèm than, và so sánh nhất với the -est hoặc the most. Chọn đúng dạng theo tính từ ngắn hay dài, nhớ các trường hợp bất quy tắc và dùng đúng từ đi kèm than, as, the là nền tảng của toàn bộ unit này.",
+  parts: [
+   ["So sánh bằng: as + adj/adv + as", "Dùng để nói hai đối tượng bằng nhau về một tính chất, với tính từ hoặc trạng từ nguyên thể nằm giữa hai chữ as, ví dụ Tri runs as fast as Tom. Phủ định not as/so...as nghĩa là không bằng, ví dụ This bag is not as expensive as that one. Có thể thêm just, twice, half phía trước để chỉ mức độ như twice as big as nghĩa là lớn gấp đôi."],
+   ["So sánh hơn tính từ ngắn: adj-er + than", "Tính từ một âm tiết và một số tính từ hai âm tiết tận cùng -y, -le, -er, -ow thêm -er, như taller, bigger gấp đôi phụ âm cuối, happier đổi y thành i. Sau dạng hơn luôn dùng than để giới thiệu đối tượng bị so sánh. Thêm much, far, a lot trước dạng hơn để nhấn mạnh chênh lệch lớn, a little hoặc a bit cho chênh lệch nhỏ."],
+   ["So sánh hơn tính từ dài: more + adj + than", "Tính từ hai âm tiết trở lên ngoài các trường hợp trên dùng more đặt trước tính từ nguyên thể, như more beautiful, more careful, và trạng từ tận cùng -ly cũng theo mẫu này như more fluently. Không bao giờ dùng đồng thời cả more và -er cho cùng một tính từ. Một số tính từ như quiet, clever, narrow dùng được cả hai dạng mà nghĩa không đổi."],
+   ["So sánh nhất: the adj-est / the most + adj", "Dùng khi một đối tượng nổi bật nhất trong nhóm từ ba đối tượng trở lên, với the bắt buộc đứng trước dạng nhất và không dùng than phía sau. Phạm vi so sánh thường nêu bằng in + nơi chốn, of + nhóm người hoặc mệnh đề quan hệ, ví dụ the tallest student in the class. Tính từ ngắn thêm -est, tính từ dài dùng the most, quy tắc đổi y thành i và gấp đôi phụ âm giống so sánh hơn."],
+   ["Bất quy tắc: good, bad, far, many/much, little", "Good và well thành better, the best; bad và badly thành worse, the worst; far thành farther/further, the farthest/furthest, trong đó farther thiên về khoảng cách vật lý còn further thiên về mức độ trừu tượng. Many và much thành more, the most; little thành less, the least. Các dạng này phải học thuộc vì không suy ra được bằng quy tắc thêm -er hay more."],
+   ["less...than, the same as, different from, similar to", "Less + tính từ + than diễn tả kém hơn, trang trọng hơn và ít dùng trong văn nói hơn not as...as. The same as nghĩa là giống hệt, different from nghĩa là khác với, similar to nghĩa là tương tự, mỗi cụm đi với giới từ cố định riêng. Lỗi hay gặp là viết different than trong văn chuẩn hoặc same with thay vì same as."]
+  ],
+  apply: [
+   "Bước 1: Đếm số đối tượng và xác định quan hệ: hai đối tượng bằng nhau dùng as...as, hai đối tượng hơn kém dùng dạng hơn + than, một đối tượng nổi bật nhất trong nhóm dùng the + dạng nhất.",
+   "Bước 2: Kiểm tra tính từ thuộc nhóm ngắn, dài hay bất quy tắc: một âm tiết thêm -er/-est, tính từ dài dùng more/the most, còn good, bad, far, many, much, little tra dạng bất quy tắc đã học thuộc.",
+   "Bước 3: Viết đúng từ đi kèm bắt buộc của từng dạng: as thứ hai khép so sánh bằng, than giới thiệu đối tượng bị so sánh ở dạng hơn, the đứng trước dạng nhất và phạm vi in/of phía sau nếu cần làm rõ nhóm so sánh.",
+   "Bước 4: Rà soát lỗi kép và lỗi thiếu: không dùng more + adj-er cùng lúc, không quên than sau dạng hơn, không quên the trước dạng nhất, và kiểm tra chính tả gấp đôi phụ âm hay đổi y thành i ở tính từ ngắn."
+  ],
+  analysis: [
+   {
+    en: "Lan speaks English more fluently than Minh.",
+    vi: "Lan nói tiếng Anh lưu loát hơn Minh.",
+    why: "So sánh hơn với more được dùng vì fluently là trạng từ dài tận cùng -ly bổ nghĩa cho cách Lan nói, không phải tính từ mô tả bản thân Lan. Nếu nói Lan is more fluent than Minh, câu chuyển sang so sánh tính chất của con người và mất trọng tâm vào hành động nói. Than Minh chốt đối tượng bị so sánh, thiếu than câu sẽ không rõ Lan lưu loát hơn ai.",
+    seg: [
+     ["Lan", "chủ ngữ, đối tượng được so sánh", "Lan là người được đặt lên bàn cân và được khẳng định là vượt trội hơn trong câu này. Vị trí đầu câu cho thấy mọi thông tin phía sau đều nói về Lan."],
+     ["speaks English", "động từ + tân ngữ", "Speaks là hành động được so sánh về cách thực hiện, English là ngôn ngữ được nói. Vì so sánh cách nói nên phía sau phải là trạng từ chứ không phải tính từ."],
+     ["more fluently", "so sánh hơn của trạng từ dài", "Fluently tận cùng -ly nên dùng more đặt phía trước thay vì thêm -er, tạo thành more fluently nghĩa là lưu loát hơn. Đây là phần mang ý hơn kém chính của câu."],
+     ["than Minh.", "than + đối tượng bị so sánh", "Than là từ bắt buộc của so sánh hơn, giới thiệu Minh là mốc để đo mức lưu loát của Lan. Động từ speaks của Minh được lược bỏ vì đã rõ từ vế trước."]
+    ]
+   },
+   {
+    en: "Tri is the tallest student in the class.",
+    vi: "Trí là học sinh cao nhất lớp.",
+    why: "So sánh nhất được dùng vì Trí được so với toàn bộ học sinh trong lớp chứ không chỉ với một người, và kết luận là Trí đứng đầu về chiều cao. Nếu nói Tri is taller than the class thì sai cả ngữ pháp lẫn logic vì không so một người với cả tập thể bằng than như vậy. Cụm in the class giới hạn phạm vi, vì Trí cao nhất lớp chưa chắc đã cao nhất trường.",
+    seg: [
+     ["Tri", "chủ ngữ, đối tượng nổi bật nhất", "Tri là người được khẳng định đứng đầu nhóm về chiều cao. Câu xoay quanh việc xếp hạng Trí chứ không so sánh Trí với riêng một bạn nào."],
+     ["is", "động từ nối", "Is nối Tri với cụm danh từ phía sau và chia số ít theo Tri. Sau be trong câu so sánh nhất thường là the + dạng nhất."],
+     ["the tallest", "the + so sánh nhất tính từ ngắn", "Tall là tính từ một âm tiết nên thêm -est thành tallest, và the bắt buộc đứng trước để chỉ người duy nhất cao nhất. Thiếu the câu sẽ sai chuẩn ngữ pháp của so sánh nhất."],
+     ["student", "danh từ được bổ nghĩa", "Student cho biết Trí được xếp hạng trong vai trò học sinh, đồng thời là danh từ mà tallest bổ nghĩa trực tiếp."],
+     ["in the class.", "cụm giới từ chỉ phạm vi so sánh", "In the class xác định nhóm dùng để so sánh là lớp học, dùng in cho nơi chốn và tập thể trong không gian. Phạm vi này giúp khẳng định cao nhất trở nên chính xác và không nói quá."]
+    ]
+   }
+  ]
+ },
+ 26: {
+  fn: "So sánh kép diễn tả hai sự thay đổi diễn ra song song theo kiểu càng tăng ở vế này thì càng tăng ở vế kia, hoặc một mức độ tăng dần theo thời gian theo kiểu ngày càng. Đây là cấu trúc nâng cao giúp câu văn giàu hình ảnh, thể hiện rõ quan hệ nhân quả và mức độ mà so sánh thường không diễn tả được. Hai mẫu cốt lõi là the cộng so sánh hơn ở cả hai vế và dạng lặp -er and -er hoặc more and more cộng tính từ dài.",
+  parts: [
+   ["The + so sánh hơn + S + V, the + so sánh hơn + S + V", "Mẫu càng... càng... với tính từ hoặc trạng từ ở dạng hơn đứng ngay sau the ở cả hai vế, ví dụ The harder Tri studies, the better his results are. Vế đầu nêu điều kiện thay đổi, vế sau nêu kết quả thay đổi theo cùng chiều hoặc ngược chiều. Cả hai vế đều bắt đầu bằng the + dạng hơn và tuyệt đối không dùng than hay so sánh nhất trong mẫu này."],
+   ["The more/less + danh từ, the more + S + V", "Khi so sánh lượng danh từ dùng the more hoặc the less cộng danh từ, như the more books Lan reads, the more knowledge she gains. Khi nhấn mạnh hành động dùng the more + chủ ngữ + động từ, như the more Anna practices speaking, the more confident she feels. Less đi với danh từ không đếm được, fewer đi với danh từ đếm được số nhiều, và dạng rút gọn The more, the merrier bỏ động từ khi ngữ cảnh đã rõ."],
+   ["Ngày càng với tính từ ngắn: adj-er and adj-er", "Tính từ ngắn lặp lại dạng hơn nối bằng and để diễn tả mức độ tăng dần theo thời gian, như hotter and hotter, bigger and bigger, taller and taller. Mẫu này thường đi với động từ get, become, grow và hàm ý sự thay đổi vẫn đang tiếp diễn. Không thêm more vào trước dạng -er, không viết more hotter and hotter."],
+   ["Ngày càng với tính từ dài: more and more + adj", "Tính từ dài dùng more and more đặt trước tính từ nguyên thể, như more and more beautiful, more and more difficult. Với danh từ, more and more + danh từ chỉ số lượng tăng dần, ví dụ more and more people use smartphones. Ngược lại less and less diễn tả mức độ hoặc số lượng giảm dần theo thời gian."],
+   ["Gấp bội và mức độ chênh lệch", "Twice as...as, three times as...as diễn tả gấp hai, gấp ba lần, half as...as là bằng một nửa, đều xây trên khung so sánh bằng as...as. Much, far, a lot + so sánh hơn nhấn mạnh chênh lệch lớn, a little hoặc a bit + so sánh hơn chỉ chênh lệch nhỏ. Các cụm này giúp so sánh có con số và mức độ cụ thể thay vì chỉ nói hơn chung chung."],
+   ["Viết lại câu với the...the...", "Khi viết lại câu gốc dạng As Lan got older, she became wiser thành The older Lan got, the wiser she became, phải xác định đúng hai yếu tố thay đổi song song và đổi cả hai sang dạng hơn. Lỗi thường gặp là giữ lại than, quên the ở vế thứ hai, dùng so sánh nhất hoặc đảo ngược quan hệ nhân quả giữa hai vế. Kiểm tra bằng cách dịch ngược càng... càng... xem có khớp nghĩa gốc không."]
+  ],
+  apply: [
+   "Bước 1: Xác định quan hệ cần diễn tả: hai yếu tố cùng thay đổi theo nhau thì chọn mẫu the...the..., một mức độ tăng dần theo thời gian thì chọn -er and -er hoặc more and more tùy độ dài tính từ.",
+   "Bước 2: Với mẫu the...the..., viết vế điều kiện trước theo khung the + dạng hơn + S + V, đưa tính từ, trạng từ hoặc danh từ cần so sánh lên ngay sau the và bỏ than nếu câu gốc có than.",
+   "Bước 3: Viết vế kết quả theo cùng khung the + dạng hơn + S + V, đảm bảo chiều thay đổi khớp logic: điều kiện tăng thì kết quả tăng hay giảm phải đúng với ý muốn nói, và không quên the ở đầu vế thứ hai.",
+   "Bước 4: Kiểm tra dạng hơn của từng tính từ ngắn hay dài, bất quy tắc như good thành better, bad thành worse, và đọc lại câu dịch thử càng... càng... hoặc ngày càng... để chắc chắn không dùng nhầm so sánh nhất."
+  ],
+  analysis: [
+   {
+    en: "The harder Tri studies, the better his results are.",
+    vi: "Trí càng học chăm, kết quả của cậu ấy càng tốt.",
+    why: "Mẫu the cộng so sánh hơn ở cả hai vế được dùng vì câu muốn nhấn mạnh quan hệ tỉ lệ thuận: mức chăm chỉ tăng bao nhiêu thì kết quả tốt lên bấy nhiêu, chứ không chỉ nói Trí học chăm hơn một ai đó. Nếu nói If Tri studies harder, his results will be better, câu điều kiện cũng đúng nhưng chỉ nêu một mốc duy nhất, mất cảm giác thay đổi liên tục từng nấc. Better là dạng bất quy tắc của good nên không thể viết the gooder hay the more good.",
+    seg: [
+     ["The harder", "the + so sánh hơn của trạng từ hard, mở đầu vế điều kiện", "The harder đặt mức độ chăm chỉ lên đầu câu để làm trục thay đổi thứ nhất, harder là dạng hơn của hard. The ở đây không phải mạo từ chỉ vật cụ thể mà là một phần cố định của mẫu càng... càng...."],
+     ["Tri studies,", "chủ ngữ + động từ của vế điều kiện", "Tri studies cho biết ai làm hành động và hành động gì gắn với mức harder phía trước, theo trật tự the + dạng hơn + S + V. Dấu phẩy ngăn vế điều kiện với vế kết quả."],
+     ["the better", "the + so sánh hơn bất quy tắc, mở đầu vế kết quả", "The better là trục thay đổi thứ hai, better là dạng hơn bất quy tắc của good bổ nghĩa cho results. The thứ hai bắt buộc phải có, thiếu nó mẫu so sánh kép sẽ sụp đổ."],
+     ["his results are.", "chủ ngữ + động từ của vế kết quả", "His results là kết quả học tập của Trí, are chia số nhiều theo results và đứng cuối vế theo trật tự đảo đặc trưng của mẫu này. Vị trí are ở cuối cho thấy tính từ better đã được đưa lên đầu vế."]
+    ]
+   },
+   {
+    en: "English is becoming more and more important.",
+    vi: "Tiếng Anh ngày càng trở nên quan trọng hơn.",
+    why: "More and more + tính từ dài được dùng để diễn tả tầm quan trọng của tiếng Anh tăng dần theo thời gian và vẫn đang tiếp diễn, không so với một ngôn ngữ cụ thể nào. Nếu nói English is more important than before, câu chỉ so hai mốc trước và sau, kém sinh động hơn cảm giác tăng đều từng năm của more and more. Important là tính từ dài nên không thể viết importanter and importanter.",
+    seg: [
+     ["English", "chủ ngữ", "English là đối tượng đang thay đổi mức độ quan trọng, đứng đầu câu làm trung tâm của nhận định. Không có mạo từ vì English ở đây chỉ ngôn ngữ nói chung."],
+     ["is becoming", "động từ chỉ quá trình thay đổi", "Is becoming ở hiện tại tiếp diễn nhấn mạnh quá trình đang diễn ra, hợp với ý ngày càng hơn là một trạng thái cố định như is. Become cũng là động từ thường đi kèm mẫu ngày càng cùng với get và grow."],
+     ["more and more", "cụm lặp chỉ mức độ tăng dần", "More and more đặt trước tính từ dài để tạo nghĩa ngày càng, sự lặp lại của more gợi hình ảnh mức độ nhích lên từng bước. Đây là dấu hiệu nhận biết chính của mẫu so sánh kép tăng dần."],
+     ["important.", "tính từ dài được bổ nghĩa", "Important là tính chất đang tăng lên, giữ nguyên dạng gốc sau more and more vì phần so sánh đã do more đảm nhận. Thêm -er vào important sẽ sai quy tắc tính từ dài."]
+    ]
+   }
+  ]
+ },
+ 27: {
+  fn: "Giả định thức diễn tả điều ước, đề nghị, yêu cầu và tình huống trái với thực tế, dùng động từ nguyên thể không chia hoặc lùi thì để đánh dấu tính không thật của nội dung. Unit này gồm suggest/recommend that + S + V nguyên thể, wish lùi thì, If I were, It's time + quá khứ đơn và các mẫu trang trọng như It is essential that. Điểm chung cần nhớ là hình thức động từ trông như quá khứ nhưng ý nghĩa thường nói về hiện tại không có thật hoặc mong muốn chưa thành hiện thực.",
+  parts: [
+   ["suggest/recommend/insist/demand that + S + V nguyên thể", "Sau các động từ đề nghị, yêu cầu mạnh như suggest, recommend, insist, demand, propose, require cộng that, động từ trong mệnh đề that dùng nguyên thể không chia cho mọi ngôi, kể cả he/she/it, ví dụ Anna suggested that Tri go home early. Phủ định dùng not + V nguyên thể như insisted that Anna not pay. Tiếng Anh Anh có thể thêm should thành suggested that Tri should go mà nghĩa không đổi."],
+   ["It is essential/important/necessary that + S + V", "Cấu trúc It is + tính từ chỉ sự cần thiết + that + chủ ngữ + động từ nguyên thể dùng trong văn trang trọng, quy định và lời khuyên mạnh, ví dụ It is essential that everyone be on time. Be giữ nguyên thể be cho mọi ngôi là dấu hiệu rõ nhất của giả định thức ở mẫu này. Phân biệt với It is important for someone to V là mẫu thông thường không mang sắc thái quy định."],
+   ["wish + quá khứ đơn cho điều ước hiện tại", "Wish + chủ ngữ + quá khứ đơn diễn tả ước điều trái với hiện tại, ví dụ I wish I were taller khi thực tế tôi không cao, Lan wishes she had more free time khi thực tế cô ấy ít thời gian rảnh. Đây là lùi thì một bậc để đánh dấu tính không thật giống điều kiện loại 2, và be dùng were cho mọi ngôi. Không dùng wish + will cho điều ước về chính mình ở hiện tại."],
+   ["wish + had + V3 và wish + would + V", "Wish + quá khứ hoàn thành ước điều trái với quá khứ kèm tiếc nuối, ví dụ Anna wishes she had studied harder. Wish + would + V ước người khác thay đổi hành vi trong tương lai hoặc phàn nàn nhẹ, ví dụ I wish Tom would stop making noise, thường không dùng cho chính người nói. If only mạnh hơn wish và thường đứng độc lập như một câu cảm thán giá như."],
+   ["If I were you, had better, would rather", "If I were you, I would + V là mẫu khuyên lịch sự kinh điển, were dùng cho mọi ngôi vì người nói không thể thật sự là người nghe. Had better + V nguyên thể khuyên mạnh kèm hàm ý hậu quả nếu không làm, phủ định là had better not + V. Would rather + V nguyên thể chỉ sở thích của chính mình, còn would rather + S + quá khứ đơn chỉ muốn người khác làm gì."],
+   ["It's time + S + quá khứ đơn và as if/as though", "It's time + chủ ngữ + quá khứ đơn nghĩa là đã đến lúc ai đó phải làm gì kèm hàm ý lẽ ra đã làm rồi, ví dụ It's time we went home, khác It's time to V chỉ thông báo đến giờ. It's high time nhấn mạnh đã quá lúc. As if/as though + quá khứ đơn diễn tả trông như thể điều không thật ở hiện tại, cộng quá khứ hoàn thành cho điều không thật ở quá khứ như looks as though she had not slept."]
+  ],
+  apply: [
+   "Bước 1: Xác định ý định thuộc nhóm nào: đề nghị hoặc yêu cầu trang trọng thì chọn suggest/insist/It is essential that, điều ước trái thực tế thì chọn wish, lời khuyên đặt mình vào vị trí người nghe thì chọn If I were you, nhắc đã đến lúc thì chọn It's time.",
+   "Bước 2: Với mẫu that giả định, viết chủ ngữ của mệnh đề that rồi đặt động từ nguyên thể không chia ngay sau, kể cả khi chủ ngữ là he/she/it, và đặt not ngay trước động từ nếu phủ định.",
+   "Bước 3: Với wish và It's time, lùi thì một bậc so với thực tế: ước hiện tại dùng quá khứ đơn với were cho be, tiếc nuối quá khứ dùng had + V3, ước người khác thay đổi dùng would + V.",
+   "Bước 4: Kiểm tra các dấu hiệu dễ sai: không thêm -s vào động từ sau that giả định, không dùng was thay were trong I wish I were và If I were you ở văn chuẩn, không dùng wish + will cho chính mình, và phân biệt It's time we went với It's time to go."
+  ],
+  analysis: [
+   {
+    en: "Anna suggested that Tri go home early.",
+    vi: "Anna đề nghị Trí về nhà sớm.",
+    why: "Giả định thức sau suggested that được dùng vì Anna đang đưa ra đề nghị về việc Trí nên làm, không phải khẳng định một sự thật là Trí về nhà sớm. Động từ go không chia thành goes dù chủ ngữ là Tri chính là dấu hiệu của mẫu đề nghị trang trọng này. Trong giao tiếp thân mật người ta cũng nói Anna suggested going home early hoặc Anna told Tri to go home early, nhưng mẫu that làm rõ người thực hiện là Tri và giữ sắc thái đề nghị lịch sự.",
+    seg: [
+     ["Anna suggested", "chủ ngữ + động từ đề nghị", "Anna là người đưa ra đề nghị và suggested thuộc nhóm động từ kích hoạt giả định thức trong mệnh đề that phía sau. Suggested ở quá khứ chỉ thời điểm đề nghị được đưa ra, không quyết định dạng của động từ trong mệnh đề that."],
+     ["that", "từ nối mệnh đề giả định", "That mở đầu nội dung đề nghị và báo hiệu động từ phía sau sẽ ở dạng nguyên thể không chia. Trong văn nói that có thể lược bỏ nhưng giữ lại giúp câu rõ ràng và trang trọng hơn."],
+     ["Tri", "chủ ngữ của mệnh đề that", "Tri là người được đề nghị thực hiện hành động, khác với Anna là người đề nghị. Chủ ngữ riêng này là lý do mẫu that hữu ích hơn suggested + V-ing khi người làm không phải người nói."],
+     ["go", "động từ nguyên thể giả định", "Go giữ nguyên mẫu không thêm -es dù chủ ngữ Tri là ngôi thứ ba số ít, đây là điểm ngữ pháp cốt lõi của câu. Viết goes sẽ biến câu thành khẳng định sự thật và sai mẫu giả định thức."],
+     ["home early.", "trạng từ nơi chốn và thời gian", "Home cho biết đích đến của go mà không cần giới từ to, early cho biết về sớm hơn thường lệ. Hai trạng từ này làm rõ nội dung đề nghị của Anna."]
+    ]
+   },
+   {
+    en: "I wish I were taller.",
+    vi: "Tôi ước mình cao hơn.",
+    why: "Wish + quá khứ đơn được dùng vì thực tế hiện tại người nói không cao như mong muốn, và were là cách lùi thì để đánh dấu điều ước không có thật. Nếu nói I hope I am taller, câu trở nên vô lý vì chiều cao hiện tại là sự thật đã biết, hope chỉ dùng cho điều tương lai chưa rõ kết quả. Were thay cho was là dạng chuẩn trong điều ước và giả định, đặc biệt trong bài thi và văn viết cẩn thận.",
+    seg: [
+     ["I wish", "chủ ngữ + động từ ước", "I là người có điều ước và wish báo hiệu nội dung phía sau trái với thực tế hiện tại. Wish ở hiện tại đơn vì cảm xúc ước đang diễn ra bây giờ."],
+     ["I", "chủ ngữ của mệnh đề ước", "I thứ hai chỉ chính người nói trong tình huống tưởng tượng, cho thấy điều ước hướng về bản thân. Lặp lại chủ ngữ là bắt buộc vì wish cần một mệnh đề đầy đủ phía sau."],
+     ["were", "be lùi thì giả định", "Were là dạng giả định của be dùng cho mọi ngôi, đánh dấu chiều cao mong muốn không phải sự thật. Đây là thành phần quan trọng nhất phân biệt câu ước với câu khẳng định I am taller."],
+     ["taller.", "so sánh hơn của tall", "Taller cho biết mức chiều cao mong muốn cao hơn hiện tại, không nêu con số cụ thể. Dạng hơn này hợp với wish vì người nói luôn so sánh thực tế với hình ảnh lý tưởng trong đầu."]
+    ]
+   }
+  ]
+ },
+ 28: {
+  fn: "Câu giao tiếp thường gặp là những mẫu câu cố định dùng hằng ngày để chào hỏi, cảm ơn, xin lỗi, đề nghị, mời và bày tỏ ý kiến một cách lịch sự, tự nhiên. Học theo chức năng giao tiếp và mức độ trang trọng giúp bạn phản xạ nhanh thay vì dịch từng chữ từ tiếng Việt, vốn dễ tạo ra câu đúng ngữ pháp nhưng nghe cứng hoặc thiếu lịch sự. Mỗi mẫu câu thường đi kèm một cách đáp lại quen thuộc, học theo cặp hỏi đáp sẽ giúp cuộc hội thoại không bị đứt quãng.",
+  parts: [
+   ["Chào hỏi và giới thiệu", "Chào trang trọng dùng Good morning/afternoon/evening và How do you do khi mới gặp lần đầu, thân mật dùng Hi, Hello, How are you, How is it going. Đáp lại quen thuộc là I am fine, thanks. And you hoặc Pretty well, thanks. Giới thiệu bản thân dùng My name is..., I am from..., và Nice to meet you khi mới làm quen, đáp lại là Nice to meet you too."],
+   ["Cảm ơn và đáp lại lời cảm ơn", "Thank you very much, Thanks a lot, I really appreciate it thể hiện mức độ cảm ơn tăng dần, trang trọng hơn là I am grateful for your help, và for + danh từ/V-ing nêu rõ lý do cảm ơn. Đáp lại dùng You are welcome, No problem, My pleasure, Don't mention it tùy mức thân mật. Khi được khen, đáp Thank you, that is very kind of you thay vì phủ nhận thẳng."],
+   ["Xin lỗi, excuse me và đáp lại lời xin lỗi", "Sorry dùng thân mật, I am sorry for + V-ing/danh từ nêu lỗi cụ thể, I apologize for... trang trọng dùng trong thư từ và công việc. Excuse me dùng để gây chú ý, xin phép đi qua hoặc khi chưa nghe rõ, Pardon dùng khi nhờ nhắc lại. Đáp lại lời xin lỗi bằng That's all right, Never mind, No problem để cho thấy không sao và giữ không khí thân thiện."],
+   ["Đề nghị, yêu cầu và xin phép lịch sự", "Could you... please yêu cầu lịch sự hơn Can you, Would you mind + V-ing hỏi xem người kia có phiền không, May I... xin phép trang trọng. Đề nghị giúp dùng Shall I..., Let me help you, mời dùng Would you like... Đồng ý đáp Sure, Of course, Certainly, từ chối lịch sự đáp I am afraid I can't kèm lý do ngắn để không gây cụt hứng."],
+   ["Nêu ý kiến, đồng ý và không đồng ý", "Nêu ý kiến dùng I think..., In my opinion..., As far as I know... để cho thấy đây là quan điểm cá nhân. Đồng ý dùng I agree, That's right, Exactly, còn không đồng ý lịch sự dùng I see your point, but... hoặc I am not sure about that trước khi nêu ý khác. Tránh nói thẳng You are wrong vì dễ gây đối đầu, thay bằng cách đưa bằng chứng hoặc góc nhìn khác."],
+   ["Mời, hẹn và chào tạm biệt", "Mời dùng Would you like to...?, How about + V-ing?, Shall we...?, nhận lời đáp I would love to, Sounds great, từ chối khéo đáp I would love to, but... kèm lý do. Hẹn gặp dùng See you tomorrow, Let's meet at... kèm giờ và nơi cụ thể. Tạm biệt dùng Goodbye trang trọng, See you later thân mật, Take care và Have a nice weekend để chúc tốt lành khi chia tay."]
+  ],
+  apply: [
+   "Bước 1: Xác định chức năng giao tiếp cần dùng trong tình huống: chào hỏi, cảm ơn, xin lỗi, yêu cầu, mời, nêu ý kiến hay tạm biệt, thay vì dịch nguyên câu tiếng Việt trong đầu.",
+   "Bước 2: Chọn mức độ trang trọng theo người đối diện: bạn bè dùng Hi, Thanks, Can you, người lớn tuổi, khách hàng hoặc cấp trên dùng Good morning, Thank you very much, Could you, May I.",
+   "Bước 3: Lắp thông tin cụ thể vào mẫu câu cố định: thêm for + lý do sau sorry/thank you, thêm please cuối yêu cầu, thêm giờ và địa điểm khi hẹn, và giữ nguyên trật tự của mẫu thay vì tự chế cấu trúc mới.",
+   "Bước 4: Chuẩn bị sẵn câu đáp lại theo cặp quen thuộc như You are welcome sau lời cảm ơn, That's all right sau lời xin lỗi, Sounds great sau lời mời, để cuộc hội thoại tiếp diễn tự nhiên không bị khựng."
+  ],
+  analysis: [
+   {
+    en: "Could you help me, please?",
+    vi: "Bạn có thể giúp tôi được không?",
+    why: "Mẫu Could you kèm please được dùng để nhờ giúp đỡ một cách lịch sự, cho người nghe cảm giác được tôn trọng và có quyền từ chối nếu bận. Nếu nói Help me, câu trở thành mệnh lệnh thẳng, chỉ hợp trong tình huống khẩn cấp hoặc với người rất thân, dễ gây khó chịu với người lạ và đồng nghiệp. Could lịch sự hơn Can you vì nó đặt yêu cầu ở dạng giả định nhẹ nhàng thay vì hỏi thẳng khả năng.",
+    seg: [
+     ["Could you", "động từ khuyết thiếu lịch sự + chủ ngữ", "Could mở đầu câu hỏi yêu cầu ở mức lịch sự cao, you chỉ người được nhờ. Đảo Could lên trước you tạo dạng câu hỏi, nhưng mục đích thật không phải hỏi khả năng mà là nhờ vả."],
+     ["help me,", "động từ nguyên mẫu + tân ngữ", "Help giữ nguyên mẫu sau could và me là người nhận sự giúp đỡ. Cụm này nêu rõ việc cần nhờ, trong thực tế thường nói cụ thể hơn như help me carry this bag."],
+     ["please?", "từ lịch sự cuối câu", "Please làm mềm yêu cầu và là dấu hiệu lịch sự gần như bắt buộc khi nhờ người không thân. Dấu hỏi cho thấy người nói chờ câu trả lời đồng ý hoặc từ chối, không ra lệnh."]
+    ]
+   },
+   {
+    en: "Would you like some tea, Lan?",
+    vi: "Lan có muốn uống một ít trà không?",
+    why: "Mẫu Would you like là mẫu mời chuẩn mực vì nó hỏi ý muốn của khách một cách nhẹ nhàng, để Lan tự do nhận hoặc từ chối mà không thấy bị ép. Nếu nói Do you want some tea, câu vẫn đúng nhưng nghe thẳng và thân mật hơn, hợp với bạn bè gần gũi hơn là khi tiếp khách. Some dùng trong lời mời mang ý mời chào tích cực, khác any thường dùng trong câu hỏi trung tính hoặc phủ định.",
+    seg: [
+     ["Would you like", "mẫu mời lịch sự cố định", "Would you like hỏi về ý muốn trong tình huống giả định lịch sự, luôn đi với danh từ hoặc to + động từ phía sau. Đây là cụm phải học thuộc nguyên khối, không thay would bằng will."],
+     ["some tea,", "danh từ không đếm được được mời", "Some tea là lượng trà không xác định được mời, some trong lời mời thể hiện người mời mong khách nhận lời. Tea không đếm được nên không thêm -s và không dùng a tea trong mẫu này."],
+     ["Lan?", "từ gọi tên người được mời", "Tên Lan ở cuối câu cho biết lời mời hướng tới ai khi có nhiều người, đồng thời tạo cảm giác thân thiện. Dấu hỏi chờ Lan đáp Yes, please hoặc No, thank you theo cặp đáp quen thuộc."]
+    ]
+   }
+  ]
+ },
+ 29: {
+  fn: "Tình huống giao tiếp là vận dụng mẫu câu vào bối cảnh thực tế như mua sắm, nhà hàng, khách sạn, hỏi đường, sân bay và bệnh viện, nơi mỗi nơi có từ vựng và mẫu câu đặc thù riêng. Học theo cặp hỏi đáp của khách và nhân viên phục vụ giúp bạn vừa nói được nhu cầu của mình vừa nghe hiểu được câu trả lời thường gặp. Chuẩn bị trước các mẫu câu cốt lõi của từng tình huống giúp bạn tự tin xử lý việc thật mà không phải dịch từng chữ trong lúc đang vội.",
+  parts: [
+   ["Mua sắm: giá, size, thử đồ, thanh toán", "Hỏi giá dùng How much is this?, hỏi size hoặc màu khác dùng Do you have this in a larger size/blue?, thử đồ dùng Can I try it on? và nghe đáp Fitting rooms are over there. Hỏi giảm giá dùng Is there a discount?, quyết định mua nói I will take it, thanh toán hỏi Can I pay by card? Mẫu I will take it cho thấy quyết định dứt khoát, khác I will think about it là để suy nghĩ thêm."],
+   ["Nhà hàng và quán cà phê: đặt bàn, gọi món, tính tiền", "Đặt bàn dùng I would like to book a table for two, gọi món dùng I would like... hoặc Can I have the menu, please?, hỏi gợi ý dùng What do you recommend? Yêu cầu đặc biệt nói without sugar, less spicy, no ice đặt ngay sau tên món. Tính tiền dùng Can I have the bill, please? và nhân viên thường đáp Certainly, here you are hoặc hỏi Cash or card?"],
+   ["Khách sạn và lưu trú: đặt phòng, nhận phòng, trả phòng", "Đặt phòng dùng I would like a single/double room for two nights, nhận phòng nói I have a reservation under the name Tri để nhân viên tra đúng tên đặt. Hỏi tiện ích dùng Is breakfast included?, Does the room have Wi-Fi?, What time is check-out? Trả phòng nói I would like to check out, yêu cầu thêm dùng Could I have an extra towel, please?"],
+   ["Hỏi đường và giao thông", "Hỏi đường lịch sự mở đầu bằng Excuse me, how can I get to the station? và hỏi xa gần bằng Is it far from here? Nghe chỉ đường cần nắm Go straight, turn left/right at the corner, it is on your left, next to the bank, opposite the park. Mua vé dùng A return ticket to Kyoto, please cho vé khứ hồi, a single ticket cho vé một chiều, và hỏi Which platform does the train leave from? để biết sân ga."],
+   ["Sân bay, du lịch và khẩn cấp", "Ở sân bay hỏi Where is the check-in desk?, thông báo My flight is delayed/cancelled, trả lời hải quan I am here on holiday hoặc for work kèm thời gian lưu trú. Tình huống khẩn cấp dùng Help!, Call an ambulance/the police, I have lost my passport, I need a doctor, I have a fever. Các câu khẩn cấp nên ngắn, rõ và nói chậm để người nghe hành động ngay."],
+   ["Điện thoại, công việc và hẹn gặp", "Nghe điện thoại giới thiệu Hello, this is Tri speaking, xin gặp người dùng May I speak to Lan, please?, để lại lời nhắn hỏi Could you take a message? Hẹn gặp hỏi Are you free on Friday?, đề xuất How about meeting at three?, dời hẹn nói I am afraid I have to reschedule kèm lời xin lỗi và thời gian thay thế. Mẫu I am afraid ở đây nghĩa là rất tiếc phải nói, không phải sợ hãi."]
+  ],
+  apply: [
+   "Bước 1: Xác định tình huống và vai của mình trước khi nói: đang là khách mua hàng, khách nhà hàng, khách sạn, người hỏi đường hay người gọi điện, để chọn đúng nhóm mẫu câu và từ vựng của nơi đó.",
+   "Bước 2: Mở đầu lịch sự bằng Excuse me hoặc lời chào phù hợp thời gian, rồi nêu nhu cầu bằng mẫu cốt lõi như I would like..., Can I have...?, How much is...?, How can I get to...? thay vì nói từng từ rời rạc.",
+   "Bước 3: Thêm chi tiết cụ thể vào mẫu câu: số người, số đêm, size, màu, giờ hẹn, địa điểm, yêu cầu đặc biệt như without sugar, để nhân viên xử lý đúng ngay lần đầu.",
+   "Bước 4: Lắng nghe câu đáp quen thuộc của nhân viên như Certainly, Here you are, Cash or card, Fitting rooms are over there, và đáp lại bằng Thank you hoặc câu xác nhận ngắn để khép lại giao dịch lịch sự."
+  ],
+  analysis: [
+   {
+    en: "I would like to book a table for two.",
+    vi: "Tôi muốn đặt một bàn cho hai người.",
+    why: "Mẫu I would like to cộng động từ là mẫu nêu nhu cầu lịch sự chuẩn trong nhà hàng, khách sạn và mua sắm vì nó mềm hơn I want rất nhiều. Nếu nói I want to book a table, nhân viên vẫn hiểu nhưng cảm giác như ra lệnh, đặc biệt thiếu lịch sự trong văn hóa phục vụ phương Tây. For two cho biết số khách để nhà hàng xếp bàn đúng kích thước, thiếu chi tiết này nhân viên sẽ phải hỏi lại.",
+    seg: [
+     ["I would like", "mẫu nêu nhu cầu lịch sự", "I would like nghĩa là tôi muốn một cách lịch sự, would làm mềm ý muốn so với want thẳng thừng. Đây là cụm mở đầu dùng được ở nhà hàng, khách sạn, cửa hàng và sân bay."],
+     ["to book", "to + động từ nguyên mẫu chỉ việc cần làm", "To book là hành động đặt trước, đi sau would like theo mẫu would like to + V. Book ở đây nghĩa là đặt chỗ, không phải cuốn sách."],
+     ["a table", "tân ngữ của book", "A table là bàn cần đặt, mạo từ a cho thấy một bàn bất kỳ phù hợp chứ không phải bàn cụ thể đã biết. Trong nhà hàng table vừa là cái bàn vừa chỉ chỗ ngồi cho cả nhóm khách."],
+     ["for two.", "cụm giới từ chỉ số người", "For two rút gọn của for two people, cho biết bàn dành cho hai khách. Chi tiết số người là thông tin nhân viên cần nhất khi xếp bàn nên đặt ở cuối câu cho dễ nghe."]
+    ]
+   },
+   {
+    en: "Excuse me, how can I get to the station?",
+    vi: "Xin lỗi, làm sao tôi đến được ga?",
+    why: "Mẫu hỏi đường này mở đầu bằng Excuse me để gây chú ý lịch sự với người lạ, rồi hỏi cách đi bằng how can I get to cộng địa điểm thay vì hỏi vị trí đơn thuần. Nếu nói Where is the station, người được hỏi có thể chỉ hướng chung chung, còn how can I get to gợi ý họ chỉ đường đi cụ thể như đi thẳng, rẽ trái. Can trong câu hỏi thể hiện khả năng di chuyển của người hỏi, tự nhiên hơn how do I get to trong nhiều tình huống hỏi đường hằng ngày, cả hai đều dùng được.",
+    seg: [
+     ["Excuse me,", "cụm gây chú ý lịch sự", "Excuse me dùng trước khi hỏi người lạ để xin phép làm phiền, tương đương xin lỗi cho tôi hỏi. Thiếu cụm này câu hỏi dễ nghe đột ngột, nhất là khi người kia đang bận."],
+     ["how can I get", "từ để hỏi + can + chủ ngữ + động từ", "How hỏi về cách thức di chuyển, can I get hỏi tôi có thể đến bằng cách nào, trật tự đảo can lên trước I tạo dạng câu hỏi. Get ở đây nghĩa là đến nơi, không phải nhận hay lấy đồ."],
+     ["to the station?", "giới từ + địa điểm đích đến", "To chỉ hướng đích và the station là ga cụ thể mà cả hai cùng hiểu trong khu vực đó. Cụm get to + nơi chốn là mẫu cố định, không nói get the station khi hỏi đường."]
+    ]
+   }
+  ]
+ },
+ 30: {
+  fn: "Thành ngữ là cụm từ mang nghĩa bóng không suy ra được từ nghĩa đen của từng chữ, còn tục ngữ là câu nói ngắn chứa bài học kinh nghiệm được cộng đồng truyền lại. Dùng đúng thành ngữ giúp tiếng Anh tự nhiên, sinh động và gần với người bản xứ, nhưng lạm dụng hoặc dùng sai ngữ cảnh sẽ gây khó hiểu hoặc thiếu trang trọng. Học thành ngữ theo chủ đề đời sống, cảm xúc, công việc kèm ví dụ cụ thể sẽ nhớ lâu hơn học danh sách rời rạc.",
+  parts: [
+   ["Thành ngữ cảm xúc và con người", "On cloud nine nghĩa là hạnh phúc tột độ, down in the dumps là buồn chán ủ rũ, a couch potato là người lười chỉ thích nằm xem TV, a bookworm là mọt sách. Nhóm này mô tả tính cách và trạng thái rất sinh động trong giao tiếp thân mật, nhưng cần chú ý sắc thái khen chê: bookworm thường trung tính hoặc hơi trêu, couch potato mang ý chê lười. Dấu hiệu nhận biết là nghĩa đen nghe vô lý, như ở trên mây thứ chín không liên quan đến mây thật."],
+   ["Thành ngữ thời gian và cơ hội", "Once in a blue moon là rất hiếm khi, in the nick of time là vừa kịp lúc, kill time là giết thời gian chờ đợi, a golden opportunity là cơ hội vàng không nên bỏ lỡ. Better late than never là thà muộn còn hơn không, vừa là thành ngữ vừa mang tính tục ngữ khuyên nhủ. Nhóm này hay gặp trong văn nói và bài viết kể chuyện, giúp diễn tả tần suất và thời điểm giàu hình ảnh hơn very rarely hay just in time."],
+   ["Thành ngữ công việc và học tập", "Hit the books là bắt đầu học chăm, burn the midnight oil là thức khuya làm việc hoặc học bài, learn by heart là học thuộc lòng, a piece of cake là dễ như ăn bánh, break the ice là phá vỡ sự ngượng ngùng ban đầu. Các cụm này xuất hiện nhiều trong trường học và công sở thân mật. Hit the books không có nghĩa đánh sách, piece of cake không nói về bánh thật, nên phải học cả cụm như một đơn vị nghĩa duy nhất."],
+   ["Thành ngữ tiền bạc và đời sống", "Cost an arm and a leg là đắt cắt cổ, save for a rainy day là tiết kiệm phòng lúc khó khăn, make ends meet là xoay xở đủ sống, under the weather là cảm thấy không khỏe. Nghĩa bóng hoàn toàn khác nghĩa đen nên dịch từng chữ sẽ gây hiểu lầm hài hước hoặc nghiêm trọng. Nhóm này hữu ích khi nói về chi tiêu, sức khỏe và khó khăn đời thường với bạn bè, đồng nghiệp thân thiết."],
+   ["Tục ngữ nỗ lực và kiên nhẫn", "Practice makes perfect nghĩa là có công mài sắt có ngày nên kim, No pain, no gain là không chịu khó thì không thành công, Actions speak louder than words là hành động hơn lời nói, Where there is a will, there is a way là có chí thì nên. Tục ngữ thường là câu hoàn chỉnh độc lập, dùng để khuyên nhủ, động viên hoặc kết luận một câu chuyện. Khi dùng nên đặt đúng hoàn cảnh để không nghe như giảng đạo lý suông."],
+   ["Tục ngữ cẩn trọng, quan hệ và cách dùng đúng ngữ cảnh", "Look before you leap khuyên nghĩ kỹ trước khi làm, Better safe than sorry là cẩn tắc vô áy náy, A friend in need is a friend indeed là bạn lúc hoạn nạn mới là bạn thật, Honesty is the best policy là thật thà là thượng sách. Thành ngữ hợp văn nói, văn thân mật và bài viết sáng tạo, nên hạn chế trong văn bản học thuật trang trọng, hợp đồng và báo cáo khoa học. Mỗi thành ngữ có sắc thái khen, chê hoặc hài hước riêng nên kiểm tra ví dụ mẫu trước khi dùng lần đầu."]
+  ],
+  apply: [
+   "Bước 1: Học cả cụm như một đơn vị nghĩa duy nhất kèm nghĩa bóng tiếng Việt và một ví dụ mẫu, tuyệt đối không dịch từng chữ vì nghĩa đen thường không liên quan đến nghĩa thật.",
+   "Bước 2: Ghi nhớ thành ngữ theo chủ đề và sắc thái cảm xúc: khen, chê, hài hước hay trung tính, để tránh dùng cụm chê bai như couch potato với người mình muốn khen.",
+   "Bước 3: Lắp thành ngữ vào câu hoàn chỉnh đúng ngữ pháp của nó: kiểm tra động từ trong cụm chia theo thì và chủ ngữ, ví dụ was on cloud nine, costs an arm and a leg, còn tục ngữ thường giữ nguyên dạng câu cố định.",
+   "Bước 4: Kiểm tra ngữ cảnh trước khi dùng: giao tiếp thân mật, kể chuyện và bài viết sáng tạo thì phù hợp, văn bản trang trọng, hợp đồng và báo cáo khoa học thì thay bằng cách diễn đạt thẳng, và mỗi đoạn chỉ dùng một hai thành ngữ để không gây rối."
+  ],
+  analysis: [
+   {
+    en: "The test was a piece of cake for Lan.",
+    vi: "Bài kiểm tra dễ như ăn bánh đối với Lan.",
+    why: "Thành ngữ a piece of cake được dùng để nói bài kiểm tra rất dễ một cách sinh động và thân mật, gợi cảm giác nhẹ nhàng như ăn một miếng bánh ngon. Nếu nói The test was very easy for Lan, nghĩa vẫn đúng nhưng phẳng và sách vở hơn, thiếu sắc thái vui vẻ của người vừa làm bài tốt. Cụm này chỉ hợp văn nói và viết thân mật, trong báo cáo trang trọng nên dùng very easy hoặc not difficult.",
+    seg: [
+     ["The test", "chủ ngữ", "The test là bài kiểm tra cụ thể vừa diễn ra, đối tượng được đánh giá độ khó trong câu. Mạo từ the cho thấy người nói và người nghe đều biết bài kiểm tra nào."],
+     ["was", "động từ nối quá khứ", "Was đặt sự việc vào quá khứ vì bài kiểm tra đã làm xong, đồng thời nối chủ ngữ với cụm thành ngữ phía sau. Đổi thời gian nói, was sẽ đổi thành is hoặc will be theo ngữ cảnh."],
+     ["a piece of cake", "thành ngữ chỉ việc rất dễ", "Cả cụm a piece of cake mang nghĩa bóng là việc dễ dàng, không liên quan đến bánh thật nên không tách ra dịch từng chữ. A piece of là phần cố định của thành ngữ, thiếu a câu sẽ sai mẫu quen thuộc."],
+     ["for Lan.", "cụm giới từ chỉ người cảm nhận", "For Lan cho biết bài kiểm tra dễ đối với Lan, hàm ý với người khác có thể không dễ như vậy. Chi tiết này làm câu chính xác hơn vì độ khó luôn phụ thuộc vào người làm bài."]
+    ]
+   },
+   {
+    en: "Practice makes perfect, so keep speaking English every day.",
+    vi: "Có công mài sắt có ngày nên kim, vì vậy hãy cứ nói tiếng Anh mỗi ngày.",
+    why: "Tục ngữ Practice makes perfect được dùng ở đầu câu để đưa ra bài học kinh nghiệm chung, rồi so nối sang lời khuyên cụ thể cho người học, tạo cấu trúc nguyên lý rồi hành động rất thuyết phục. Nếu chỉ nói Keep speaking English every day, lời khuyên vẫn rõ nhưng thiếu sức nặng của kinh nghiệm được cộng đồng đúc kết. Tục ngữ giữ nguyên dạng cố định makes với chủ ngữ số ít practice, không tự ý đổi thành make hay thêm mạo từ.",
+    seg: [
+     ["Practice", "chủ ngữ của tục ngữ, danh từ không đếm được", "Practice ở đây là sự luyện tập nói chung, không đếm được nên không dùng a practice hay practices. Đứng đầu câu, nó là nguyên nhân trong mối quan hệ nhân quả của tục ngữ."],
+     ["makes", "động từ chính chia số ít", "Makes chia -s theo chủ ngữ số ít practice và mang nghĩa tạo ra, dẫn tới kết quả. Đây là phần cố định của tục ngữ, đổi thành make sẽ sai cả ngữ pháp lẫn mẫu quen thuộc."],
+     ["perfect,", "tính từ làm bổ ngữ chỉ kết quả", "Perfect là trạng thái hoàn hảo mà luyện tập hướng tới, đứng sau makes theo mẫu make + tính từ nghĩa là làm cho trở nên. Dấu phẩy khép phần tục ngữ trước khi chuyển sang lời khuyên."],
+     ["so keep speaking English", "từ nối kết quả + mệnh lệnh khuyên nhủ", "So nghĩa là vì vậy, nối bài học chung với hành động cụ thể, keep speaking nghĩa là hãy tiếp tục nói đừng dừng lại. Keep + V-ing nhấn mạnh sự bền bỉ, đúng tinh thần của tục ngữ phía trước."],
+     ["every day.", "trạng từ tần suất", "Every day cho biết việc luyện nói cần diễn ra hằng ngày, biến lời khuyên thành thói quen cụ thể. Cụm này phân biệt với everyday viết liền là tính từ nghĩa là thường ngày."]
+    ]
+   }
+  ]
+ }
+};
+const UNIT_DEEP = Object.assign({}, UNIT_DEEP_1, UNIT_DEEP_2, UNIT_DEEP_3);
+function unitDeepHtml(u, part) {
+  const d = UNIT_DEEP[u[0]];
+  if (!d) return '';
+  if (part === 'overview') {
+    return `<div class="unit-deep">
+      <div><h3>Chức năng của cấu trúc này</h3><p class="unit-deep-fn">${esc(d.fn)}</p></div>
+      <div><h3>Từng thành phần làm nhiệm vụ gì?</h3>
+      ${d.parts.map(p => `<div class="unit-part"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div>
+    </div>`;
+  }
+  return `<div class="unit-deep">
+    <div><h3>Cách áp dụng từng bước</h3>
+    <ol class="unit-apply">${d.apply.map(a => `<li>${esc(a.replace(/^Bước \d+:\s*/, ''))}</li>`).join('')}</ol></div>
+    <div><h3>Ví dụ phân tích từng thành phần</h3>
+    ${d.analysis.map(a => `<div class="unit-analysis">
+      <div class="unit-analysis-en">${esc(unitText(a.en))}</div>
+      <div class="unit-analysis-vi">${esc(unitText(a.vi))}</div>
+      <div class="unit-segs">${a.seg.map(sg => `<div class="unit-seg"><b>${esc(unitText(sg[0]))}</b><span class="seg-label">${esc(sg[1])}</span><span>${esc(sg[2])}</span></div>`).join('')}</div>
+      <div class="unit-why"><b>Vì sao dùng cấu trúc này?</b> ${esc(a.why)}</div>
+    </div>`).join('')}</div>
+  </div>`;
+}
+
 const UNIT_ABBR = [
   ['S', 'Subject — chủ ngữ (người/vật thực hiện hành động)'],
   ['V', 'Verb — động từ'],
@@ -3029,8 +4145,18 @@ const UNIT_ABBR = [
   ['V-ed', 'động từ thêm -ed (quá khứ đơn hoặc quá khứ phân từ của động từ có quy tắc)'],
   ['V2', 'động từ ở quá khứ đơn (cột 2 bảng động từ bất quy tắc)'],
   ['V3', 'quá khứ phân từ (cột 3 bảng động từ bất quy tắc), dùng sau have/has/had và trong câu bị động'],
+  ['Adv', 'Adverbial — trạng ngữ (thành phần chỉ cách thức, nơi chốn, thời gian, lý do… bổ nghĩa cho động từ hoặc cả câu; khác adv là trạng từ, một loại từ)', ['trạng ngữ', 'Adverbial']],
+  ['C', 'Complement — bổ ngữ (thành phần bổ sung nghĩa để câu hoặc động từ trọn nghĩa, ví dụ tính từ/danh từ đứng sau be)', ['bổ ngữ', 'Complement']],
+  ['IO', 'Indirect Object — tân ngữ gián tiếp (người nhận trong câu hai tân ngữ)', ['tân ngữ gián tiếp', 'indirect object']],
+  ['DO', 'Direct Object — tân ngữ trực tiếp (vật/nội dung chịu tác động của động từ)', ['tân ngữ trực tiếp', 'direct object']],
+  ['SC', 'Subject Complement — bổ ngữ chủ ngữ (đứng sau be, look, feel, seem, become…, bổ nghĩa cho chủ ngữ)', ['bổ ngữ chủ ngữ', 'Subject Complement']],
+  ['OC', 'Object Complement — bổ ngữ tân ngữ (bổ nghĩa cho tân ngữ, ví dụ make me happy: happy là bổ ngữ của me)', ['bổ ngữ tân ngữ', 'Object Complement']],
+  ['N', 'Noun — danh từ', ['whose + N', '+ N', 'Noun']],
+  ['pron', 'pronoun — đại từ', ['pronoun']],
+  ['conj', 'conjunction — liên từ', ['conjunction']],
+  ['aux', 'auxiliary verb — trợ động từ (do/does/did, be, have… hỗ trợ động từ chính)', ['trợ động từ', 'auxiliary']],
   ['adj', 'adjective — tính từ'],
-  ['adv', 'adverb — trạng từ'],
+  ['adv', 'adverb — trạng từ (một loại từ; khi làm thành phần câu thì gọi là trạng ngữ — Adv)'],
   ['prep', 'preposition — giới từ'],
   ['HTĐ', 'thì hiện tại đơn'],
   ['QKĐ', 'thì quá khứ đơn'],
@@ -3042,7 +4168,8 @@ const UNIT_ABBR = [
 function unitAbbrHtml(u, det) {
   const hay = [u[2]].concat(u[3], det.sections.map(x => x[0] + ' ' + x[1]),
     det.table ? det.table.flat() : []).join(' ');
-  const found = UNIT_ABBR.filter(([k]) => {
+  const found = UNIT_ABBR.filter(([k, v, triggers]) => {
+    if (triggers) return triggers.some(t => hay.includes(t));
     if (k === 'S' || k === 'V' || k === 'O') return new RegExp('(^|[^A-Za-z])' + k + '([^A-Za-z]|$)').test(hay);
     return hay.includes(k);
   });
@@ -3052,12 +4179,8 @@ function unitAbbrHtml(u, det) {
 }
 function unitDetail(u) { return UNIT_DETAIL[u[0]] || { intro: '', sections: [], table: null, mistakes: [], quiz: [], fill: [], arrange: [], tf: [] }; }
 function unitTabsHtml(u) {
-  const d = unitDetail(u);
-  const tabs = UNIT_TABS.concat(
-    d.sections.map((sec, i) => ['sec' + i, 'grammar', sec[0].replace(/^\d+\.\s*/, '')]),
-    [['practice', 'write', 'Bài tập']]);
-  return `<div class="unit-tabs" role="tablist">${tabs.map(([id, ic, name]) =>
-    `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}')">${jjIcon(ic, 18)} ${esc(name)}</button>`).join('')}</div>`;
+  return `<div class="unit-tabs" id="unitTabs" role="tablist">${UNIT_TABS.map(([id, ic, name]) =>
+    `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}',false,true)">${jjIcon(ic, 18)} ${esc(name)}</button>`).join('')}</div>`;
 }
 function unitExamplesHtml(u, examples, secIdx) {
   return `<div class="lesson-patterns">${examples.map((ex, ei) => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
@@ -3068,13 +4191,14 @@ window.speakUnitDetail = function (n, si, ei) {
   const ex = unitDetail(u).sections[si] && unitDetail(u).sections[si][2][ei];
   if (ex) speak(unitText(ex[0]));
 };
-window.openUnit = function (n, tab, fromRoute) {
+window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
   const u = unitByNo(Number(n));
   if (!u) { view = 'units'; render(); return; }
   unitCur = u[0];
+  const keepY = keepPlace ? window.scrollY : 0;
   if (tab === 'listen' || tab === 'read' || tab === 'write') tab = 'practice';
-  const secCount = unitDetail(u).sections.length;
-  unitTab = tab === 'grammar' || tab === 'practice' || (/^sec\d+$/.test(tab || '') && Number(tab.slice(3)) < secCount) ? tab : 'grammar';
+  if (/^sec\d+$/.test(tab || '')) { anchorSec = Number(tab.slice(3)); tab = 'detail'; }
+  unitTab = tab === 'grammar' || tab === 'detail' || tab === 'practice' ? tab : 'grammar';
   view = 'units';
   if (!fromRoute) navPush('unit/' + u[0] + '/' + unitTab);
   renderNav();
@@ -3095,29 +4219,36 @@ window.openUnit = function (n, tab, fromRoute) {
       ${det.intro ? `<p class="unit-intro">${esc(det.intro)}</p>` : ''}
       <div class="unit-formula">${esc(u[2])}</div>
       <ul class="unit-points">${u[3].map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+      ${unitDeepHtml(u, 'overview')}
       ${unitAbbrHtml(u, det)}
       ${tableHtml}
       <h3 style="margin-top:20px">Đầy đủ các dạng / trường hợp trong Unit</h3>
-      <div class="unit-sec-list">${det.sections.map((sec, i) => `<button class="unit-sec-link" onclick="openUnit(${u[0]},'sec${i}')"><span class="unit-sec-no">${i + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
+      <div class="unit-sec-list">${det.sections.map((sec, i) => `<button class="unit-sec-link" onclick="openUnit(${u[0]},'detail',false,false,${i})"><span class="unit-sec-no">${i + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
       <h3 style="margin-top:20px">Ví dụ mở đầu</h3>
       <div class="lesson-patterns">${u[4].map(ex => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0]))}</b><span class="mut">${esc(unitText(ex[1]))}</span></div>
         <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'ex',${u[4].indexOf(ex)})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>
-      ${mistakesHtml}
-      <div class="unit-actions"><button class="btn" onclick="openUnit(${u[0]},'practice')">▶ Vào Bài tập áp dụng</button>
-      <button class="btn blue" onclick="startUnitQuiz(${u[0]},'grammar')">▶ Bài tập Ngữ pháp (${u[8].length + det.quiz.length} câu)</button></div>
+      <div class="unit-actions"><button class="btn blue" onclick="openUnit(${u[0]},'detail')">▶ Chi tiết nội dung bài học</button></div>
     </div>`;
-  } else if (/^sec\d+$/.test(unitTab)) {
-    const si = Number(unitTab.slice(3));
-    const sec = det.sections[si];
+  } else if (unitTab === 'detail') {
+    const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:22px">Lỗi thường gặp</h3>
+      <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
+        <div class="um-wrong">✕ ${esc(unitText(m[0]))}</div>
+        <div class="um-right">✓ ${esc(unitText(m[1]))}</div>
+        <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
-      <h2>${jjIcon('grammar', 26)} ${esc(sec[0])}</h2>
-      <p class="unit-intro">${esc(sec[1])}</p>
-      <h3 style="margin-top:16px">Ví dụ</h3>
-      ${unitExamplesHtml(u, sec[2], si)}
+      <h2>${jjIcon('read', 26)} Chi tiết nội dung bài học</h2>
+      ${det.intro ? `<p class="unit-intro">${esc(det.intro)}</p>` : ''}
+      ${unitDeepHtml(u, 'detail')}
+      <h3 style="margin-top:24px">Đầy đủ các dạng / trường hợp</h3>
+      ${det.sections.map((sec, si) => `<div class="unit-sec-block" id="unit-sec-${si}">
+        <h3 class="unit-sec-title"><span class="unit-sec-no">${si + 1}</span> ${esc(sec[0].replace(/^\d+\.\s*/, ''))}</h3>
+        <p class="unit-intro">${esc(sec[1])}</p>
+        ${unitExamplesHtml(u, sec[2], si)}
+      </div>`).join('')}
+      ${mistakesHtml}
       <div class="unit-actions">
-        ${si > 0 ? `<button class="btn ghost" onclick="openUnit(${u[0]},'sec${si - 1}')">← Mục trước</button>` : `<button class="btn ghost" onclick="openUnit(${u[0]},'grammar')">← Tổng quan</button>`}
-        ${si < det.sections.length - 1 ? `<button class="btn blue" onclick="openUnit(${u[0]},'sec${si + 1}')">Mục tiếp theo →</button>` : `<button class="btn blue" onclick="openUnit(${u[0]},'practice')">Sang Bài tập →</button>`}
-        <button class="btn" onclick="startUnitQuiz(${u[0]},'mix')">▶ Bài tập áp dụng (${det.quiz.length + det.fill.length + det.arrange.length + det.tf.length} câu)</button>
+        <button class="btn ghost" onclick="openUnit(${u[0]},'grammar')">← Tổng quan</button>
+        <button class="btn blue" onclick="openUnit(${u[0]},'practice')">Sang Bài tập →</button>
       </div>
     </div>`;
   } else if (unitTab === 'practice') {
@@ -3178,7 +4309,13 @@ window.openUnit = function (n, tab, fromRoute) {
     ${unitTabsHtml(u)}${body}
     <div class="lesson-navbtns">${prev ? `<button class="btn ghost" onclick="openUnit(${prev[0]})">← Unit ${prev[0]}</button>` : '<span></span>'}
     ${next ? `<button class="btn blue" onclick="openUnit(${next[0]})">Unit ${next[0]} →</button>` : ''}</div>`;
-  window.scrollTo(0, 0);
+  initUnitTabsDock();
+  if (anchorSec != null && document.getElementById('unit-sec-' + anchorSec)) {
+    const el = document.getElementById('unit-sec-' + anchorSec);
+    window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90));
+    initUnitTabsDock();
+  } else if (keepPlace) { window.scrollTo(0, keepY); initUnitTabsDock(); }
+  else window.scrollTo(0, 0);
 };
 window.toggleUnitVi = function (btn) {
   const el = btn.closest('.lesson-panel').querySelector('.unit-vi');
@@ -3715,10 +4852,15 @@ function startQuiz(cfg) {
   }
   renderQuiz();
 }
-window.submitQuiz = function () {
+window.submitQuiz = async function () {
   if (!quiz) return;
   const left = quiz.questions.length - (quiz.deferGrade ? Object.keys(quiz.picks).length : quiz.answers.length);
-  if (left > 0 && !confirm('Còn ' + left + ' câu chưa làm. Nộp bài ngay?')) return;
+  if (left > 0 && !(await jjConfirm({
+    title: 'Nộp bài?',
+    messageHtml: 'Còn <b>' + left + ' câu</b> chưa làm. Nộp bài ngay?',
+    okLabel: 'Nộp bài ngay',
+    cancelLabel: 'Làm tiếp'
+  }))) return;
   finishQuiz();
 };
 const ICON_SPEAKER = '<svg class="ic3d" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><path d="M4 9v6h4l6 5V4L8 9H4z" fill="url(#spkG)"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -3957,20 +5099,20 @@ const LESSON_TABS = [
   ['practice', 'Bài tập']
 ];
 /* Cuon qua thanh tab bai hoc thi chuyen dang vien tron noi ben phai - ca may tinh lan dien thoai (29/12/2026) */
-function initLessonTabsDock() {
-  const t = document.getElementById('lessonTabs');
-  if (!t) return;
-  let spacer = document.getElementById('lessonTabsSpacer');
+function initTabsDock(tabsId, spacerId, bodyClass) {
+  const t = document.getElementById(tabsId);
+  if (!t) { document.body.classList.remove(bodyClass); return; }
+  let spacer = document.getElementById(spacerId);
   if (!spacer) {
     spacer = document.createElement('div');
-    spacer.id = 'lessonTabsSpacer';
+    spacer.id = spacerId;
     spacer.className = 'lesson-tabs-spacer';
     t.parentNode.insertBefore(spacer, t.nextSibling);
   }
   const update = () => {
-    const el = document.getElementById('lessonTabs');
-    const sp = document.getElementById('lessonTabsSpacer');
-    if (!el || !sp) { document.body.classList.remove('lesson-docked'); return; }
+    const el = document.getElementById(tabsId);
+    const sp = document.getElementById(spacerId);
+    if (!el || !sp) { document.body.classList.remove(bodyClass); return; }
     if (!el.classList.contains('dock') && !el.dataset.dockY) {
       el.dataset.dockY = String(el.getBoundingClientRect().top + window.scrollY);
       sp.style.height = (el.offsetHeight + 28) + 'px';
@@ -3979,16 +5121,21 @@ function initLessonTabsDock() {
     const shouldDock = window.scrollY > dockY - 24;
     el.classList.toggle('dock', shouldDock);
     sp.classList.toggle('on', shouldDock);
-    document.body.classList.toggle('lesson-docked', shouldDock);
+    document.body.classList.toggle(bodyClass, shouldDock);
   };
-  if (!window.__lessonDockBound) {
-    window.__lessonDockBound = true;
-    window.addEventListener('scroll', () => { if (window.__lessonDockUpdate) window.__lessonDockUpdate(); }, { passive: true });
-    window.addEventListener('resize', () => { if (window.__lessonDockUpdate) window.__lessonDockUpdate(); });
+  if (!window.__tabsDockBound) {
+    window.__tabsDockBound = true;
+    window.__tabsDockUpdates = {};
+    const runAll = () => Object.values(window.__tabsDockUpdates || {}).forEach(fn => fn());
+    window.addEventListener('scroll', runAll, { passive: true });
+    window.addEventListener('resize', runAll);
   }
+  window.__tabsDockUpdates[tabsId] = update;
   window.__lessonDockUpdate = update;
   update();
 }
+function initLessonTabsDock() { initTabsDock('lessonTabs', 'lessonTabsSpacer', 'lesson-docked'); }
+function initUnitTabsDock() { initTabsDock('unitTabs', 'unitTabsSpacer', 'unit-docked'); }
 window.lessonGo = function (tab) {
   lessonTab = tab;
   if (lessonCur) openLesson(lessonCur[0], lessonCur[1], true);
@@ -4062,10 +5209,7 @@ window.openLesson = function (lv, pos, keepPlace) {
       <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'vocab')">▶ Bài tập Từ vựng</button>
       <div class="lesson-groupquiz">${Array.from({ length: groupCount }, (_, g) =>
         `<button class="speak-btn" onclick="startLessonGroupQuiz('${lv}',${pos},${g})">${jjIcon('write', 18)} Nhóm ${g + 1}</button>`).join('')}</div></div>
-    <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('grammar', 36)}</span><h2>2. Ngữ pháp</h2>
-      <p class="mut">${esc(l.g.t)}</p>
-      <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'grammar')">▶ Bài tập Ngữ pháp</button></div>
-    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>3. Tổng hợp</h2>
+    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>2. Tổng hợp</h2>
       <p><b>Đạt ≥80%</b> mới đánh dấu ĐÃ HỌC và mở bài tiếp theo.${rec.best != null ? `<br><span class="mut">Điểm cao nhất: <b>${rec.best}%</b> · ${rec.attempts || 0} lần làm</span>` : ''}</p>
       <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài Tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
