@@ -1147,6 +1147,63 @@ a{color:#0066ff}
  .pager-btn{min-width:38px;height:40px;padding:0 9px;font-size:14px;border-radius:11px}
  .pager-nav{padding:0 12px}
 }
+
+/* Cau sap xep doan/hoi thoai: moi cau A/B/C/D mot dong (29/12/2026) */
+.quiz-q{white-space:pre-line}
+.quiz-q-intro{margin-bottom:12px}
+.quiz-q-line{display:flex;align-items:flex-start;gap:11px;background:#f7faff;border:1.5px solid #d7e4fb;border-radius:14px;padding:11px 14px;margin-top:9px;font-size:18px;line-height:1.45}
+.quiz-q-label{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(145deg,#2f8cff,#0d2a5e)}
+@media(max-width:640px){.quiz-q-line{font-size:16.5px;padding:10px 12px;gap:9px}.quiz-q-label{flex-basis:27px;width:27px;height:27px;font-size:14px}}
+
+/* Hien thi cau hoi theo tung dang bai (29/12/2026) */
+.quiz-card .quiz-q{white-space:normal}
+.quiz-q-intro{font-size:18px;font-weight:800;color:#425a7d;line-height:1.45;margin:4px 0 10px}
+.quiz-q-plain{line-height:1.5}
+.quiz-source{background:#f7faff;border:1.5px solid #c9dcf7;border-left:6px solid #0066ff;border-radius:14px;padding:15px 17px;font-size:20px;line-height:1.55;color:#0a1f44;overflow-wrap:anywhere}
+.quiz-q-tail{margin-top:11px;font-size:18px;line-height:1.45}
+.quiz-blank{display:inline-block;min-width:72px;height:1.05em;margin:0 3px;vertical-align:-.18em;border-bottom:3px solid #ff6b00;background:linear-gradient(180deg,transparent 62%,#ffe3d3 62%);border-radius:4px}
+.quiz-passage{background:#f2f7ff;border:1.5px solid #c9dcf7;border-radius:16px;padding:16px 18px;margin:12px 0 16px;color:#16345f}
+.quiz-passage-title{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#0066ff;margin-bottom:8px}
+.quiz-passage p{margin:0 0 10px;font-size:17px;line-height:1.65}
+.quiz-passage p:last-child{margin-bottom:0}
+.quiz-card .audio-row{display:flex;gap:10px;flex-wrap:wrap;background:#fff7ed;border:1.5px solid #ffd3ad;border-radius:16px;padding:13px;margin:12px 0}
+.quiz-card .audio-btn{min-height:52px;padding:12px 20px;font-size:16px;flex:1 1 160px;justify-content:center}
+.quiz-card .opts{gap:12px}
+.quiz-card .opt{min-height:58px;align-items:center;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.quiz-card .opt:active:not(:disabled){transform:scale(.992)}
+.quiz-card .opt-text{min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.quiz-card .opts-grid,.quiz-card .opts-pair,.quiz-card .opts-judge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.quiz-card .opts-judge .opt{justify-content:flex-start;font-size:18px;padding:16px}
+.quiz-card .opts-sequence .opt-text{font-size:18px;letter-spacing:.02em;white-space:nowrap}
+.quiz-arrange-zone{margin-top:16px}
+.quiz-zone-label{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-bottom:8px}
+.quiz-card .answer-line{min-height:64px;background:#f7faff}
+.quiz-arrange-empty{color:#94a3b8;font-size:24px;line-height:1}
+.quiz-card .wordbank{display:flex;flex-wrap:wrap;gap:10px}
+.quiz-card .wordbank .wchip{min-height:48px;padding:11px 17px;font-size:16px;cursor:pointer;touch-action:manipulation}
+.quiz-arrange-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.quiz-arrange-actions .btn{min-height:50px;padding:12px 22px}
+.quiz-card .typebox{align-items:stretch}
+.quiz-card .typebox input{min-height:56px;font-size:17px}
+.quiz-card .typebox .btn{min-height:56px;padding:13px 24px}
+.quiz-card .typebox-long{flex-direction:column}
+.quiz-card .typebox-long textarea{width:100%;box-sizing:border-box;padding:15px 16px;border:2px solid #c9dcf7;border-radius:15px;background:#fff;color:#0a1f44;font:inherit;font-size:17px;line-height:1.55;resize:vertical;outline:none}
+.quiz-card .typebox-long textarea:focus{border-color:#0066ff;box-shadow:0 0 0 4px rgba(0,102,255,.14)}
+.quiz-card .typebox-long .btn{align-self:flex-end}
+@media(max-width:640px){
+ .quiz-q-intro{font-size:16.5px}.quiz-source{font-size:18px;padding:13px 14px}.quiz-q-tail{font-size:16.5px}
+ .quiz-passage{padding:14px}.quiz-passage p{font-size:16px;line-height:1.6}
+ .quiz-card .opts-grid{grid-template-columns:1fr}
+ .quiz-card .opts-pair,.quiz-card .opts-judge{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .quiz-card .opt{min-height:60px;padding:13px 14px;gap:11px}
+ .quiz-card .opts-judge .opt{padding:14px 12px;font-size:17px}
+ .quiz-card .opts-sequence .opt-text{font-size:16.5px}
+ .quiz-card .audio-btn{flex-basis:calc(50% - 5px);padding:12px 10px}
+ .quiz-card .typebox{flex-direction:column}.quiz-card .typebox .btn{width:100%;justify-content:center}
+ .quiz-arrange-actions .btn{flex:1;justify-content:center}
+ .quiz-blank{min-width:56px}
+}
+@media(max-width:380px){.quiz-card .opts-pair{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/theme.css">
 </head>

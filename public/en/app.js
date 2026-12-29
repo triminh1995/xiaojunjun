@@ -125,6 +125,40 @@ function debounce(fn, ms) {
   return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms || 130); };
 }
 function shuffle(a, seed) { const r = a.slice(); let s = seed || 42; const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+/* Seed moi cho moi lan lam bai: noi dung, thu tu cau va vi tri dap an
+   deu doi giua cac lan lam, khong lap lai de cu. */
+function freshSeed() { return ((Date.now() % 100000000) * 31 + Math.floor(Math.random() * 1000000)) % 2000000000; }
+function questionAnswerText(q) { return q && q.opts ? q.opts[q.ans] : (q && q.accept ? q.accept[0] : ''); }
+function questionKey(q) {
+  return norm([q && q.q, q && q.audio, questionAnswerText(q)].join(' | '));
+}
+function dedupeQuestions(qs) {
+  const seen = new Set(); const out = [];
+  (qs || []).forEach(q => { const k = questionKey(q); if (q && q.q && !seen.has(k)) { seen.add(k); out.push(q); } });
+  return out;
+}
+/* Tron deu theo dang cau: boc vong tron tung type (thu tu type da xao),
+   tranh hai cau cung dang dung canh nhau khi con lua chon khac. */
+function mixByType(qs, seed) {
+  const byType = {};
+  dedupeQuestions(qs).forEach(q => { (byType[q.type || ''] = byType[q.type || ''] || []).push(q); });
+  const types = shuffle(Object.keys(byType), seed + 7);
+  types.forEach((t, i) => { byType[t] = shuffle(byType[t], seed + 101 + i * 37); });
+  const out = []; let round = 0, added = true;
+  while (added) {
+    added = false;
+    for (const t of types) {
+      if (byType[t][round]) { out.push(byType[t][round]); added = true; }
+    }
+    round++;
+  }
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].type !== out[i - 1].type) continue;
+    const j = out.findIndex((q, k) => k > i && q.type !== out[i].type && (k + 1 >= out.length || out[k + 1].type !== out[i].type));
+    if (j > i) { const t = out[i]; out[i] = out[j]; out[j] = t; }
+  }
+  return out;
+}
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
 /* ---------- Trang thai ---------- */
@@ -171,8 +205,13 @@ function logoSvg(size) {
 /* ---------- Tai khoan dang nhap ---------- */
 let currentUser = null; // {username, displayName} hoac null = khach
 let googleAuthEnabled = null; // null = chua biet, true/false theo cau hinh server
-function stateKey() { return currentUser ? 'hta-state-' + currentUser.username.toLowerCase() : 'hta-guest-session'; }
-function guestStore() { return currentUser ? localStorage : sessionStorage; }
+function stateKey() { return 'hta-state-' + currentUser.username.toLowerCase(); }
+function clearGuestState() {
+  // Khach hoc thu khong luu ben: xoa ca du lieu khach cua ban cu de tai lai
+  // trang la tien do khach tro ve trang thai ban dau.
+  try { sessionStorage.removeItem('hta-guest-session'); } catch (e) {}
+  try { localStorage.removeItem('hta-guest-session'); } catch (e) {}
+}
 function displayName() { return currentUser ? currentUser.displayName : 'bạn'; }
 function hasProgress(st) {
   if (!st || typeof st !== 'object') return false;
@@ -182,9 +221,9 @@ function hasProgress(st) {
 function readLocal(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
 let saveTimer = null;
 function save() {
+  if (!currentUser) { clearGuestState(); return; } // khach: chi giu trong bo nho trang dang mo, tai lai la mat tien do
   S.updatedAt = Date.now();
-  try { guestStore().setItem(stateKey(), JSON.stringify(S)); } catch (e) {}
-  if (!currentUser) return; // khach hoc thu: chi tam trong phien nay, khong luu ben
+  try { localStorage.setItem(stateKey(), JSON.stringify(S)); } catch (e) {}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     fetch('/api/en/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(S) }).catch(() => {});
@@ -195,8 +234,11 @@ async function loadState() {
     const r = await fetch('/api/en/me');
     if (r.ok) { const me = await r.json(); currentUser = me.user || null; googleAuthEnabled = !!me.googleAuth; }
   } catch (e) {}
+  clearGuestState();
   let local = null;
-  try { local = JSON.parse(guestStore().getItem(stateKey()) || 'null'); } catch (e) {}
+  if (currentUser) {
+    try { local = JSON.parse(localStorage.getItem(stateKey()) || 'null'); } catch (e) {}
+  }
   let remote = null;
   if (currentUser) {
     try { const r = await fetch('/api/en/state'); if (r.ok) remote = await r.json(); } catch (e) {}
@@ -293,7 +335,7 @@ window.doLogout = async function () {
   try { await fetch('/api/en/logout', { method: 'POST' }); } catch (e) {}
   currentUser = null;
   S = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  try { sessionStorage.removeItem('hta-guest-session'); } catch (e) {}
+  clearGuestState();
   view = 'home'; render();
 };
 function touch() { S.activity[todayKey()] = (S.activity[todayKey()] || 0) + 1; }
@@ -4826,7 +4868,7 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
   const prev = unitByNo(u[0] - 1), next = unitByNo(u[0] + 1);
   $('#main').innerHTML = `<div class="card lesson-hero"><h2>Unit ${u[0]}. ${esc(u[1])}</h2>
     <div class="mut" style="margin-top:6px">${r.done ? '✓ Đã hoàn thành · ' : ''}${r.best != null ? 'Điểm tổng hợp cao nhất ' + r.best + '%' : 'Bài học chi tiết · Bài tập áp dụng'}</div>
-    <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'all')">▶ Bài tổng hợp Unit (${u[8].length + u[5].length + 2} câu)</button>
+    <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'bookAll')">▶ Tổng hợp Unit (${(BOOK_PLAN[u[0]] || []).reduce((a, b) => a + b, 0)} câu)</button>
     <button class="btn ghost" onclick="go('units')">Tất cả Unit</button></div></div>
     ${unitTabsHtml(u)}${body}
     <div class="lesson-navbtns">${prev ? `<button class="btn ghost" onclick="openUnit(${prev[0]})">← Unit ${prev[0]}</button>` : '<span></span>'}
@@ -4900,8 +4942,9 @@ function unitExamplesAll(u) {
 }
 const BOOK_VERBS = ['am','is','are','was','were','be','been','being','have','has','had','do','does','did','can','could','will','would','shall','should','may','might','must','go','goes','went','come','comes','came','get','gets','got','make','makes','made','take','takes','took','see','sees','saw','know','knows','knew','think','thinks','thought','want','wants','wanted','like','likes','liked','live','lives','lived','work','works','worked','study','studies','studied','play','plays','played','read','reads','write','writes','wrote','speak','speaks','spoke','help','helps','helped','give','gives','gave','buy','buys','bought','eat','eats','ate','drink','drinks','drank','sleep','sleeps','slept','teach','teaches','taught','learn','learns','learned','visit','visits','visited','travel','travels','traveled','watch','watches','watched','listen','listens','listened','look','looks','looked','feel','feels','felt','seem','seems','seemed','become','becomes','became','keep','keeps','kept','let','lets','begin','begins','began','show','shows','showed','hear','hears','heard','run','runs','ran','move','moves','moved','bring','brings','brought','happen','happens','happened','write','sit','sits','sat','stand','stands','stood','lose','loses','lost','pay','pays','paid','meet','meets','met','continue','continues','continued','set','sets','learn','change','changes','changed','lead','leads','led','understand','understands','understood','follow','follows','followed','stop','stops','stopped','create','creates','created','allow','allows','allowed','add','adds','added','spend','spends','spent','grow','grows','grew','open','opens','opened','walk','walks','walked','win','wins','won','offer','offers','offered','remember','remembers','remembered','love','loves','loved','consider','considers','considered','appear','appears','appeared','buy','wait','waits','waited','serve','serves','served','die','dies','died','send','sends','sent','build','builds','built','stay','stays','stayed','fall','falls','fell','cut','cuts','reach','reaches','reached','kill','kills','killed','remain','remains','remained'];
 function bookWords(en) { return String(en).replace(/[.!?,;:"“”]/g, '').split(/\s+/).filter(Boolean); }
-function bookWhy(ex, extra) {
-  return (extra ? extra + ' ' : '') + 'Câu đúng: “' + ex[0] + '” Dịch: “' + ex[1] + '”';
+function bookWhy(ex, extra, grammar) {
+  return (grammar ? 'Ngữ pháp: ' + grammar + '. ' : '')
+    + (extra ? extra + ' ' : '') + 'Câu đúng: “' + ex[0] + '” Dịch: “' + ex[1] + '”';
 }
 function bookBlank(ex, variant) {
   const words = bookWords(ex[0]);
@@ -4938,16 +4981,27 @@ const BOOK_IDIOMS = [
   ['practice makes perfect','có công mài sắt có ngày nên kim'],['time flies','thời gian trôi nhanh'],
   ['easy come, easy go','dễ đến dễ đi'],['no pain, no gain','không vất vả không thành công']
 ];
-function bookGen(u, part, count, sharedSeen) {
+function bookGen(u, part, count, sharedSeen, seed) {
+  const runSeed = seed == null ? freshSeed() : seed;
   const det = unitDetail(u);
   const exs = unitExamplesAll(u);
   const lines = []; u[5].forEach(t => t[1].forEach(l => lines.push(l)));
   const rdSents = String(u[6][1]).split(/(?<=[.!?])\s+/).filter(x => x.length > 12);
   const wordPool = bookWordPool(u);
+  const viSents = String(u[6][2]).split(/(?<=[.!?])\s+/).filter(x => x.length > 5);
+  const rdVi = sent => {
+    const at = rdSents.indexOf(sent);
+    return (at >= 0 && viSents.length === rdSents.length) ? viSents[at] : '';
+  };
+  const exGrammar = {};
+  det.sections.forEach(sec => (sec[2] || []).forEach(ex => {
+    exGrammar[ex[0]] = String(sec[0]).replace(/^\d+\.\s*/, '') + ' — cấu trúc ' + u[2];
+  }));
+  const whyEx = (ex, extra) => bookWhy(ex, extra, exGrammar[ex[0]] || (u[1] + ' — cấu trúc ' + u[2]));
   const qs = []; const seen = sharedSeen || new Set();
   const push = q => {
     if (!q || !q.q || !q.why) return false;
-    const key = q.type + '|' + q.q + '|' + (q.audio || '');
+    const key = questionKey(q);
     if (seen.has(key)) return false;
     seen.add(key); qs.push(q); return true;
   };
@@ -4974,17 +5028,27 @@ function bookGen(u, part, count, sharedSeen) {
     return ex;
   };
   const exAt = i => {
-    const idx = ((Math.abs(i + salt * 101 + u[0] * 17) * 2654435761) >>> 0) % (exs.length * 7);
+    const idx = ((Math.abs(i + salt * 101 + u[0] * 17 + (runSeed % 100003)) * 2654435761) >>> 0) % (exs.length * 7);
     return variantEx(exs[idx % exs.length], Math.floor(idx / exs.length) % 7);
   };
   const otherEx = (ex, i) => exs.filter(e => e[0] !== ex[0])[(Math.abs(i * 5 + 1)) % Math.max(1, exs.length - 1)] || ex;
+  const otherExs = (ex, i, count) => {
+    const pool = exs.filter(e => e[0] !== ex[0] && e[1] !== ex[1]);
+    const out = []; const seenEn = new Set(), seenVi = new Set();
+    for (let k = 0; k < pool.length && out.length < (count || 6); k++) {
+      const e = pool[(Math.abs(i * 5 + 1) + k * 7) % pool.length];
+      if (seenEn.has(e[0]) || seenVi.has(e[1])) continue;
+      seenEn.add(e[0]); seenVi.add(e[1]); out.push(e);
+    }
+    return out;
+  };
   function mcq(type, skill, q, correct, wrongs, why, seed, extra) {
     const o = mkOpts(correct, wrongs, seed);
     if (o.opts.length < 2) return false;
-    return push(Object.assign({ type, skill, q, opts: o.opts, ans: o.ans, why, fix: 'Xem lại mục phân loại liên quan trong Bài học chi tiết rồi làm lại.' }, extra || {}));
+    return push(Object.assign({ type, skill, q, opts: o.opts, ans: o.ans, why }, extra || {}));
   }
   function typed(type, skill, q, accept, why, extra) {
-    return push(Object.assign({ type, skill, q, accept: Array.isArray(accept) ? accept : [accept], why, fix: 'Xem lại ví dụ mẫu của Unit, chú ý cấu trúc và trật tự từ.' }, extra || {}));
+    return push(Object.assign({ type, skill, q, accept: Array.isArray(accept) ? accept : [accept], why }, extra || {}));
   }
   const makers = {
     quizMcq(i) {
@@ -4994,24 +5058,24 @@ function bookGen(u, part, count, sharedSeen) {
       if (round === 0) return mcq('I. Grammar — chọn đáp án đúng', 'Ngữ pháp', q[0], q[1][q[2]], q[1].filter((_, j) => j !== q[2]), q[3], u[0] * 1000 + i * 7);
       const ex = exAt(i + round * 11); const b = bookBlank(ex, i + round);
       return mcq('I. Grammar — chọn đáp án đúng', 'Ngữ pháp', 'Chọn từ đúng hoàn thành câu: “' + b.blanked + '”', b.word,
-        distractors(wordPool, b.word, 3, u[0] * 1100 + i), bookWhy(ex, 'Từ cần điền là “' + b.word + '” để câu đúng nghĩa và cấu trúc ' + u[1] + '.'), u[0] * 1200 + i);
+        distractors(wordPool, b.word, 3, u[0] * 1100 + i), whyEx(ex, 'Từ đúng là “' + b.word + '”.'), u[0] * 1200 + i);
     },
     blankMcq(i) {
       const ex = exAt(i); const b = bookBlank(ex, i * 3 + 1);
       return mcq('Điền từ vào chỗ trống', 'Ngữ pháp', 'Điền từ thích hợp: “' + b.blanked + '”', b.word,
-        distractors(wordPool, b.word, 3, u[0] * 1300 + i), bookWhy(ex, 'Chỗ trống cần “' + b.word + '”.'), u[0] * 1400 + i);
+        distractors(wordPool, b.word, 3, u[0] * 1300 + i), whyEx(ex, 'Từ đúng là “' + b.word + '”.'), u[0] * 1400 + i);
     },
     fillTyped(i) {
       const ex = exAt(i + 2); const b = bookBlank(ex, i * 5 + 2);
       return typed('Chia/điền dạng đúng của từ', 'Ngữ pháp',
         'Điền dạng đúng của từ còn thiếu (gợi ý nghĩa cả câu: “' + ex[1] + '”): “' + b.blanked + '”', b.word,
-        bookWhy(ex, 'Từ đúng là “' + b.word + '”, hợp với cấu trúc ' + u[1] + ' của Unit.'));
+        whyEx(ex, 'Từ đúng là “' + b.word + '”.'));
     },
     meaning(i) {
       const ex = exAt(i + 4);
       return mcq('Hiểu nghĩa câu', 'Đọc', 'Câu “' + ex[0] + '” nghĩa là gì?', ex[1],
-        [otherEx(ex, i)[1], otherEx(ex, i + 3)[1], otherEx(ex, i + 6)[1]],
-        bookWhy(ex, 'Đây là nghĩa đúng của câu.'), u[0] * 1500 + i);
+        otherExs(ex, i, 6).map(e => e[1]),
+        whyEx(ex, ''), u[0] * 1500 + i);
     },
     correctSentence(i) {
       const ex = exAt(i + 6); const words = bookWords(ex[0]);
@@ -5022,7 +5086,7 @@ function bookGen(u, part, count, sharedSeen) {
         const v = w.join(' ') + '.'; if (v !== ex[0] && !variants.includes(v)) variants.push(v);
       }
       return mcq('Sửa lỗi — chọn câu đúng', 'Ngữ pháp', 'Câu nào đúng ngữ pháp?', ex[0], variants,
-        bookWhy(ex, 'Các câu còn lại sai trật tự từ/cấu trúc ' + u[1] + '.'), u[0] * 1600 + i);
+        whyEx(ex, 'Các câu còn lại sai trật tự từ.'), u[0] * 1600 + i);
     },
     errorTyped(i) {
       const ex = exAt(i + 8); const words = bookWords(ex[0]);
@@ -5031,57 +5095,98 @@ function bookGen(u, part, count, sharedSeen) {
       const w = words.slice(); const t = w[j]; w[j] = w[j + 1]; w[j + 1] = t;
       return typed('Tìm lỗi và viết lại câu đúng', 'Viết',
         'Câu sau có một lỗi trật tự từ. Viết lại câu đúng: “' + w.join(' ') + '.”', ex[0],
-        bookWhy(ex, 'Lỗi nằm ở hai từ bị đảo vị trí; trật tự chuẩn theo cấu trúc ' + u[1] + '.'));
+        whyEx(ex, 'Hai từ bị đảo vị trí.'));
     },
     rewriteClosest(i) {
       const ex = exAt(i + 10);
       return mcq('Viết lại câu — nghĩa gần nhất', 'Ngữ pháp',
         'Câu tiếng Anh nào diễn đạt đúng nghĩa: “' + ex[1] + '”', ex[0],
-        [otherEx(ex, i + 1)[0], otherEx(ex, i + 4)[0], otherEx(ex, i + 7)[0]],
-        bookWhy(ex, 'Câu này giữ nguyên nghĩa và dùng đúng cấu trúc của Unit.'), u[0] * 1700 + i);
+        otherExs(ex, i + 1, 6).map(e => e[0]),
+        whyEx(ex, ''), u[0] * 1700 + i);
     },
     component(i) {
-      const ex = exAt(i + 12); const words = bookWords(ex[0]);
-      const lower = words.map(w => w.toLowerCase());
-      const vi = lower.findIndex(w => BOOK_VERBS.includes(w));
-      const at = Math.abs(i * 3 + 1) % words.length;
-      const w = lower[at];
-      let label;
-      if (at === 0 || ['i','you','he','she','it','we','they'].includes(w)) label = 'Chủ ngữ (S) — người/vật thực hiện hành động';
-      else if (BOOK_VERBS.includes(w)) label = 'Động từ (V) — hành động hoặc trạng thái';
-      else if (['in','on','at','to','for','with','from','by','about','before','after','every','yesterday','today','tomorrow','now','then','here','there'].includes(w) || at > vi + 1) label = 'Trạng ngữ (A) — chỉ thời gian/nơi chốn/cách thức';
-      else label = 'Tân ngữ/Bổ ngữ (O/C) — đối tượng chịu tác động hoặc bổ nghĩa cho chủ ngữ';
-      const marked = words.map((x, j) => j === at ? '[' + x + ']' : x).join(' ') + '.';
+      // Ngân hàng câu đã phân tích thủ công: luôn đánh dấu cả cụm thành phần,
+      // không suy nhãn theo vị trí của một từ đơn lẻ (vd My trong My name
+      // là tính từ sở hữu bổ nghĩa cho name; chủ ngữ là cả cụm My name).
+      const S = 'Chủ ngữ (S) — người/vật được nói tới hoặc thực hiện hành động';
+      const V = 'Động từ (V) — hành động hoặc trạng thái';
+      const OC = 'Tân ngữ/Bổ ngữ (O/C) — đối tượng chịu tác động hoặc bổ nghĩa cho chủ ngữ/tân ngữ';
+      const A = 'Trạng ngữ (A) — chỉ thời gian/nơi chốn/cách thức';
+      const bank = [
+        ['[My name] is Lan. L-A-N.', S, 'Cả cụm “My name” là chủ ngữ. Riêng “My” là tính từ sở hữu bổ nghĩa cho danh từ “name”, không phải chủ ngữ đứng một mình.', 'My name is Lan. L-A-N.', 'Tên tôi là Lan. L-A-N.', 'Phân tích cả câu: S = “My name”; V = “is” (động từ nối); C = “Lan” (bổ ngữ chủ ngữ).'],
+        ['My name [is] Lan.', V, '“is” là động từ nối (linking verb), nối chủ ngữ “My name” với bổ ngữ “Lan”.', 'My name is Lan.', 'Tên tôi là Lan.', 'Phân tích cả câu: S = “My name”; V = “is” (động từ nối); C = “Lan” (bổ ngữ chủ ngữ).'],
+        ['My name is [Lan].', OC, '“Lan” là bổ ngữ chủ ngữ (subject complement) sau động từ nối “is”, cho biết tên của chủ ngữ; đây không phải tân ngữ chịu tác động.', 'My name is Lan.', 'Tên tôi là Lan.', 'Phân tích cả câu: S = “My name”; V = “is” (động từ nối); C = “Lan” (bổ ngữ chủ ngữ).'],
+        ['[She] reads English stories every evening.', S, '“She” là đại từ chủ ngữ, chỉ người thực hiện hành động đọc.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
+        ['She [reads] English stories every evening.', V, '“reads” là động từ chính; thêm -s vì chủ ngữ “She” là ngôi thứ ba số ít.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
+        ['She reads [English stories] every evening.', OC, 'Cả cụm “English stories” là tân ngữ trực tiếp, trả lời “reads what?”. Trong cụm, “English” bổ nghĩa cho danh từ chính “stories”.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
+        ['She reads English stories [every evening].', A, '“every evening” là trạng ngữ chỉ thời gian/tần suất, cho biết việc đọc diễn ra khi nào.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
+        ['[The students] are in the classroom.', S, 'Cả cụm “The students” là chủ ngữ; “The” là mạo từ, danh từ chính là “students”.', 'The students are in the classroom.', 'Các học sinh đang ở trong lớp học.', 'Phân tích cả câu: S = “The students”; V = “are”; A = “in the classroom” (nơi chốn).'],
+        ['The students [are] in the classroom.', V, '“are” là động từ be chia theo chủ ngữ số nhiều “The students”.', 'The students are in the classroom.', 'Các học sinh đang ở trong lớp học.', 'Phân tích cả câu: S = “The students”; V = “are”; A = “in the classroom” (nơi chốn).'],
+        ['Do you speak [English]?', OC, '“English” là tân ngữ trực tiếp của “speak”, trả lời câu hỏi “speak what?” (nói tiếng gì?). Nó không chỉ thời gian, nơi chốn hay cách thức nên không phải trạng ngữ.', 'Do you speak English?', 'Bạn có nói tiếng Anh không?', 'Phân tích cả câu: trợ động từ = “Do”; S = “you”; V = “speak”; O = “English”.'],
+        ['They live [in Kyoto].', A, 'Cụm giới từ “in Kyoto” là trạng ngữ chỉ nơi chốn, cho biết họ sống ở đâu.', 'They live in Kyoto.', 'Họ sống ở Kyoto.', 'Phân tích cả câu: S = “They”; V = “live”; A = “in Kyoto” (nơi chốn).'],
+        ['[Yesterday], Anna visited her grandmother.', A, '“Yesterday” là trạng ngữ chỉ thời gian đứng đầu câu; nó không phải chủ ngữ dù đứng ở vị trí đầu câu.', 'Yesterday, Anna visited her grandmother.', 'Hôm qua, Anna đã thăm bà của cô ấy.', 'Phân tích cả câu: A = “Yesterday”; S = “Anna”; V = “visited”; O = “her grandmother”.'],
+        ['Anna [visited] her grandmother yesterday.', V, '“visited” là động từ chính ở quá khứ đơn, chỉ hành động Anna đã thực hiện.', 'Anna visited her grandmother yesterday.', 'Hôm qua Anna đã thăm bà của cô ấy.', 'Phân tích cả câu: S = “Anna”; V = “visited”; O = “her grandmother”; A = “yesterday”.'],
+        ['Anna visited [her grandmother] yesterday.', OC, 'Cả cụm “her grandmother” là tân ngữ trực tiếp. Riêng “her” là tính từ sở hữu bổ nghĩa cho “grandmother”.', 'Anna visited her grandmother yesterday.', 'Hôm qua Anna đã thăm bà của cô ấy.', 'Phân tích cả câu: S = “Anna”; V = “visited”; O = “her grandmother”; A = “yesterday”.'],
+        ['[Her grandmother] lives near the school.', S, 'Cả cụm “Her grandmother” là chủ ngữ. Riêng “Her” là tính từ sở hữu bổ nghĩa cho danh từ chính “grandmother”.', 'Her grandmother lives near the school.', 'Bà của cô ấy sống gần trường.', 'Phân tích cả câu: S = “Her grandmother”; V = “lives”; A = “near the school” (nơi chốn).'],
+        ['Her grandmother [lives] near the school.', V, '“lives” là động từ chính; thêm -s vì chủ ngữ “Her grandmother” là số ít.', 'Her grandmother lives near the school.', 'Bà của cô ấy sống gần trường.', 'Phân tích cả câu: S = “Her grandmother”; V = “lives”; A = “near the school” (nơi chốn).'],
+        ['[The soup] tastes delicious.', S, 'Cả cụm “The soup” là chủ ngữ; “The” là mạo từ, danh từ chính là “soup”.', 'The soup tastes delicious.', 'Món súp có vị ngon.', 'Phân tích cả câu: S = “The soup”; V = “tastes” (động từ nối); C = “delicious”.'],
+        ['The soup tastes [delicious].', OC, '“delicious” là bổ ngữ chủ ngữ sau động từ nối “tastes”, mô tả tính chất của “The soup”.', 'The soup tastes delicious.', 'Món súp có vị ngon.', 'Phân tích cả câu: S = “The soup”; V = “tastes” (động từ nối); C = “delicious”.'],
+        ['[We] painted the door green.', S, '“We” là đại từ chủ ngữ, chỉ nhóm người thực hiện hành động sơn.', 'We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'Phân tích cả câu: S = “We”; V = “painted”; O = “the door”; C = “green” (bổ ngữ tân ngữ).'],
+        ['We painted [the door] green.', OC, 'Cả cụm “the door” là tân ngữ trực tiếp, chỉ vật được sơn; “the” là mạo từ, danh từ chính là “door”.', 'We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'Phân tích cả câu: S = “We”; V = “painted”; O = “the door”; C = “green” (bổ ngữ tân ngữ).'],
+        ['We painted the door [green].', OC, '“green” là bổ ngữ tân ngữ (object complement), cho biết kết quả/trạng thái của “the door” sau khi sơn.', 'We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'Phân tích cả câu: S = “We”; V = “painted”; O = “the door”; C = “green” (bổ ngữ tân ngữ).'],
+        ['[Minh] gave Anna a new book.', S, '“Minh” là chủ ngữ, người thực hiện hành động tặng.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
+        ['Minh [gave] Anna a new book.', V, '“gave” là động từ chính ở quá khứ đơn của “give”.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
+        ['Minh gave [Anna] a new book.', OC, '“Anna” là tân ngữ gián tiếp, chỉ người nhận cuốn sách.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
+        ['Minh gave Anna [a new book].', OC, 'Cả cụm “a new book” là tân ngữ trực tiếp, chỉ vật được tặng; “a” là mạo từ và “new” bổ nghĩa cho danh từ chính “book”.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
+        ['They arrived [at the station] at noon.', A, 'Cụm giới từ “at the station” là trạng ngữ chỉ nơi chốn, cho biết họ đến đâu.', 'They arrived at the station at noon.', 'Họ đến nhà ga vào buổi trưa.', 'Phân tích cả câu: S = “They”; V = “arrived”; A nơi chốn = “at the station”; A thời gian = “at noon”.'],
+        ['They arrived at the station [at noon].', A, 'Cụm giới từ “at noon” là trạng ngữ chỉ thời gian, cho biết họ đến lúc nào.', 'They arrived at the station at noon.', 'Họ đến nhà ga vào buổi trưa.', 'Phân tích cả câu: S = “They”; V = “arrived”; A nơi chốn = “at the station”; A thời gian = “at noon”.'],
+        ['[Learning English] takes time.', S, 'Cả cụm danh động từ “Learning English” là chủ ngữ; “English” là tân ngữ của “Learning” trong cụm này.', 'Learning English takes time.', 'Học tiếng Anh cần thời gian.', 'Phân tích cả câu: S = “Learning English”; V = “takes”; O = “time”.'],
+        ['Learning English [takes] time.', V, '“takes” là động từ chính; chia số ít vì chủ ngữ là cả cụm “Learning English”.', 'Learning English takes time.', 'Học tiếng Anh cần thời gian.', 'Phân tích cả câu: S = “Learning English”; V = “takes”; O = “time”.'],
+        ['Learning English takes [time].', OC, '“time” là tân ngữ trực tiếp của “takes”, trả lời “takes what?”.', 'Learning English takes time.', 'Học tiếng Anh cần thời gian.', 'Phân tích cả câu: S = “Learning English”; V = “takes”; O = “time”.'],
+        ['She speaks English [fluently].', A, '“fluently” là trạng ngữ chỉ cách thức, bổ nghĩa cho động từ “speaks” và cho biết cô ấy nói như thế nào.', 'She speaks English fluently.', 'Cô ấy nói tiếng Anh lưu loát.', 'Phân tích cả câu: S = “She”; V = “speaks”; O = “English”; A cách thức = “fluently”.'],
+        ['[It] is raining now.', S, '“It” là chủ ngữ giả (dummy subject) trong câu nói về thời tiết; câu vẫn cần chủ ngữ hình thức dù “It” không chỉ một vật cụ thể.', 'It is raining now.', 'Bây giờ trời đang mưa.', 'Phân tích cả câu: S = “It” (chủ ngữ giả); V = “is raining”; A = “now”.'],
+        ['It is raining [now].', A, '“now” là trạng ngữ chỉ thời gian, cho biết mưa đang diễn ra lúc này.', 'It is raining now.', 'Bây giờ trời đang mưa.', 'Phân tích cả câu: S = “It” (chủ ngữ giả); V = “is raining”; A = “now”.'],
+        ['The teacher made [the lesson] easy.', OC, 'Cả cụm “the lesson” là tân ngữ trực tiếp; “the” là mạo từ, danh từ chính là “lesson”.', 'The teacher made the lesson easy.', 'Giáo viên đã làm cho bài học trở nên dễ hiểu.', 'Phân tích cả câu: S = “The teacher”; V = “made”; O = “the lesson”; C = “easy” (bổ ngữ tân ngữ).'],
+        ['The teacher made the lesson [easy].', OC, '“easy” là bổ ngữ tân ngữ, mô tả trạng thái/kết quả của “the lesson”.', 'The teacher made the lesson easy.', 'Giáo viên đã làm cho bài học trở nên dễ hiểu.', 'Phân tích cả câu: S = “The teacher”; V = “made”; O = “the lesson”; C = “easy” (bổ ngữ tân ngữ).'],
+        ['[Our teacher] helps us after class.', S, 'Cả cụm “Our teacher” là chủ ngữ. Riêng “Our” là tính từ sở hữu bổ nghĩa cho danh từ chính “teacher”.', 'Our teacher helps us after class.', 'Giáo viên của chúng tôi giúp chúng tôi sau giờ học.', 'Phân tích cả câu: S = “Our teacher”; V = “helps”; O = “us”; A = “after class”.'],
+        ['Our teacher helps [us] after class.', OC, '“us” là đại từ tân ngữ trực tiếp, chỉ người được giúp; dạng chủ ngữ tương ứng là “we”.', 'Our teacher helps us after class.', 'Giáo viên của chúng tôi giúp chúng tôi sau giờ học.', 'Phân tích cả câu: S = “Our teacher”; V = “helps”; O = “us”; A = “after class”.'],
+        ['She is [a doctor].', OC, 'Cả cụm “a doctor” là bổ ngữ chủ ngữ sau động từ nối “is”, cho biết nghề nghiệp của “She”; đây không phải tân ngữ chịu tác động.', 'She is a doctor.', 'Cô ấy là bác sĩ.', 'Phân tích cả câu: S = “She”; V = “is” (động từ nối); C = “a doctor”.'],
+        ['He looks [tired].', OC, '“tired” là bổ ngữ chủ ngữ sau động từ nối “looks”, mô tả trạng thái của “He”.', 'He looks tired.', 'Anh ấy trông mệt.', 'Phân tích cả câu: S = “He”; V = “looks” (động từ nối); C = “tired”.'],
+        ['[Birds] fly in the sky.', S, '“Birds” là chủ ngữ số nhiều, chỉ chủ thể thực hiện hành động bay.', 'Birds fly in the sky.', 'Chim bay trên bầu trời.', 'Phân tích cả câu: S = “Birds”; V = “fly”; A = “in the sky”.'],
+        ['Birds fly [in the sky].', A, 'Cụm giới từ “in the sky” là trạng ngữ chỉ nơi chốn, cho biết chim bay ở đâu.', 'Birds fly in the sky.', 'Chim bay trên bầu trời.', 'Phân tích cả câu: S = “Birds”; V = “fly”; A = “in the sky”.']
+      ];
+      const item = bank[Math.abs(Math.floor(i / 37) - 1) % bank.length];
       return mcq('Xác định thành phần câu S/V/O/C/A', 'Ngữ pháp',
-        'Trong câu “' + marked + '”, phần trong ngoặc [ ] là thành phần nào?', label,
-        ['Chủ ngữ (S) — người/vật thực hiện hành động', 'Động từ (V) — hành động hoặc trạng thái',
-         'Tân ngữ/Bổ ngữ (O/C) — đối tượng chịu tác động hoặc bổ nghĩa cho chủ ngữ',
-         'Trạng ngữ (A) — chỉ thời gian/nơi chốn/cách thức'].filter(x => x !== label),
-        bookWhy(ex, 'Phần “' + words[at] + '” đóng vai ' + label.split(' — ')[0] + ' trong câu.'), u[0] * 1800 + i);
+        'Trong câu “' + item[0] + '”, phần trong ngoặc [ ] là thành phần nào?', item[1],
+        [S, V, OC, A].filter(x => x !== item[1]),
+        whyEx([item[3], item[4]], item[2] + ' ' + item[5]), u[0] * 1800 + i);
     },
     matching(i) {
       const ex = exAt(i + 14); const words = bookWords(ex[0]);
       if (words.length < 5) return makers.meaning(i);
       const cut = Math.max(2, Math.floor(words.length / 2));
       const head = words.slice(0, cut).join(' '), tail = words.slice(cut).join(' ') + '.';
-      const tails = [1, 2, 3].map(k => { const e2 = otherEx(ex, i + k * 3); const w2 = bookWords(e2[0]); return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + '.'; });
+      const tails = otherExs(ex, i, 8).map(e2 => { const w2 = bookWords(e2[0]); return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + '.'; });
       return mcq('Nối hai nửa câu', 'Đọc', 'Nối nửa câu sau cho hợp nghĩa: “' + head + ' …”', tail, tails,
-        bookWhy(ex, 'Hai nửa ghép lại thành câu hoàn chỉnh.'), u[0] * 1900 + i);
+        whyEx(ex, ''), u[0] * 1900 + i);
     },
     dialogueOrder(i) {
-      const pool = [];
-      u[5].forEach(t => t[1].forEach(l => pool.push([l[1], l[2]])));
-      rdSents.forEach(sent => pool.push([sent, u[6][2]]));
-      const start = Math.abs(i * 3) % Math.max(1, pool.length - 3);
-      const seq = pool.slice(start, start + 4);
-      if (seq.length < 4) return makers.matching(i);
-      const labels = seq.map((l, j) => String.fromCharCode(65 + j) + '. ' + l[0]);
-      const correct = seq.map((_, j) => String.fromCharCode(65 + j)).join(' → ');
-      const perms = [[3,2,1,0],[1,2,3,0],[2,3,0,1],[1,0,3,2]].map(p => p.map(j => String.fromCharCode(65 + j)).join(' → '));
+      const groups = u[5].map(t => t[1].map(l => [l[1], l[2]]));
+      if (viSents.length === rdSents.length) {
+        for (let k = 0; k + 4 <= rdSents.length; k++) groups.push(rdSents.slice(k, k + 4).map((sent, j) => [sent, viSents[k + j]]));
+      }
+      const seq = groups[Math.abs(i) % groups.length];
+      if (!seq || seq.length < 4) return makers.matching(i);
+      const order = shuffle([0, 1, 2, 3], u[0] * 2000 + i * 13 + 5);
+      const presented = order.map(idx => seq[idx]);
+      const labels = presented.map((l, j) => (j + 1) + '. ' + l[0]);
+      const correct = [0, 1, 2, 3].map(idx => String(order.indexOf(idx) + 1)).join(' → ');
+      const perms = [[3,2,1,0],[1,2,3,0],[2,3,0,1]].map(pp => pp.map(j => String(j + 1)).join(' → ')).filter(x => x !== correct);
+      while (perms.length < 3) perms.push(['4 → 3 → 2 → 1','2 → 1 → 4 → 3','3 → 1 → 4 → 2'].find(x => x !== correct && !perms.includes(x)));
       return mcq('Sắp xếp hội thoại/đoạn văn', 'Đọc',
         'Sắp xếp các câu thành đoạn/hội thoại đúng thứ tự:\n' + labels.join('\n'), correct, perms,
-        'Thứ tự đúng là ' + correct + '. Đoạn hoàn chỉnh: ' + seq.map(l => '“' + l[0] + '”').join(' ')
-          + ' Dịch bài đọc/hội thoại của Unit: “' + u[6][2] + '”',
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Thứ tự đúng là ' + correct + '. Đoạn hoàn chỉnh: ' + seq.map(l => '“' + l[0] + '”').join(' ')
+          + ' Dịch: ' + seq.map(l => '“' + l[1] + '”').join(' '),
         u[0] * 2000 + i);
     },
     response(i) {
@@ -5089,16 +5194,16 @@ function bookGen(u, part, count, sharedSeen) {
         const ex = exAt(i + 30);
         return mcq('Hoàn thành hội thoại — chọn câu đáp', 'Nói',
           'Tình huống: “' + ex[1] + '” Câu tiếng Anh phù hợp nhất là:', ex[0],
-          [otherEx(ex, i + 1)[0], otherEx(ex, i + 4)[0], otherEx(ex, i + 7)[0]],
-          bookWhy(ex, 'Câu này đáp đúng tình huống và dùng cấu trúc của Unit.'), u[0] * 2150 + i);
+          otherExs(ex, i + 1, 6).map(e => e[0]),
+          whyEx(ex, ''), u[0] * 2150 + i);
       }
       const t = u[5][i % u[5].length];
       const at = (Math.floor(i / 2) % 2) * 2;
       const ask = t[1][at], ansLine = t[1][at + 1];
-      const wrongs = lines.filter(l => l[1] !== ansLine[1]).slice(i % 3, i % 3 + 3).map(l => l[1]);
+      const wrongs = lines.filter(l => l[1] !== ansLine[1]).slice(i % 3, i % 3 + 6).map(l => l[1]);
       return mcq('Hoàn thành hội thoại — chọn câu đáp', 'Nói',
         'Người đối thoại nói: “' + ask[1] + '” (' + ask[2] + '). Câu đáp phù hợp nhất là:', ansLine[1], wrongs,
-        'Câu đáp đúng: “' + ansLine[1] + '” Dịch: “' + ansLine[2] + '” — đáp đúng ý câu hỏi/gợi mở phía trước.',
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Câu đúng: “' + ansLine[1] + '” Dịch: “' + ansLine[2] + '”',
         u[0] * 2100 + i);
     },
     listenMcq(i) {
@@ -5106,7 +5211,7 @@ function bookGen(u, part, count, sharedSeen) {
       const line = pool[(i * 3) % pool.length];
       return mcq('Nghe chọn đáp án', 'Nghe', 'Nghe câu và chọn nghĩa đúng:', line[2],
         pool.filter(l => l[2] !== line[2]).slice(i % 4, i % 4 + 3).map(l => l[2]),
-        'Câu bạn nghe là “' + line[1] + '” Dịch: “' + line[2] + '”', u[0] * 2200 + i,
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Câu đúng: “' + line[1] + '” Dịch: “' + line[2] + '”', u[0] * 2200 + i,
         { audio: line[1], slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0 });
     },
     listenFill(i) {
@@ -5115,21 +5220,21 @@ function bookGen(u, part, count, sharedSeen) {
       const ex = [line[1], line[2]]; const b = bookBlank(ex, i * 3);
       return typed('Nghe điền chỗ trống', 'Nghe',
         'Nghe câu và điền từ còn thiếu: “' + b.blanked + '”', b.word,
-        bookWhy(ex, 'Từ nghe được là “' + b.word + '”.'),
+        whyEx(ex, 'Từ nghe được là “' + b.word + '”.'),
         { audio: line[1], slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0 });
     },
     dictation(i) {
       const pool3 = lines.concat(exs.map(e => ['A', e[0], e[1]]));
       const line = pool3[(i * 7 + 4) % pool3.length];
       return typed('Nghe chép chính tả', 'Nghe', 'Nghe và gõ lại nguyên câu tiếng Anh:', line[1],
-        'Câu đúng: “' + line[1] + '” Dịch: “' + line[2] + '”',
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Câu đúng: “' + line[1] + '” Dịch: “' + line[2] + '”',
         { audio: line[1], slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0 });
     },
     readingDetail(i) {
       const ex = exAt(i + 16);
       return mcq('Reading — trả lời câu hỏi', 'Đọc', 'Theo bài đọc và nội dung Unit, câu “' + ex[0] + '” nghĩa là gì?', ex[1],
-        [otherEx(ex, i + 2)[1], otherEx(ex, i + 5)[1], otherEx(ex, i + 8)[1]],
-        bookWhy(ex, 'Đối chiếu với đoạn văn và bản dịch của bài đọc.'), u[0] * 2300 + i, { passage: u[6][1] });
+        otherExs(ex, i + 2, 6).map(e => e[1]),
+        whyEx(ex, ''), u[0] * 2300 + i, { passage: u[6][1] });
     },
     readingTF(i) {
       const sent = rdSents[i % rdSents.length];
@@ -5145,8 +5250,8 @@ function bookGen(u, part, count, sharedSeen) {
       return mcq(useNG ? 'Reading — True/False/Not Given' : 'Reading — True/False', 'Đọc',
         'Đọc đoạn văn và phán đoán: “' + statement + '”', isTrue ? 'True' : 'False',
         useNG ? ['True', 'False', 'Not Given'].filter(x => x !== (isTrue ? 'True' : 'False')) : [isTrue ? 'False' : 'True'],
-        (isTrue ? 'Nhận định đúng với nội dung đoạn văn. ' : 'Nhận định sai: một từ đã bị thay đổi so với đoạn văn. ')
-          + 'Câu gốc trong bài: “' + sent + '” Dịch cả đoạn: “' + u[6][2] + '”',
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. ' + (isTrue ? 'Nhận định đúng với nội dung đoạn văn. ' : 'Nhận định sai: một từ đã bị thay đổi so với đoạn văn. ')
+          + 'Câu gốc: “' + sent + '”' + (rdVi(sent) ? ' Dịch: “' + rdVi(sent) + '”' : ''),
         u[0] * 2500 + i, { passage: u[6][1] });
     },
     readingCloze(i) {
@@ -5155,7 +5260,7 @@ function bookGen(u, part, count, sharedSeen) {
       return mcq('Reading — điền từ vào đoạn văn (cloze)', 'Đọc',
         'Điền từ thích hợp vào chỗ trống trong câu của bài đọc: “' + b.blanked + '”', b.word,
         distractors(wordPool, b.word, 3, u[0] * 2600 + i),
-        'Từ đúng là “' + b.word + '”. Câu đầy đủ: “' + sent + '” Dịch cả đoạn: “' + u[6][2] + '”',
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Từ đúng là “' + b.word + '”. Câu đúng: “' + sent + '”' + (rdVi(sent) ? ' Dịch: “' + rdVi(sent) + '”' : ''),
         u[0] * 2700 + i, { passage: u[6][1] });
     },
     summaryFill(i) {
@@ -5163,7 +5268,7 @@ function bookGen(u, part, count, sharedSeen) {
       const b = bookBlank([sent, ''], i * 11 + 3);
       return typed('Reading — điền từ vào đoạn tóm tắt', 'Đọc',
         'Dựa vào bài đọc, điền từ còn thiếu: “' + b.blanked + '”', b.word,
-        'Từ đúng là “' + b.word + '”. Câu đầy đủ: “' + sent + '” Dịch cả đoạn: “' + u[6][2] + '”',
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Từ đúng là “' + b.word + '”. Câu đúng: “' + sent + '”' + (rdVi(sent) ? ' Dịch: “' + rdVi(sent) + '”' : ''),
         { passage: u[6][1] });
     },
     vocabFind(i) {
@@ -5171,23 +5276,23 @@ function bookGen(u, part, count, sharedSeen) {
       return mcq('Reading — tìm từ theo nghĩa', 'Đọc',
         'Từ nào trong các câu sau có nghĩa là phần còn thiếu của câu “' + b.blanked + '” (nghĩa cả câu: “' + ex[1] + '”)?', b.word,
         distractors(wordPool, b.word, 3, u[0] * 2800 + i),
-        bookWhy(ex, 'Từ cần tìm là “' + b.word + '”.'), u[0] * 2900 + i, { passage: u[6][1] });
+        whyEx(ex, 'Từ đúng là “' + b.word + '”.'), u[0] * 2900 + i, { passage: u[6][1] });
     },
     heading(i) {
       const others = GRAMMAR_UNITS.filter(x => x[0] !== u[0]).slice(i % 20, i % 20 + 3).map(x => x[6][0]);
       return mcq('Reading — chọn tiêu đề/ý chính', 'Đọc', 'Tiêu đề/ý chính phù hợp nhất của bài đọc là gì?', u[6][0], others,
-        'Bài đọc “' + u[6][0] + '” nói về: “' + u[6][2] + '”', u[0] * 3000 + i, { passage: u[6][1] });
+        'Ý chính: “' + u[6][0] + '”. Dịch bài đọc: “' + u[6][2] + '”', u[0] * 3000 + i, { passage: u[6][1] });
     },
     translation(i) {
       const ex = exAt(i + 20);
       return typed('Dịch Việt → Anh', 'Viết', 'Dịch sang tiếng Anh: “' + ex[1] + '”', ex[0],
-        bookWhy(ex, 'Bản dịch mẫu dùng đúng cấu trúc ' + u[1] + ' của Unit.'));
+        whyEx(ex, ''));
     },
     translationEnVi(i) {
       const ex = exAt(i + 22);
       return mcq('Dịch Anh → Việt', 'Viết', 'Dịch câu sau sang tiếng Việt: “' + ex[0] + '”', ex[1],
-        [otherEx(ex, i + 1)[1], otherEx(ex, i + 4)[1], otherEx(ex, i + 7)[1]],
-        bookWhy(ex, 'Đây là bản dịch đúng, giữ nguyên ý và thì của câu gốc.'), u[0] * 3100 + i);
+        otherExs(ex, i + 1, 6).map(e => e[1]),
+        whyEx(ex, ''), u[0] * 3100 + i);
     },
     arrange(i) {
       const ex = exAt(i + 24); const words = bookWords(ex[0]);
@@ -5195,8 +5300,7 @@ function bookGen(u, part, count, sharedSeen) {
       return push({ type: 'Sắp xếp từ thành câu / viết câu từ gợi ý', skill: 'Viết',
         q: 'Sắp xếp các từ gợi ý thành câu đúng (nghĩa: “' + ex[1] + '”):',
         arrange: shuffle(words, u[0] * 3200 + i * 17), accept: [words.join(' ')],
-        why: bookWhy(ex, 'Trật tự đúng theo cấu trúc ' + u[1] + ': chủ ngữ đứng trước động từ.'),
-        fix: 'Tìm chủ ngữ trước, rồi động từ, rồi tân ngữ và trạng ngữ.' });
+        why: whyEx(ex, '') });
     },
     questionForm(i) {
       const qLines = lines.filter(l => /\?$/.test(l[1]));
@@ -5206,14 +5310,13 @@ function bookGen(u, part, count, sharedSeen) {
       return push({ type: 'Đặt câu hỏi', skill: 'Viết',
         q: 'Sắp xếp các từ thành câu hỏi đúng (nghĩa: “' + line[2] + '”):',
         arrange: shuffle(words, u[0] * 3300 + i * 19), accept: [words.join(' ')],
-        why: 'Câu hỏi đúng: “' + line[1] + '” Dịch: “' + line[2] + '” — trợ động từ/từ để hỏi đứng trước chủ ngữ.',
-        fix: 'Đưa từ để hỏi hoặc trợ động từ lên đầu câu hỏi.' });
+        why: 'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Câu đúng: “' + line[1] + '” Dịch: “' + line[2] + '”' });
     },
     combine(i) {
       const ex = exAt(i + 26);
       return typed('Nối/viết lại câu không đổi nghĩa', 'Viết',
         'Viết lại câu sau bằng cấu trúc của Unit ' + u[0] + ' (' + u[1] + '), giữ nguyên nghĩa “' + ex[1] + '”:', ex[0],
-        bookWhy(ex, 'Câu viết lại giữ nguyên nghĩa và dùng đúng cấu trúc đích.'));
+        whyEx(ex, ''));
     },
     missingLetters(i) {
       const bank = ['school','teacher','student','family','morning','evening','friend','picture','window','garden','kitchen','library','hospital','station','market','weather','holiday','birthday','computer','notebook','language','question','answer','practice','homework','breakfast','together','beautiful','important','different'];
@@ -5223,7 +5326,7 @@ function bookGen(u, part, count, sharedSeen) {
       const shown = w.slice(0, at) + '_' + w.slice(at + 1);
       return typed('Điền chữ cái còn thiếu', 'Viết',
         'Điền chữ cái còn thiếu rồi viết cả từ: “' + shown + '”', w,
-        'Từ đúng là “' + w + '”, chữ cái còn thiếu là “' + w[at] + '”. Đọc to và đánh vần lại cả từ để nhớ mặt chữ.');
+        'Chính tả: từ đúng là “' + w + '”, chữ cái còn thiếu là “' + w[at] + '”.');
     },
     writeTime(i) {
       const hourWords = ['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
@@ -5238,13 +5341,13 @@ function bookGen(u, part, count, sharedSeen) {
       else { en = 'It is ' + minWords[m] + ' to ' + hourWords[(h + 1) % 12] + '.'; vi = (h + 1) + ' giờ kém ' + (60 - m) + ' phút.'; }
       const shown = h + ':' + String(m).padStart(2, '0');
       return typed('Viết giờ bằng chữ', 'Viết', 'Viết giờ sau bằng câu tiếng Anh đầy đủ: ' + shown, en,
-        'Đáp án: “' + en + '” Dịch: “' + vi + '” — phút lẻ dùng past (hơn) hoặc to (kém).');
+        'Cấu trúc giờ: It is + phút + past/to + giờ. Câu đúng: “' + en + '” Dịch: “' + vi + '”');
     },
     wordForm(i) {
       const w = BOOK_WORDFORM[(i * 7 + u[0]) % BOOK_WORDFORM.length];
       return typed('Tạo dạng từ (word formation)', 'Ngữ pháp',
         'Viết dạng từ đúng của “' + w[0] + '” (nghĩa của dạng cần viết: ' + w[2] + '):', w[1],
-        'Dạng đúng là “' + w[1] + '” (' + w[2] + '), tạo từ “' + w[0] + '” bằng hậu tố phù hợp với từ loại cần dùng.');
+        'Cấu tạo từ: “' + w[0] + '” → “' + w[1] + '” (' + w[2] + ').');
     },
     classify(i) {
       const groups = [
@@ -5257,7 +5360,7 @@ function bookGen(u, part, count, sharedSeen) {
       const word = g[1][Math.floor(i / groups.length) % g[1].length];
       return mcq('Phân loại tính từ', 'Ngữ pháp', 'Tính từ “' + word + '” thuộc nhóm nào trong trật tự tính từ?', g[0],
         groups.filter(x => x[0] !== g[0]).slice(i % 5, i % 5 + 3).map(x => x[0]),
-        '“' + word + '” thuộc nhóm ' + g[0] + '. Trật tự chuẩn: ý kiến → kích thước → tuổi → hình dáng → màu → nguồn gốc → chất liệu → mục đích + danh từ.',
+        'Ngữ pháp: trật tự tính từ. “' + word + '” thuộc nhóm ' + g[0] + '. Trật tự chuẩn: ý kiến → kích thước → tuổi → hình dáng → màu → nguồn gốc → chất liệu → mục đích + danh từ.',
         u[0] * 3400 + i);
     },
     idiom(i) {
@@ -5265,14 +5368,14 @@ function bookGen(u, part, count, sharedSeen) {
       return mcq('Thành ngữ/tục ngữ — chọn nghĩa đúng', 'Từ vựng',
         'Thành ngữ “' + it[0] + '” nghĩa là gì?', it[1],
         [BOOK_IDIOMS[(i + 3) % BOOK_IDIOMS.length][1], BOOK_IDIOMS[(i + 7) % BOOK_IDIOMS.length][1], BOOK_IDIOMS[(i + 11) % BOOK_IDIOMS.length][1]],
-        '“' + it[0] + '” nghĩa là “' + it[1] + '”. Học thành ngữ theo cả cụm, không dịch từng từ.',
+        'Thành ngữ: “' + it[0] + '” nghĩa là “' + it[1] + '”.',
         u[0] * 3500 + i);
     },
     paragraph(i) {
       const wr = u[7];
       return typed('Viết đoạn văn/thư theo mẫu', 'Viết',
         'Viết lại bài mẫu tiếng Anh cho đề: “' + wr[0] + '”', wr[1],
-        'Bài mẫu: “' + wr[1] + '” Dịch: “' + wr[2] + '”');
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Bài mẫu: “' + wr[1] + '” Dịch: “' + wr[2] + '”');
     }
   };
   const rotations = {
@@ -5302,8 +5405,8 @@ function bookGen(u, part, count, sharedSeen) {
     const i = guard++;
     const type = rot[i % rot.length];
     const before = qs.length;
-    makers[type](guard * 37 + 11);
-    if (qs.length === before) makers[fallback[guard % fallback.length]](guard * 53 + 1000);
+    makers[type](guard * 37 + 11 + (runSeed % 9973));
+    if (qs.length === before) makers[fallback[guard % fallback.length]](guard * 53 + 1000 + (runSeed % 7919));
   }
   if (part === 'write' && count >= 10 && u[0] >= 2 && u[0] <= 27) {
     const before = qs.length;
@@ -5315,13 +5418,22 @@ function bookGen(u, part, count, sharedSeen) {
 function bookQuestions(u, part) {
   const plan = BOOK_PLAN[u[0]] || [0, 0, 0, 0];
   const idx = { bookG: 0, bookL: 1, bookR: 2, bookW: 3 }[part];
+  const seed = freshSeed();
   if (part === 'bookAll') {
+    /* Tong hop Unit: lay cau tu toan bo kho bai tap cau truc sach cua Unit
+       (Grammar/Listening & Speaking/Reading/Writing du dang), khu trung
+       lap bang kho khoa dung chung, roi tron deu theo dang cau. Moi lan
+       lam dung seed moi nen noi dung, thu tu va vi tri dap an deu doi. */
     const shared = new Set();
-    return [].concat(bookGen(u, 'grammar', plan[0], shared), bookGen(u, 'listen', plan[1], shared),
-      bookGen(u, 'read', plan[2], shared), bookGen(u, 'write', plan[3], shared));
+    const all = [].concat(
+      bookGen(u, 'grammar', plan[0], shared, seed),
+      bookGen(u, 'listen', plan[1], shared, seed + 1000003),
+      bookGen(u, 'read', plan[2], shared, seed + 2000003),
+      bookGen(u, 'write', plan[3], shared, seed + 3000017));
+    return mixByType(all, seed);
   }
   const key = ['grammar', 'listen', 'read', 'write'][idx];
-  return bookGen(u, key, plan[idx]);
+  return mixByType(bookGen(u, key, plan[idx], null, seed), seed);
 }
 function unitClassTableHtml(u) {
   const det = unitDetail(u);
@@ -5370,7 +5482,7 @@ function unitQuestions(u, section) {
     det.arrange.forEach((a, i) => {
       const words = a[0].replace(/[.!?]$/, '').split(/\s+/);
       qs.push({ type: 'Unit Sắp xếp câu', skill: 'Ngữ pháp', q: 'Sắp xếp các từ thành câu đúng:', arrange: shuffle(words, u[0] * 500 + i * 17), accept: [words.join(' ')],
-        why: `Câu đúng: “${a[0]}” = “${a[1]}”`, fix: 'Tìm chủ ngữ trước, rồi động từ, rồi phần còn lại.' });
+        why: `Ngữ pháp: ${u[1]} — cấu trúc ${u[2]}. Câu đúng: “${a[0]}” Dịch: “${a[1]}”` });
     });
   }
   if (section === 'tf' || section === 'mix') {
@@ -5402,17 +5514,18 @@ window.startUnitQuiz = function (n, section) {
   const questions = unitQuestions(u, section);
   startQuiz({
     title: `Unit ${u[0]}. ${u[1]} — ${names[section] || ''}`,
-    subtitle: section === 'all' ? `${questions.length} câu · đậu ≥80% để hoàn thành Unit` : '',
+    subtitle: (section === 'all' || section === 'bookAll') ? `${questions.length} câu · đậu ≥80% để hoàn thành Unit` : '',
     questions,
-    deferGrade: section === 'all',
-    timeLimit: section === 'all' ? questions.length * 60 : undefined,
+    deferGrade: section === 'all' || section === 'bookAll',
+    timeLimit: section === 'all' ? questions.length * 60
+      : section === 'bookAll' ? Math.min(questions.length * 45, 90 * 60) : undefined,
     backTo: 'units',
     retry: `startUnitQuiz(${u[0]},'${section}')`,
     onFinish: pct => {
       if (!S.units) S.units = {};
       const rec = S.units[u[0]] || { sections: {} };
       rec.attempts = (rec.attempts || 0) + 1;
-      if (section === 'all') {
+      if (section === 'all' || section === 'bookAll') {
         rec.best = Math.max(rec.best || 0, pct);
         if (pct >= 80) rec.done = true;
       } else {
@@ -5440,7 +5553,7 @@ function distractors(pool, correct, n, seed) {
 function mkOpts(correct, wrongs, seed) {
   const key = x => String(x).trim().toLowerCase();
   const seen = new Set([key(correct)]);
-  const uniqWrongs = wrongs.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; });
+  const uniqWrongs = wrongs.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3);
   const opts = shuffle([correct].concat(uniqWrongs), seed);
   return { opts, ans: opts.indexOf(correct) };
 }
@@ -5581,7 +5694,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     if (blanked !== w[4]) {
       o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 4), seed + 5);
       qs.push({ type: 'Điền chỗ trống', skill: 'Ngữ pháp', q: `Điền từ thích hợp: “${blanked}”`, opts: o.opts, ans: o.ans,
-        why: `Câu đầy đủ: “${w[4]}”${dich(w[4])} — “${w[0]}” nghĩa là ${w[3]}, hợp nghĩa và ngữ pháp của câu.`, fix: 'Đọc cả câu, dịch nghĩa rồi mới chọn từ.' });
+        why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Câu đúng: “${w[4]}”${dich(w[4])}` });
     }
   });
   P.forEach((p, i) => {
@@ -5599,12 +5712,12 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     // 8 Dich Viet -> Anh (chi bai hoc: mau cau da hoc; kho tu/chu de bo qua
     // vi cau vi du chua hoc, dich dung nghia khac chu van bi cham sai)
     if (!vocabOnly) qs.push({ type: 'Dịch Việt → Anh', skill: 'Viết', q: `Dịch sang tiếng Anh: “${p[1]}”`, accept: [p[0]],
-      why: `Câu mẫu: “${p[0]}” = “${p[1]}”. Cách diễn đạt khác đúng ngữ pháp cũng có thể chấp nhận khi tự chấm.`, fix: 'Học thuộc mẫu câu theo cụm, không dịch từng chữ.' });
+      why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
     // 9 Sap xep tu thanh cau
     const words = p[0].replace(/[.!?]/g, '').split(/\s+/);
     if (words.length >= 3 && words.length <= 9) {
       qs.push({ type: 'Sắp xếp câu', skill: 'Ngữ pháp', q: 'Sắp xếp các từ thành câu đúng:', arrange: shuffle(words, seed + 2), accept: [words.join(' ')],
-        why: `Câu đúng: “${p[0]}” = “${p[1]}” — chủ ngữ đứng trước động từ.`, fix: 'Tìm chủ ngữ trước, rồi động từ, rồi phần còn lại.' });
+        why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
     }
     // 10 Hoi dap hoi thoai: chon cau tra loi hop ly (dung mau cau khac lam nhieu)
     o = mkOpts(p[0], distractors(P.map(x => x[0]), p[0], 3, seed + 3), seed + 4);
@@ -5627,6 +5740,23 @@ function lessonQuestions(lesson, count, seedBase, opts) {
         why: `“${p[0]}” dịch là “${p[1]}”${ynYes ? ', đúng với nghĩa đã cho nên đáp án là Yes' : `, không phải “${shownVi2}” nên đáp án là No`}.`,
         fix: 'Bắt từ khóa chính trong câu tiếng Anh rồi so với nghĩa tiếng Việt.' });
     }
+    // 10d Noi hai nua cau + viet lai cau nghia gan nhat (bam mau cau cua bai)
+    const pWords = p[0].replace(/[.!?]$/, '').split(/\s+/);
+    if (pWords.length >= 5) {
+      const cut = Math.max(2, Math.floor(pWords.length / 2));
+      const head = pWords.slice(0, cut).join(' ');
+      const tail = pWords.slice(cut).join(' ') + (/\?$/.test(p[0]) ? '?' : '.');
+      const tails = P.filter(x => x[0] !== p[0]).map(x => {
+        const w2 = x[0].replace(/[.!?]$/, '').split(/\s+/);
+        return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + (/\?$/.test(x[0]) ? '?' : '.');
+      });
+      o = mkOpts(tail, distractors(tails, tail, 3, seed + 6), seed + 7);
+      if (o.opts.length === 4) qs.push({ type: 'Nối hai nửa câu', skill: 'Đọc', q: `Nối nửa câu sau cho hợp nghĩa: “${head} …”`, opts: o.opts, ans: o.ans,
+        why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
+    }
+    o = mkOpts(p[0], distractors(P.map(x => x[0]), p[0], 3, seed + 8), seed + 9);
+    if (o.opts.length === 4) qs.push({ type: 'Viết lại câu — nghĩa gần nhất', skill: 'Ngữ pháp', q: `Câu tiếng Anh nào diễn đạt đúng nghĩa: “${p[1]}”`, opts: o.opts, ans: o.ans,
+      why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
   });
   // 11-14 tu diem ngu phap cua bai (kho tu/chu de khong co diem ngu phap
   // that nen bo qua, tranh cau hoi gia kieu theo cau truc Kho tu A1)
@@ -5636,7 +5766,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     const seed = seedBase + 900 + i * 19;
     let o = mkOpts(ex[1], distractors(g.ex.map(x => x[1]).concat(P.map(x => x[1])), ex[1], 3, seed), seed + 1);
     qs.push({ type: 'Ngữ pháp: hiểu câu', skill: 'Ngữ pháp', q: `Theo cấu trúc “${g.t}”, câu “${ex[0]}” nghĩa là gì?`, opts: o.opts, ans: o.ans,
-      why: `${g.note} Câu mẫu: “${ex[0]}” = “${ex[1]}”.`, fix: 'Đọc lại phần giảng cấu trúc rồi làm lại câu tương tự.' });
+      why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
     // Sua loi sai: dao hai tu ke nhau
     const words = ex[0].replace(/[.!?]/g, '').split(/\s+/);
     if (words.length >= 4) {
@@ -5652,7 +5782,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       }
       o = mkOpts(ex[0], variants, seed + 3);
       qs.push({ type: 'Sửa lỗi sai', skill: 'Ngữ pháp', q: `Câu nào đúng ngữ pháp theo cấu trúc “${g.t}”?`, opts: o.opts, ans: o.ans,
-        why: `Câu đúng: “${ex[0]}” = “${ex[1]}”. ${g.note}`, fix: 'So sánh trật tự từ của câu đúng với câu sai để thấy lỗi nằm ở đâu.' });
+        why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
     }
     // Chon dang dung: bo mot tu trong cau
     if (words.length >= 3) {
@@ -5661,11 +5791,11 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       const blanked = words.map((x, xi) => xi === k ? '_____' : x).join(' ') + '.';
       o = mkOpts(missing, distractors(enPool.concat(['is', 'are', 'the', 'to']), missing, 3, seed + 4), seed + 5);
       qs.push({ type: 'Chọn dạng đúng', skill: 'Ngữ pháp', q: `Điền từ đúng: “${blanked}”`, opts: o.opts, ans: o.ans,
-        why: `Câu đầy đủ: “${ex[0]}” (${ex[1]}). ${g.note}`, fix: 'Xác định cấu trúc câu trước khi chọn từ.' });
+        why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
     }
     // Viet cau co huong dan
     qs.push({ type: 'Viết câu', skill: 'Viết', q: `Viết lại câu tiếng Anh nghĩa là “${ex[1]}” (dùng cấu trúc ${g.t}):`, accept: [ex[0]],
-      why: `Câu mẫu: “${ex[0]}” = “${ex[1]}”. ${g.note}`, fix: 'Viết theo mẫu cấu trúc, thay nội dung của bạn vào.' });
+      why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
   });
   // Doc hieu doan ngan tu mau cau + vi du
   const passage = P.map(p => p[0]).join(' ');
@@ -5681,7 +5811,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     const pr = PARAPHRASE_BANK[prIdx];
     const o = mkOpts(pr[1], pr[2], seedBase + 1300 + k);
     qs.push({ type: 'Viết lại câu (paraphrase)', skill: 'Ngữ pháp', q: `Câu nào diễn đạt lại đúng nghĩa câu: “${pr[0]}”`, opts: o.opts, ans: o.ans,
-      why: `“${pr[0]}” = “${pr[1]}” — cùng nghĩa, khác cấu trúc. Dịch: “${PARAPHRASE_VI[prIdx]}”`, fix: 'Tìm từ khóa nghĩa chính, loại câu đổi nghĩa hoặc đổi thì.' });
+      why: `Viết lại câu, giữ nguyên nghĩa: “${pr[0]}” → “${pr[1]}” Dịch: “${PARAPHRASE_VI[prIdx]}”` });
   }
   const czIdx = rot % CLOZE_BANK.length;
   const cz = CLOZE_BANK[czIdx];
@@ -5892,6 +6022,70 @@ function quizHeader() {
     </div></div>
     <div class="progress quiz-progress"><i style="width:${pct}%"></i></div></div>`;
 }
+function quizLayoutKind(q) {
+  const type = String(q.type || ''), text = String(q.q || '');
+  if (q.arrange) return 'arrange';
+  if (q.passage) return 'reading';
+  if (q.audio) return 'listening';
+  if (/Sắp xếp.*(hội thoại|đoạn)/i.test(type) || /\n[A-D][.)]\s/.test(text)) return 'order';
+  if (/Nối|matching/i.test(type)) return 'matching';
+  if (/True\/False|Yes\/No|Not Given|Right\/Wrong/i.test(type) || (q.opts && q.opts.length <= 3 && q.opts.every(o => /^(True|False|Yes|No|Not Given|Right|Wrong|Doesn.t say)$/i.test(String(o).trim())))) return 'judge';
+  if (/_{2,}|\[\s*\]/.test(text)) return 'blank';
+  if (/Viết lại|Nối\/viết lại|Tìm lỗi|Dịch|Hoàn thành hội thoại|chọn câu đáp/i.test(type)) return 'rewrite';
+  if (!q.opts) return 'typed';
+  return 'choice';
+}
+function quizBlankHtml(text) {
+  return esc(text).replace(/_{2,}/g, '<span class="quiz-blank" aria-label="chỗ trống"></span>');
+}
+function quizQuestionHtml(text, q) {
+  const raw = String(text || '');
+  const lines = raw.split('\n').map(x => x.trim()).filter(Boolean);
+  const labelled = lines.filter(x => /^(?:[A-D]|[1-9])[.)]\s+/.test(x));
+  if (lines.length >= 3 && labelled.length >= 2) {
+    let itemNo = 0;
+    return lines.map(line => {
+      const m = line.match(/^(?:[A-D]|[1-9])[.)]\s+(.*)$/);
+      if (!m) return '<div class="quiz-q-intro">' + quizBlankHtml(line) + '</div>';
+      itemNo++;
+      return '<div class="quiz-q-line"><span class="quiz-q-label">' + itemNo + '</span><span>' + quizBlankHtml(m[1]) + '</span></div>';
+    }).join('');
+  }
+  const quoted = raw.match(/^([\s\S]*?)[“"]([^“”"]{2,})[”"]([\s\S]*)$/);
+  if (quoted && (quoted[1].trim() || quoted[3].trim())) {
+    const intro = quoted[1].trim().replace(/\(\s*nghĩa\s*[:：]?\s*$/i, '').replace(/[:：]\s*$/, '');
+    const tail = quoted[3].trim().replace(/^\)\s*[:：]?\s*$/, '');
+    return (intro ? '<div class="quiz-q-intro">' + quizBlankHtml(intro) + '</div>' : '')
+      + '<div class="quiz-source">' + quizBlankHtml(quoted[2].trim()) + '</div>'
+      + (tail ? '<div class="quiz-q-tail">' + quizBlankHtml(tail) + '</div>' : '');
+  }
+  const colon = raw.match(/^([^:\n]{3,90}):\s+([\s\S]{3,})$/);
+  if (colon && q && !q.opts) {
+    return '<div class="quiz-q-intro">' + esc(colon[1].trim()) + '</div><div class="quiz-source">' + quizBlankHtml(colon[2].trim()) + '</div>';
+  }
+  return '<div class="quiz-q-plain">' + quizBlankHtml(raw) + '</div>';
+}
+function quizPassageHtml(passage) {
+  const paras = String(passage || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  return '<section class="quiz-passage" aria-label="Bài đọc"><div class="quiz-passage-title">Bài đọc</div>'
+    + paras.map(p => '<p>' + quizBlankHtml(p) + '</p>').join('') + '</section>';
+}
+function quizOptionsHtml(q, pick) {
+  const opts = q.opts || [];
+  const maxLen = Math.max.apply(null, opts.map(o => String(o).length).concat([0]));
+  const kind = quizLayoutKind(q);
+  let cls = 'opts';
+  if (kind === 'judge') cls += ' opts-judge';
+  else if (opts.length >= 3 && maxLen <= 30) cls += ' opts-grid';
+  else if (opts.length === 2 && maxLen <= 42) cls += ' opts-pair';
+  if (opts.some(o => /→/.test(String(o)))) cls += ' opts-sequence';
+  const numberedItems = /\n(?:[A-D]|[1-9])[.)]\s/.test(String(q.q || ''));
+  const optDisplay = o => numberedItems && /^[A-D](?:\s*→\s*[A-D])+$/.test(String(o).trim())
+    ? String(o).replace(/[A-D]/g, ch => String('ABCD'.indexOf(ch) + 1)) : o;
+  return '<div class="' + cls + '" role="group" aria-label="Các đáp án">' + opts.map((o, i) =>
+    '<button class="opt' + (pick && pick.opt === i ? ' selected' : '') + '" id="opt' + i + '" onclick="answerOpt(' + i + ')" aria-pressed="' + (pick && pick.opt === i ? 'true' : 'false') + '">'
+    + '<span class="opt-letter">' + 'ABCD'[i] + '</span><span class="opt-text">' + quizBlankHtml(optDisplay(o)) + '</span></button>').join('') + '</div>';
+}
 function renderQuiz() {
   renderNav();
   const m = $('#main');
@@ -5903,25 +6097,29 @@ function renderQuiz() {
   let body = '';
   if (q.kind) body += `<div style="margin-bottom:8px"><span class="pill blue">${esc(q.kind)}</span></div>`;
   if (q.visual) body += q.visual;
-  if (q.passage) body += `<div class="passage">${esc(q.passage)}</div>`;
+  if (q.passage) body += quizPassageHtml(q.passage);
   if (q.audio) body += `<div class="audio-row">
     <button class="btn blue small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio, quiz.questions[quiz.idx].slowAudio || false)">${ICON_SPEAKER} Nghe</button>
     <button class="btn ghost small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio,true)">${ICON_TURTLE} Nghe chậm</button>
     </div>`;
-  body += `<div class="quiz-q">${esc(q.q)}</div>`;
+  body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
   if (q.opts) {
-    body += `<div class="opts">${q.opts.map((o, i) => `<button class="opt${pick && pick.opt === i ? ' selected' : ''}" id="opt${i}" onclick="answerOpt(${i})" aria-pressed="${pick && pick.opt === i ? 'true' : 'false'}"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>`;
+    body += quizOptionsHtml(q, pick);
   } else if (q.arrange) {
     const usedChips = new Set();
     if (pick && pick.arrangeSel) pick.arrangeSel.forEach(w => { const ci = q.arrange.findIndex((x, xi) => x === w && !usedChips.has(xi)); if (ci >= 0) usedChips.add(ci); });
-    body += `<div class="answer-line" id="arrLine">${quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : ''}</div>
-      <div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip${usedChips.has(i) ? ' used' : ''}" id="chip${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join('')}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">${quiz.deferGrade ? '' : '<button class="btn blue small" onclick="answerArrange()">Chấm điểm</button>'}
-      <button class="btn ghost small" onclick="resetArrange()">↩ Làm lại</button></div>`;
+    body += `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Câu của bạn</div><div class="answer-line" id="arrLine">${quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : '<span class="quiz-arrange-empty">…</span>'}</div></div>
+      <div class="quiz-arrange-zone"><div class="quiz-zone-label">Từ gợi ý</div><div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip${usedChips.has(i) ? ' used' : ''}" id="chip${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join('')}</div></div>
+      <div class="quiz-arrange-actions">${quiz.deferGrade ? '' : '<button class="btn blue" onclick="answerArrange()">Chấm điểm</button>'}
+      <button class="btn ghost" onclick="resetArrange()">↩ Làm lại</button></div>`;
   } else {
-    body += `<div class="typebox"><input id="typeAns" name="jj-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true" value="${pick ? esc(pick.userText || '') : ''}"
-      oninput="typePick(this.value)" onkeydown="if(event.key==='Enter')answerType()"><button class="btn blue" onclick="answerType()">${quiz.deferGrade ? 'Lưu đáp án' : 'Chấm điểm'}</button></div>
-      `;
+    const longWrite = (q.accept && q.accept[0] && q.accept[0].length > 80) || /đoạn văn|bài mẫu|Writing/i.test(String(q.type || ''));
+    if (longWrite) {
+      body += `<div class="typebox typebox-long"><textarea id="typeAns" name="jj-answer" rows="6" placeholder="Viết câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true" oninput="typePick(this.value)">${pick ? esc(pick.userText || '') : ''}</textarea><button class="btn blue" onclick="answerType()">${quiz.deferGrade ? 'Lưu đáp án' : 'Chấm điểm'}</button></div>`;
+    } else {
+      body += `<div class="typebox"><input id="typeAns" name="jj-answer" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" data-form-type="other" data-lpignore="true" value="${pick ? esc(pick.userText || '') : ''}"
+        oninput="typePick(this.value)" onkeydown="if(event.key==='Enter')answerType()"><button class="btn blue" onclick="answerType()">${quiz.deferGrade ? 'Lưu đáp án' : 'Chấm điểm'}</button></div>`;
+    }
   }
   body += `<div id="feedback"></div>`;
   const deferNav = quiz.deferGrade ? `<div class="quiz-navrow">
@@ -5945,14 +6143,24 @@ function errorKind(q) {
   };
   return map[q.type] || q.skill;
 }
+function cleanWhy(t) {
+  return String(t || '')
+    .replace(/Bản dịch mẫu dùng đúng cấu trúc[^.]*\.\s*/g, '')
+    .replace(/Câu này (giữ nguyên nghĩa và )?dùng đúng cấu trúc[^.]*\.\s*/g, '')
+    .replace(/Câu viết lại giữ nguyên nghĩa và dùng đúng cấu trúc[^.]*\.\s*/g, '')
+    .replace(/Đối chiếu với đoạn văn và bản dịch của bài đọc\.\s*/g, '')
+    .replace(/Đọc to và đánh vần lại cả từ để nhớ mặt chữ\.\s*/g, '')
+    .replace(/Học thành ngữ theo cả cụm, không dịch từng từ\.\s*/g, '')
+    .replace(/Cách diễn đạt khác đúng ngữ pháp cũng có thể chấp nhận khi tự chấm\.\s*/g, '')
+    .replace(/\s{2,}/g, ' ').trim();
+}
 function showFeedback(correct, userText) {
   const q = quiz.questions[quiz.idx];
   const correctText = q.opts ? q.opts[q.ans] : q.accept[0];
   $('#feedback').innerHTML = `<div class="feedback ${correct ? 'ok' : 'bad'}">
     <b class="t">${correct ? '✅ Đúng rồi! +1 điểm' : '❌ Chưa đúng · Loại lỗi: ' + esc(errorKind(q))}</b>
     ${correct ? '' : `<div style="margin-top:6px">Bạn trả lời: <b>${esc(userText || '(bỏ trống)')}</b><br>Đáp án đúng: <b>${esc(correctText)}</b></div>`}
-    <div class="why"><b>Giải thích:</b> ${esc(q.why)}</div>
-    ${correct ? '' : `<div class="fix">🛠 <b>Cách sửa lỗi:</b> ${esc(q.fix || 'Xem lại phần giảng rồi làm lại dạng này.')}</div>`}
+    <div class="why"><b>Giải thích:</b> ${esc(cleanWhy(q.why))}</div>
     <button class="btn ${correct ? 'blue' : ''} small" style="margin-top:14px" onclick="nextQuestion()">${quiz.idx + 1 >= quiz.questions.length ? 'Xem kết quả →' : 'Câu tiếp theo →'}</button>
   </div>`;
   const qc = $('#quizCorrect'); if (qc) qc.textContent = 'Đúng ' + quiz.correct + ' câu';
@@ -6009,7 +6217,7 @@ window.pickWord = function (i) {
   if (chip.classList.contains('used')) return;
   chip.classList.add('used');
   quiz.arrangeSel.push(quiz.questions[quiz.idx].arrange[i]);
-  $('#arrLine').innerHTML = quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('');
+  $('#arrLine').innerHTML = quiz.arrangeSel.length ? quiz.arrangeSel.map(w => `<span class="wchip">${esc(w)}</span>`).join('') : '<span class="quiz-arrange-empty">…</span>';
   if (quiz.deferGrade) {
     const q = quiz.questions[quiz.idx]; const val = quiz.arrangeSel.join(' ');
     quiz.picks[quiz.idx] = { q, correct: norm(val) === norm(q.accept[0]), userText: val, arrangeSel: quiz.arrangeSel.slice() };
@@ -6021,7 +6229,7 @@ window.resetArrange = function () {
   quiz.arrangeSel = [];
   if (quiz.deferGrade) { delete quiz.picks[quiz.idx]; paintQuizMeta(); }
   quiz.questions[quiz.idx].arrange.forEach((_, i) => $('#chip' + i).classList.remove('used'));
-  $('#arrLine').innerHTML = '';
+  $('#arrLine').innerHTML = '<span class="quiz-arrange-empty">…</span>';
 };
 window.answerArrange = function () {
   if (quiz.answered) return;
@@ -6075,16 +6283,16 @@ function finishQuiz() {
       ${a.q.audio ? `<div class="mut">Câu nghe: “${esc(a.q.audio)}” <button class="speak-btn" onclick="speak('${esc(a.q.audio).replace(/'/g, "\\'")}')">🔊 Nghe lại</button></div>` : ''}
       <div style="margin-top:6px">Đáp án của bạn: <b>${esc(a.userText || '(chưa làm)')}</b></div>
       <div>Đáp án đúng: <b>${esc(a.q.opts ? a.q.opts[a.q.ans] : a.q.accept[0])}</b></div>
-      <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(a.q.why)}</div>
-      ${a.correct ? '' : `<div class="mut"><b>Cách sửa:</b> ${esc(a.q.fix || '')}</div>`}</div>`).join('')}</div>`
+      <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(cleanWhy(a.q.why))}</div>
+      </div>`).join('')}</div>`
   : wrongs.length ? `<div class="card" style="margin-top:18px"><h2>❌ Các câu sai để xem lại (${wrongs.length})</h2>
     ${wrongs.map(a => `<div class="wrong-item">
       <div><b>${esc(a.q.q)}</b></div>
       ${a.q.audio ? `<div class="mut">Câu nghe: “${esc(a.q.audio)}” <button class="speak-btn" onclick="speak('${esc(a.q.audio).replace(/'/g, "\\'")}')">🔊 Nghe lại</button></div>` : ''}
       <div>Bạn trả lời: <b>${esc(a.userText || '(bỏ trống)')}</b></div>
       <div>Đáp án đúng: <b>${esc(a.q.opts ? a.q.opts[a.q.ans] : a.q.accept[0])}</b></div>
-      <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(a.q.why)}</div>
-      <div class="mut"><b>Cách sửa:</b> ${esc(a.q.fix || '')}</div></div>`).join('')}</div>` : ''}`;
+      <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(cleanWhy(a.q.why))}</div>
+      </div>`).join('')}</div>` : ''}`;
   window.scrollTo(0, 0);
 }
 
@@ -6232,44 +6440,65 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
   const audioWords = q => String(q.audio || '').trim().split(/\s+/).filter(Boolean).length;
   const maxAudioWords = { A1: 7, A2: 9, B1: 12 }[lv] || 99;
   const slowRate = { A1: 0.68, A2: 0.74, B1: 0.82 }[lv] || 0;
-  const pool = lessonQuestions(effectiveLesson(lv, pos, 40, seed), 160, seed)
+  const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 40, seed), 240, seed)
     .filter(q => !generic.includes(q.type))
     .filter(q => !q.audio || audioWords(q) <= maxAudioWords)
-    .map(q => (q.audio && slowRate) ? Object.assign({}, q, { slowAudio: slowRate }) : q);
-  const vocabTypes = ['Trắc nghiệm nghĩa', 'Nghe chọn từ', 'Gõ từ tiếng Anh', 'Điền chỗ trống'];
-  const patternTypes = ['Đọc hiểu mẫu câu', 'Nghe câu chọn nghĩa', 'Nghe chép chính tả', 'Dịch Việt → Anh', 'Sắp xếp câu', 'Hội thoại hỏi–đáp', 'True/False', 'Yes/No', 'Đọc hiểu đoạn ngắn'];
-  const groups = [
-    shuffle(pool.filter(q => vocabTypes.includes(q.type)), seed + 11),
-    shuffle(pool.filter(q => patternTypes.includes(q.type)), seed + 22),
-    shuffle(pool.filter(q => q.skill === 'Ngữ pháp' && !vocabTypes.includes(q.type)), seed + 33)
-  ];
-  const quotas = [Math.round(count * 0.4), Math.round(count * 0.3), 0];
-  quotas[2] = count - quotas[0] - quotas[1];
-  const picked = [];
-  groups.forEach((g, gi) => { picked.push(...g.slice(0, quotas[gi])); });
-  if (picked.length < count) {
-    const rest = shuffle(pool.filter(q => !picked.includes(q)), seed + 44);
-    picked.push(...rest.slice(0, count - picked.length));
+    .map(q => (q.audio && slowRate) ? Object.assign({}, q, { slowAudio: slowRate }) : q));
+  /* Da dang dang cau: boc vong tron theo type (trac nghiem, dien cho
+     trong, go dap an, sap xep, noi, True/False, Yes/No, nghe, sua loi,
+     viet lai, dich...) nen mot dang khong chiem nhieu cau lien tiep.
+     Cung mot cau nguon (mau cau/tu cua bai) toi da 2 cau trong de de
+     tranh cam giac lap lai; thieu cau moi noi long gioi han. */
+  const sourceOf = q => {
+    if (q.audio) return 'a:' + norm(q.audio);
+    const m = String(q.q || '').match(/“([^”]{4,})”/);
+    return m ? 'q:' + norm(m[1]) : 't:' + norm(q.q);
+  };
+  const byType = {};
+  pool.forEach(q => { (byType[q.type] = byType[q.type] || []).push(q); });
+  const types = shuffle(Object.keys(byType), seed + 11);
+  types.forEach((t, i) => { byType[t] = shuffle(byType[t], seed + 101 + i * 37); });
+  const picked = []; const used = new Set(); const sourceCount = {};
+  const take = (q, cap) => {
+    if (picked.length >= count || used.has(q)) return false;
+    const src = sourceOf(q);
+    if ((sourceCount[src] || 0) >= cap) return false;
+    sourceCount[src] = (sourceCount[src] || 0) + 1;
+    used.add(q); picked.push(q); return true;
+  };
+  for (const cap of [1, 2, 99]) {
+    let round = 0, added = true;
+    while (picked.length < count && added) {
+      added = false;
+      for (const t of types) {
+        const cand = byType[t].find(q => !used.has(q) && (sourceCount[sourceOf(q)] || 0) < cap);
+        if (cand && take(cand, cap)) added = true;
+        if (picked.length >= count) break;
+      }
+      round++;
+      if (round > 60) break;
+    }
+    if (picked.length >= count) break;
   }
   // Dam bao it nhat 2 cau nghe bam bai o moi cap (cap cao nghe dai/nhanh hon)
   let audioPicked = picked.filter(q => q.audio).length;
   if (audioPicked < 2) {
-    const extraAudio = shuffle(pool.filter(q => q.audio && !picked.includes(q)), seed + 66);
+    const extraAudio = shuffle(pool.filter(q => q.audio && !used.has(q)), seed + 66);
     for (const aq of extraAudio) {
       if (audioPicked >= 2) break;
-      const idx = picked.findIndex(q => !q.audio && patternTypes.includes(q.type));
+      const idx = picked.findIndex(q => !q.audio);
       if (idx < 0) break;
-      picked[idx] = aq; audioPicked++;
+      used.delete(picked[idx]); picked[idx] = aq; used.add(aq); audioPicked++;
     }
   }
-  return shuffle(picked.slice(0, count), seed + 55);
+  return mixByType(picked.slice(0, count), seed + 55);
 }
 window.startLessonQuiz = function (lv, pos) {
   const { l, i } = lessonsOf(lv)[pos];
   const count = { 15: 12, 25: 16, 40: 20, 60: 24 }[S.settings.minutes] || 16;
   startQuiz({
     title: `Bài tập Tổng hợp: ${l.t}`, subtitle: `${lv} · ${count} câu · đậu ≥80% để mở bài tiếp theo`,
-    questions: lessonSynthesisQuestions(lv, pos, count, Date.now() % 100000),
+    questions: lessonSynthesisQuestions(lv, pos, count, freshSeed()),
     deferGrade: true, timeLimit: count * 60,
     backTo: 'roadmap', retry: `startLessonQuiz('${lv}',${pos})`,
     onFinish: pct => {
@@ -7721,7 +7950,7 @@ loadState().then(() => {
   if (route) applyRoute(route);
   else { try { history.replaceState({ route: 'home' }, '', '#/home'); } catch (e) {} currentRoute = 'home'; render(); }
   if (authmsg === 'google-ok' && currentUser) {
-    try { sessionStorage.removeItem('hta-guest-session'); } catch (e) {}
+    clearGuestState();
   } else if (authmsg === 'google-unconfigured') {
     openAuth();
     showAuthError('Đăng nhập bằng Google chưa được bật trên trang này. Cần cấu hình GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trên Render.');
