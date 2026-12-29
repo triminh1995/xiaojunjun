@@ -5460,7 +5460,7 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
     const bookTotal = bookPlan.reduce((a, b) => a + b, 0);
     body = `<div class="card lesson-panel" style="margin-bottom:18px">
       <div class="unit-actions" style="flex-wrap:wrap">
-        ${bookPlan[0] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookG')">▶ I. Grammar (${bookPlan[0]} câu)</button>` : ''}
+        ${bookPlan[0] && u[0] !== 1 ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookG')">▶ I. Grammar (${bookPlan[0]} câu)</button>` : ''}
         ${bookPlan[1] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookL')">▶ II. Listening & Speaking (${bookPlan[1]} câu)</button>` : ''}
         ${bookPlan[2] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookR')">▶ III. Reading (${bookPlan[2]} câu)</button>` : ''}
         ${bookPlan[3] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookW')">▶ IV. Writing (${bookPlan[3]} câu)</button>` : ''}
@@ -5729,61 +5729,68 @@ function bookGen(u, part, count, sharedSeen, seed) {
         whyEx(ex, ''), u[0] * 1700 + i);
     },
     component(i) {
-      // Ngân hàng câu đã phân tích thủ công: luôn đánh dấu cả cụm thành phần,
-      // không suy nhãn theo vị trí của một từ đơn lẻ (vd My trong My name
-      // là tính từ sở hữu bổ nghĩa cho name; chủ ngữ là cả cụm My name).
-      const S = 'Chủ ngữ (S) — người/vật được nói tới hoặc thực hiện hành động';
-      const V = 'Động từ (V) — hành động hoặc trạng thái';
-      const OC = 'Tân ngữ/Bổ ngữ (O/C) — đối tượng chịu tác động hoặc bổ nghĩa cho chủ ngữ/tân ngữ';
-      const A = 'Trạng ngữ (A) — chỉ thời gian/nơi chốn/cách thức';
+      // Unit 1 theo sach: 15 cau xac dinh toan bo thanh phan S/V/O/C/A
+      // trong cau (soan lai tuong duong, khong chep nguyen van cau sach).
+      // Moi cau chon cach phan tich dung cua ca cau, giai thich tung thanh phan.
       const bank = [
-        ['[My name] is Lan. L-A-N.', S, 'Cả cụm “My name” là chủ ngữ. Riêng “My” là tính từ sở hữu bổ nghĩa cho danh từ “name”, không phải chủ ngữ đứng một mình.', 'My name is Lan. L-A-N.', 'Tên tôi là Lan. L-A-N.', 'Phân tích cả câu: S = “My name”; V = “is” (động từ nối); C = “Lan” (bổ ngữ chủ ngữ).'],
-        ['My name [is] Lan.', V, '“is” là động từ nối (linking verb), nối chủ ngữ “My name” với bổ ngữ “Lan”.', 'My name is Lan.', 'Tên tôi là Lan.', 'Phân tích cả câu: S = “My name”; V = “is” (động từ nối); C = “Lan” (bổ ngữ chủ ngữ).'],
-        ['My name is [Lan].', OC, '“Lan” là bổ ngữ chủ ngữ (subject complement) sau động từ nối “is”, cho biết tên của chủ ngữ; đây không phải tân ngữ chịu tác động.', 'My name is Lan.', 'Tên tôi là Lan.', 'Phân tích cả câu: S = “My name”; V = “is” (động từ nối); C = “Lan” (bổ ngữ chủ ngữ).'],
-        ['[She] reads English stories every evening.', S, '“She” là đại từ chủ ngữ, chỉ người thực hiện hành động đọc.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
-        ['She [reads] English stories every evening.', V, '“reads” là động từ chính; thêm -s vì chủ ngữ “She” là ngôi thứ ba số ít.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
-        ['She reads [English stories] every evening.', OC, 'Cả cụm “English stories” là tân ngữ trực tiếp, trả lời “reads what?”. Trong cụm, “English” bổ nghĩa cho danh từ chính “stories”.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
-        ['She reads English stories [every evening].', A, '“every evening” là trạng ngữ chỉ thời gian/tần suất, cho biết việc đọc diễn ra khi nào.', 'She reads English stories every evening.', 'Cô ấy đọc truyện tiếng Anh mỗi buổi tối.', 'Phân tích cả câu: S = “She”; V = “reads”; O = “English stories”; A = “every evening”.'],
-        ['[The students] are in the classroom.', S, 'Cả cụm “The students” là chủ ngữ; “The” là mạo từ, danh từ chính là “students”.', 'The students are in the classroom.', 'Các học sinh đang ở trong lớp học.', 'Phân tích cả câu: S = “The students”; V = “are”; A = “in the classroom” (nơi chốn).'],
-        ['The students [are] in the classroom.', V, '“are” là động từ be chia theo chủ ngữ số nhiều “The students”.', 'The students are in the classroom.', 'Các học sinh đang ở trong lớp học.', 'Phân tích cả câu: S = “The students”; V = “are”; A = “in the classroom” (nơi chốn).'],
-        ['Do you speak [English]?', OC, '“English” là tân ngữ trực tiếp của “speak”, trả lời câu hỏi “speak what?” (nói tiếng gì?). Nó không chỉ thời gian, nơi chốn hay cách thức nên không phải trạng ngữ.', 'Do you speak English?', 'Bạn có nói tiếng Anh không?', 'Phân tích cả câu: trợ động từ = “Do”; S = “you”; V = “speak”; O = “English”.'],
-        ['They live [in Kyoto].', A, 'Cụm giới từ “in Kyoto” là trạng ngữ chỉ nơi chốn, cho biết họ sống ở đâu.', 'They live in Kyoto.', 'Họ sống ở Kyoto.', 'Phân tích cả câu: S = “They”; V = “live”; A = “in Kyoto” (nơi chốn).'],
-        ['[Yesterday], Anna visited her grandmother.', A, '“Yesterday” là trạng ngữ chỉ thời gian đứng đầu câu; nó không phải chủ ngữ dù đứng ở vị trí đầu câu.', 'Yesterday, Anna visited her grandmother.', 'Hôm qua, Anna đã thăm bà của cô ấy.', 'Phân tích cả câu: A = “Yesterday”; S = “Anna”; V = “visited”; O = “her grandmother”.'],
-        ['Anna [visited] her grandmother yesterday.', V, '“visited” là động từ chính ở quá khứ đơn, chỉ hành động Anna đã thực hiện.', 'Anna visited her grandmother yesterday.', 'Hôm qua Anna đã thăm bà của cô ấy.', 'Phân tích cả câu: S = “Anna”; V = “visited”; O = “her grandmother”; A = “yesterday”.'],
-        ['Anna visited [her grandmother] yesterday.', OC, 'Cả cụm “her grandmother” là tân ngữ trực tiếp. Riêng “her” là tính từ sở hữu bổ nghĩa cho “grandmother”.', 'Anna visited her grandmother yesterday.', 'Hôm qua Anna đã thăm bà của cô ấy.', 'Phân tích cả câu: S = “Anna”; V = “visited”; O = “her grandmother”; A = “yesterday”.'],
-        ['[Her grandmother] lives near the school.', S, 'Cả cụm “Her grandmother” là chủ ngữ. Riêng “Her” là tính từ sở hữu bổ nghĩa cho danh từ chính “grandmother”.', 'Her grandmother lives near the school.', 'Bà của cô ấy sống gần trường.', 'Phân tích cả câu: S = “Her grandmother”; V = “lives”; A = “near the school” (nơi chốn).'],
-        ['Her grandmother [lives] near the school.', V, '“lives” là động từ chính; thêm -s vì chủ ngữ “Her grandmother” là số ít.', 'Her grandmother lives near the school.', 'Bà của cô ấy sống gần trường.', 'Phân tích cả câu: S = “Her grandmother”; V = “lives”; A = “near the school” (nơi chốn).'],
-        ['[The soup] tastes delicious.', S, 'Cả cụm “The soup” là chủ ngữ; “The” là mạo từ, danh từ chính là “soup”.', 'The soup tastes delicious.', 'Món súp có vị ngon.', 'Phân tích cả câu: S = “The soup”; V = “tastes” (động từ nối); C = “delicious”.'],
-        ['The soup tastes [delicious].', OC, '“delicious” là bổ ngữ chủ ngữ sau động từ nối “tastes”, mô tả tính chất của “The soup”.', 'The soup tastes delicious.', 'Món súp có vị ngon.', 'Phân tích cả câu: S = “The soup”; V = “tastes” (động từ nối); C = “delicious”.'],
-        ['[We] painted the door green.', S, '“We” là đại từ chủ ngữ, chỉ nhóm người thực hiện hành động sơn.', 'We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'Phân tích cả câu: S = “We”; V = “painted”; O = “the door”; C = “green” (bổ ngữ tân ngữ).'],
-        ['We painted [the door] green.', OC, 'Cả cụm “the door” là tân ngữ trực tiếp, chỉ vật được sơn; “the” là mạo từ, danh từ chính là “door”.', 'We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'Phân tích cả câu: S = “We”; V = “painted”; O = “the door”; C = “green” (bổ ngữ tân ngữ).'],
-        ['We painted the door [green].', OC, '“green” là bổ ngữ tân ngữ (object complement), cho biết kết quả/trạng thái của “the door” sau khi sơn.', 'We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'Phân tích cả câu: S = “We”; V = “painted”; O = “the door”; C = “green” (bổ ngữ tân ngữ).'],
-        ['[Minh] gave Anna a new book.', S, '“Minh” là chủ ngữ, người thực hiện hành động tặng.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
-        ['Minh [gave] Anna a new book.', V, '“gave” là động từ chính ở quá khứ đơn của “give”.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
-        ['Minh gave [Anna] a new book.', OC, '“Anna” là tân ngữ gián tiếp, chỉ người nhận cuốn sách.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
-        ['Minh gave Anna [a new book].', OC, 'Cả cụm “a new book” là tân ngữ trực tiếp, chỉ vật được tặng; “a” là mạo từ và “new” bổ nghĩa cho danh từ chính “book”.', 'Minh gave Anna a new book.', 'Minh đã tặng Anna một cuốn sách mới.', 'Phân tích cả câu: S = “Minh”; V = “gave”; O gián tiếp = “Anna”; O trực tiếp = “a new book”.'],
-        ['They arrived [at the station] at noon.', A, 'Cụm giới từ “at the station” là trạng ngữ chỉ nơi chốn, cho biết họ đến đâu.', 'They arrived at the station at noon.', 'Họ đến nhà ga vào buổi trưa.', 'Phân tích cả câu: S = “They”; V = “arrived”; A nơi chốn = “at the station”; A thời gian = “at noon”.'],
-        ['They arrived at the station [at noon].', A, 'Cụm giới từ “at noon” là trạng ngữ chỉ thời gian, cho biết họ đến lúc nào.', 'They arrived at the station at noon.', 'Họ đến nhà ga vào buổi trưa.', 'Phân tích cả câu: S = “They”; V = “arrived”; A nơi chốn = “at the station”; A thời gian = “at noon”.'],
-        ['[Learning English] takes time.', S, 'Cả cụm danh động từ “Learning English” là chủ ngữ; “English” là tân ngữ của “Learning” trong cụm này.', 'Learning English takes time.', 'Học tiếng Anh cần thời gian.', 'Phân tích cả câu: S = “Learning English”; V = “takes”; O = “time”.'],
-        ['Learning English [takes] time.', V, '“takes” là động từ chính; chia số ít vì chủ ngữ là cả cụm “Learning English”.', 'Learning English takes time.', 'Học tiếng Anh cần thời gian.', 'Phân tích cả câu: S = “Learning English”; V = “takes”; O = “time”.'],
-        ['Learning English takes [time].', OC, '“time” là tân ngữ trực tiếp của “takes”, trả lời “takes what?”.', 'Learning English takes time.', 'Học tiếng Anh cần thời gian.', 'Phân tích cả câu: S = “Learning English”; V = “takes”; O = “time”.'],
-        ['She speaks English [fluently].', A, '“fluently” là trạng ngữ chỉ cách thức, bổ nghĩa cho động từ “speaks” và cho biết cô ấy nói như thế nào.', 'She speaks English fluently.', 'Cô ấy nói tiếng Anh lưu loát.', 'Phân tích cả câu: S = “She”; V = “speaks”; O = “English”; A cách thức = “fluently”.'],
-        ['[It] is raining now.', S, '“It” là chủ ngữ giả (dummy subject) trong câu nói về thời tiết; câu vẫn cần chủ ngữ hình thức dù “It” không chỉ một vật cụ thể.', 'It is raining now.', 'Bây giờ trời đang mưa.', 'Phân tích cả câu: S = “It” (chủ ngữ giả); V = “is raining”; A = “now”.'],
-        ['It is raining [now].', A, '“now” là trạng ngữ chỉ thời gian, cho biết mưa đang diễn ra lúc này.', 'It is raining now.', 'Bây giờ trời đang mưa.', 'Phân tích cả câu: S = “It” (chủ ngữ giả); V = “is raining”; A = “now”.'],
-        ['The teacher made [the lesson] easy.', OC, 'Cả cụm “the lesson” là tân ngữ trực tiếp; “the” là mạo từ, danh từ chính là “lesson”.', 'The teacher made the lesson easy.', 'Giáo viên đã làm cho bài học trở nên dễ hiểu.', 'Phân tích cả câu: S = “The teacher”; V = “made”; O = “the lesson”; C = “easy” (bổ ngữ tân ngữ).'],
-        ['The teacher made the lesson [easy].', OC, '“easy” là bổ ngữ tân ngữ, mô tả trạng thái/kết quả của “the lesson”.', 'The teacher made the lesson easy.', 'Giáo viên đã làm cho bài học trở nên dễ hiểu.', 'Phân tích cả câu: S = “The teacher”; V = “made”; O = “the lesson”; C = “easy” (bổ ngữ tân ngữ).'],
-        ['[Our teacher] helps us after class.', S, 'Cả cụm “Our teacher” là chủ ngữ. Riêng “Our” là tính từ sở hữu bổ nghĩa cho danh từ chính “teacher”.', 'Our teacher helps us after class.', 'Giáo viên của chúng tôi giúp chúng tôi sau giờ học.', 'Phân tích cả câu: S = “Our teacher”; V = “helps”; O = “us”; A = “after class”.'],
-        ['Our teacher helps [us] after class.', OC, '“us” là đại từ tân ngữ trực tiếp, chỉ người được giúp; dạng chủ ngữ tương ứng là “we”.', 'Our teacher helps us after class.', 'Giáo viên của chúng tôi giúp chúng tôi sau giờ học.', 'Phân tích cả câu: S = “Our teacher”; V = “helps”; O = “us”; A = “after class”.'],
-        ['She is [a doctor].', OC, 'Cả cụm “a doctor” là bổ ngữ chủ ngữ sau động từ nối “is”, cho biết nghề nghiệp của “She”; đây không phải tân ngữ chịu tác động.', 'She is a doctor.', 'Cô ấy là bác sĩ.', 'Phân tích cả câu: S = “She”; V = “is” (động từ nối); C = “a doctor”.'],
-        ['He looks [tired].', OC, '“tired” là bổ ngữ chủ ngữ sau động từ nối “looks”, mô tả trạng thái của “He”.', 'He looks tired.', 'Anh ấy trông mệt.', 'Phân tích cả câu: S = “He”; V = “looks” (động từ nối); C = “tired”.'],
-        ['[Birds] fly in the sky.', S, '“Birds” là chủ ngữ số nhiều, chỉ chủ thể thực hiện hành động bay.', 'Birds fly in the sky.', 'Chim bay trên bầu trời.', 'Phân tích cả câu: S = “Birds”; V = “fly”; A = “in the sky”.'],
-        ['Birds fly [in the sky].', A, 'Cụm giới từ “in the sky” là trạng ngữ chỉ nơi chốn, cho biết chim bay ở đâu.', 'Birds fly in the sky.', 'Chim bay trên bầu trời.', 'Phân tích cả câu: S = “Birds”; V = “fly”; A = “in the sky”.']
+        ['The baby is sleeping now.', 'Em bé đang ngủ bây giờ.', 'S – V – A',
+          [['S', 'The baby'], ['V', 'is sleeping'], ['A', 'now']],
+          'Cả cụm “The baby” là chủ ngữ; “is sleeping” là động từ; “now” chỉ thời gian nên là trạng ngữ.'],
+        ['David reads English stories every evening.', 'David đọc truyện tiếng Anh mỗi buổi tối.', 'S – V – O – A',
+          [['S', 'David'], ['V', 'reads'], ['O', 'English stories'], ['A', 'every evening']],
+          '“English stories” trả lời “reads what?” nên là tân ngữ; “every evening” chỉ thời gian/tần suất nên là trạng ngữ.'],
+        ['She is a kind teacher.', 'Cô ấy là một giáo viên tốt bụng.', 'S – V – C',
+          [['S', 'She'], ['V', 'is'], ['C', 'a kind teacher']],
+          'Sau động từ nối “is”, cả cụm “a kind teacher” bổ nghĩa cho chủ ngữ “She” nên là bổ ngữ, không phải tân ngữ.'],
+        ['They gave Anna a small gift yesterday.', 'Họ đã tặng Anna một món quà nhỏ hôm qua.', 'S – V – O – O – A',
+          [['S', 'They'], ['V', 'gave'], ['O (gián tiếp)', 'Anna'], ['O (trực tiếp)', 'a small gift'], ['A', 'yesterday']],
+          '“Anna” là người nhận (tân ngữ gián tiếp), “a small gift” là vật được tặng (tân ngữ trực tiếp), “yesterday” là trạng ngữ thời gian.'],
+        ['We painted the door green.', 'Chúng tôi đã sơn cánh cửa thành màu xanh lá.', 'S – V – O – C',
+          [['S', 'We'], ['V', 'painted'], ['O', 'the door'], ['C', 'green']],
+          '“the door” là vật được sơn (tân ngữ); “green” cho biết kết quả của cánh cửa nên là bổ ngữ tân ngữ.'],
+        ['Anna speaks English fluently at work.', 'Anna nói tiếng Anh lưu loát ở nơi làm việc.', 'S – V – O – A – A',
+          [['S', 'Anna'], ['V', 'speaks'], ['O', 'English'], ['A (cách thức)', 'fluently'], ['A (nơi chốn)', 'at work']],
+          '“English” là tân ngữ của “speaks”; “fluently” chỉ cách thức và “at work” chỉ nơi chốn, cả hai đều là trạng ngữ.'],
+        ['My mother is cooking dinner in the kitchen.', 'Mẹ tôi đang nấu bữa tối trong bếp.', 'S – V – O – A',
+          [['S', 'My mother'], ['V', 'is cooking'], ['O', 'dinner'], ['A', 'in the kitchen']],
+          'Cả cụm “My mother” là chủ ngữ (riêng “My” chỉ bổ nghĩa cho “mother”); “dinner” là tân ngữ; “in the kitchen” là trạng ngữ nơi chốn.'],
+        ['The soup tastes delicious.', 'Món súp có vị ngon.', 'S – V – C',
+          [['S', 'The soup'], ['V', 'tastes'], ['C', 'delicious']],
+          '“tastes” là động từ nối; “delicious” mô tả chủ ngữ “The soup” nên là bổ ngữ.'],
+        ['Yesterday, David visited his grandmother.', 'Hôm qua, David đã thăm bà của mình.', 'A – S – V – O',
+          [['A', 'Yesterday'], ['S', 'David'], ['V', 'visited'], ['O', 'his grandmother']],
+          '“Yesterday” đứng đầu câu nhưng chỉ là trạng ngữ thời gian, không phải chủ ngữ; chủ ngữ là “David”, tân ngữ là cả cụm “his grandmother”.'],
+        ['Do you speak English?', 'Bạn có nói tiếng Anh không?', 'Trợ động từ – S – V – O',
+          [['Trợ động từ', 'Do'], ['S', 'you'], ['V', 'speak'], ['O', 'English']],
+          'Trong câu hỏi, trợ động từ “Do” đứng trước chủ ngữ “you”; động từ chính là “speak”, tân ngữ là “English”.'],
+        ['He looks tired after work.', 'Anh ấy trông mệt sau giờ làm.', 'S – V – C – A',
+          [['S', 'He'], ['V', 'looks'], ['C', 'tired'], ['A', 'after work']],
+          '“looks” là động từ nối, “tired” là bổ ngữ mô tả “He”, “after work” là trạng ngữ thời gian.'],
+        ['The students are in the classroom.', 'Các học sinh đang ở trong lớp học.', 'S – V – A',
+          [['S', 'The students'], ['V', 'are'], ['A', 'in the classroom']],
+          'Cả cụm “The students” là chủ ngữ; “are” là động từ be; cụm giới từ “in the classroom” chỉ nơi chốn nên là trạng ngữ.'],
+        ['David bought a new bicycle last week.', 'David đã mua một chiếc xe đạp mới tuần trước.', 'S – V – O – A',
+          [['S', 'David'], ['V', 'bought'], ['O', 'a new bicycle'], ['A', 'last week']],
+          'Cả cụm “a new bicycle” là tân ngữ trực tiếp; “last week” là trạng ngữ thời gian.'],
+        ['She made the lesson easy.', 'Cô ấy đã làm cho bài học trở nên dễ hiểu.', 'S – V – O – C',
+          [['S', 'She'], ['V', 'made'], ['O', 'the lesson'], ['C', 'easy']],
+          '“the lesson” là tân ngữ; “easy” mô tả kết quả/trạng thái của bài học nên là bổ ngữ tân ngữ.'],
+        ['They play football in the park on Sundays.', 'Họ chơi bóng đá trong công viên vào các ngày Chủ nhật.', 'S – V – O – A – A',
+          [['S', 'They'], ['V', 'play'], ['O', 'football'], ['A (nơi chốn)', 'in the park'], ['A (thời gian)', 'on Sundays']],
+          '“football” là tân ngữ; “in the park” chỉ nơi chốn và “on Sundays” chỉ thời gian, cả hai đều là trạng ngữ.']
       ];
       const item = bank[Math.abs(Math.floor(i / 37) - 1) % bank.length];
-      return mcq('Xác định thành phần câu S/V/O/C/A', 'Ngữ pháp',
-        'Trong câu “' + item[0] + '”, phần trong ngoặc [ ] là thành phần nào?', item[1],
-        [S, V, OC, A].filter(x => x !== item[1]),
-        whyEx([item[3], item[4]], item[2] + ' ' + item[5]), u[0] * 1800 + i);
+      const parts = item[3];
+      const fmt = ps => ps.map(x => x[0] + ' = “' + x[1] + '”').join('; ');
+      const correct = fmt(parts);
+      const baseLabel = lb => lb.startsWith('Trợ') ? 'Trợ động từ' : lb[0];
+      return push({
+        type: 'Xác định thành phần câu S/V/O/C/A', skill: 'Ngữ pháp',
+        q: 'Gắn nhãn thành phần cho từng cụm trong câu: “' + item[0] + '”',
+        accept: [correct],
+        labelParts: parts.map(x => ({ text: x[1], label: baseLabel(x[0]) })),
+        why: whyEx([item[0], item[1]], 'Cấu trúc câu: ' + item[2] + '. ' + item[4] + ' Phân tích đúng: ' + correct + '.')
+      });
     },
     matching(i) {
       const ex = exAt(i + 14); const words = bookWords(ex[0]);
@@ -6019,6 +6026,137 @@ function bookGen(u, part, count, sharedSeen, seed) {
         'Thành ngữ: “' + it[0] + '” nghĩa là “' + it[1] + '”.',
         u[0] * 3500 + i);
     },
+    errorSpot(i) {
+      const pool = (det.mistakes || []).filter(m => bookWords(m[0]).length >= 4);
+      if (!pool.length) return makers.correctSentence(i);
+      const m = pool[Math.abs(i) % pool.length];
+      const words = bookWords(m[0]);
+      const rightWords = bookWords(m[1]).map(w => w.toLowerCase());
+      let badAt = words.findIndex((w, j) => w.toLowerCase() !== rightWords[j]);
+      if (badAt < 0) badAt = Math.min(1, words.length - 1);
+      const chunks = [[], [], [], []];
+      words.forEach((w, j) => chunks[Math.min(3, Math.floor(j * 4 / words.length))].push(w));
+      const opts = chunks.map(c => c.join(' '));
+      const badChunk = Math.min(3, Math.floor(badAt * 4 / words.length));
+      if (new Set(opts).size !== 4) return makers.correctSentence(i);
+      return mcq('Tìm lỗi sai — phần gạch chân', 'Ngữ pháp',
+        'Câu sau được chia thành 4 phần. Phần nào chứa lỗi sai?\n1. ' + opts[0] + '\n2. ' + opts[1] + '\n3. ' + opts[2] + '\n4. ' + opts[3] + '\nCâu đầy đủ: “' + m[0] + '”',
+        opts[badChunk], opts.filter((_, j) => j !== badChunk),
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Phần sai là “' + opts[badChunk] + '”. ' + m[2] + ' Câu đúng: “' + m[1] + '”',
+        u[0] * 3600 + i);
+    },
+    pronunciation(i) {
+      const soundBank = [
+        ['âm /æ/', ['cat', 'map', 'bag'], 'cake', 'cake phát âm /keɪk/, ba từ còn lại chứa âm /æ/.'],
+        ['âm /ɪ/', ['sit', 'fish', 'big'], 'bike', 'bike phát âm /baɪk/, ba từ còn lại chứa âm /ɪ/.'],
+        ['âm /ʊ/', ['book', 'look', 'good'], 'food', 'food phát âm /fuːd/, ba từ còn lại chứa âm /ʊ/.'],
+        ['âm /ʌ/', ['cup', 'sun', 'bus'], 'put', 'put phát âm /pʊt/, ba từ còn lại chứa âm /ʌ/.'],
+        ['âm /θ/', ['think', 'three', 'thank'], 'this', 'this bắt đầu bằng âm /ð/, ba từ còn lại bắt đầu bằng /θ/.'],
+        ['âm /ʃ/', ['she', 'shop', 'fish'], 'school', 'school bắt đầu bằng /sk/, ba từ còn lại chứa âm /ʃ/.'],
+        ['âm /tʃ/', ['chair', 'teacher', 'watch'], 'school', 'school không chứa âm /tʃ/, ba từ còn lại đều chứa âm này.'],
+        ['âm /dʒ/', ['job', 'June', 'enjoy'], 'young', 'young bắt đầu bằng /j/, ba từ còn lại chứa âm /dʒ/.']
+      ];
+      const stressBank = [
+        ['trọng âm rơi vào âm tiết thứ nhất', ['teacher', 'morning', 'happy'], 'hotel', 'hotel nhấn âm tiết thứ hai, ba từ còn lại nhấn âm tiết thứ nhất.'],
+        ['trọng âm rơi vào âm tiết thứ hai', ['begin', 'again', 'about'], 'window', 'window nhấn âm tiết thứ nhất, ba từ còn lại nhấn âm tiết thứ hai.'],
+        ['trọng âm rơi vào âm tiết thứ nhất', ['family', 'camera', 'library'], 'banana', 'banana nhấn âm tiết thứ hai, ba từ còn lại nhấn âm tiết thứ nhất.'],
+        ['trọng âm rơi vào âm tiết thứ hai', ['computer', 'important', 'tomorrow'], 'hospital', 'hospital nhấn âm tiết thứ nhất, ba từ còn lại nhấn âm tiết thứ hai.']
+      ];
+      const useStress = i % 2 === 1;
+      const bank = useStress ? stressBank : soundBank;
+      const item = bank[Math.abs(Math.floor(i / 2) + u[0]) % bank.length];
+      return mcq(useStress ? 'Phát âm — trọng âm từ' : 'Phát âm — âm khác loại', 'Nghe',
+        useStress ? 'Từ nào có trọng âm khác với ba từ còn lại (' + item[0] + ')?'
+          : 'Từ nào không chứa ' + item[0] + ' như ba từ còn lại?',
+        item[2], item[1],
+        'Phát âm: ' + item[3], u[0] * 3700 + i);
+    },
+    listenNote(i) {
+      const bank = [
+        ['Hello, my name is Anna. I am a teacher and I live in Kyoto.', 'Họ tên', 'Anna', 'Xin chào, tôi tên là Anna. Tôi là giáo viên và sống ở Kyoto.'],
+        ['The English class starts at nine thirty in room twelve.', 'Giờ bắt đầu', 'nine thirty', 'Lớp tiếng Anh bắt đầu lúc chín giờ ba mươi ở phòng mười hai.'],
+        ['David works in a hospital from Monday to Friday.', 'Nơi làm việc', 'a hospital', 'David làm việc trong bệnh viện từ thứ Hai đến thứ Sáu.'],
+        ['The train to Osaka leaves at seven fifteen from platform three.', 'Sân ga', 'platform three', 'Tàu đi Osaka khởi hành lúc bảy giờ mười lăm từ sân ga số ba.'],
+        ['Anna bought a blue bag for twenty dollars yesterday.', 'Giá tiền', 'twenty dollars', 'Hôm qua Anna mua một chiếc túi xanh với giá hai mươi đô la.'],
+        ['Our meeting is on Friday afternoon in the main office.', 'Ngày họp', 'Friday afternoon', 'Cuộc họp của chúng ta vào chiều thứ Sáu tại văn phòng chính.']
+      ];
+      const item = bank[Math.abs(i + u[0]) % bank.length];
+      return typed('Nghe điền biểu mẫu/ghi chú', 'Nghe',
+        'Nghe và điền thông tin còn thiếu vào biểu mẫu — ' + item[1] + ': _____', item[2],
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Thông tin đúng là “' + item[2] + '”. Câu nghe: “' + item[0] + '” Dịch: “' + item[3] + '”',
+        { audio: item[0], slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0 });
+    },
+    listenOrder(i) {
+      const bank = [
+        [['David gets up at six.', 'He has breakfast with his family.', 'He takes the bus to work.', 'He starts work at nine.'],
+         ['David dậy lúc sáu giờ.', 'Anh ấy ăn sáng với gia đình.', 'Anh ấy đi xe buýt đến chỗ làm.', 'Anh ấy bắt đầu làm việc lúc chín giờ.']],
+        [['Anna arrives at the station.', 'She buys a ticket.', 'She waits on the platform.', 'She gets on the train.'],
+         ['Anna đến nhà ga.', 'Cô ấy mua vé.', 'Cô ấy chờ trên sân ga.', 'Cô ấy lên tàu.']],
+        [['We enter the restaurant.', 'We look at the menu.', 'We order our food.', 'We pay the bill.'],
+         ['Chúng tôi vào nhà hàng.', 'Chúng tôi xem thực đơn.', 'Chúng tôi gọi món.', 'Chúng tôi thanh toán hóa đơn.']],
+        [['She opens her book.', 'She reads the lesson.', 'She writes new words.', 'She closes her book.'],
+         ['Cô ấy mở sách.', 'Cô ấy đọc bài học.', 'Cô ấy viết từ mới.', 'Cô ấy đóng sách.']]
+      ];
+      const item = bank[Math.abs(i + u[0]) % bank.length];
+      const order = shuffle([0, 1, 2, 3], u[0] * 3800 + i * 13 + 3);
+      const presented = order.map(idx => item[0][idx]);
+      const correct = [0, 1, 2, 3].map(idx => String(order.indexOf(idx) + 1)).join(' → ');
+      const perms = [[3,2,1,0],[1,2,3,0],[2,3,0,1]].map(pp => pp.map(j => String(j + 1)).join(' → ')).filter(x => x !== correct);
+      while (perms.length < 3) perms.push(['4 → 3 → 2 → 1','2 → 1 → 4 → 3','3 → 1 → 4 → 2'].find(x => x !== correct && !perms.includes(x)));
+      return mcq('Nghe sắp xếp thứ tự sự việc', 'Nghe',
+        'Nghe đoạn nói và sắp xếp các sự việc theo đúng thứ tự:\n' + presented.map((x, j) => (j + 1) + '. ' + x).join('\n'),
+        correct, perms,
+        'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '. Thứ tự đúng là ' + correct + '. Đoạn nghe: ' + item[0].map(x => '“' + x + '”').join(' ') + ' Dịch: ' + item[1].map(x => '“' + x + '”').join(' '),
+        u[0] * 3800 + i, { audio: item[0].join(' '), slowAudio: u[0] <= 10 ? 0.72 : u[0] <= 20 ? 0.84 : 0 });
+    },
+    noticeSign(i) {
+      const bank = [
+        ['NO SMOKING', 'Không được hút thuốc.', ['Được hút thuốc ở đây.', 'Hãy mua thuốc lá tại đây.', 'Khu vực dành cho người hút thuốc.']],
+        ['PLEASE KEEP OFF THE GRASS', 'Vui lòng không đi lên bãi cỏ.', ['Hãy ngồi trên bãi cỏ.', 'Cỏ vừa được cắt.', 'Vui lòng trồng thêm cỏ.']],
+        ['TICKETS MUST BE BOUGHT BEFORE TRAVEL', 'Phải mua vé trước khi đi.', ['Có thể mua vé sau chuyến đi.', 'Vé được phát miễn phí.', 'Không cần vé khi đi.']],
+        ['LIBRARY CLOSES AT 8 P.M. ON SUNDAYS', 'Thư viện đóng cửa lúc 8 giờ tối vào Chủ nhật.', ['Thư viện mở cửa lúc 8 giờ tối Chủ nhật.', 'Thư viện đóng cửa cả ngày Chủ nhật.', 'Thư viện chỉ mở vào Chủ nhật.']],
+        ['PLEASE TURN OFF YOUR MOBILE PHONES', 'Vui lòng tắt điện thoại di động.', ['Vui lòng gọi điện thoại tại đây.', 'Điện thoại đang được giảm giá.', 'Hãy sạc điện thoại tại đây.']],
+        ['DANGER: DEEP WATER', 'Nguy hiểm: nước sâu.', ['Nước ở đây rất nông.', 'Được phép bơi tại đây.', 'Hãy uống nước tại đây.']]
+      ];
+      const item = bank[Math.abs(i + u[0]) % bank.length];
+      return mcq('Reading — biển báo/thông báo', 'Đọc',
+        'Biển báo/thông báo sau có nghĩa là gì? “' + item[0] + '”', item[1], item[2],
+        'Biển báo: “' + item[0] + '” Dịch: “' + item[1] + '”', u[0] * 3900 + i);
+    },
+    infoMatch(i) {
+      const sent = rdSents[Math.abs(i + 3) % rdSents.length];
+      const vi = rdVi(sent);
+      if (!vi) return makers.readingDetail(i);
+      const wrongs = rdSents.filter(x => x !== sent);
+      if (wrongs.length < 3) return makers.readingDetail(i);
+      return mcq('Reading — nối thông tin', 'Đọc',
+        'Câu nào trong bài đọc chứa thông tin sau? “' + vi + '”', sent, wrongs,
+        'Bằng chứng trong bài đọc: “' + sent + '” Dịch: “' + vi + '” Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '.',
+        u[0] * 3950 + i, { passage: u[6][1] });
+    },
+    keyWord(i) {
+      const ex = exAt(i + 28);
+      const words = bookWords(ex[0]).filter(w => w.length >= 4);
+      if (!words.length) return makers.translation(i);
+      const key = words[Math.abs(i) % words.length];
+      return typed('Viết lại câu với từ cho sẵn', 'Viết',
+        'Viết câu tiếng Anh có nghĩa “' + ex[1] + '”, bắt buộc dùng từ “' + key + '”:', ex[0],
+        whyEx(ex, 'Từ cho sẵn “' + key + '” nằm trong câu đúng.'));
+    },
+    formFill(i) {
+      const bank = [
+        ['Anna is twenty years old. She is a teacher and lives in Kyoto.', 'Nghề nghiệp', 'teacher', 'Anna hai mươi tuổi. Cô ấy là giáo viên và sống ở Kyoto.'],
+        ['David was born in Hanoi. He now works in Osaka as an engineer.', 'Nơi sinh', 'Hanoi', 'David sinh ở Hà Nội. Hiện anh ấy làm kỹ sư ở Osaka.'],
+        ['The course begins on 5 September and finishes on 20 December.', 'Ngày kết thúc khóa học', '20 December', 'Khóa học bắt đầu ngày 5 tháng 9 và kết thúc ngày 20 tháng 12.'],
+        ['Our office is open from Monday to Saturday, from 8 a.m. to 5 p.m.', 'Giờ đóng cửa', '5 p.m.', 'Văn phòng mở từ thứ Hai đến thứ Bảy, từ 8 giờ sáng đến 5 giờ chiều.'],
+        ['The hotel room costs eighty dollars a night and includes breakfast.', 'Giá phòng mỗi đêm', 'eighty dollars', 'Phòng khách sạn giá tám mươi đô la một đêm và đã gồm bữa sáng.'],
+        ['Lan studies English at a language school near the station.', 'Nơi học tiếng Anh', 'a language school', 'Lan học tiếng Anh tại một trường ngôn ngữ gần nhà ga.']
+      ];
+      const item = bank[Math.abs(i + u[0]) % bank.length];
+      return typed('Điền biểu mẫu từ thông tin cho sẵn', 'Viết',
+        'Đọc thông tin: “' + item[0] + '” Điền vào biểu mẫu — ' + item[1] + ': _____', item[2],
+        'Thông tin đúng là “' + item[2] + '”. Dịch: “' + item[3] + '”');
+    },
     paragraph(i) {
       const wr = u[7];
       return typed('Viết đoạn văn/thư theo mẫu', 'Viết',
@@ -6028,22 +6166,22 @@ function bookGen(u, part, count, sharedSeen, seed) {
   };
   const rotations = {
     grammar: u[0] === 1 ? ['component']
-      : u[0] === 14 ? ['quizMcq','classify','blankMcq','correctSentence']
-      : u[0] === 17 ? ['wordForm','quizMcq','blankMcq','fillTyped']
-      : u[0] === 30 ? ['idiom','blankMcq','matching']
-      : ['quizMcq','blankMcq','fillTyped','correctSentence','rewriteClosest','quizMcq','errorTyped','meaning'],
+      : u[0] === 14 ? ['quizMcq','classify','errorSpot','blankMcq','pronunciation','correctSentence']
+      : u[0] === 17 ? ['wordForm','quizMcq','errorSpot','blankMcq','pronunciation','fillTyped']
+      : u[0] === 30 ? ['idiom','errorSpot','blankMcq','pronunciation','matching']
+      : ['quizMcq','blankMcq','errorSpot','fillTyped','pronunciation','correctSentence','rewriteClosest','quizMcq','errorTyped','meaning'],
     listen: u[0] === 1 ? []
-      : ['listenMcq','response','listenFill','dictation','dialogueOrder','listenMcq','response'],
-    read: u[0] === 1 ? ['matching','dialogueOrder','matching','meaning']
-      : u[0] === 28 ? ['summaryFill','readingTF','readingDetail']
-      : u[0] === 29 ? ['response','response','dialogueOrder','completeDialogueBank']
-      : u[0] === 30 ? ['matching','idiom','readingDetail']
-      : ['readingDetail','readingTF','readingCloze','vocabFind','summaryFill','heading','matching'],
+      : ['listenMcq','response','listenNote','listenFill','listenOrder','dictation','dialogueOrder','listenMcq','response'],
+    read: u[0] === 1 ? ['matching','noticeSign','dialogueOrder','infoMatch','matching','meaning']
+      : u[0] === 28 ? ['summaryFill','noticeSign','readingTF','infoMatch','readingDetail']
+      : u[0] === 29 ? ['response','noticeSign','response','dialogueOrder','completeDialogueBank']
+      : u[0] === 30 ? ['matching','noticeSign','idiom','infoMatch','readingDetail']
+      : ['readingDetail','noticeSign','readingTF','infoMatch','readingCloze','vocabFind','summaryFill','heading','matching'],
     write: u[0] === 1 ? ['writeTime','missingLetters','missingLetters','missingLetters']
-      : u[0] === 28 ? ['response','dialogueOrder','response']
-      : u[0] === 29 ? ['response','arrange','response','questionForm']
-      : u[0] === 30 ? ['translation','idiom']
-      : ['translation','arrange','errorTyped','combine','questionForm','translationEnVi','rewriteClosest','fillTyped']
+      : u[0] === 28 ? ['response','keyWord','dialogueOrder','formFill','response']
+      : u[0] === 29 ? ['response','keyWord','arrange','formFill','response','questionForm']
+      : u[0] === 30 ? ['translation','keyWord','idiom','formFill']
+      : ['translation','keyWord','arrange','formFill','errorTyped','combine','questionForm','translationEnVi','rewriteClosest','fillTyped']
   };
   makers.completeDialogueBank = makers.response;
   const rot = rotations[part] || rotations.grammar;
@@ -6142,7 +6280,7 @@ function unitQuestions(u, section) {
 }
 window.startUnitQuiz = function (n, section) {
   const u = unitByNo(Number(n)); if (!u) return;
-  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', fill: 'Gõ đáp án', arrange: 'Sắp xếp câu', tf: 'True / False', mix: 'Bài tập áp dụng', bookG: 'I. Grammar — Bài tập áp dụng', bookL: 'II. Listening and Speaking', bookR: 'III. Reading', bookW: 'IV. Writing', bookAll: 'Tổng hợp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
+  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', fill: 'Gõ đáp án', arrange: 'Sắp xếp câu', tf: 'True / False', mix: 'Bài tập áp dụng', bookG: u[0] === 1 ? 'I. Grammar — Xác định thành phần câu S/V/O/C/A' : 'I. Grammar — Bài tập áp dụng', bookL: 'II. Listening and Speaking', bookR: 'III. Reading', bookW: 'IV. Writing', bookAll: 'Tổng hợp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
   const questions = unitQuestions(u, section);
   startQuiz({
     title: `Unit ${u[0]}. ${u[1]} — ${names[section] || ''}`,
@@ -6687,7 +6825,8 @@ function personalizeQuestion(q) {
   if (!account || account.length > 40 || account.includes('@')) return q;
   if (q.visual || /^(Part \d|Listening|Reading)/.test(q.type || '')) return q;
   const fields = [q.q, q.passage, q.audio, q.why, q.fix]
-    .concat(q.opts || []).concat(q.accept || []).concat(q.arrange || []);
+    .concat(q.opts || []).concat(q.accept || []).concat(q.arrange || [])
+    .concat((q.labelParts || []).map(x => x.text));
   if (fields.some(f => f && String(f).includes(account))) return q;
   const names = new Set();
   fields.concat(q.accept || []).forEach(f => sampleNamesIn(f).forEach(n => names.add(n)));
@@ -6721,6 +6860,7 @@ function personalizeQuestion(q) {
     if (seen.size !== out.opts.length) return q;
   }
   if (out.arrange) out.arrange = out.arrange.map(w => swap(w));
+  if (out.labelParts) out.labelParts = out.labelParts.map(x => ({ text: swap(x.text), label: x.label }));
   if (out.accept) {
     const dual = [];
     out.accept.forEach(a => {
@@ -6870,6 +7010,56 @@ function syncArrangePick() {
   quiz.picks[quiz.idx] = { q, correct: norm(val) === norm(q.accept[0]), userText: val, arrangeSel: quiz.arrangeSel.slice(), arrangeSelIdx: quiz.arrangeSelIdx.slice() };
   paintQuizMeta();
 }
+const LABEL_NAMES = { S: 'S — Chủ ngữ', V: 'V — Động từ', O: 'O — Tân ngữ', C: 'C — Bổ ngữ', A: 'A — Trạng ngữ', 'Trợ động từ': 'Trợ động từ' };
+function labelPalette(q) {
+  const base = ['S', 'V', 'O', 'C', 'A'];
+  if (q.labelParts.some(x => x.label === 'Trợ động từ')) base.push('Trợ động từ');
+  return base;
+}
+function labelPartsHtml(q) {
+  const palette = labelPalette(q).map(lb =>
+    `<button type="button" class="label-chip${quiz.labelCur === lb ? ' cur' : ''}" id="labelChip-${esc(lb)}" onclick="pickLabel('${esc(lb)}')" aria-pressed="${quiz.labelCur === lb}">${esc(LABEL_NAMES[lb])}</button>`).join('');
+  const segs = q.labelParts.map((x, i) => {
+    const got = quiz.labelSel[i];
+    return `<button type="button" class="label-seg${got ? ' tagged' : ''}" id="labelSeg${i}" onclick="tagSegment(${i})" aria-label="Cụm ${esc(x.text)}${got ? ', đã gắn nhãn ' + esc(got) : ', chưa gắn nhãn'}"><span class="label-seg-text">${esc(x.text)}</span><span class="label-seg-tag" id="labelTag${i}">${got ? esc(got) : '?'}</span></button>`;
+  }).join('');
+  return `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Chọn nhãn</div><div class="label-palette">${palette}</div></div>
+    <div class="quiz-arrange-zone"><div class="quiz-zone-label">Chạm vào từng cụm để gắn nhãn</div><div class="label-segs">${segs}</div></div>
+    ${quiz.deferGrade ? '' : '<div class="quiz-arrange-actions"><button class="btn blue" onclick="answerLabels()">Chấm điểm</button></div>'}`;
+}
+function syncLabelPick() {
+  const q = quiz.questions[quiz.idx];
+  const done = quiz.labelSel.every(x => x);
+  const userText = q.labelParts.map((x, i) => (quiz.labelSel[i] || '?') + ' = “' + x.text + '”').join('; ');
+  if (!quiz.deferGrade) return { done, userText };
+  if (!done) { delete quiz.picks[quiz.idx]; paintQuizMeta(); return { done, userText }; }
+  const correct = q.labelParts.every((x, i) => quiz.labelSel[i] === x.label);
+  quiz.picks[quiz.idx] = { q, correct, userText, labelSel: quiz.labelSel.slice() };
+  paintQuizMeta();
+  return { done, userText };
+}
+window.pickLabel = function (lb) {
+  quiz.labelCur = lb;
+  labelPalette(quiz.questions[quiz.idx]).forEach(x => {
+    const el = document.getElementById('labelChip-' + x);
+    if (el) { el.classList.toggle('cur', x === lb); el.setAttribute('aria-pressed', x === lb ? 'true' : 'false'); }
+  });
+};
+window.tagSegment = function (i) {
+  if (quiz.answered) return;
+  quiz.labelSel[i] = quiz.labelSel[i] === quiz.labelCur ? null : quiz.labelCur;
+  const seg = document.getElementById('labelSeg' + i);
+  const tag = document.getElementById('labelTag' + i);
+  if (seg) seg.classList.toggle('tagged', !!quiz.labelSel[i]);
+  if (tag) tag.textContent = quiz.labelSel[i] || '?';
+  syncLabelPick();
+};
+window.answerLabels = function () {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  const r = syncLabelPick();
+  grade(q.labelParts.every((x, i) => quiz.labelSel[i] === x.label), r.userText);
+};
 function renderQuiz() {
   renderNav();
   const m = $('#main');
@@ -6878,6 +7068,9 @@ function renderQuiz() {
   quiz.answered = false;
   const pick = quiz.deferGrade ? quiz.picks[quiz.idx] : null;
   quiz.arrangeSel = pick && pick.arrangeSel ? pick.arrangeSel.slice() : [];
+  quiz.labelSel = pick && Array.isArray(pick.labelSel) ? pick.labelSel.slice()
+    : (q.labelParts ? q.labelParts.map(() => null) : []);
+  quiz.labelCur = 'S';
   quiz.arrangeSelIdx = pick && Array.isArray(pick.arrangeSelIdx) ? pick.arrangeSelIdx.slice() : [];
   if (q.arrange && quiz.arrangeSel.length && quiz.arrangeSelIdx.length !== quiz.arrangeSel.length) {
     const taken = new Set();
@@ -6899,6 +7092,8 @@ function renderQuiz() {
   body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
   if (q.opts) {
     body += quizOptionsHtml(q, pick);
+  } else if (q.labelParts) {
+    body += labelPartsHtml(q);
   } else if (q.arrange) {
     const usedChips = new Set(quiz.arrangeSelIdx);
     body += `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Câu của bạn</div><div class="answer-line" id="arrLine">${arrangeSelectedHtml()}</div></div>
@@ -8159,8 +8354,8 @@ function viewVocab() {
   return topbar() + `<div class="card"><h2>${icon('vocab', 26)} Kho từ vựng đầy đủ</h2>
     <button type="button" class="verb-entry" onclick="go('verbs')"><span class="verb-entry-ic">${jjIcon('grammar', 26)}</span><span class="verb-entry-tx"><b>Động từ bất quy tắc</b><small>${IRREGULAR_VERBS.length} động từ</small></span><span class="verb-entry-arrow" aria-hidden="true">→</span></button>
     <h3 style="margin-top:18px">Kho từ theo cấp độ</h3>
-    <div class="topics" style="margin-top:12px">${bankCards}</div>
-    <h3 style="margin-top:22px">Từ vựng theo chủ đề</h3></div>
+    <div class="topics" style="margin-top:12px">${bankCards}</div></div>
+  <div class="card" style="margin-top:26px"><h3>Từ vựng theo chủ đề</h3></div>
   <div class="topics" style="margin-top:18px">${D.topics.filter(t => !t.id.startsWith('pv-') && !t.id.startsWith('event-') && !t.id.startsWith('phrase-') && !t.id.startsWith('pro-')).map(topicCard).join('')}</div>
   <div class="card" style="margin-top:26px"><h3>Chủ đề theo sự kiện</h3></div>
   <div class="topics" style="margin-top:18px">${D.topics.filter(t => t.id.startsWith('event-')).map(topicCard).join('')}</div>
