@@ -5498,17 +5498,15 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
       <div class="unit-actions" style="flex-wrap:wrap">
         ${bookPlan[0] && u[0] !== 1 ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookG')">▶ I. Grammar (${bookPlan[0]} câu)</button>` : ''}
         ${bookPlan[1] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookL')">▶ II. Listening & Speaking (${bookPlan[1]} câu)</button>` : ''}
-        ${bookPlan[2] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookR')">▶ III. Reading (${bookPlan[2]} câu)</button>` : ''}
-        ${bookPlan[3] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookW')">▶ IV. Writing (${bookPlan[3]} câu)</button>` : ''}
-        <button class="btn" onclick="startUnitQuiz(${u[0]},'bookAll')">▶ Tổng hợp (${bookTotal} câu)</button>
+        ${bookPlan[2] && u[0] !== 1 ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookR')">▶ III. Reading (${bookPlan[2]} câu)</button>` : ''}
+        ${bookPlan[3] && u[0] !== 1 ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookW')">▶ IV. Writing (${bookPlan[3]} câu)</button>` : ''}
+        <button class="btn" onclick="startUnitQuiz(${u[0]},'bookAll')">▶ ${u[0] === 1 ? 'Làm bài' : 'Tổng hợp'} (${bookTotal} câu)</button>
+        ${u[0] === 1 ? `<button class="btn ghost" onclick="openUnitHistory(1)">Thành tích</button>` : ''}
       </div></div>
 `;
   }
   const prev = unitByNo(u[0] - 1), next = unitByNo(u[0] + 1);
-  $('#main').innerHTML = `<div class="card lesson-hero"><h2>Unit ${u[0]}. ${esc(u[1])}</h2>
-    <div class="mut" style="margin-top:6px">${r.done ? '✓ Đã hoàn thành · ' : ''}${r.best != null ? 'Điểm tổng hợp cao nhất ' + r.best + '%' : ''}</div>
-    <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'bookAll')">▶ Tổng hợp Unit (${(BOOK_PLAN[u[0]] || []).reduce((a, b) => a + b, 0)} câu)</button>
-    <button class="btn ghost" onclick="go('units')">Tất cả Unit</button></div></div>
+  $('#main').innerHTML = `<div class="card lesson-hero"><h2>Unit ${u[0]}. ${esc(u[1])}</h2></div>
     ${unitTabsHtml(u)}${body}
     <div class="lesson-navbtns">${prev ? `<button class="btn ghost" onclick="openUnit(${prev[0]})">← Unit ${prev[0]}</button>` : '<span></span>'}
     ${next ? `<button class="btn blue" onclick="openUnit(${next[0]})">Unit ${next[0]} →</button>` : ''}</div>`;
@@ -6408,23 +6406,50 @@ function unitQuestions(u, section) {
   }
   return section === 'all' ? shuffle(qs, u[0] * 31 + 7) : qs;
 }
+window.openUnitHistory = function (n, idx) {
+  const u = unitByNo(Number(n)); if (!u) return;
+  const hist = (unitRec(u[0]).history || []);
+  const sel = Math.min(Math.max(Number(idx) || 0, 0), Math.max(hist.length - 1, 0));
+  const cur = hist[sel];
+  const fmtDate = t => new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  $('#main').innerHTML = `<div class="card lesson-hero"><h2>Unit ${u[0]}. ${esc(u[1])} — Thành tích</h2>
+    <div class="unit-actions"><button class="btn" onclick="startUnitQuiz(${u[0]},'bookAll')">▶ Làm bài</button>
+    <button class="btn ghost" onclick="openUnit(${u[0]},'practice')">Bài tập</button></div></div>
+  ${hist.length ? `<div class="card" style="margin-top:18px"><div class="unit-actions" style="flex-wrap:wrap">
+    ${hist.map((h, i) => `<button class="btn ${i === sel ? '' : 'ghost'}" onclick="openUnitHistory(${u[0]},${i})">${fmtDate(h.at)} · ${h.pct}% (${h.correct}/${h.total})</button>`).join('')}
+    </div></div>
+  <div class="card" style="margin-top:18px"><h2>📝 Bài đã sửa — ${fmtDate(cur.at)} · ${cur.pct}%</h2>
+    <div class="mut" style="margin-bottom:10px">Đúng ${cur.correct}/${cur.total} câu · thời gian ${Math.floor((cur.secs || 0) / 60)} phút ${(cur.secs || 0) % 60} giây.</div>
+    ${(cur.answers || []).map((a, i) => `<div class="wrong-item review-item ${a.correct ? 'review-ok' : 'review-bad'}">
+      <div><span class="pill ${a.correct ? 'green' : 'red'} review-badge">${a.correct ? '✅ Đúng' : (a.user ? '❌ Sai' : '⬜ Chưa làm')}</span> <b>Câu ${i + 1}. ${esc(a.q)}</b></div>
+      ${a.passage ? `<div class="mut" style="margin-top:6px;white-space:pre-line">${esc(a.passage)}</div>` : ''}
+      ${a.audio ? `<div class="mut">Câu nghe: “${esc(a.audio)}”</div>` : ''}
+      <div style="margin-top:6px">Đáp án của bạn: <b>${esc(a.user || '(chưa làm)')}</b></div>
+      <div>Đáp án đúng: <b>${esc(a.ans)}</b></div>
+      <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(a.why)}</div>
+      </div>`).join('')}</div>`
+  : `<div class="card" style="margin-top:18px"><p>Chưa có bài làm nào được lưu. Bấm <b>Làm bài</b> để làm bài đầu tiên.</p></div>`}`;
+  window.scrollTo(0, 0);
+};
 window.startUnitQuiz = function (n, section) {
   const u = unitByNo(Number(n)); if (!u) return;
-  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', fill: 'Gõ đáp án', arrange: 'Sắp xếp câu', tf: 'True / False', mix: 'Bài tập áp dụng', bookG: u[0] === 1 ? 'I. Grammar — Xác định thành phần câu S/V/O/C/A' : 'I. Grammar — Bài tập áp dụng', bookL: 'II. Listening and Speaking', bookR: 'III. Reading', bookW: 'IV. Writing', bookAll: 'Tổng hợp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
+  if (u[0] === 1 && section !== 'bookAll') section = 'bookAll';
+  const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', fill: 'Gõ đáp án', arrange: 'Sắp xếp câu', tf: 'True / False', mix: 'Bài tập áp dụng', bookG: u[0] === 1 ? 'I. Grammar — Xác định thành phần câu S/V/O/C/A' : 'I. Grammar — Bài tập áp dụng', bookL: 'II. Listening and Speaking', bookR: 'III. Reading', bookW: 'IV. Writing', bookAll: u[0] === 1 ? 'Làm bài' : 'Tổng hợp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
   const questions = unitQuestions(u, section);
   startQuiz({
     title: `Unit ${u[0]}. ${u[1]} — ${names[section] || ''}`,
-    subtitle: (section === 'all' || section === 'bookAll') ? `${questions.length} câu · đậu ≥80% để hoàn thành Unit` : '',
+    subtitle: '',
     questions,
     deferGrade: section === 'all' || section === 'bookAll',
     timeLimit: section === 'all' ? questions.length * 60
       : section === 'bookAll' ? Math.min(questions.length * 45, 90 * 60) : undefined,
     backTo: 'units',
     retry: `startUnitQuiz(${u[0]},'${section}')`,
-    onFinish: pct => {
+    onFinish: (pct, detail) => {
       if (!S.units) S.units = {};
       const rec = S.units[u[0]] || { sections: {} };
       rec.attempts = (rec.attempts || 0) + 1;
+      if (u[0] === 1 && section === 'bookAll' && detail) { rec.history = [{ at: Date.now(), pct, correct: detail.correct, total: detail.total, secs: detail.secs, answers: detail.answers }].concat(rec.history || []).slice(0, 10); }
       if (section === 'all' || section === 'bookAll') {
         rec.best = Math.max(rec.best || 0, pct);
         if (pct >= 80) rec.done = true;
@@ -7451,7 +7476,7 @@ function finishQuiz() {
   const secs = Math.round((Date.now() - quiz.startedAt) / 1000);
   const cfg = quiz; quiz = null;
   let verdict = '';
-  if (cfg.onFinish) verdict = cfg.onFinish(pct) || '';
+  if (cfg.onFinish) verdict = cfg.onFinish(pct, { correct: cfg.correct, total, secs, answers: cfg.answers.map(a => ({ q: a.q.q, user: a.userText || '', ans: a.q.opts ? a.q.opts[a.q.ans] : (a.q.accept || [''])[0], why: cleanWhy(a.q.why), correct: !!a.correct, passage: a.q.passage || '', audio: a.q.audio || '' })) }) || '';
   const unanswered = cfg.deferGrade ? total - Object.keys(cfg.picks).length : total - cfg.answers.length;
   if (cfg.timedOut) verdict = '<b class="t">⏰ Hết giờ — bài đã được tự động nộp.</b>' + (unanswered > 0 ? `<div class="why">Còn ${unanswered} câu chưa làm, tính là chưa đúng.</div>` : '') + verdict;
   else if (unanswered > 0) verdict = `<div class="why">Còn ${unanswered} câu chưa làm, tính là chưa đúng.</div>` + verdict;
@@ -7623,8 +7648,7 @@ window.openLesson = function (lv, pos, keepPlace) {
     return `<button class="lesson-grouptab ${g === gi ? 'on' : ''}" onclick="lessonGroupGo(${g})">Nhóm ${g + 1}<small>từ ${g * GROUP + 1}–${g * GROUP + n}</small></button>`;
   }).join('');
   const vocabHtml = `<div class="card lesson-panel">
-    <div class="lesson-panel-head"><h2>${jjIcon('vocab', 26)} Từ vựng của bài (${lessonWords.length} từ)</h2>
-      <button class="btn blue small" onclick="startLessonGroupQuiz('${lv}',${pos},${gi})">${jjIcon('write', 18)} Bài tập nhóm ${gi + 1}</button></div>
+    <div class="lesson-panel-head"><h2>${jjIcon('vocab', 26)} Từ vựng của bài (${lessonWords.length} từ)</h2></div>
     <div class="lesson-grouptabs">${groupTabs}</div>
     <div class="words lesson-words">${slice.map(wordCard).join('')}</div>
     <div class="lesson-groupfoot">
@@ -7639,14 +7663,12 @@ window.openLesson = function (lv, pos, keepPlace) {
       <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(unitText(p[0], p[0] + ' ' + p[1])).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button>
       <button class="speak-btn" onclick="speak('${esc(unitText(p[0], p[0] + ' ' + p[1])).replace(/'/g, "\\'")}',true)">🐢 Chậm</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
-  const practiceHtml = `<div class="lesson-practice-grid lesson-practice-3">
-    <div class="card lesson-panel lesson-practice-card"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2>1. Từ vựng</h2>
-      <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'vocab')">▶ Bài tập Từ vựng</button>
-      <div class="lesson-groupquiz">${Array.from({ length: groupCount }, (_, g) =>
-        `<button class="speak-btn" onclick="startLessonGroupQuiz('${lv}',${pos},${g})">${jjIcon('write', 18)} Nhóm ${g + 1}</button>`).join('')}</div></div>
-    <div class="card lesson-panel lesson-practice-card final"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2>2. Tổng hợp</h2>
-      <p><b>Đạt ≥80%</b> mới đánh dấu ĐÃ HỌC và mở bài tiếp theo.${rec.best != null ? `<br><span class="mut">Điểm cao nhất: <b>${rec.best}%</b> · ${rec.attempts || 0} lần làm</span>` : ''}</p>
-      <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài Tổng hợp</button></div>
+  const practiceHtml = `<div class="lesson-practice-grid">
+    <div class="card lesson-panel lesson-practice-card"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2><span class="practice-no">1. </span>Từ vựng</h2></div>
+      <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'vocab')">▶ Bài tập Từ vựng</button></div>
+    <div class="card lesson-panel lesson-practice-card final"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2><span class="practice-no">2. </span>Tổng hợp</h2></div>
+      ${rec.best != null ? `<p><span class="mut">Điểm cao nhất: <b>${rec.best}%</b> · ${rec.attempts || 0} lần làm</span></p>` : ''}
+      <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Bài tập tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
 
   const panels = { vocab: vocabHtml, patterns: patternsHtml, practice: practiceHtml };
@@ -7726,7 +7748,7 @@ window.startLessonQuiz = function (lv, pos) {
   const { l, i } = lessonsOf(lv)[pos];
   const count = Math.max(24, { 15: 12, 25: 16, 40: 20, 60: 24 }[S.settings.minutes] || 16); // du moi dang cau hoi, bam sat bai
   startQuiz({
-    title: `Bài tập Tổng hợp: ${l.t}`, subtitle: `${lv} · ${count} câu · đậu ≥80% để mở bài tiếp theo`,
+    title: `Bài tập Tổng hợp: ${l.t}`, subtitle: '',
     questions: lessonSynthesisQuestions(lv, pos, count, freshSeed()),
     deferGrade: true, timeLimit: count * 60,
     backTo: 'roadmap', retry: `startLessonQuiz('${lv}',${pos})`,
@@ -7773,20 +7795,6 @@ window.startLessonPartQuiz = function (lv, pos, part) {
     retry: `startLessonPartQuiz('${lv}',${pos},'${part}')`
   }, extra));
 };
-window.startLessonGroupQuiz = function (lv, pos, gi) {
-  const { l } = lessonsOf(lv)[pos];
-  const GROUP = 25;
-  const slice = lessonWordList(lv, pos).slice(gi * GROUP, (gi + 1) * GROUP);
-  startQuiz({
-    title: `Bài tập nhóm ${gi + 1}: ${l.t}`,
-    subtitle: '',
-    questions: wordsToQuestions(slice, 'Nhóm ' + (gi + 1) + ' · ' + l.t, slice.length, { coverAll: true }),
-    reinforceVocab: true,
-    reinforcePool: slice.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]),
-    reinforceWords: slice,
-    backTo: 'roadmap', retry: `startLessonGroupQuiz('${lv}',${pos},${gi})`
-  });
-};
 
 /* ---------- Bai test mo khoa cap do ---------- */
 window.startLevelTest = function (lv) {
@@ -7799,7 +7807,7 @@ window.startLevelTest = function (lv) {
   qs = shuffle(qs, Date.now() % 100000).slice(0, 30);
   const next = D.levels[levelIndex(lv) + 1];
   startQuiz({
-    title: `Bài test tổng hợp cấp ${lv}`, subtitle: `30 câu kiểm tra toàn bộ kiến thức ${lv} · đạt ≥80% để mở khóa ${next ? next.id : 'cấp tiếp theo'}`,
+    title: `Bài test tổng hợp cấp ${lv}`, subtitle: '',
     questions: qs, timeLimit: 30 * 60, deferGrade: true, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
     onFinish: pct => {
       const rec = S.levelTests[lv] || { attempts: 0 };
