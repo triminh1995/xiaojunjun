@@ -732,10 +732,10 @@ function renderNav() {
     id === 'home'
       ? `<button class="${view === id ? 'on' : ''}" onclick="goHomeStart()" title="Trang chủ — về màn hình chọn ngôn ngữ"><span class="ic">${icon(ic)}</span>${name}</button>`
       : `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic)}</span>${name}${id === 'review' && due ? ` <span class="pill gold">${due}</span>` : ''}</button>`).join('');
-  $('#bottomNav').innerHTML = VIEWS.filter(v => ['home', 'roadmap', 'vocab', 'exam', 'review'].includes(v[0])).map(([id, ic, name]) =>
+  $('#bottomNav').innerHTML = VIEWS.filter(v => ['home', 'roadmap', 'units', 'vocab', 'exam', 'review'].includes(v[0])).map(([id, ic, name]) =>
     id === 'home'
-      ? `<button class="${view === id ? 'on' : ''}" onclick="goHomeStart()" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="ic">${icon(ic, 30)}</span>${name}</button>`
-      : `<button class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic, 30)}</span>${name.replace(' chủ đề', '').replace(' SRS', '')}</button>`).join('');
+      ? `<button data-view="${id}" class="${view === id ? 'on' : ''}" onclick="goHomeStart()" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="ic">${icon(ic, 30)}</span>${name}</button>`
+      : `<button data-view="${id}" class="${view === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${icon(ic, 30)}</span>${name.replace(' chủ đề', '').replace(' SRS', '')}</button>`).join('');
   const done = Object.values(S.lessons).filter(r => r.done).length;
   const sideStats = $('#sideStats');
   if (sideStats) sideStats.innerHTML = `<span>${icon('flame', 18)} ${streak()} ngày</span><span>${icon('check', 18)} ${done}/${D.lessons.length} bài</span><span>${icon('clock', 18)} ${S.settings.minutes} phút/ngày</span>`;
@@ -3665,8 +3665,7 @@ function viewUnits() {
       <span class="unit-card-meta">${(UNIT_DETAIL[u[0]] || {}).sections ? UNIT_DETAIL[u[0]].sections.length + ' mục phân loại · ' : ''}${secDone}/4 kỹ năng đã luyện</span>
     </button>`;
   }).join('');
-  return `<div class="card"><h2>${jjIcon('grammar', 26)} Lộ trình Unit ngữ pháp 1–30</h2>
-    <div class="mut" style="margin-top:6px">Đã hoàn thành ${done}/30 Unit. Mỗi Unit gồm Tổng quan, Bài học chi tiết theo từng mục phân loại và Bài tập áp dụng.</div></div>
+  return `<div class="card"><h2>${jjIcon('grammar', 26)} Lộ trình Unit ngữ pháp 1–30</h2></div>
   <div class="unit-grid" style="margin-top:18px">${cards}</div>`;
 }
 
@@ -4718,69 +4717,113 @@ const UNIT_DEEP_3 = {
  }
 };
 const UNIT_DEEP = Object.assign({}, UNIT_DEEP_1, UNIT_DEEP_2, UNIT_DEEP_3);
+
+const UNIT_SECTION_HEADINGS = {
+  1: 'Các mẫu cấu trúc câu cơ bản',
+  2: 'Các loại danh từ và đại từ',
+  3: 'Cách dùng a, an, the và trường hợp không dùng mạo từ',
+  4: 'Cách dùng some, any, much, many và các lượng từ khác',
+  5: 'Cách dùng thì hiện tại đơn',
+  6: 'Cách dùng thì hiện tại tiếp diễn',
+  7: 'Cách dùng thì hiện tại hoàn thành',
+  8: 'Cách dùng thì quá khứ đơn',
+  9: 'Cách dùng thì quá khứ tiếp diễn',
+  10: 'Cách dùng thì quá khứ hoàn thành',
+  11: 'Cách dùng thì tương lai đơn với will',
+  12: 'Cách nói kế hoạch và dự định tương lai gần',
+  13: 'Quy tắc hòa hợp giữa chủ ngữ và động từ',
+  14: 'Thứ tự tính từ đứng trước danh từ',
+  15: 'Cách dùng giới từ chỉ thời gian, nơi chốn và chuyển động',
+  16: 'Khi nào dùng danh động từ, khi nào dùng động từ nguyên mẫu',
+  17: 'Cách tạo từ mới bằng tiền tố và hậu tố',
+  18: 'Cách nối các ý trong câu bằng liên từ',
+  19: 'Cách dùng can, could, may, might, must, should và các động từ khuyết thiếu khác',
+  20: 'Cách chuyển câu trực tiếp sang câu tường thuật',
+  21: 'Động từ tường thuật và các mẫu câu tường thuật đặc biệt',
+  22: 'Cách chuyển câu chủ động sang câu bị động',
+  23: 'Các loại câu điều kiện và cách dùng',
+  24: 'Cách dùng mệnh đề quan hệ với who, which, that, whose, where, when',
+  25: 'So sánh hơn, so sánh nhất và so sánh bằng',
+  26: 'Cấu trúc so sánh kép the… the…',
+  27: 'Cách dùng giả định thức với wish, if only và suggest that…',
+  28: 'Mẫu câu giao tiếp theo từng tình huống',
+  29: 'Cách đáp lại trong các tình huống giao tiếp thường gặp',
+  30: 'Thành ngữ và tục ngữ theo chủ đề'
+};
+function unitTopic(u) {
+  const t = String(u[1] || '').replace(/\s*\(phần \d+\)\s*$/, '');
+  return t.charAt(0).toLowerCase() + t.slice(1);
+}
+function unitSectionHeading(u) { return UNIT_SECTION_HEADINGS[u[0]] || ('Nội dung chính của bài ' + unitTopic(u)); }
+/* Duoi chu viet tat ghi them chu day du trong cung o bang thanh phan cau,
+   vd S / Subject — chu ngu (Tri chot 29/12/2026). */
+function unitPartLabelHtml(label) {
+  const full = {
+    S: 'Subject', V: 'Verb', O: 'Object', C: 'Complement',
+    IO: 'Indirect Object', DO: 'Direct Object',
+    SC: 'Subject Complement', OC: 'Object Complement',
+    Adv: 'Adverbial', aux: 'auxiliary verb', adj: 'adjective',
+    adv: 'adverb', prep: 'preposition', N: 'Noun', pron: 'pronoun',
+    conj: 'conjunction', 'V-ing': 'verb + -ing', 'V-ed': 'verb + -ed',
+    V2: 'past simple verb', V3: 'past participle'
+  };
+  const lead = label.match(/^([A-Za-z]+(?:-[a-z]+)?[0-9]?) — (.+)$/);
+  if (lead && full[lead[1]]) {
+    return `<b>${esc(lead[1])}</b><span class="unit-part-full">${esc(full[lead[1]])} — ${esc(lead[2])}</span>`;
+  }
+  const viLead = [
+    ['Trạng ngữ (Adverbial) — ', 'Adv', 'Adverbial', 'trạng ngữ '],
+    ['Trợ động từ', 'aux', 'auxiliary verb', ''],
+    ['Danh từ', 'N', 'Noun', ''],
+    ['Đại từ', 'pron', 'pronoun', ''],
+    ['Tính từ', 'adj', 'adjective', ''],
+    ['Trạng từ', 'adv', 'adverb', ''],
+    ['Giới từ', 'prep', 'preposition', ''],
+    ['Liên từ', 'conj', 'conjunction', '']
+  ];
+  for (const [prefix, abbr, word, keep] of viLead) {
+    if (label.startsWith(prefix)) {
+      const rest = keep + label.slice(prefix.length);
+      const shown = keep ? rest : label.charAt(0).toLowerCase() + label.slice(1);
+      return `<b>${esc(abbr)}</b><span class="unit-part-full">${esc(word)} — ${esc(shown)}</span>`;
+    }
+  }
+  let expanded = label;
+  for (const k of ['V-ing', 'V-ed', 'IO', 'DO', 'SC', 'OC', 'Adv', 'V2', 'V3', 'aux', 'adj', 'adv', 'prep', 'pron', 'conj', 'S', 'V', 'O', 'C', 'N']) {
+    expanded = expanded.replace(new RegExp('(^|[^A-Za-z])' + k.replace('-', '\\-') + '(?=$|[^A-Za-z])', 'g'),
+      (m, pre) => pre + full[k]);
+  }
+  if (expanded !== label) {
+    return `<b>${esc(label)}</b><span class="unit-part-full">${esc(expanded)}</span>`;
+  }
+  return `<b>${esc(label)}</b>`;
+}
 function unitDeepHtml(u, part) {
   const d = UNIT_DEEP[u[0]];
   if (!d) return '';
   if (part === 'overview') {
     return `<div class="unit-deep">
-      <div><h3>Chức năng của cấu trúc này</h3><p class="unit-deep-fn">${esc(d.fn)}</p></div>
-      <div><h3>Từng thành phần làm nhiệm vụ gì?</h3>
-      ${d.parts.map(p => `<div class="unit-part"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div>
+      <div><h3>Chức năng của ${esc(unitTopic(u))}</h3><p class="unit-deep-fn">${esc(d.fn)}</p></div>
+      <div><h3>Thành phần câu trong bài ${esc(unitTopic(u))}</h3>
+      <div class="unit-table-wrap"><table class="unit-table unit-parts-table">
+        <thead><tr><th>Thành phần</th><th>Nhiệm vụ trong câu</th></tr></thead>
+        <tbody>${d.parts.map(part => `<tr><td>${unitPartLabelHtml(part[0])}</td><td>${esc(part[1])}</td></tr>`).join('')}</tbody>
+      </table></div></div>
     </div>`;
   }
   return `<div class="unit-deep">
-    <div><h3>Cách áp dụng từng bước</h3>
+    <div><h3>Cách dùng ${esc(unitTopic(u))} từng bước</h3>
     <ol class="unit-apply">${d.apply.map(a => `<li>${esc(a.replace(/^Bước \d+:\s*/, ''))}</li>`).join('')}</ol></div>
-    <div><h3>Ví dụ phân tích từng thành phần</h3>
+    <div><h3>Ví dụ phân tích ${esc(unitTopic(u))}</h3>
     ${d.analysis.map(a => { const actx = [a.en, a.vi, a.why].concat(a.seg.flat()).join(' '); return `<div class="unit-analysis">
       <div class="unit-analysis-en">${esc(unitText(a.en, actx))}</div>
       <div class="unit-analysis-vi">${esc(unitText(a.vi, actx))}</div>
       <div class="unit-segs">${a.seg.map(sg => `<div class="unit-seg"><b>${esc(unitText(sg[0], actx))}</b><span class="seg-label">${esc(sg[1])}</span><span>${esc(unitText(sg[2], actx))}</span></div>`).join('')}</div>
-      <div class="unit-why"><b>Vì sao dùng cấu trúc này?</b> ${esc(unitText(a.why, actx))}</div>
+      <div class="unit-why"><b>Vì sao câu này dùng ${esc(unitTopic(u))}?</b> ${esc(unitText(a.why, actx))}</div>
     </div>`; }).join('')}</div>
   </div>`;
 }
 
-const UNIT_ABBR = [
-  ['S', 'Subject — chủ ngữ (người/vật thực hiện hành động)'],
-  ['V', 'Verb — động từ'],
-  ['O', 'Object — tân ngữ (người/vật chịu tác động của động từ)'],
-  ['V-ing', 'động từ thêm -ing (dạng tiếp diễn hoặc danh động từ)'],
-  ['V-ed', 'động từ thêm -ed (quá khứ đơn hoặc quá khứ phân từ của động từ có quy tắc)'],
-  ['V2', 'động từ ở quá khứ đơn (cột 2 bảng động từ bất quy tắc)'],
-  ['V3', 'quá khứ phân từ (cột 3 bảng động từ bất quy tắc), dùng sau have/has/had và trong câu bị động'],
-  ['Adv', 'Adverbial — trạng ngữ (thành phần câu chỉ cách thức, nơi chốn, thời gian, lý do… bổ nghĩa cho động từ hoặc cả câu; có thể là một trạng từ, một cụm như at home/every evening hoặc một mệnh đề)', ['trạng ngữ', 'Adverbial']],
-  ['C', 'Complement — bổ ngữ (thành phần bổ sung nghĩa để câu hoặc động từ trọn nghĩa, ví dụ tính từ/danh từ đứng sau be)', ['bổ ngữ', 'Complement']],
-  ['IO', 'Indirect Object — tân ngữ gián tiếp (người nhận trong câu hai tân ngữ)', ['tân ngữ gián tiếp', 'indirect object']],
-  ['DO', 'Direct Object — tân ngữ trực tiếp (vật/nội dung chịu tác động của động từ)', ['tân ngữ trực tiếp', 'direct object']],
-  ['SC', 'Subject Complement — bổ ngữ chủ ngữ (đứng sau be, look, feel, seem, become…, bổ nghĩa cho chủ ngữ)', ['bổ ngữ chủ ngữ', 'Subject Complement']],
-  ['OC', 'Object Complement — bổ ngữ tân ngữ (bổ nghĩa cho tân ngữ, ví dụ make me happy: happy là bổ ngữ của me)', ['bổ ngữ tân ngữ', 'Object Complement']],
-  ['N', 'Noun — danh từ', ['whose + N', '+ N', 'Noun']],
-  ['pron', 'pronoun — đại từ', ['pronoun']],
-  ['conj', 'conjunction — liên từ', ['conjunction']],
-  ['aux', 'auxiliary verb — trợ động từ (do/does/did, be, have… hỗ trợ động từ chính)', ['trợ động từ', 'auxiliary']],
-  ['adj', 'adjective — tính từ'],
-  ['adv', 'adverb — trạng từ (một loại từ gồm một từ như yesterday, slowly; khi đứng trong câu làm thành phần chỉ thời gian/cách thức… thì thành phần đó là trạng ngữ — Adv)'],
-  ['prep', 'preposition — giới từ'],
-  ['HTĐ', 'thì hiện tại đơn'],
-  ['QKĐ', 'thì quá khứ đơn'],
-  ['QKHT', 'thì quá khứ hoàn thành'],
-  ['wh-', 'từ để hỏi bắt đầu bằng wh-: what, where, when, why, who, which, whose, how'],
-  ['FANBOYS', '7 liên từ đẳng lập: for, and, nor, but, or, yet, so'],
-  ['OSASCOMP', 'thứ tự tính từ: Opinion (ý kiến) – Size (kích thước) – Age (tuổi) – Shape (hình dạng) – Color (màu) – Origin (nguồn gốc) – Material (chất liệu) – Purpose (mục đích)']
-];
-function unitAbbrHtml(u, det) {
-  const hay = [u[2]].concat(u[3], det.sections.map(x => x[0] + ' ' + x[1]),
-    det.table ? det.table.flat() : []).join(' ');
-  const found = UNIT_ABBR.filter(([k, v, triggers]) => {
-    if (triggers) return triggers.some(t => hay.includes(t));
-    if (k === 'S' || k === 'V' || k === 'O') return new RegExp('(^|[^A-Za-z])' + k + '([^A-Za-z]|$)').test(hay);
-    return hay.includes(k);
-  });
-  if (!found.length) return '';
-  return `<h3 style="margin-top:20px">Từ viết tắt trong Unit</h3>
-    <div class="unit-abbr">${found.map(([k, v]) => `<div class="unit-abbr-row"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
-}
 function unitDetail(u) { return UNIT_DETAIL[u[0]] || { intro: '', sections: [], table: null, mistakes: [], quiz: [], fill: [], arrange: [], tf: [] }; }
 function unitTabsHtml(u) {
   return `<div class="unit-tabs" id="unitTabs" role="tablist">${UNIT_TABS.map(([id, ic, name]) =>
@@ -4812,42 +4855,24 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
   let body = '';
   const det = unitDetail(u);
   if (unitTab === 'grammar') {
-    const tableHtml = det.table ? `<h3 style="margin-top:20px">Bảng tóm tắt</h3><div class="unit-table-wrap"><table class="unit-table">
-      <thead><tr>${det.table[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-      <tbody>${det.table.slice(1).map(row => `<tr>${row.map(c => `<td>${esc(unitText(c, row.join(' ')))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
-    const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:20px">Lỗi thường gặp</h3>
-      <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
-        <div class="um-wrong">✕ ${esc(unitText(m[0], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
-        <div class="um-right">✓ ${esc(unitText(m[1], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
-        <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
       <h2>${jjIcon('grammar', 26)} Tổng quan</h2>
-      ${det.intro ? `<p class="unit-intro">${esc(det.intro)}</p>` : ''}
       <div class="unit-formula">${esc(u[2])}</div>
-      <ul class="unit-points">${u[3].map(p => `<li>${esc(p)}</li>`).join('')}</ul>
       ${unitDeepHtml(u, 'overview')}
-      ${unitAbbrHtml(u, det)}
-      ${tableHtml}
-      ${unitClassTableHtml(u)}
-      <h3 style="margin-top:20px">Đầy đủ các dạng / trường hợp trong Unit</h3>
+      <h3 style="margin-top:20px">${esc(unitSectionHeading(u))}</h3>
       <div class="unit-sec-list">${det.sections.map((sec, i) => `<button class="unit-sec-link" onclick="openUnit(${u[0]},'detail',false,false,${i})"><span class="unit-sec-no">${i + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
-      <h3 style="margin-top:20px">Ví dụ mở đầu</h3>
-      <div class="lesson-patterns">${u[4].map(ex => `<div class="lesson-pattern"><div class="lp-text"><b>${esc(unitText(ex[0], ex[0] + ' ' + ex[1]))}</b><span class="mut">${esc(unitText(ex[1], ex[0] + ' ' + ex[1]))}</span></div>
-        <span class="lp-btns"><button class="speak-btn" onclick="speakUnitText(${u[0]},'ex',${u[4].indexOf(ex)})">${jjIcon('volume', 17)} Nghe</button></span></div>`).join('')}</div>
       <div class="unit-actions"><button class="btn blue" onclick="openUnit(${u[0]},'detail')">▶ Bài học chi tiết</button></div>
     </div>`;
   } else if (unitTab === 'detail') {
-    const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:22px">Lỗi thường gặp</h3>
+    const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:22px">Lỗi thường gặp với ${esc(unitTopic(u))}</h3>
       <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
         <div class="um-wrong">✕ ${esc(unitText(m[0], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
         <div class="um-right">✓ ${esc(unitText(m[1], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
         <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
       <h2>${jjIcon('read', 26)} Bài học chi tiết</h2>
-      ${det.intro ? `<p class="unit-intro">${esc(det.intro)}</p>` : ''}
       ${unitDeepHtml(u, 'detail')}
-      ${unitClassTableHtml(u)}
-      <h3 style="margin-top:24px">Đầy đủ các dạng / trường hợp</h3>
+      <h3 style="margin-top:24px">${esc(unitSectionHeading(u))}</h3>
       ${det.sections.map((sec, si) => `<div class="unit-sec-block" id="unit-sec-${si}">
         <h3 class="unit-sec-title"><span class="unit-sec-no">${si + 1}</span> ${esc(sec[0].replace(/^\d+\.\s*/, ''))}</h3>
         <p class="unit-intro">${esc(sec[1])}</p>
@@ -5467,22 +5492,6 @@ function bookQuestions(u, part) {
   const key = ['grammar', 'listen', 'read', 'write'][idx];
   return mixByType(bookGen(u, key, plan[idx], null, seed), seed);
 }
-function unitClassTableHtml(u) {
-  const det = unitDetail(u);
-  if (!det.sections.length) return '';
-  const rows = det.sections.map((sec, i) => {
-    const ex = (sec[2] || [])[0] || ['', ''];
-    const use = String(sec[1] || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
-    return '<tr><td><b>' + (i + 1) + '. ' + esc(sec[0].replace(/^\d+\.\s*/, '')) + '</b></td>'
-      + '<td>' + esc(use) + '</td>'
-      + '<td><b>' + esc(unitText(ex[0], ex[0] + ' ' + ex[1])) + '</b><br><span class="mut">' + esc(unitText(ex[1], ex[0] + ' ' + ex[1])) + '</span></td></tr>';
-  }).join('');
-  return '<h3 style="margin-top:22px">Bảng phân loại / tóm tắt trực quan</h3>'
-    + '<div class="unit-table-wrap"><table class="unit-table unit-class-table">'
-    + '<thead><tr><th>Mục phân loại</th><th>Chức năng / cách dùng</th><th>Ví dụ + dịch nghĩa</th></tr></thead>'
-    + '<tbody>' + rows + '</tbody></table></div>';
-}
-
 function unitQuestions(u, section) {
   if (section.indexOf('book') === 0) return bookQuestions(u, section);
   const qs = [];
