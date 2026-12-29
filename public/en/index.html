@@ -832,17 +832,25 @@ a{color:#0066ff}
  .lesson-tabs.dock button,.unit-tabs.dock button{min-height:50px;padding:8px 10px;font-size:13px}
  body.lesson-docked .main,body.unit-docked .main{padding-right:158px}
 }
-/* Dien thoai: vien tron gon hon de noi dung khong bi ep hep (29/12/2026) */
+/* Dien thoai: noi dung full nhu cu; cuon khoi thanh tab thi hien nut mini
+   tron an/hien o goc duoi phai, an vao moi mo cac tab (29/12/2026) */
+.lesson-tabs .tabs-mini-toggle,.unit-tabs .tabs-mini-toggle{display:none}
 @media(max-width:640px){
- .lesson-tabs.dock,.unit-tabs.dock{right:8px;width:96px;padding:6px;gap:5px;border-radius:30px}
- .lesson-tabs.dock button,.unit-tabs.dock button{min-height:46px;padding:7px 5px;font-size:12px;line-height:1.18}
- .unit-tabs.dock button svg{display:none}
- body.lesson-docked .main,body.unit-docked .main{padding-right:112px}
+ .lesson-tabs.dock,.unit-tabs.dock{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));left:auto;right:14px;width:58px;height:58px;max-width:none;max-height:none;transform:none;flex-direction:row;align-items:center;justify-content:center;gap:0;padding:0;margin:0;border:none;border-radius:50%;background:linear-gradient(135deg,#ff8a00,#ff6b00);box-shadow:0 14px 32px rgba(255,107,0,.45);overflow:visible;animation:dockPop .28s cubic-bezier(.2,.9,.3,1.2)}
+ .lesson-tabs.dock:not(.open) button[role="tab"],.unit-tabs.dock:not(.open) button[role="tab"]{display:none}
+ .lesson-tabs.dock .tabs-mini-toggle,.unit-tabs.dock .tabs-mini-toggle{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:58px;height:58px;min-height:58px;padding:0;border:none;border-radius:50%;background:transparent;color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer}
+ .lesson-tabs.dock.open,.unit-tabs.dock.open{left:12px;right:12px;width:auto;height:auto;justify-content:flex-start;gap:4px;padding:6px;border:1px solid rgba(215,228,251,.9);border-radius:999px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 16px 38px rgba(0,42,102,.30)}
+ .lesson-tabs.dock.open .tabs-mini-toggle,.unit-tabs.dock.open .tabs-mini-toggle{width:50px;height:50px;min-height:50px;background:#eef4ff;color:#0066ff;font-size:22px}
+ .lesson-tabs.dock.open button[role="tab"],.unit-tabs.dock.open button[role="tab"]{flex:1 1 0;min-width:0;min-height:50px;padding:7px 4px;font-size:12.5px;line-height:1.18;border-radius:999px;white-space:normal}
+ .unit-tabs.dock.open button svg{display:none}
+ body.lesson-docked .main,body.unit-docked .main{padding-right:14px}
+ body.kb-open .lesson-tabs.dock,body.kb-open .unit-tabs.dock{bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+@keyframes dockPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:380px){
- .lesson-tabs.dock,.unit-tabs.dock{width:88px}
- .lesson-tabs.dock button,.unit-tabs.dock button{font-size:11.5px}
- body.lesson-docked .main,body.unit-docked .main{padding-right:104px}
+ .lesson-tabs.dock.open,.unit-tabs.dock.open{left:8px;right:8px;padding:5px;gap:3px}
+ .lesson-tabs.dock.open button[role="tab"],.unit-tabs.dock.open button[role="tab"]{min-height:48px;font-size:11.5px;padding:6px 2px}
+ .lesson-tabs.dock.open .tabs-mini-toggle,.unit-tabs.dock.open .tabs-mini-toggle{width:48px;height:48px;min-height:48px}
 }
 .lesson-panel{padding:20px}
 .lesson-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
@@ -934,8 +942,13 @@ a{color:#0066ff}
 .um-wrong{color:#c0392b;font-weight:700;text-decoration:line-through;text-decoration-thickness:1px}
 .um-right{color:#1e7d32;font-weight:800}
 .unit-abbr{display:flex;flex-direction:column;gap:7px;margin-top:10px}
-.unit-table.unit-parts-table{min-width:0;table-layout:fixed}.unit-parts-table td{word-break:break-word}.unit-parts-table td:first-child{width:32%;color:#0052cc}
-.unit-part-full{display:block;font-weight:600;color:#33496e;margin-top:2px}
+.unit-parts-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.unit-part-row{display:flex;gap:14px;align-items:flex-start;background:#f4f8ff;border-radius:12px;padding:13px 16px}
+.unit-part-abbr{flex:0 0 64px;color:#0052cc;font-weight:800;font-size:15.5px;word-break:break-word}
+.unit-part-abbr.wide{flex-basis:118px}
+.unit-part-main{flex:1;min-width:0}
+.unit-part-main b{color:#0a1f44;font-size:15.5px}
+.unit-part-main p{margin:2px 0 0;color:#33496e;line-height:1.55;font-size:14.5px}
 .unit-abbr-row{display:flex;gap:12px;align-items:baseline;background:#eef4ff;border-radius:10px;padding:9px 13px;line-height:1.55}
 .unit-abbr-row b{flex:0 0 92px;color:#0066ff;font-family:"Sora","Be Vietnam Pro",sans-serif}
 @media(max-width:640px){.unit-abbr-row b{flex-basis:70px}.unit-table{min-width:440px}.unit-class-table{min-width:0;font-size:13.5px}.unit-class-table thead{display:none}.unit-class-table tr{display:block;border-top:2px solid #d7e4fb;padding:6px 0}.unit-class-table td{display:block;border-top:0;padding:5px 10px;word-break:break-word}.unit-class-table td:first-child{background:#eef4ff;border-radius:8px;margin:4px 6px}}

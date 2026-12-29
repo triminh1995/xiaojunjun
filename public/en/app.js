@@ -4757,7 +4757,7 @@ function unitTopic(u) {
 function unitSectionHeading(u) { return UNIT_SECTION_HEADINGS[u[0]] || ('Nội dung chính của bài ' + unitTopic(u)); }
 /* Duoi chu viet tat ghi them chu day du trong cung o bang thanh phan cau,
    vd S / Subject — chu ngu (Tri chot 29/12/2026). */
-function unitPartLabelHtml(label) {
+function unitPartLabelHtml(label, desc) {
   const full = {
     S: 'Subject', V: 'Verb', O: 'Object', C: 'Complement',
     IO: 'Indirect Object', DO: 'Direct Object',
@@ -4769,7 +4769,7 @@ function unitPartLabelHtml(label) {
   };
   const lead = label.match(/^([A-Za-z]+(?:-[a-z]+)?[0-9]?) — (.+)$/);
   if (lead && full[lead[1]]) {
-    return `<b>${esc(lead[1])}</b><span class="unit-part-full">${esc(full[lead[1]])} — ${esc(lead[2])}</span>`;
+    return `<div class="unit-part-abbr">${esc(lead[1])}</div><div class="unit-part-main"><b>${esc(full[lead[1]])} — ${esc(lead[2])}</b><p>${esc(desc)}</p></div>`;
   }
   const viLead = [
     ['Trạng ngữ (Adverbial) — ', 'Adv', 'Adverbial', 'trạng ngữ '],
@@ -4785,7 +4785,7 @@ function unitPartLabelHtml(label) {
     if (label.startsWith(prefix)) {
       const rest = keep + label.slice(prefix.length);
       const shown = keep ? rest : label.charAt(0).toLowerCase() + label.slice(1);
-      return `<b>${esc(abbr)}</b><span class="unit-part-full">${esc(word)} — ${esc(shown)}</span>`;
+      return `<div class="unit-part-abbr">${esc(abbr)}</div><div class="unit-part-main"><b>${esc(word)} — ${esc(shown)}</b><p>${esc(desc)}</p></div>`;
     }
   }
   let expanded = label;
@@ -4794,9 +4794,9 @@ function unitPartLabelHtml(label) {
       (m, pre) => pre + full[k]);
   }
   if (expanded !== label) {
-    return `<b>${esc(label)}</b><span class="unit-part-full">${esc(expanded)}</span>`;
+    return `<div class="unit-part-abbr wide">${esc(label)}</div><div class="unit-part-main"><b>${esc(expanded)}</b><p>${esc(desc)}</p></div>`;
   }
-  return `<b>${esc(label)}</b>`;
+  return `<div class="unit-part-abbr wide">${esc(label)}</div><div class="unit-part-main"><p>${esc(desc)}</p></div>`;
 }
 function unitDeepHtml(u, part) {
   const d = UNIT_DEEP[u[0]];
@@ -4804,11 +4804,8 @@ function unitDeepHtml(u, part) {
   if (part === 'overview') {
     return `<div class="unit-deep">
       <div><h3>Chức năng của ${esc(unitTopic(u))}</h3><p class="unit-deep-fn">${esc(d.fn)}</p></div>
-      <div><h3>Thành phần câu trong bài ${esc(unitTopic(u))}</h3>
-      <div class="unit-table-wrap"><table class="unit-table unit-parts-table">
-        <thead><tr><th>Thành phần</th><th>Nhiệm vụ trong câu</th></tr></thead>
-        <tbody>${d.parts.map(part => `<tr><td>${unitPartLabelHtml(part[0])}</td><td>${esc(part[1])}</td></tr>`).join('')}</tbody>
-      </table></div></div>
+      <div><h3>Thành phần cấu tạo, cấu trúc</h3>
+      <div class="unit-parts-list">${d.parts.map(part => `<div class="unit-part-row">${unitPartLabelHtml(part[0], part[1])}</div>`).join('')}</div></div>
     </div>`;
   }
   return `<div class="unit-deep">
@@ -4826,7 +4823,7 @@ function unitDeepHtml(u, part) {
 
 function unitDetail(u) { return UNIT_DETAIL[u[0]] || { intro: '', sections: [], table: null, mistakes: [], quiz: [], fill: [], arrange: [], tf: [] }; }
 function unitTabsHtml(u) {
-  return `<div class="unit-tabs" id="unitTabs" role="tablist">${UNIT_TABS.map(([id, ic, name]) =>
+  return `<div class="unit-tabs" id="unitTabs" role="tablist"><button type="button" class="tabs-mini-toggle" aria-label="Mở các tab" aria-expanded="false" onclick="toggleTabsMini(this)">☰</button>${UNIT_TABS.map(([id, ic, name]) =>
     `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}',false,true)">${jjIcon(ic, 18)} ${esc(name)}</button>`).join('')}</div>`;
 }
 function unitExamplesHtml(u, examples, secIdx) {
@@ -5714,6 +5711,7 @@ const DICTATION_VI = [
 ];
 function lessonQuestions(lesson, count, seedBase, opts) {
   const vocabOnly = !!(opts && opts.vocabOnly);
+  const coverAll = !!(opts && opts.coverAll);
   const dich = ex => { const t = exVi(ex); return t ? ` Dịch: “${t}”` : ''; };
   const qs = []; const W = lesson.w, P = lesson.p;
   const viPool = W.map(w => w[3]), enPool = W.map(w => w[0]);
@@ -5721,14 +5719,14 @@ function lessonQuestions(lesson, count, seedBase, opts) {
     const seed = seedBase + i * 13;
     // 1 Trac nghiem nghia Anh->Viet
     let o = mkOpts(w[3], distractors(viPool, w[3], 3, seed), seed + 1);
-    qs.push({ type: 'Trắc nghiệm nghĩa', skill: 'Từ vựng', q: `“${w[0]}” ${w[1]} nghĩa là gì?`, opts: o.opts, ans: o.ans,
+    qs.push({ type: 'Trắc nghiệm nghĩa', skill: 'Từ vựng', srcWord: w[0], q: `“${w[0]}” ${w[1]} nghĩa là gì?`, opts: o.opts, ans: o.ans,
       why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}`, fix: `Ghi nhớ theo cụm: đọc to “${w[0]} — ${w[3]}” rồi đặt một câu với nó.` });
     // 2 Nghe chon tu
     o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 2), seed + 3);
-    qs.push({ type: 'Nghe chọn từ', skill: 'Nghe', audio: w[0], q: 'Nghe và chọn từ bạn nghe được:', opts: o.opts, ans: o.ans,
+    qs.push({ type: 'Nghe chọn từ', skill: 'Nghe', srcWord: w[0], audio: w[0], q: 'Nghe và chọn từ bạn nghe được:', opts: o.opts, ans: o.ans,
       why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.`, fix: 'Nghe lại chậm, chú ý âm đầu và trọng âm của từ.' });
     // 3 Go tu theo nghia
-    qs.push({ type: 'Gõ từ tiếng Anh', skill: 'Viết', q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
+    qs.push({ type: 'Gõ từ tiếng Anh', skill: 'Viết', srcWord: w[0], q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
       why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: “${w[4]}”${dich(w[4])}`, fix: 'Viết lại từ 3 lần và đọc to để nhớ mặt chữ.' });
     // 4 Dien cho trong trong cau vi du: che ca tu da chia (years/cooks/
     // finished) thay vi de duoi -s/-ed dinh vao cho trong (_____s).
@@ -5741,11 +5739,27 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       const cap = /^[A-Z]/.test(token);
       const formOf = x => { const f = suffix ? x + suffix : x; return cap ? f.charAt(0).toUpperCase() + f.slice(1) : f; };
       o = mkOpts(token, distractors(enPool, w[0], 3, seed + 4).map(formOf), seed + 5);
-      qs.push({ type: 'Điền chỗ trống', skill: 'Ngữ pháp', q: `Điền từ thích hợp: “${blanked}”`, opts: o.opts, ans: o.ans,
+      qs.push({ type: 'Điền chỗ trống', skill: vocabOnly ? 'Từ vựng' : 'Ngữ pháp', srcWord: w[0], q: `Điền từ thích hợp: “${blanked}”`, opts: o.opts, ans: o.ans,
         why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Câu đúng: “${w[4]}”${dich(w[4])}` });
     }
+    {
+      // Dang tu vung xoay quanh tu cua bai: chon tu theo nghia,
+      // nghe tu chon nghia, nghe go tu, noi tu voi nghia (dung ca o
+      // bai tap Tu vung lan de Tong hop bam sat noi dung bai).
+      o = mkOpts(w[0], distractors(enPool, w[0], 3, seed + 6), seed + 7);
+      qs.push({ type: 'Chọn từ theo nghĩa', skill: 'Từ vựng', srcWord: w[0], q: `Từ tiếng Anh nào nghĩa là “${w[3]}” (${w[2]})?`, opts: o.opts, ans: o.ans,
+        why: `“${w[3]}” là “${w[0]}” ${w[1]} (${w[2]}). Ví dụ: “${w[4]}”${dich(w[4])}` });
+      o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 8), seed + 9);
+      qs.push({ type: 'Nghe từ chọn nghĩa', skill: 'Nghe', srcWord: w[0], audio: w[0], q: 'Nghe từ và chọn nghĩa đúng:', opts: o.opts, ans: o.ans,
+        why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.` });
+      qs.push({ type: 'Nghe gõ từ', skill: 'Nghe', srcWord: w[0], audio: w[0], q: 'Nghe và gõ lại từ tiếng Anh bạn nghe được:', accept: [w[0]],
+        why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.` });
+      o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 10), seed + 11);
+      qs.push({ type: 'Nối từ với nghĩa', skill: 'Từ vựng', srcWord: w[0], q: `Nối từ “${w[0]}” (${w[2]}) với nghĩa đúng:`, opts: o.opts, ans: o.ans,
+        why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` });
+    }
   });
-  P.forEach((p, i) => {
+  if (!vocabOnly) P.forEach((p, i) => {
     const seed = seedBase + 500 + i * 17;
     // 5 Trac nghiem nghia mau cau (doc hieu)
     let o = mkOpts(p[1], distractors(P.map(x => x[1]), p[1], 3, seed), seed + 1);
@@ -5852,7 +5866,9 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   qs.push({ type: 'Đọc hiểu đoạn ngắn', skill: 'Đọc', passage, q: `Trong đoạn trên, câu đầu tiên nghĩa là gì?`, opts: o.opts, ans: o.ans,
     why: `Câu đầu: “${pq[0]}” = “${pq[1]}”.`, fix: 'Đọc lướt cả đoạn lấy ý chính, rồi quay lại câu được hỏi.' });
   }
-  // Dang bo sung: paraphrase / dien tu doan van / nghe chep doan dai (xoay vong theo bai)
+  // Dang bo sung: paraphrase / dien tu doan van / nghe chep doan dai (xoay vong theo bai);
+  // bai tap Tu vung (vocabOnly) khong tron cac dang tong hop nay.
+  if (!vocabOnly) {
   const rot = Math.abs(seedBase) % PARAPHRASE_BANK.length;
   for (let k = 0; k < 2; k++) {
     const prIdx = (rot + k * 7) % PARAPHRASE_BANK.length;
@@ -5873,20 +5889,93 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   const dict = DICTATION_BANK[dictIdx];
   qs.push({ type: 'Nghe chép đoạn dài', skill: 'Nghe', audio: dict, q: 'Nghe và gõ lại cả đoạn tiếng Anh (2 câu):', accept: [dict],
     why: `Đoạn đúng: “${dict}” Dịch: “${DICTATION_VI[dictIdx]}”`, fix: 'Nghe từng câu, ghi từ khóa trước rồi ghép lại; chú ý âm cuối và mạo từ.' });
-  const mixed = shuffle(qs.filter(q => !q.opts || q.opts.length >= 4 || q.type === 'True/False' || q.type === 'Yes/No'), seedBase + 99);
+  }
+  // Gan du lieu tu nguon de cau cung co khi tra loi sai
+  const wByWord = {}; W.forEach(w => { wByWord[w[0].toLowerCase()] = w; });
+  qs.forEach(q => { if (q.srcWord && wByWord[q.srcWord.toLowerCase()]) q.srcWordObj = wByWord[q.srcWord.toLowerCase()]; });
+  const validQs = qs.filter(q => !q.opts || q.opts.length >= 4 || q.type === 'True/False' || q.type === 'Yes/No');
+  if (vocabOnly && coverAll) {
+    // Phu het moi tu cua bai: moi tu dung mot cau, dang cau xoay vong
+    // giua cac dang tu vung de khong don dieu.
+    const cycle = shuffle(['Trắc nghiệm nghĩa', 'Chọn từ theo nghĩa', 'Nghe chọn từ', 'Nghe từ chọn nghĩa',
+      'Gõ từ tiếng Anh', 'Điền chỗ trống', 'Nối từ với nghĩa', 'Nghe gõ từ'], seedBase + 17);
+    const byWordType = {};
+    validQs.forEach(q => { if (q.srcWord) byWordType[q.srcWord.toLowerCase() + '|' + q.type] = q; });
+    const order = shuffle(W, seedBase + 31);
+    const covered = [];
+    order.forEach((w, i) => {
+      let q = null;
+      for (let k = 0; k < cycle.length && !q; k++) q = byWordType[w[0].toLowerCase() + '|' + cycle[(i + k) % cycle.length]];
+      if (q) covered.push(q);
+    });
+    return covered;
+  }
+  const mixed = shuffle(validQs, seedBase + 99);
   // Dam bao du dang: lay vong tron theo type truoc
   const byType = {}; mixed.forEach(q => { (byType[q.type] = byType[q.type] || []).push(q); });
   const types = Object.keys(byType); const picked = [];
+  const usedWords = new Set();
+  const tryPick = q => {
+    if (!q || picked.length >= count || picked.includes(q)) return false;
+    if (vocabOnly && q.srcWord && usedWords.has(q.srcWord.toLowerCase())) return false;
+    picked.push(q);
+    if (q.srcWord) usedWords.add(q.srcWord.toLowerCase());
+    return true;
+  };
   let round = 0;
   while (picked.length < Math.min(count, mixed.length)) {
     let added = false;
     for (const t of types) {
-      if (byType[t][round] && picked.length < count) { picked.push(byType[t][round]); added = true; }
+      // Bo qua cau trung tu nguon, lay cau tiep theo cung dang neu co
+      const cand = vocabOnly
+        ? byType[t].find(q => !picked.includes(q) && !(q.srcWord && usedWords.has(q.srcWord.toLowerCase())))
+        : byType[t][round];
+      if (tryPick(cand)) added = true;
     }
     if (!added) break;
     round++;
+    if (round > 80) break;
+  }
+  // Pool tu nho hon so cau: cho phep lap tu de du so cau
+  if (picked.length < Math.min(count, mixed.length)) {
+    for (const q of mixed) {
+      if (picked.length >= count) break;
+      if (!picked.includes(q)) picked.push(q);
+    }
   }
   return shuffle(picked, seedBase + 123);
+}
+/* Cau cung co tu sai (29/12/2026): hoi lai cung mot tu bang dang khac
+   (go tu / chon nghia / nghe go) de nho chac truoc khi ket thuc bai. */
+function makeVocabReinforce(w, pool, avoidType, round) {
+  const seed = Date.now() % 100000 + (round || 0) * 101;
+  const viPool = pool.map(x => x[3]), enPool = pool.map(x => x[0]);
+  const dich = ex => { const t = exVi(ex); return t ? ` Dịch: “${t}”` : ''; };
+  const makers = {
+    'Gõ từ tiếng Anh': () => ({ type: 'Gõ từ tiếng Anh', skill: 'Viết', q: `Viết từ tiếng Anh nghĩa là “${w[3]}” (${w[2]}):`, accept: [w[0]],
+      why: `Đáp án đúng: “${w[0]}” ${w[1]}. Ví dụ: “${w[4]}”${dich(w[4])}` }),
+    'Chọn từ theo nghĩa': () => { const o = mkOpts(w[0], distractors(enPool, w[0], 3, seed), seed + 1);
+      return { type: 'Chọn từ theo nghĩa', skill: 'Từ vựng', q: `Từ tiếng Anh nào nghĩa là “${w[3]}” (${w[2]})?`, opts: o.opts, ans: o.ans,
+        why: `“${w[3]}” là “${w[0]}” ${w[1]} (${w[2]}). Ví dụ: “${w[4]}”${dich(w[4])}` }; },
+    'Trắc nghiệm nghĩa': () => { const o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 2), seed + 3);
+      return { type: 'Trắc nghiệm nghĩa', skill: 'Từ vựng', q: `“${w[0]}” ${w[1]} nghĩa là gì?`, opts: o.opts, ans: o.ans,
+        why: `“${w[0]}” (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` }; },
+    'Nghe gõ từ': () => ({ type: 'Nghe gõ từ', skill: 'Nghe', audio: w[0], q: 'Nghe và gõ lại từ tiếng Anh bạn nghe được:', accept: [w[0]],
+      why: `Từ được đọc là “${w[0]}” ${w[1]} — ${w[3]}.` }),
+    'Nối từ với nghĩa': () => { const o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 4), seed + 5);
+      return { type: 'Nối từ với nghĩa', skill: 'Từ vựng', q: `Nối từ “${w[0]}” (${w[2]}) với nghĩa đúng:`, opts: o.opts, ans: o.ans,
+        why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` }; }
+  };
+  const order = ['Gõ từ tiếng Anh', 'Chọn từ theo nghĩa', 'Trắc nghiệm nghĩa', 'Nghe gõ từ', 'Nối từ với nghĩa'];
+  const start = (round || 0) % order.length;
+  for (let k = 0; k < order.length; k++) {
+    const t = order[(start + k) % order.length];
+    if (t === avoidType) continue;
+    const q = makers[t]();
+    q.srcWord = w[0]; q.srcWordObj = w; q.reinforce = true; q.kind = '🔁 Củng cố từ vừa sai';
+    return q;
+  }
+  return null;
 }
 
 /* ---------- Engine lam bai: cham ngay + giai thich + sua loi ---------- */
@@ -6228,7 +6317,7 @@ function showFeedback(correct, userText) {
   const correctText = q.opts ? q.opts[q.ans] : q.accept[0];
   $('#feedback').innerHTML = `<div class="feedback ${correct ? 'ok' : 'bad'}">
     <b class="t">${correct ? '✅ Đúng rồi! +1 điểm' : '❌ Chưa đúng · Loại lỗi: ' + esc(errorKind(q))}</b>
-    ${correct ? '' : `<div style="margin-top:6px">Bạn trả lời: <b>${esc(userText || '(bỏ trống)')}</b><br>Đáp án đúng: <b>${esc(correctText)}</b></div>`}
+    ${correct ? '' : `<div style="margin-top:6px">Bạn trả lời: <b>${esc(userText || '(bỏ trống)')}</b><br>Đáp án đúng: <b>${esc(correctText)}</b>${quiz.reinforceVocab && q.srcWordObj && (q.reinforceCount || 0) < 3 ? '<br>🔁 Từ này sẽ lặp lại sau vài câu để củng cố.' : ''}</div>`}
     <div class="why"><b>Giải thích:</b> ${esc(cleanWhy(q.why))}</div>
     <button class="btn ${correct ? 'blue' : ''} small" style="margin-top:14px" onclick="nextQuestion()">${quiz.idx + 1 >= quiz.questions.length ? 'Xem kết quả →' : 'Câu tiếp theo →'}</button>
   </div>`;
@@ -6242,6 +6331,18 @@ function grade(correct, userText) {
   if (correct) quiz.correct++;
   recordSkill(q.skill, correct); touch();
   quiz.answers.push({ q, correct, userText });
+  if (!correct && quiz.reinforceVocab && q.srcWordObj && (q.reinforceCount || 0) < 3) {
+    // Lap lai cung co tu sai sau vai cau, dang cau khac; toi da 3 lan/tu
+    const rq = makeVocabReinforce(q.srcWordObj, quiz.reinforcePool || [q.srcWordObj], q.type, (q.reinforceCount || 0) + 1);
+    if (rq) {
+      rq.reinforceCount = (q.reinforceCount || 0) + 1;
+      const at = Math.min(quiz.questions.length, quiz.idx + 6);
+      quiz.questions.splice(at, 0, personalizeQuestion(rq));
+    }
+    // Tu sai dua vao lich on SRS, den han ngay
+    const wObj = (quiz.reinforceWords || []).find(x => x.word.toLowerCase() === String(q.srcWord || '').toLowerCase());
+    if (wObj && wObj.key) S.srs[wObj.key] = { due: Date.now(), step: 0 };
+  }
   save();
   showFeedback(correct, userText);
 }
@@ -6369,13 +6470,12 @@ function finishQuiz() {
 
 /* ---------- Bai hoc ---------- */
 /* Trang bai hoc dang tab tung phan gon (28/12/2026) */
-let lessonTab = 'overview';
+let lessonTab = 'vocab';
 let lessonGroup = 0;
 let lessonKey = '';
 let lessonCur = null;
 const LESSON_TABS = [
-  ['overview', 'Tổng quan'], ['vocab', 'Từ vựng'], ['patterns', 'Mẫu câu & Nghe'],
-  ['practice', 'Bài tập']
+  ['vocab', 'Từ vựng'], ['patterns', 'Mẫu câu & Nghe'], ['practice', 'Bài tập']
 ];
 /* Cuon qua thanh tab bai hoc thi chuyen dang vien tron noi ben phai - ca may tinh lan dien thoai (29/12/2026) */
 function initTabsDock(tabsId, spacerId, bodyClass) {
@@ -6410,7 +6510,12 @@ function initTabsDock(tabsId, spacerId, bodyClass) {
        thanh tab con cach dinh vung hien thi khoang 120px la dock luon,
        khong doi thanh ngang dinh len sat tren roi moi chuyen. */
     const stickyTop = window.innerWidth <= 820 ? 58 : 12;
-    const shouldDock = window.scrollY > naturalY - stickyTop - 120;
+    /* Dien thoai: chi hien nut mini tron khi da cuon khoi thanh tab goc
+       (thanh tab khong con tren man hinh); may tinh giu moc som nhu cu. */
+    const shouldDock = window.innerWidth <= 640
+      ? window.scrollY > naturalY + 24
+      : window.scrollY > naturalY - stickyTop - 120;
+    if (!shouldDock) el.classList.remove('open');
     el.classList.toggle('dock', shouldDock);
     sp.classList.toggle('on', shouldDock);
     document.body.classList.toggle(bodyClass, shouldDock);
@@ -6426,6 +6531,16 @@ function initTabsDock(tabsId, spacerId, bodyClass) {
   window.__lessonDockUpdate = update;
   update();
 }
+/* Nut mini tron dien thoai: an vao mo cac tab, an lai thu gon.
+   Chon tab xong trang render lai nen thanh tu thu ve nut tron. */
+window.toggleTabsMini = function (btn) {
+  const bar = btn.closest('.lesson-tabs,.unit-tabs');
+  if (!bar) return;
+  const open = bar.classList.toggle('open');
+  btn.textContent = open ? '×' : '☰';
+  btn.setAttribute('aria-expanded', String(open));
+  btn.setAttribute('aria-label', open ? 'Thu gọn các tab' : 'Mở các tab');
+};
 function initLessonTabsDock() { initTabsDock('lessonTabs', 'lessonTabsSpacer', 'lesson-docked'); }
 function initUnitTabsDock() { initTabsDock('unitTabs', 'unitTabsSpacer', 'unit-docked'); }
 /* Bam tab trong vien tron mini: chuyen tab va cuon ve dau noi dung tab do
@@ -6453,8 +6568,8 @@ window.openLesson = function (lv, pos, keepPlace) {
   view = 'roadmap'; renderNav();
   navPush('lesson/' + encodeURIComponent(lv) + '/' + pos);
   const key = lv + '/' + pos;
-  if (lessonKey !== key) { lessonKey = key; lessonTab = 'overview'; lessonGroup = 0; }
-  if (!LESSON_TABS.some(t => t[0] === lessonTab)) lessonTab = 'overview';
+  if (lessonKey !== key) { lessonKey = key; lessonTab = 'vocab'; lessonGroup = 0; }
+  if (!LESSON_TABS.some(t => t[0] === lessonTab)) lessonTab = 'vocab';
   lessonCur = [lv, pos];
   const { l, i } = lessonsOf(lv)[pos];
   const rec = S.lessons[lessonId(lv, i)] || {};
@@ -6470,18 +6585,6 @@ window.openLesson = function (lv, pos, keepPlace) {
   const navBtns = `<div class="lesson-navbtns">
     ${prevTab ? `<button class="btn ghost" onclick="lessonGo('${prevTab[0]}')">← ${prevTab[1]}</button>` : '<span></span>'}
     ${nextTab ? `<button class="btn blue" onclick="lessonGo('${nextTab[0]}')">Tiếp: ${nextTab[1]} →</button>` : ''}</div>`;
-
-  const overviewHtml = `<div class="card lesson-panel">
-    <div class="lesson-tiles">
-      <button class="lesson-tile" onclick="lessonGo('vocab')"><span class="lt-ic">${jjIcon('vocab', 28)}</span><b>Từ vựng</b><small>${lessonWords.length} từ · ${groupCount} nhóm</small></button>
-      <button class="lesson-tile" onclick="lessonGo('patterns')"><span class="lt-ic">${jjIcon('chat', 28)}</span><b>Mẫu câu & Nghe</b><small>${l.p.length} mẫu câu hội thoại</small></button>
-      <button class="lesson-tile" onclick="lessonGo('practice')"><span class="lt-ic">${jjIcon('write', 28)}</span><b>Bài tập</b><small>${rec.done ? 'Đã học ✓ · điểm cao nhất ' + (rec.best || 0) + '%' : 'Đậu ≥80% để mở bài sau'}</small></button>
-    </div>
-    <div class="lesson-flow">
-      <span class="${rec.done ? 'done' : 'now'}">1 · Học từ vựng theo nhóm</span><i>→</i>
-      <span>2 · Nghe mẫu câu</span><i>→</i>
-      <span class="${rec.done ? 'done' : ''}">3 · Bài tổng hợp ≥80%</span>
-    </div>${navBtns}</div>`;
 
   const groupTabs = Array.from({ length: groupCount }, (_, g) => {
     const n = Math.min(GROUP, lessonWords.length - g * GROUP);
@@ -6515,12 +6618,12 @@ window.openLesson = function (lv, pos, keepPlace) {
       <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Làm bài Tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
 
-  const panels = { overview: overviewHtml, vocab: vocabHtml, patterns: patternsHtml, practice: practiceHtml };
+  const panels = { vocab: vocabHtml, patterns: patternsHtml, practice: practiceHtml };
   $('#main').innerHTML = `
   <div class="hero lesson-hero"><h2 style="margin:0">${esc(l.t)}</h2></div>
-  <div class="lesson-tabs" id="lessonTabs" role="tablist">${LESSON_TABS.map(([id, name]) =>
+  <div class="lesson-tabs" id="lessonTabs" role="tablist"><button type="button" class="tabs-mini-toggle" aria-label="Mở các tab" aria-expanded="false" onclick="toggleTabsMini(this)">☰</button>${LESSON_TABS.map(([id, name]) =>
     `<button role="tab" aria-selected="${lessonTab === id}" class="${lessonTab === id ? 'on' : ''}" onclick="lessonGo('${id}')">${name}</button>`).join('')}</div>
-  ${panels[lessonTab] || overviewHtml}`;
+  ${panels[lessonTab] || vocabHtml}`;
   initLessonTabsDock();
   if (keepPlace) { scrollToTabContent('lessonTabsSpacer'); initLessonTabsDock(); }
   else window.scrollTo(0, 0);
@@ -6531,7 +6634,7 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
   const audioWords = q => String(q.audio || '').trim().split(/\s+/).filter(Boolean).length;
   const maxAudioWords = { A1: 7, A2: 9, B1: 12 }[lv] || 99;
   const slowRate = { A1: 0.68, A2: 0.74, B1: 0.82 }[lv] || 0;
-  const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 40, seed), 240, seed)
+  const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 9999, seed), 400, seed)
     .filter(q => !generic.includes(q.type))
     .filter(q => !q.audio || audioWords(q) <= maxAudioWords)
     .map(q => (q.audio && slowRate) ? Object.assign({}, q, { slowAudio: slowRate }) : q));
@@ -6557,7 +6660,11 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
     sourceCount[src] = (sourceCount[src] || 0) + 1;
     used.add(q); picked.push(q); return true;
   };
-  for (const cap of [1, 2, 99]) {
+  // Du moi dang cau hoi truoc: moi dang mot cau, khong de gioi han trung
+  // cau nguon lam mat dang (vd hieu cau va sua loi sai cung trich ten
+  // cau truc ngu phap cua bai).
+  types.forEach(t => { const cand = byType[t].find(q => !used.has(q)); if (cand) take(cand, 99); });
+  for (const cap of [2, 99]) {
     let round = 0, added = true;
     while (picked.length < count && added) {
       added = false;
@@ -6586,7 +6693,7 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
 }
 window.startLessonQuiz = function (lv, pos) {
   const { l, i } = lessonsOf(lv)[pos];
-  const count = { 15: 12, 25: 16, 40: 20, 60: 24 }[S.settings.minutes] || 16;
+  const count = Math.max(24, { 15: 12, 25: 16, 40: 20, 60: 24 }[S.settings.minutes] || 16); // du moi dang cau hoi, bam sat bai
   startQuiz({
     title: `Bài tập Tổng hợp: ${l.t}`, subtitle: `${lv} · ${count} câu · đậu ≥80% để mở bài tiếp theo`,
     questions: lessonSynthesisQuestions(lv, pos, count, freshSeed()),
@@ -6615,21 +6722,25 @@ window.startLessonPractice = function (lv, pos) {
 window.startLessonPartQuiz = function (lv, pos, part) {
   const { l } = lessonsOf(lv)[pos];
   const seed = Date.now() % 100000;
-  let questions, title;
+  let questions, title, subtitle, extra = {};
   if (part === 'vocab') {
+    // Phu het moi tu cua bai, sai tu nao lap lai cung co tu do
+    const words = lessonWordList(lv, pos);
     title = `Bài tập Từ vựng: ${l.t}`;
-    questions = wordsToQuestions(lessonWordList(lv, pos), l.t, 14);
+    subtitle = `${lv} · ${words.length} từ của bài · phủ hết mọi từ, sai sẽ lặp lại củng cố`;
+    questions = wordsToQuestions(words, l.t, words.length, { coverAll: true });
+    extra = { reinforceVocab: true, reinforcePool: words.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]), reinforceWords: words };
   } else {
     title = `Bài tập Ngữ pháp: ${l.t}`;
     const all = lessonQuestions(effectiveLesson(lv, pos, 40, seed), 90, seed);
     questions = shuffle(all.filter(q => q.skill === 'Ngữ pháp'), seed + 5).slice(0, 12);
     if (questions.length < 6) questions = all.slice(0, 12);
   }
-  startQuiz({
-    title, subtitle: `${lv} · ${l.t}`,
+  startQuiz(Object.assign({
+    title, subtitle: subtitle || `${lv} · ${l.t}`,
     questions, backTo: 'roadmap',
     retry: `startLessonPartQuiz('${lv}',${pos},'${part}')`
-  });
+  }, extra));
 };
 window.startLessonGroupQuiz = function (lv, pos, gi) {
   const { l } = lessonsOf(lv)[pos];
@@ -6637,8 +6748,11 @@ window.startLessonGroupQuiz = function (lv, pos, gi) {
   const slice = lessonWordList(lv, pos).slice(gi * GROUP, (gi + 1) * GROUP);
   startQuiz({
     title: `Bài tập nhóm ${gi + 1}: ${l.t}`,
-    subtitle: `${lv} · Bài ${pos + 1} · ${slice.length} từ của nhóm ${gi + 1}`,
-    questions: wordsToQuestions(slice, 'Nhóm ' + (gi + 1) + ' · ' + l.t, 14),
+    subtitle: `${lv} · Bài ${pos + 1} · phủ hết ${slice.length} từ của nhóm ${gi + 1}, sai sẽ lặp lại củng cố`,
+    questions: wordsToQuestions(slice, 'Nhóm ' + (gi + 1) + ' · ' + l.t, slice.length, { coverAll: true }),
+    reinforceVocab: true,
+    reinforcePool: slice.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]),
+    reinforceWords: slice,
     backTo: 'roadmap', retry: `startLessonGroupQuiz('${lv}',${pos},${gi})`
   });
 };
@@ -6728,28 +6842,20 @@ window.openLevelWords = function (lv) {
   $('#bankStatus').addEventListener('change', e => { bankFilter.status = e.target.value; bankFilter.page = 1; renderList(); });
   window.scrollTo(0, 0);
 };
-function wordsToQuestions(words, title, count) {
+function wordsToQuestions(words, title, count, opts) {
   const seed = Date.now() % 100000;
-  const pool = shuffle(words, seed).slice(0, 60);
-  // Chi dung cau vi du co ban dich tieng Viet that lam mau cau; khong bao gio
-  // dung mau gia kieu Cau vi du voi tu thank (cam on) lam cau de dich.
-  const seenEx = new Set();
-  const patterns = [];
-  const addPattern = w => {
-    const vi = w && w.ex ? exVi(w.ex) : '';
-    if (vi && !seenEx.has(w.ex)) { seenEx.add(w.ex); patterns.push([w.ex, vi]); }
-  };
-  pool.forEach(w => { if (patterns.length < 4) addPattern(w); });
-  if (patterns.length < 4) {
-    shuffle(allWords().filter(w => exVi(w.ex)), seed + 7)
-      .forEach(w => { if (patterns.length < 4) addPattern(w); });
-  }
+  // Bai tap Tu vung xoay quanh TAT CA tu cua bai: coverAll (bai lo trinh +
+  // nhom) dung toan bo tu lam nguon cau hoi + lua chon nhieu o moi cap,
+  // ke ca bai B2/IELTS nhieu tram tu; chi kho tu/chu de (khong coverAll)
+  // moi lay mau 60 tu de khong sinh cau qua nang.
+  const coverAll = !!(opts && opts.coverAll);
+  const pool = (coverAll || words.length <= 120) ? shuffle(words, seed) : shuffle(words, seed).slice(0, 60);
   const fakeLesson = {
     w: pool.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]),
-    p: patterns,
+    p: [],
     g: { t: title, note: '', ex: [] }
   };
-  return lessonQuestions(fakeLesson, count, seed, { vocabOnly: true });
+  return lessonQuestions(fakeLesson, count, seed, { vocabOnly: true, coverAll });
 }
 window.startBankQuiz = function (lv) {
   startQuiz({ title: `Bài tập kho từ ${lv}`, subtitle: '',
