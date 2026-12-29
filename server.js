@@ -3056,10 +3056,31 @@ async function api(req, res, url) {
   const method = req.method;
 
   if (p === '/api/app-version') {
-    // Ma phien ban BAN DUNG cua trang: ghep moc sua doi cua index.html +
-    // server.js - deploy ban moi de file len Render la ca hai deu doi, ma
-    // nay khac ngay; client tham do de tu tai lai trang sang ban moi.
+    // Ma phien ban BAN DUNG cua trang: bam noi dung file tinh + server.js.
+    // Deploy ban moi la ma khac ngay; client so ma de tu tai lai sang ban moi.
     return sendJSON(res, 200, { v: APP_VERSION_HASH });
+  }
+  if (p === '/api/app-version-stream' && method === 'GET') {
+    // Kenh truc tiep (Server-Sent Events) de trang tai lai NGAY khi deploy xong:
+    // client giu ket noi nay; server cu tat khi deploy, trinh duyet tu noi lai
+    // sau 500ms va server moi gui ma phien ban moi ngay khi noi thanh cong.
+    // Client thay ma khac ma dang chay la tai lai tuc thi, khong cho chu ky hoi.
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no'
+    });
+    try { req.socket.setTimeout(0); req.socket.setNoDelay(true); } catch (e) {}
+    res.write('retry: 500\n');
+    res.write('event: version\ndata: ' + JSON.stringify({ v: APP_VERSION_HASH }) + '\n\n');
+    const heartbeat = setInterval(() => {
+      try { res.write(': ping\n\n'); } catch (e) { clearInterval(heartbeat); }
+    }, 15000);
+    const cleanup = () => clearInterval(heartbeat);
+    req.on('close', cleanup);
+    res.on('close', cleanup);
+    return;
   }
 
   // ===== Trang Jun Jun: Tieng Anh + Tieng Trung (28/12/2026) =====

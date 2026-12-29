@@ -509,6 +509,22 @@
     return t && t.length <= 200 ? t : null;
   }
 
+  function handleVersion(version) {
+    if (!version) return;
+    version = String(version);
+    if (currentVersion === null) {
+      /* Lần nhận đầu: lấy mốc. Nếu phiên này từng thấy mã khác (vừa deploy
+         trong lúc đang ở trang khác) thì cũng coi là có bản mới. */
+      var seen = null;
+      try { seen = window.sessionStorage.getItem('appVersionSeen'); } catch (e) {}
+      currentVersion = version;
+      try { window.sessionStorage.setItem('appVersionSeen', version); } catch (e) {}
+      if (seen && seen !== version) reloadOnceFor(version);
+      return;
+    }
+    if (version !== currentVersion) reloadOnceFor(version);
+  }
+
   function checkVersion() {
     if (checkingVersion) return;
     checkingVersion = true;
@@ -520,23 +536,27 @@
       .then(function (raw) {
         var data = null;
         try { data = JSON.parse(raw); } catch (e) { /* máy chủ trả text thuần */ }
-        var version = extractVersion(data, raw);
-        if (!version) return;
-
-        if (currentVersion === null) {
-          /* Lần hỏi đầu: lấy mốc. Nếu phiên này từng thấy mã khác (vừa deploy
-             trong lúc đang ở trang khác) thì cũng coi là có bản mới. */
-          var seen = null;
-          try { seen = window.sessionStorage.getItem('appVersionSeen'); } catch (e) {}
-          currentVersion = version;
-          try { window.sessionStorage.setItem('appVersionSeen', version); } catch (e) {}
-          if (seen && seen !== version) reloadOnceFor(version);
-          return;
-        }
-        if (version !== currentVersion) reloadOnceFor(version);
+        handleVersion(extractVersion(data, raw));
       })
-      .catch(function () { /* mất mạng tạm thời: lần hỏi sau thử lại */ })
+      .catch(function () { /* deploy/mất mạng tạm thời: lần hỏi sau thử lại */ })
       .then(function () { checkingVersion = false; });
+  }
+
+  function watchVersionStream() {
+    if (!window.EventSource) return;
+    try {
+      var stream = new EventSource('/api/app-version-stream');
+      stream.addEventListener('version', function (event) {
+        var data = null;
+        try { data = JSON.parse(event.data || '{}'); } catch (e) {}
+        handleVersion(data && (data.v || data.version));
+      });
+      stream.onerror = function () {
+        /* Server cũ vừa tắt để deploy: EventSource tự nối lại sau 500ms;
+           hỏi dự phòng ngay để bắt bản mới sớm nhất có thể. */
+        window.setTimeout(checkVersion, 250);
+      };
+    } catch (e) { /* trình duyệt cũ: vòng hỏi 1 giây bên dưới vẫn chạy */ }
   }
 
   function reloadOnceFor(version) {
@@ -559,9 +579,10 @@
     if (_u.searchParams.has('_v')) { _u.searchParams.delete('_v'); window.history.replaceState(window.history.state, '', _u.pathname + _u.search + _u.hash); }
   } catch (e) {}
   checkVersion();
+  watchVersionStream();
   window.addEventListener('pageshow', checkVersion);
   window.addEventListener('online', checkVersion);
-  window.setInterval(checkVersion, 10000);
+  window.setInterval(checkVersion, 1000);
   window.addEventListener('focus', checkVersion);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') checkVersion();

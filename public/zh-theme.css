@@ -148,10 +148,10 @@ td{border-bottom:1px solid #e3eeff;color:#0a1f44}
    visual viewport (--vvb, chong treo thanh tren iOS Safari), noi dung du
    khoang trong duoi thanh + safe-area de hien full man hinh nhu tieng Anh. */
 @media(max-width:820px){
-  .bottomnav{bottom:var(--vvb,0px);padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottomnav{bottom:var(--vvb,0px);padding:4px 2px calc(2px + env(safe-area-inset-bottom,0px))}
   .bottomnav button{font-size:10px;padding:4px 1px;gap:1px;min-width:0;flex:1 1 0}
   .bottomnav button .tab-ic svg{width:20px;height:20px}
   .bottomnav button span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
+  main{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px) + var(--vvb,0px))}
   .mobilebar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 }

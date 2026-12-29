@@ -1909,30 +1909,57 @@ window.__sync = { tick: syncTick, apply: syncApply, state: () => ({ rev: S.syncR
 // HOAN sang lan kiem tra ke tiep - nop bai xong / roi man soan se tu
 // cap nhat ngay trong vong toi da ~20 giay hoac khi quay lai foreground.
 let _appV = window.__JJ_VERSION__ || null;
+let _appVPending = null;
 // Trang thai chan RIENG cua tu cap nhat ban moi: chi chan khi co viec dang
 // do THAT (bai dang lam, trinh soan dang mo, phien luyen go/nghe dang chay).
 // Man xem lai ket qua la chi-doc nen khong chan - nop bai xong la cap nhat.
 function appVerBlocked() {
   return !!(S.examRun || S.editExam != null || S.editLesson != null || S.editMaterial != null || (S.typing && S.typing.phase === 'run') || S.liPlay != null);
 }
+function tryReloadAppVersion() {
+  if (!_appVPending || appVerBlocked()) return;
+  let already = '';
+  try { already = sessionStorage.getItem('jj-reloaded-version') || ''; } catch (e) {}
+  if (already === _appVPending) { _appVPending = null; return; }
+  try { sessionStorage.setItem('jj-reloaded-version', _appVPending); } catch (e) {}
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('_v', _appVPending);
+    location.replace(u.pathname + u.search + u.hash);
+  } catch (e) { location.reload(); }
+}
+function handleAppVersion(v) {
+  if (!v) return;
+  v = String(v);
+  if (_appV === null) { _appV = v; return; }
+  if (v !== _appV && v !== _appVPending) {
+    _appVPending = v;
+    tryReloadAppVersion();
+  }
+}
 async function checkAppVersion() {
   try {
     const r = await fetch('/api/app-version', { credentials: 'same-origin', cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
-    const v = j && (j.v || j.version);
-    if (!v) return;
-    if (_appV === null) { _appV = String(v); return; }
-    if (String(v) !== _appV && !appVerBlocked()) {
-      try {
-        const u = new URL(location.href);
-        u.searchParams.set('_v', String(v));
-        location.replace(u.pathname + u.search + u.hash);
-      } catch (e) { location.reload(); }
-    }
-  } catch (e) { /* loi mang tam thoi: bo qua, lan sau thu lai */ }
+    handleAppVersion(j && (j.v || j.version));
+  } catch (e) { /* deploy/loi mang tam thoi: lan sau thu lai */ }
 }
-setInterval(checkAppVersion, 10000);
+function watchAppVersionStream() {
+  if (!window.EventSource) return;
+  try {
+    const stream = new EventSource('/api/app-version-stream');
+    stream.addEventListener('version', event => {
+      let data = null;
+      try { data = JSON.parse(event.data || '{}'); } catch (e) {}
+      handleAppVersion(data && (data.v || data.version));
+    });
+    stream.onerror = () => setTimeout(checkAppVersion, 250);
+  } catch (e) { /* trinh duyet cu: vong hoi 1 giay ben duoi van chay */ }
+}
+watchAppVersionStream();
+setInterval(checkAppVersion, 1000);
+setInterval(tryReloadAppVersion, 500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppVersion(); });
 window.addEventListener('focus', checkAppVersion);
 window.addEventListener('pageshow', checkAppVersion);
@@ -2804,8 +2831,8 @@ function qHTML(q, i, given) {
   const pass = passageBlockHTML(q, runQs ? passageIsRepeat(runQs, i) : false);
   if (q.type === 'mc') { const ops = q.options || []; return `<div class="q">${head}${pass}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div></div>`; }
   if (q.type === 'tf') return `<div class="q">${head}${pass}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`;
-  if (q.type === 'pic-tf') { const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const stmt = q.listen ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.text || '')}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div><div class="mut" style="margin-bottom:6px">Nghe câu vừa đọc và cho biết hình có đúng với câu đó không.</div>` : ''; const headP = q.listen ? `<div class="qt">Câu ${qNo(q, i, examQs())}. <span class="pts">(${q.points} điểm)</span></div>` : head; return `<div class="q">${headP}${img}${stmt}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`; }
-  if (q.type === 'pic-mc') { const ops = q.options || []; const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const au = q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : ''; return `<div class="q">${head}${img}${au}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div></div>`; }
+  if (q.type === 'pic-tf') { const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const stmt = q.listen ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.text || '')}" onclick="speak(this.dataset.say)">🔊 Nghe</button></div><div class="mut" style="margin-bottom:6px">Nghe câu vừa đọc và cho biết hình có đúng với câu đó không.</div>` : ''; const headP = q.listen ? `<div class="qt">Câu ${qNo(q, i, examQs())}. <span class="pts">(${q.points} điểm)</span></div>` : head; return `<div class="q">${headP}${img}${stmt}<div class="opts-grid c2">${[['true', 'Đúng'], ['false', 'Sai']].map(([val, lab]) => `<label class="opt ${val === given ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${val}" ${val === given ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> ${lab}</label>`).join('')}</div></div>`; }
+  if (q.type === 'pic-mc') { const ops = q.options || []; const img = q.imageStored ? `<img class="q-img" src="/uploads/${esc(q.imageStored)}" alt="">` : ''; const au = q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button></div>` : ''; return `<div class="q">${head}${img}${au}<div class="opts-grid c${optsCols(ops.length)}">${ops.map((op, oi) => `<label class="opt ${String(oi) === String(given) ? 'sel' : ''}"><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"> <b class="opt-lt">${letterOf(oi)}.</b> <span class="opt-tx">${esc(op)}</span></label>`).join('')}</div></div>`; }
   if (q.type === 'pinyin-fill') return pfHTML(q, i, given);
   if (q.type === 'fill') return `<div class="q">${head}${pass}<input type="text" value="${esc(given || '')}" oninput="answerQDeb('${q.id}', this.value)" placeholder="Nhập đáp án"></div>`;
   if (q.type === 'order-words' || q.type === 'order-sentences') return ordHTML(q, i, given);
@@ -2977,7 +3004,7 @@ function lpHTML(q, i, given) {
   const head = `<div class="qt">Câu ${qNo(q, i, examQs())}. ${esc(q.text || 'Nghe và chọn hình đúng')} <span class="pts">(${q.points} điểm)</span></div>`;
   const player = q.audioStored
     ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%;margin:6px 0"></audio>`
-    : (q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" onclick="speak('${esc(q.audioText).replace(/'/g, "\\'")}')">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span></div>` : '');
+    : (q.audioText ? `<div style="margin:6px 0"><button type="button" class="btn teal" onclick="speak('${esc(q.audioText).replace(/'/g, "\\'")}')">🔊 Nghe</button></div>` : '');
   return `<div class="q">${head}${player}
   <div class="pic-grid">${(q.images || []).map((im, oi) => `<label class="pic-opt ${String(oi) === String(given) ? 'sel' : ''}"><img src="/uploads/${esc(im)}" alt="Đáp án ${letterOf(oi)}"><span class="pic-pick"><span class="pic-letter">${letterOf(oi)}</span><input type="radio" name="q-${q.id}" value="${oi}" ${String(oi) === String(given) ? 'checked' : ''} onchange="answerQ('${q.id}', this.value)"></span></label>`).join('')}</div></div>`;
 }
@@ -3207,7 +3234,7 @@ function listeningHTML(q, i, given) {
   } else {
     player = q.audioStored
       ? `<audio controls preload="metadata" src="/uploads/${esc(q.audioStored)}" style="width:100%"></audio>`
-      : (q.audioText ? `<button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button> <span class="mut">(nghe lại được nhiều lần)</span>` : '<span class="mut">Giáo viên chưa thêm file nghe cho nhóm này.</span>');
+      : (q.audioText ? `<button type="button" class="btn teal" data-say="${esc(q.audioText)}" onclick="speak(this.dataset.say)">🔊 Nghe</button>` : '<span class="mut">Giáo viên chưa thêm file nghe cho nhóm này.</span>');
   }
   return `<div class="q">${head}
   <div class="listen-player"><span class="lp-ic">${jjIcon('listen', 22)}</span>${player}</div>
