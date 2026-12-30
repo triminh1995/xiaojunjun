@@ -5495,6 +5495,7 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
     const bookPlan = BOOK_PLAN[u[0]] || [0,0,0,0];
     const bookTotal = bookPlan.reduce((a, b) => a + b, 0);
     body = `<div class="card lesson-panel" style="margin-bottom:18px">
+      ${examSetPickerHtml('unit')}
       <div class="unit-actions" style="flex-wrap:wrap">
         ${bookPlan[0] && u[0] !== 1 ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookG')">▶ I. Grammar (${bookPlan[0]} câu)</button>` : ''}
         ${bookPlan[1] ? `<button class="btn blue" onclick="startUnitQuiz(${u[0]},'bookL')">▶ II. Listening & Speaking (${bookPlan[1]} câu)</button>` : ''}
@@ -6329,28 +6330,31 @@ function bookGen(u, part, count, sharedSeen, seed) {
   }
   return qs.slice(0, count);
 }
-function bookQuestions(u, part) {
+function bookQuestions(u, part, setNo) {
   const plan = BOOK_PLAN[u[0]] || [0, 0, 0, 0];
   const idx = { bookG: 0, bookL: 1, bookR: 2, bookW: 3 }[part];
-  const seed = freshSeed();
+  const seed = setNo ? (u[0] * 1000003 + setNo * 7919 + 17) : freshSeed();
+  const partNames = ['I. Grammar', 'II. Listening and Speaking', 'III. Reading', 'IV. Writing'];
+  const tag = (qs, pi) => qs.map(q => Object.assign({}, q, { section: partNames[pi] }));
   if (part === 'bookAll') {
     /* Tong hop Unit: lay cau tu toan bo kho bai tap cau truc sach cua Unit
        (Grammar/Listening & Speaking/Reading/Writing du dang), khu trung
        lap bang kho khoa dung chung, roi tron deu theo dang cau. Moi lan
        lam dung seed moi nen noi dung, thu tu va vi tri dap an deu doi. */
     const shared = new Set();
-    const all = [].concat(
-      bookGen(u, 'grammar', plan[0], shared, seed),
-      bookGen(u, 'listen', plan[1], shared, seed + 1000003),
-      bookGen(u, 'read', plan[2], shared, seed + 2000003),
-      bookGen(u, 'write', plan[3], shared, seed + 3000017));
-    return mixByType(all, seed);
+    /* De thi hoan chinh: giu thu tu phan I-II-III-IV nhu de that, trong
+       tung phan cac dang cau xoay vong deu (khong tron lan cac phan). */
+    return [].concat(
+      tag(bookGen(u, 'grammar', plan[0], shared, seed), 0),
+      tag(bookGen(u, 'listen', plan[1], shared, seed + 1000003), 1),
+      tag(bookGen(u, 'read', plan[2], shared, seed + 2000003), 2),
+      tag(bookGen(u, 'write', plan[3], shared, seed + 3000017), 3));
   }
   const key = ['grammar', 'listen', 'read', 'write'][idx];
-  return mixByType(bookGen(u, key, plan[idx], null, seed), seed);
+  return tag(bookGen(u, key, plan[idx], null, seed), idx);
 }
-function unitQuestions(u, section) {
-  if (section.indexOf('book') === 0) return bookQuestions(u, section);
+function unitQuestions(u, section, setNo) {
+  if (section.indexOf('book') === 0) return bookQuestions(u, section, setNo);
   const qs = [];
   if (section === 'vocab') {
     const lines = [];
@@ -6431,20 +6435,21 @@ window.openUnitHistory = function (n, idx) {
   : `<div class="card" style="margin-top:18px"><p>Chưa có bài làm nào được lưu. Bấm <b>Làm bài</b> để làm bài đầu tiên.</p></div>`}`;
   window.scrollTo(0, 0);
 };
-window.startUnitQuiz = function (n, section) {
+window.startUnitQuiz = function (n, section, setNo) {
   const u = unitByNo(Number(n)); if (!u) return;
   if (u[0] === 1 && section !== 'bookAll') section = 'bookAll';
+  if (setNo == null) setNo = examSetChoice.unit || 0;
   const names = { vocab: 'Bài tập Từ vựng', grammar: 'Bài tập Ngữ pháp', fill: 'Gõ đáp án', arrange: 'Sắp xếp câu', tf: 'True / False', mix: 'Bài tập áp dụng', bookG: u[0] === 1 ? 'I. Grammar — Xác định thành phần câu S/V/O/C/A' : 'I. Grammar — Bài tập áp dụng', bookL: 'II. Listening and Speaking', bookR: 'III. Reading', bookW: 'IV. Writing', bookAll: u[0] === 1 ? 'Làm bài' : 'Tổng hợp', listen: 'Listening and speaking', read: 'Reading', write: 'Writing', all: 'Bài tập Tổng hợp' };
-  const questions = unitQuestions(u, section);
+  const questions = unitQuestions(u, section, setNo);
   startQuiz({
     title: `Unit ${u[0]}. ${u[1]} — ${names[section] || ''}`,
-    subtitle: '',
+    subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
     questions,
-    deferGrade: section === 'all' || section === 'bookAll',
-    timeLimit: section === 'all' ? questions.length * 60
-      : section === 'bookAll' ? Math.min(questions.length * 45, 90 * 60) : undefined,
+    paper: true,
+    deferGrade: true,
+    timeLimit: Math.min(Math.max(questions.length * 45, 10 * 60), 90 * 60),
     backTo: 'units',
-    retry: `startUnitQuiz(${u[0]},'${section}')`,
+    retry: `startUnitQuiz(${u[0]},'${section}',${setNo})`,
     onFinish: (pct, detail) => {
       if (!S.units) S.units = {};
       const rec = S.units[u[0]] || { sections: {} };
@@ -6665,7 +6670,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   if (!vocabOnly) P.forEach((p, i) => {
     const seed = seedBase + 500 + i * 17;
     // 5 Trac nghiem nghia mau cau (doc hieu)
-    let o = mkOpts(p[1], distractors(P.map(x => x[1]), p[1], 3, seed), seed + 1);
+    let o = mkOpts(p[1], shuffle(P.filter(x => x[1] !== p[1]).map(x => x[1]), seed).slice(0, 3), seed + 1);
     qs.push({ type: 'Đọc hiểu mẫu câu', skill: 'Đọc', q: `Câu “${p[0]}” nghĩa là gì?`, opts: o.opts, ans: o.ans,
       why: `“${p[0]}” dịch là “${p[1]}”.`, fix: 'Dịch từng cụm trong câu, đừng dịch từng từ rời.' });
     // 6 Nghe cau chon nghia (khong hien chu)
@@ -6685,12 +6690,12 @@ function lessonQuestions(lesson, count, seedBase, opts) {
         why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
     }
     // 10 Hoi dap hoi thoai: chon cau tra loi hop ly (dung mau cau khac lam nhieu)
-    o = mkOpts(p[0], distractors(P.map(x => x[0]), p[0], 3, seed + 3), seed + 4);
+    o = mkOpts(p[0], shuffle(P.filter(x => x[0] !== p[0]).map(x => x[0]), seed + 3).slice(0, 3), seed + 4);
     qs.push({ type: 'Hội thoại hỏi–đáp', skill: 'Nói', q: `Người đối thoại nói: “${p[1]}” (tiếng Việt). Câu tiếng Anh tương ứng là:`, opts: o.opts, ans: o.ans,
       why: `“${p[1]}” nói bằng tiếng Anh là “${p[0]}”.`, fix: 'Luyện nói to câu mẫu 3 lần với tốc độ tự nhiên.' });
     // 10b True/False + 10c Yes/No: kiem tra hieu nghia cau that, xen ke
     // dung/sai theo seed; cau sai dung ban dich cua mau cau khac lam nhieu.
-    const otherVi = distractors(P.map(x => x[1]), p[1], 1, seed + 5)[0];
+    const otherVi = shuffle(P.filter(x => x[1] !== p[1]).map(x => x[1]), seed + 5)[0];
     if (otherVi) {
       const tfTrue = (seed + i) % 2 === 0;
       const shownVi = tfTrue ? p[1] : otherVi;
@@ -6715,11 +6720,11 @@ function lessonQuestions(lesson, count, seedBase, opts) {
         const w2 = x[0].replace(/[.!?]$/, '').split(/\s+/);
         return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + (/\?$/.test(x[0]) ? '?' : '.');
       });
-      o = mkOpts(tail, distractors(tails, tail, 3, seed + 6), seed + 7);
+      o = mkOpts(tail, shuffle(tails.filter(t => t !== tail), seed + 6).slice(0, 3), seed + 7);
       if (o.opts.length === 4) qs.push({ type: 'Nối hai nửa câu', skill: 'Đọc', q: `Nối nửa câu sau cho hợp nghĩa: “${head} …”`, opts: o.opts, ans: o.ans,
         why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
     }
-    o = mkOpts(p[0], distractors(P.map(x => x[0]), p[0], 3, seed + 8), seed + 9);
+    o = mkOpts(p[0], shuffle(P.filter(x => x[0] !== p[0]).map(x => x[0]), seed + 8).slice(0, 3), seed + 9);
     if (o.opts.length === 4) qs.push({ type: 'Viết lại câu — nghĩa gần nhất', skill: 'Ngữ pháp', q: `Câu tiếng Anh nào diễn đạt đúng nghĩa: “${p[1]}”`, opts: o.opts, ans: o.ans,
       why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
   });
@@ -6729,7 +6734,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   const g = lesson.g;
   g.ex.forEach((ex, i) => {
     const seed = seedBase + 900 + i * 19;
-    let o = mkOpts(ex[1], distractors(g.ex.map(x => x[1]).concat(P.map(x => x[1])), ex[1], 3, seed), seed + 1);
+    let o = mkOpts(ex[1], shuffle(g.ex.map(x => x[1]).concat(P.map(x => x[1])).filter(v => v !== ex[1]), seed).slice(0, 3), seed + 1);
     qs.push({ type: 'Ngữ pháp: hiểu câu', skill: 'Ngữ pháp', q: `Theo cấu trúc “${g.t}”, câu “${ex[0]}” nghĩa là gì?`, opts: o.opts, ans: o.ans,
       why: `Ngữ pháp: ${g.t}. ${g.note} Câu đúng: “${ex[0]}” Dịch: “${ex[1]}”` });
     // Sua loi sai: dao hai tu ke nhau
@@ -6765,7 +6770,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   // Doc hieu doan ngan tu mau cau + vi du
   const passage = P.map(p => p[0]).join(' ');
   const pq = P[0];
-  const o = mkOpts(pq[1], distractors(P.map(x => x[1]), pq[1], 3, seedBase + 7), seedBase + 8);
+  const o = mkOpts(pq[1], shuffle(P.filter(x => x[1] !== pq[1]).map(x => x[1]), seedBase + 7).slice(0, 3), seedBase + 8);
   qs.push({ type: 'Đọc hiểu đoạn ngắn', skill: 'Đọc', passage, q: `Trong đoạn trên, câu đầu tiên nghĩa là gì?`, opts: o.opts, ans: o.ans,
     why: `Câu đầu: “${pq[0]}” = “${pq[1]}”.`, fix: 'Đọc lướt cả đoạn lấy ý chính, rồi quay lại câu được hỏi.' });
   }
@@ -7059,7 +7064,8 @@ function startQuiz(cfg) {
   navPush('quiz');
   stopQuizTimer();
   cfg = Object.assign({}, cfg, { questions: (cfg.questions || []).map(personalizeQuestion) });
-  quiz = Object.assign({ idx: 0, correct: 0, answers: [], picks: {}, startedAt: Date.now(), answered: false, arrangeSel: [], timedOut: false }, cfg);
+  quiz = Object.assign({ idx: 0, correct: 0, answers: [], picks: {}, startedAt: Date.now(), answered: false, arrangeSel: [], timedOut: false, paperArrange: {}, paperLabels: {} }, cfg);
+  if (quiz.paper) quiz.deferGrade = true;
   if (quiz.timeLimit) {
     quiz.deadline = Date.now() + quiz.timeLimit * 1000;
     quizTimer = setInterval(() => {
@@ -7074,7 +7080,7 @@ function startQuiz(cfg) {
       }
     }, 250);
   }
-  renderQuiz();
+  if (quiz.paper) renderPaper(); else renderQuiz();
 }
 window.submitQuiz = async function () {
   if (!quiz) return;
@@ -7098,8 +7104,16 @@ function paintQuizMeta() {
   if (bar && quiz.deferGrade) bar.style.width = Math.round(done / quiz.questions.length * 100) + '%';
   document.querySelectorAll('.qnav-btn').forEach((b, i) => {
     b.classList.toggle('done', !!quiz.picks[i]);
-    b.classList.toggle('cur', i === quiz.idx);
+    b.classList.toggle('cur', !quiz.paper && i === quiz.idx);
   });
+  if (quiz.paper) {
+    const pd = document.getElementById('paperDone');
+    if (pd) pd.textContent = 'Đã làm ' + done + '/' + quiz.questions.length + ' câu';
+    quiz.questions.forEach((_, i) => {
+      const card = document.getElementById('paperQ' + i);
+      if (card) card.classList.toggle('done', !!quiz.picks[i]);
+    });
+  }
 }
 function quizHeader() {
   const pct = Math.round((quiz.deferGrade ? quizDoneCount() : quiz.idx) / quiz.questions.length * 100);
@@ -7109,7 +7123,7 @@ function quizHeader() {
     ${quiz.subtitle ? `<div class="mut">${esc(quiz.subtitle)}</div>` : ''}</div>
     <div class="quiz-head-side">
       ${left != null ? `<div class="countdown" id="quizCountdown" role="timer" aria-label="Thời gian còn lại"><span class="cd-label" aria-hidden="true">⏱</span><span class="cd-time">${fmtClock(left)}</span></div>` : ''}
-      <span class="pill blue quiz-count">Câu ${Math.min(quiz.idx + 1, quiz.questions.length)}/${quiz.questions.length}</span>
+      ${quiz.paper ? '' : `<span class="pill blue quiz-count">Câu ${Math.min(quiz.idx + 1, quiz.questions.length)}/${quiz.questions.length}</span>`}
       <span class="pill gold quiz-count" id="quizCorrect">${quiz.deferGrade ? 'Đã làm ' + quizDoneCount() + '/' + quiz.questions.length + ' câu' : 'Đúng ' + quiz.correct + ' câu'}</span>
     </div></div>
     <div class="progress quiz-progress"><i style="width:${pct}%"></i></div></div>`;
@@ -7162,7 +7176,7 @@ function quizPassageHtml(passage) {
   return '<section class="quiz-passage" aria-label="Bài đọc"><div class="quiz-passage-title">Bài đọc</div>'
     + paras.map(p => '<p>' + quizBlankHtml(p) + '</p>').join('') + '</section>';
 }
-function quizOptionsHtml(q, pick) {
+function quizOptionsHtml(q, pick, qi) {
   const opts = q.opts || [];
   const maxLen = Math.max.apply(null, opts.map(o => String(o).length).concat([0]));
   const kind = quizLayoutKind(q);
@@ -7175,7 +7189,7 @@ function quizOptionsHtml(q, pick) {
   const optDisplay = o => numberedItems && /^[A-D](?:\s*→\s*[A-D])+$/.test(String(o).trim())
     ? String(o).replace(/[A-D]/g, ch => String('ABCD'.indexOf(ch) + 1)) : o;
   return '<div class="' + cls + '" role="group" aria-label="Các đáp án">' + opts.map((o, i) =>
-    '<button class="opt' + (pick && pick.opt === i ? ' selected' : '') + '" id="opt' + i + '" onclick="answerOpt(' + i + ')" aria-pressed="' + (pick && pick.opt === i ? 'true' : 'false') + '">'
+    '<button class="opt' + (pick && pick.opt === i ? ' selected' : '') + '" id="opt' + (qi == null ? i : qi + '-' + i) + '" onclick="' + (qi == null ? 'answerOpt(' + i + ')' : 'paperAnswerOpt(' + qi + ',' + i + ')') + '" aria-pressed="' + (pick && pick.opt === i ? 'true' : 'false') + '">'
     + '<span class="opt-letter">' + 'ABCD'[i] + '</span><span class="opt-text">' + quizBlankHtml(optDisplay(o)) + '</span></button>').join('') + '</div>';
 }
 function arrangeSelectedHtml() {
@@ -7197,14 +7211,18 @@ function labelPalette(q) {
   if (q.labelParts.some(x => x.label === 'Trợ động từ')) base.push('Trợ động từ');
   return base;
 }
-function labelPartsHtml(q) {
+function labelPartsHtml(q, qi) {
   const options = labelPalette(q);
+  const sel = qi == null ? quiz.labelSel : (quiz.paperLabels[qi] || q.labelParts.map(() => null));
+  const pre = qi == null ? '' : qi + '-';
   const segs = q.labelParts.map((x, i) => {
-    const got = quiz.labelSel[i];
+    const got = sel[i];
+    const choose = lb => qi == null ? `chooseSegmentLabel(event, ${i}, '${esc(lb)}')` : `paperChooseLabel(event, ${qi}, ${i}, '${esc(lb)}')`;
     const menu = options.map(lb =>
-      `<button type="button" role="option" aria-selected="${got === lb}" class="label-option${got === lb ? ' cur' : ''}" onclick="chooseSegmentLabel(event, ${i}, '${esc(lb)}')"><span>${esc(LABEL_NAMES[lb])}</span>${got === lb ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')
-      + (got ? `<button type="button" role="option" aria-selected="false" class="label-option label-option-clear" onclick="chooseSegmentLabel(event, ${i}, '')"><span>Bỏ chọn</span></button>` : '');
-    return `<span class="label-seg-wrap"><button type="button" class="label-seg${got ? ' tagged' : ''}" id="labelSeg${i}" onclick="toggleLabelMenu(event, ${i})" aria-haspopup="listbox" aria-expanded="false" aria-controls="labelMenu${i}" aria-label="Cụm ${esc(x.text)}${got ? ', đã chọn ' + esc(LABEL_NAMES[got]) : ', chưa chọn thành phần'}. Bấm để chọn thành phần"><span class="label-seg-text">${esc(x.text)}</span><span class="label-seg-tag" id="labelTag${i}">${got ? esc(got) : 'Chọn'}<span class="label-seg-caret" aria-hidden="true">▾</span></span></button><span class="label-menu" id="labelMenu${i}" role="listbox" aria-label="Chọn thành phần cho cụm ${esc(x.text)}" hidden>${menu}</span></span>`;
+      `<button type="button" role="option" aria-selected="${got === lb}" class="label-option${got === lb ? ' cur' : ''}" onclick="${choose(lb)}"><span>${esc(LABEL_NAMES[lb])}</span>${got === lb ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')
+      + (got ? `<button type="button" role="option" aria-selected="false" class="label-option label-option-clear" onclick="${choose('')}"><span>Bỏ chọn</span></button>` : '');
+    const toggle = qi == null ? `toggleLabelMenu(event, ${i})` : `paperToggleLabelMenu(event, ${qi}, ${i})`;
+    return `<span class="label-seg-wrap"><button type="button" class="label-seg${got ? ' tagged' : ''}" id="labelSeg${pre}${i}" onclick="${toggle}" aria-haspopup="listbox" aria-expanded="false" aria-controls="labelMenu${pre}${i}" aria-label="Cụm ${esc(x.text)}${got ? ', đã chọn ' + esc(LABEL_NAMES[got]) : ', chưa chọn thành phần'}. Bấm để chọn thành phần"><span class="label-seg-text">${esc(x.text)}</span><span class="label-seg-tag" id="labelTag${pre}${i}">${got ? esc(got) : 'Chọn'}<span class="label-seg-caret" aria-hidden="true">▾</span></span></button><span class="label-menu" id="labelMenu${pre}${i}" data-seg="labelSeg${pre}${i}" role="listbox" aria-label="Chọn thành phần cho cụm ${esc(x.text)}" hidden>${menu}</span></span>`;
   }).join('');
   const punct = (String(q.q || '').match(/[.!?][”"]?\s*$/) || [''])[0].replace(/[”"\s]/g, '');
   return `<div class="quiz-source label-sentence" aria-label="Câu cần xác định thành phần"><div class="label-segs">${segs}${punct ? `<span class="label-punct" aria-hidden="true">${esc(punct)}</span>` : ''}</div></div>`;
@@ -7224,7 +7242,7 @@ function closeLabelMenus(except) {
   document.querySelectorAll('.label-menu').forEach(menu => {
     if (menu.id === except) return;
     menu.hidden = true;
-    const btn = document.getElementById(menu.id.replace('labelMenu', 'labelSeg'));
+    const btn = document.getElementById(menu.dataset.seg || menu.id.replace('labelMenu', 'labelSeg'));
     if (btn) btn.setAttribute('aria-expanded', 'false');
   });
 }
@@ -7336,6 +7354,178 @@ function renderQuiz() {
   syncCountdownDock();
   const inp = $('#typeAns'); if (inp && window.matchMedia('(pointer:fine)').matches) inp.focus();
 }
+
+/* ===== De thi hoan chinh (30/12/2026): toan bo cau hoi tren mot trang
+   cuon nhu bai thi that, chia phan theo ky nang, khong lam tung cau,
+   khong sua ngay; nop bai o cuoi de moi cham va xem bai da sua. ===== */
+const examSetChoice = { unit: 0, lesson: 0 };
+function examSetPickerHtml(scope) {
+  const cur = examSetChoice[scope] || 0;
+  const chip = (n, label) => `<button type="button" class="exam-set-chip${cur === n ? ' on' : ''}" onclick="pickExamSet('${scope}',${n})" aria-pressed="${cur === n}">${label}</button>`;
+  return `<div class="exam-set-picker"><span class="exam-set-label">Bộ đề</span><div class="exam-set-chips">${chip(0, 'Ngẫu nhiên')}${Array.from({ length: 10 }, (_, i) => chip(i + 1, 'Đề ' + (i + 1))).join('')}</div></div>`;
+}
+window.pickExamSet = function (scope, n) {
+  examSetChoice[scope] = n;
+  document.querySelectorAll('.exam-set-chip').forEach(b => {
+    const on = b.textContent.trim() === (n ? 'Đề ' + n : 'Ngẫu nhiên');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  });
+};
+function paperQuestionHtml(q, qi) {
+  const pick = quiz.picks[qi];
+  let body = '';
+  if (q.visual) body += q.visual;
+  if (q.passage) body += quizPassageHtml(q.passage);
+  if (q.audio) body += `<div class="audio-row">
+    <button class="btn blue small audio-btn" onclick="speak(quiz.questions[${qi}].audio, quiz.questions[${qi}].slowAudio || false)">${ICON_SPEAKER} Nghe</button>
+    <button class="btn ghost small audio-btn" onclick="speak(quiz.questions[${qi}].audio,true)">${ICON_TURTLE} Nghe chậm</button>
+    </div>`;
+  if (q.labelParts) {
+    body += `<div class="quiz-q quiz-q--label"><div class="quiz-q-intro">Xác định thành phần trong câu</div>${labelPartsHtml(q, qi)}</div>`;
+  } else {
+    body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
+  }
+  if (q.opts) {
+    body += quizOptionsHtml(q, pick, qi);
+  } else if (q.labelParts) {
+    /* dropdown gan nhan truc tiep trong cau */
+  } else if (q.arrange) {
+    const st = quiz.paperArrange[qi] || { sel: [], idx: [] };
+    const used = new Set(st.idx);
+    const selHtml = st.sel.length
+      ? st.sel.map((w, pos) => `<button type="button" class="wchip selected-wchip" onclick="paperUnpickWord(${qi},${pos})" title="Bấm để trả lại từ này">${esc(w)}</button>`).join('')
+      : '<span class="quiz-arrange-empty">…</span>';
+    body += `<div class="quiz-arrange-zone"><div class="quiz-zone-label">Câu của bạn</div><div class="answer-line" id="arrLine-${qi}">${selHtml}</div></div>
+      <div class="quiz-arrange-zone"><div class="quiz-zone-label">Từ gợi ý</div><div class="wordbank">${q.arrange.map((w, i) => `<button class="wchip${used.has(i) ? ' used' : ''}" id="chip-${qi}-${i}" onclick="paperPickWord(${qi},${i})">${esc(w)}</button>`).join('')}</div></div>`;
+  } else {
+    const longWrite = (q.accept && q.accept[0] && q.accept[0].length > 80) || /đoạn văn|bài mẫu|Writing/i.test(String(q.type || ''));
+    if (longWrite) {
+      body += `<div class="typebox typebox-long"><textarea id="typeAns-${qi}" rows="6" placeholder="Viết câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" oninput="paperType(${qi},this.value)">${pick ? esc(pick.userText || '') : ''}</textarea></div>`;
+    } else {
+      body += `<div class="typebox"><input id="typeAns-${qi}" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${pick ? esc(pick.userText || '') : ''}" oninput="paperType(${qi},this.value)"></div>`;
+    }
+  }
+  return `<section class="card quiz-card paper-q${pick ? ' done' : ''}" id="paperQ${qi}">
+    <div class="paper-q-head"><span class="paper-q-no">Câu ${qi + 1}</span>${q.type ? `<span class="pill blue">${esc(q.type)}</span>` : ''}<span class="paper-q-done" aria-hidden="true">✓ Đã làm</span></div>
+    ${body}</section>`;
+}
+function renderPaper() {
+  renderNav();
+  const m = $('#main');
+  const total = quiz.questions.length;
+  let lastSection = null;
+  const parts = [];
+  quiz.questions.forEach((q, qi) => {
+    const sec = q.section || q.skill || '';
+    if (sec && sec !== lastSection) {
+      lastSection = sec;
+      const count = quiz.questions.filter(x => (x.section || x.skill || '') === sec).length;
+      parts.push(`<div class="paper-section"><h3>${esc(sec)}</h3><span>${count} câu</span></div>`);
+    }
+    parts.push(paperQuestionHtml(q, qi));
+  });
+  m.innerHTML = quizHeader()
+    + `<div class="card paper-nav"><div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}" onclick="paperGoto(${i})" aria-label="Tới câu ${i + 1}">${i + 1}</button>`).join('')}</div></div>`
+    + parts.join('')
+    + `<div class="card paper-submit"><div id="paperDone">Đã làm ${quizDoneCount()}/${total} câu</div><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>
+       <div class="paper-bar"><span id="paperBarDone">Đã làm ${quizDoneCount()}/${total} câu</span><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>`;
+  paintCountdown();
+  syncCountdownDock();
+  paintQuizMeta();
+  window.scrollTo(0, 0);
+}
+window.paperGoto = function (i) {
+  const el = document.getElementById('paperQ' + i);
+  if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 76));
+};
+function paperSyncBar() {
+  const done = quizDoneCount(), total = quiz.questions.length;
+  const b = document.getElementById('paperBarDone');
+  if (b) b.textContent = 'Đã làm ' + done + '/' + total + ' câu';
+}
+window.paperAnswerOpt = function (qi, oi) {
+  const q = quiz.questions[qi];
+  quiz.picks[qi] = { q, correct: oi === q.ans, userText: q.opts[oi], opt: oi };
+  q.opts.forEach((_, j) => {
+    const el = document.getElementById('opt' + qi + '-' + j);
+    if (el) { el.classList.toggle('selected', j === oi); el.setAttribute('aria-pressed', j === oi ? 'true' : 'false'); }
+  });
+  paintQuizMeta(); paperSyncBar();
+};
+window.paperType = function (qi, val) {
+  const q = quiz.questions[qi];
+  if (String(val).trim()) quiz.picks[qi] = { q, correct: (q.accept || []).some(a => norm(a) === norm(val)), userText: val };
+  else delete quiz.picks[qi];
+  paintQuizMeta(); paperSyncBar();
+};
+function paperSyncArrange(qi) {
+  const q = quiz.questions[qi];
+  const st = quiz.paperArrange[qi] || { sel: [], idx: [] };
+  if (!st.sel.length) delete quiz.picks[qi];
+  else {
+    const val = st.sel.join(' ');
+    quiz.picks[qi] = { q, correct: norm(val) === norm(q.accept[0]), userText: val, arrangeSel: st.sel.slice(), arrangeSelIdx: st.idx.slice() };
+  }
+  paintQuizMeta(); paperSyncBar();
+}
+window.paperPickWord = function (qi, ci) {
+  const chip = document.getElementById('chip-' + qi + '-' + ci);
+  if (!chip || chip.classList.contains('used')) return;
+  const st = quiz.paperArrange[qi] = quiz.paperArrange[qi] || { sel: [], idx: [] };
+  chip.classList.add('used');
+  st.idx.push(ci); st.sel.push(quiz.questions[qi].arrange[ci]);
+  const line = document.getElementById('arrLine-' + qi);
+  if (line) line.innerHTML = st.sel.map((w, pos) => `<button type="button" class="wchip selected-wchip" onclick="paperUnpickWord(${qi},${pos})" title="Bấm để trả lại từ này">${esc(w)}</button>`).join('');
+  paperSyncArrange(qi);
+};
+window.paperUnpickWord = function (qi, pos) {
+  const st = quiz.paperArrange[qi]; if (!st) return;
+  const ci = st.idx[pos];
+  st.sel.splice(pos, 1); st.idx.splice(pos, 1);
+  const chip = document.getElementById('chip-' + qi + '-' + ci);
+  if (chip) chip.classList.remove('used');
+  const line = document.getElementById('arrLine-' + qi);
+  if (line) line.innerHTML = st.sel.length
+    ? st.sel.map((w, p) => `<button type="button" class="wchip selected-wchip" onclick="paperUnpickWord(${qi},${p})" title="Bấm để trả lại từ này">${esc(w)}</button>`).join('')
+    : '<span class="quiz-arrange-empty">…</span>';
+  paperSyncArrange(qi);
+};
+window.paperToggleLabelMenu = function (event, qi, i) {
+  event.stopPropagation();
+  const menu = document.getElementById('labelMenu' + qi + '-' + i);
+  const seg = document.getElementById('labelSeg' + qi + '-' + i);
+  if (!menu || !seg) return;
+  const opening = menu.hidden;
+  closeLabelMenus(opening ? menu.id : null);
+  menu.hidden = !opening;
+  seg.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  if (opening) {
+    const rect = seg.getBoundingClientRect();
+    const width = Math.min(240, window.innerWidth - 24);
+    menu.style.width = width + 'px';
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + 'px';
+    menu.style.top = (rect.bottom + 8) + 'px';
+    const mr = menu.getBoundingClientRect();
+    if (mr.bottom > window.innerHeight - 12 && rect.top > mr.height + 20) menu.style.top = (rect.top - mr.height - 8) + 'px';
+  }
+};
+window.paperChooseLabel = function (event, qi, i, lb) {
+  event.stopPropagation();
+  const q = quiz.questions[qi];
+  const sel = quiz.paperLabels[qi] = quiz.paperLabels[qi] || q.labelParts.map(() => null);
+  sel[i] = lb || null;
+  const seg = document.getElementById('labelSeg' + qi + '-' + i);
+  const tag = document.getElementById('labelTag' + qi + '-' + i);
+  if (seg) seg.classList.toggle('tagged', !!sel[i]);
+  if (tag) tag.innerHTML = (lb ? esc(lb) : 'Chọn') + '<span class="label-seg-caret" aria-hidden="true">▾</span>';
+  closeLabelMenus(null);
+  if (sel.every(x => x)) {
+    quiz.picks[qi] = { q, correct: q.labelParts.every((x, j) => sel[j] === x.label),
+      userText: q.labelParts.map((x, j) => sel[j] + ' = “' + x.text + '”').join('; '), labelSel: sel.slice() };
+  } else delete quiz.picks[qi];
+  paintQuizMeta(); paperSyncBar();
+};
+
 window.quitQuiz = function () { stopQuizTimer(); try { speechSynthesis.cancel(); } catch (e) {} quiz = null; render(); };
 function errorKind(q) {
   const map = {
@@ -7465,6 +7655,13 @@ function finishQuiz() {
       : { q, correct: false, userText: '' });
     quiz.correct = quiz.answers.filter(a => a.correct).length;
     quiz.answers.forEach((a, i) => { if (quiz.picks[i]) recordSkill(a.q.skill, a.correct); });
+    if (quiz.reinforceVocab && quiz.reinforceWords) {
+      quiz.answers.forEach(a => {
+        if (a.correct || !a.q.srcWord) return;
+        const wObj = quiz.reinforceWords.find(x => x.word.toLowerCase() === String(a.q.srcWord).toLowerCase());
+        if (wObj && wObj.key) S.srs[wObj.key] = { due: Date.now(), step: 0 };
+      });
+    }
     touch();
   }
   const total = quiz.questions.length;
@@ -7663,7 +7860,8 @@ window.openLesson = function (lv, pos, keepPlace) {
       <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(unitText(p[0], p[0] + ' ' + p[1])).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button>
       <button class="speak-btn" onclick="speak('${esc(unitText(p[0], p[0] + ' ' + p[1])).replace(/'/g, "\\'")}',true)">🐢 Chậm</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
-  const practiceHtml = `<div class="lesson-practice-grid">
+  const practiceHtml = `<div class="card lesson-panel" style="margin-bottom:14px">${examSetPickerHtml('lesson')}</div>
+  <div class="lesson-practice-grid">
     <div class="card lesson-panel lesson-practice-card"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2><span class="practice-no">1. </span>Từ vựng</h2></div>
       <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'vocab')">▶ Bài tập Từ vựng</button></div>
     <div class="card lesson-panel lesson-practice-card final"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2><span class="practice-no">2. </span>Tổng hợp</h2></div>
@@ -7683,13 +7881,11 @@ window.openLesson = function (lv, pos, keepPlace) {
 };
 function lessonWordObjs(lv, pos) { return lessonWordList(lv, pos); }
 function lessonSynthesisQuestions(lv, pos, count, seed) {
-  const generic = ['Viết lại câu (paraphrase)', 'Điền từ đoạn văn', 'Nghe chép đoạn dài'];
   const audioWords = q => String(q.audio || '').trim().split(/\s+/).filter(Boolean).length;
   const maxAudioWords = { A1: 7, A2: 9, B1: 12 }[lv] || 99;
   const slowRate = { A1: 0.68, A2: 0.74, B1: 0.82 }[lv] || 0;
   const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 9999, seed), 400, seed)
-    .filter(q => !generic.includes(q.type))
-    .filter(q => !q.audio || audioWords(q) <= maxAudioWords)
+    .filter(q => !q.audio || q.type === 'Nghe chép đoạn dài' || audioWords(q) <= maxAudioWords)
     .map(q => (q.audio && slowRate) ? Object.assign({}, q, { slowAudio: slowRate }) : q));
   /* Da dang dang cau: boc vong tron theo type (trac nghiem, dien cho
      trong, go dap an, sap xep, noi, True/False, Yes/No, nghe, sua loi,
@@ -7744,14 +7940,24 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
   }
   return mixByType(picked.slice(0, count), seed + 55);
 }
-window.startLessonQuiz = function (lv, pos) {
+function orderBySkillSections(qs) {
+  const order = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết'];
+  const present = order.filter(sk => qs.some(q => q.skill === sk));
+  const extra = [...new Set(qs.map(q => q.skill).filter(sk => sk && !order.includes(sk)))];
+  const all = present.concat(extra);
+  return all.flatMap((sk, si) => qs.filter(q => q.skill === sk)
+    .map(q => Object.assign({}, q, { section: 'Phần ' + (si + 1) + ' · ' + sk })));
+}
+window.startLessonQuiz = function (lv, pos, setNo) {
   const { l, i } = lessonsOf(lv)[pos];
-  const count = Math.max(24, { 15: 12, 25: 16, 40: 20, 60: 24 }[S.settings.minutes] || 16); // du moi dang cau hoi, bam sat bai
+  if (setNo == null) setNo = examSetChoice.lesson || 0;
+  const count = 40; // de thi hoan chinh: du dang cau hoi moi ky nang
+  const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 7919 + 31) : freshSeed();
   startQuiz({
-    title: `Bài tập Tổng hợp: ${l.t}`, subtitle: '',
-    questions: lessonSynthesisQuestions(lv, pos, count, freshSeed()),
-    deferGrade: true, timeLimit: count * 60,
-    backTo: 'roadmap', retry: `startLessonQuiz('${lv}',${pos})`,
+    title: `Bài tập Tổng hợp: ${l.t}`, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
+    questions: orderBySkillSections(lessonSynthesisQuestions(lv, pos, count, seed)),
+    paper: true, deferGrade: true, timeLimit: count * 60,
+    backTo: 'roadmap', retry: `startLessonQuiz('${lv}',${pos},${setNo})`,
     onFinish: pct => {
       const id = lessonId(lv, i); const rec = S.lessons[id] || { attempts: 0 };
       rec.attempts = (rec.attempts || 0) + 1;
@@ -7772,16 +7978,17 @@ window.startLessonPractice = function (lv, pos) {
     retry: `startLessonPractice('${lv}',${pos})`
   });
 };
-window.startLessonPartQuiz = function (lv, pos, part) {
+window.startLessonPartQuiz = function (lv, pos, part, setNo) {
   const { l } = lessonsOf(lv)[pos];
-  const seed = Date.now() % 100000;
+  if (setNo == null) setNo = examSetChoice.lesson || 0;
+  const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 104729 + 7) : freshSeed();
   let questions, title, subtitle, extra = {};
   if (part === 'vocab') {
     // Phu het moi tu cua bai, sai tu nao lap lai cung co tu do
     const words = lessonWordList(lv, pos);
     title = `Bài tập Từ vựng: ${l.t}`;
     subtitle = '';
-    questions = wordsToQuestions(words, l.t, words.length, { coverAll: true });
+    questions = wordsToQuestions(words, l.t, words.length, { coverAll: true, seed });
     extra = { reinforceVocab: true, reinforcePool: words.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]), reinforceWords: words };
   } else {
     title = `Bài tập Ngữ pháp: ${l.t}`;
@@ -7790,9 +7997,14 @@ window.startLessonPartQuiz = function (lv, pos, part) {
     if (questions.length < 6) questions = all.slice(0, 12);
   }
   startQuiz(Object.assign({
-    title, subtitle: subtitle || '',
-    questions, backTo: 'roadmap',
-    retry: `startLessonPartQuiz('${lv}',${pos},'${part}')`
+    title, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
+    questions: part === 'vocab'
+      ? questions.map(q => Object.assign({}, q, { section: 'Từ vựng' }))
+      : orderBySkillSections(questions),
+    paper: true, deferGrade: true,
+    timeLimit: Math.min(Math.max(questions.length * 45, 10 * 60), 90 * 60),
+    backTo: 'roadmap',
+    retry: `startLessonPartQuiz('${lv}',${pos},'${part}',${setNo})`
   }, extra));
 };
 
@@ -7808,7 +8020,7 @@ window.startLevelTest = function (lv) {
   const next = D.levels[levelIndex(lv) + 1];
   startQuiz({
     title: `Bài test tổng hợp cấp ${lv}`, subtitle: '',
-    questions: qs, timeLimit: 30 * 60, deferGrade: true, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
+    questions: orderBySkillSections(qs), paper: true, timeLimit: 30 * 60, deferGrade: true, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
     onFinish: pct => {
       const rec = S.levelTests[lv] || { attempts: 0 };
       rec.attempts = (rec.attempts || 0) + 1;
@@ -7882,7 +8094,7 @@ window.openLevelWords = function (lv) {
   window.scrollTo(0, 0);
 };
 function wordsToQuestions(words, title, count, opts) {
-  const seed = Date.now() % 100000;
+  const seed = (opts && opts.seed) || (Date.now() % 100000);
   // Bai tap Tu vung xoay quanh TAT CA tu cua bai: coverAll (bai lo trinh +
   // nhom) dung toan bo tu lam nguon cau hoi + lua chon nhieu o moi cap,
   // ke ca bai B2/IELTS nhieu tram tu; chi kho tu/chu de (khong coverAll)
