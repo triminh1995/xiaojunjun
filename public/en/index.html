@@ -1235,6 +1235,11 @@ a{color:#0066ff}
 .quiz-passage-title{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#0066ff;margin-bottom:8px}
 .quiz-passage p{margin:0 0 10px;font-size:17px;line-height:1.65}
 .quiz-passage p:last-child{margin-bottom:0}
+.cloze-blank{display:inline-flex;align-items:center;gap:5px;margin:2px 3px;vertical-align:middle}
+.cloze-no{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:#ff6b00;color:#fff;font-size:13px;font-weight:900;line-height:1}
+.cloze-select{min-height:44px;max-width:190px;padding:8px 30px 8px 12px;border:2px solid #ffb37a;border-radius:12px;background:#fff7ed;color:#0a1f44;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.cloze-select:focus{outline:none;border-color:#0066ff;box-shadow:0 0 0 4px rgba(0,102,255,.16)}
+@media(max-width:640px){.cloze-select{max-width:150px;padding:7px 26px 7px 10px}.cloze-no{min-width:22px;height:22px;font-size:12px}}
 .quiz-card .audio-row{display:flex;gap:10px;flex-wrap:wrap;background:#fff7ed;border:1.5px solid #ffd3ad;border-radius:16px;padding:13px;margin:12px 0}
 .quiz-card .audio-btn{min-height:52px;padding:12px 20px;font-size:16px;flex:1 1 160px;justify-content:center}
 .quiz-card .opts{gap:12px}
@@ -1243,7 +1248,7 @@ a{color:#0066ff}
 .quiz-card .opt-text{min-width:0;line-height:1.45;overflow-wrap:anywhere}
 .quiz-card .opts-grid,.quiz-card .opts-pair,.quiz-card .opts-judge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .quiz-card .opts-judge .opt{justify-content:flex-start;font-size:18px;padding:16px}
-.quiz-card .opts-sequence .opt-text{font-size:18px;letter-spacing:.02em;white-space:nowrap}
+.quiz-card .opts-sequence .opt-text{font-size:18px;letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere}
 .quiz-arrange-zone{margin-top:16px}
 .quiz-zone-label{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-bottom:8px}
 .quiz-card .answer-line{min-height:64px;background:#f7faff}

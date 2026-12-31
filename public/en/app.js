@@ -3761,7 +3761,7 @@ function lessonUnitQuestions(lv, pos, seed, count) {
     if (!u) return { n, pool: [] };
     const setNo = (Math.abs(seed || 1) % 10) + 1;
     const plan = BOOK_PLAN[n] || [0, 0, 0, 0];
-    const pool = plan[0] > 0 ? bookQuestions(u, 'bookAll', setNo) : unitQuestions(u, 'mix', setNo);
+    const pool = (plan[0] > 0 ? bookQuestions(u, 'bookAll', setNo) : unitQuestions(u, 'mix', setNo)).filter(q => !q.clozeBlanks);
     const byT = {};
     shuffle(pool, (seed || 1) + n * 131).forEach(q => { (byT[q.type || ''] = byT[q.type || ''] || []).push(q); });
     const diverse = [];
@@ -6254,6 +6254,12 @@ function bookGen(u, part, count, sharedSeen, seed) {
         u[0] * 2500 + i, { passage: u[6][1] });
     },
     readingCloze(i) {
+      if (!makers._multiClozeDone) {
+        makers._multiClozeDone = true;
+        const multi = makeMultiCloze(u[6][0], u[6][1], u[0] * 2700 + i, u[0] <= 5 ? 4 : u[0] <= 15 ? 5 : 6, wordPool,
+          'Ngữ pháp: ' + u[1] + ' — cấu trúc ' + u[2] + '.');
+        if (multi) return push(multi);
+      }
       const sent = rdSents[(i + 1) % rdSents.length];
       const b = bookBlank([sent, ''], i * 7 + 1);
       return mcq('Reading — điền từ vào đoạn văn (cloze)', 'Đọc',
@@ -6516,10 +6522,10 @@ function bookGen(u, part, count, sharedSeen, seed) {
       : ['quizMcq','blankMcq','errorSpot','fillTyped','pronunciation','correctSentence','rewriteClosest','quizMcq','errorTyped','meaning'],
     listen: u[0] === 1 ? []
       : ['listenMcq','response','listenNote','listenFill','listenOrder','dictation','dialogueOrder','listenMcq','response'],
-    read: u[0] === 1 ? ['matching','noticeSign','dialogueOrder','infoMatch','matching','meaning']
-      : u[0] === 28 ? ['summaryFill','noticeSign','readingTF','infoMatch','readingDetail']
+    read: u[0] === 1 ? ['matching','noticeSign','dialogueOrder','infoMatch','readingCloze','matching','meaning']
+      : u[0] === 28 ? ['summaryFill','noticeSign','readingTF','infoMatch','readingCloze','readingDetail']
       : u[0] === 29 ? ['response','noticeSign','response','dialogueOrder','completeDialogueBank']
-      : u[0] === 30 ? ['matching','noticeSign','idiom','infoMatch','readingDetail']
+      : u[0] === 30 ? ['matching','noticeSign','idiom','infoMatch','readingCloze','readingDetail']
       : ['readingDetail','noticeSign','readingTF','infoMatch','readingCloze','vocabFind','summaryFill','heading','matching'],
     write: u[0] === 1 ? ['writeTime','missingLetters','missingLetters','missingLetters']
       : u[0] === 28 ? ['response','keyWord','dialogueOrder','formFill','response']
@@ -6711,6 +6717,64 @@ function distractors(pool, correct, n, seed) {
   const rest = uniq.filter(x => cat(x) !== cat(correct));
   return shuffle(same, seed).concat(shuffle(rest, seed + 3)).slice(0, n);
 }
+
+/* Doc — dien nhieu tu bo trong hoan thanh doan (01/01/2027): mot doan
+   van co 4-6 cho trong danh so (1)-(n), moi cho chon 1 trong 4 tu,
+   moi cho trong tinh 1 diem rieng (weight = so cho trong). */
+function makeMultiCloze(title, text, seed, blankCount, extraPool, whyPrefix) {
+  const tokens = String(text || '').split(/\s+/).filter(Boolean);
+  const FUNC = /^(a|an|the|am|is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|will|would|should|must|in|on|at|to|for|from|with|without|of|by|about|after|before|since|until|during|between|through|into|over|under|and|but|or|so|because|although|though|if|when|while|who|which|that|where|not|very|more|most|than|as|some|any|much|many|each|every|both|other|another)$/i;
+  const cand = [];
+  tokens.forEach((tok, ti) => {
+    const m = tok.match(/^([“"'‘(]*)([A-Za-z][A-Za-z'-]*)([.,!?;:"”'’)]*)$/);
+    if (!m) return;
+    const core = m[2];
+    if (/^[A-Z]/.test(core)) return;
+    if (!FUNC.test(core) && core.length < 4) return;
+    if (/^(that|this|there|here|what|were|have|been|will|would|could|should|they|them|their|he|she|it|we|you)$/i.test(core) && !FUNC.test(core)) return;
+    cand.push({ ti, core, pre: m[1], post: m[3], func: FUNC.test(core) });
+  });
+  const want = Math.max(3, blankCount || 5);
+  const shuffled = shuffle(cand, seed + 6103);
+  const picked = [];
+  const usedWord = new Set();
+  const tryPick = (list, minGap) => {
+    for (const c of list) {
+      if (picked.length >= want) break;
+      if (usedWord.has(c.core.toLowerCase())) continue;
+      if (picked.some(x => Math.abs(x.ti - c.ti) < minGap)) continue;
+      picked.push(c); usedWord.add(c.core.toLowerCase());
+    }
+  };
+  // Tron tu chuc nang (ngu phap) va tu noi dung (nghia) nhu de cloze that
+  tryPick(shuffled.filter(c => c.func), 5);
+  if (picked.length > Math.ceil(want / 2)) { picked.length = Math.ceil(want / 2); usedWord.clear(); picked.forEach(c => usedWord.add(c.core.toLowerCase())); }
+  tryPick(shuffled.filter(c => !c.func), 5);
+  tryPick(shuffled, 3);
+  tryPick(shuffled, 1);
+  if (picked.length < 3) return null;
+  picked.sort((a, b) => a.ti - b.ti);
+  const pool = [...new Set(tokens.map(t => (t.match(/[A-Za-z][A-Za-z'-]*/) || [''])[0]).filter(Boolean)
+    .concat(extraPool || [])
+    .concat(['the','a','in','on','at','to','for','with','and','but','because','is','are','was','were','have','has','will','can','very','more','people','time','way','day','work','good','new','first']))];
+  const blanks = picked.map((c, bi) => {
+    const o = mkOpts(c.core, distractors(pool, c.core, 3, seed + 6200 + bi * 37), seed + 6300 + bi * 41);
+    return { answer: c.core, options: o.opts };
+  });
+  if (blanks.some(b => b.options.length < 4)) return null;
+  const at = new Map(picked.map((c, bi) => [c.ti, bi]));
+  const blankText = tokens.map((tok, ti) => at.has(ti)
+    ? picked[at.get(ti)].pre + '(' + (at.get(ti) + 1) + ') _____' + picked[at.get(ti)].post
+    : tok).join(' ');
+  const answerText = blanks.map((b, bi) => '(' + (bi + 1) + ') ' + b.answer).join(' · ');
+  return { type: 'Đọc — điền nhiều từ vào đoạn văn', skill: 'Đọc',
+    passage: (title ? title + '\n' : '') + blankText,
+    q: 'Đọc đoạn văn và điền từ thích hợp vào ' + blanks.length + ' chỗ trống (1)–(' + blanks.length + ') để hoàn thành đoạn:',
+    clozeBlanks: blanks, weight: blanks.length, accept: [answerText],
+    why: (whyPrefix ? whyPrefix + ' ' : '') + 'Đáp án: ' + answerText + '. Đoạn hoàn chỉnh: “' + String(text).trim() + '”',
+    fix: 'Đọc cả câu trước và sau mỗi chỗ trống, xác định từ loại và nghĩa cần điền rồi mới chọn.' };
+}
+
 function mkOpts(correct, wrongs, seed) {
   const key = x => String(x).trim().toLowerCase();
   const seen = new Set([key(correct)]);
@@ -7357,7 +7421,7 @@ function startQuiz(cfg) {
 }
 window.submitQuiz = async function () {
   if (!quiz) return;
-  const left = quiz.questions.length - (quiz.deferGrade ? Object.keys(quiz.picks).length : quiz.answers.length);
+  const left = quiz.questions.length - (quiz.deferGrade ? Object.values(quiz.picks).filter(pickDone).length : quiz.answers.length);
   if (left > 0 && !(await jjConfirm({
     title: 'Nộp bài?',
     messageHtml: 'Còn <b>' + left + ' câu</b> chưa làm. Nộp bài ngay?',
@@ -7369,7 +7433,8 @@ window.submitQuiz = async function () {
 };
 const ICON_SPEAKER = '<svg class="ic3d" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><path d="M4 9v6h4l6 5V4L8 9H4z" fill="url(#spkG)"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICON_TURTLE = '<svg class="ic3d" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="turG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7f3c9"/><stop offset="1" stop-color="#0e9f6e"/></linearGradient></defs><ellipse cx="11" cy="14" rx="7" ry="5" fill="url(#turG)"/><path d="M6 14a5 4 0 0 1 10 0z" fill="#067a54" opacity=".55"/><circle cx="19" cy="12" r="2.4" fill="url(#turG)"/><circle cx="19.7" cy="11.4" r=".55" fill="#06351f"/></svg>';
-function quizDoneCount() { return quiz.deferGrade ? Object.keys(quiz.picks).length : quiz.answers.length; }
+function pickDone(p) { return !!p && p.complete !== false; }
+function quizDoneCount() { return quiz.deferGrade ? Object.values(quiz.picks).filter(pickDone).length : quiz.answers.length; }
 function paintQuizMeta() {
   const done = quizDoneCount();
   const qc = document.getElementById('quizCorrect');
@@ -7377,7 +7442,7 @@ function paintQuizMeta() {
   const bar = document.querySelector('.quiz-progress i');
   if (bar && quiz.deferGrade) bar.style.width = Math.round(done / quiz.questions.length * 100) + '%';
   document.querySelectorAll('.qnav-btn').forEach((b, i) => {
-    b.classList.toggle('done', !!quiz.picks[i]);
+    b.classList.toggle('done', pickDone(quiz.picks[i]));
     b.classList.toggle('cur', !quiz.paper && i === quiz.idx);
   });
   if (quiz.paper) {
@@ -7385,7 +7450,7 @@ function paintQuizMeta() {
     if (pd) pd.textContent = done + '/' + quiz.questions.length + ' câu';
     quiz.questions.forEach((_, i) => {
       const card = document.getElementById('paperQ' + i);
-      if (card) card.classList.toggle('done', !!quiz.picks[i]);
+      if (card) card.classList.toggle('done', pickDone(quiz.picks[i]));
     });
   }
 }
@@ -7446,11 +7511,59 @@ function quizQuestionHtml(text, q) {
   }
   return '<div class="quiz-q-plain">' + quizBlankHtml(raw) + '</div>';
 }
-function quizPassageHtml(passage) {
+function quizPassageHtml(passage, q, qi, pick) {
   const paras = String(passage || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const sel = (pick && pick.clozeSel) || [];
+  const paraHtml = p => {
+    if (!q || !q.clozeBlanks) return quizBlankHtml(p);
+    return esc(p).replace(/\((\d+)\)\s*_{2,}/g, (whole, n) => {
+      const bi = Number(n) - 1;
+      const blank = q.clozeBlanks[bi];
+      if (!blank) return whole;
+      const cur = sel[bi] || '';
+      return '<span class="cloze-blank"><span class="cloze-no" aria-hidden="true">' + n + '</span>'
+        + '<select class="cloze-select" id="cloze-' + qi + '-' + bi + '" aria-label="Chỗ trống ' + n + '"'
+        + (quiz && quiz.answered && !quiz.deferGrade ? ' disabled' : '')
+        + ' onchange="clozePick(' + qi + ',' + bi + ',this.value)">'
+        + '<option value="">Chọn từ</option>'
+        + blank.options.map((o, oi) => '<option value="' + esc(o) + '"' + (cur === o ? ' selected' : '') + '>' + 'ABCD'[oi] + '. ' + esc(o) + '</option>').join('')
+        + '</select></span>';
+    });
+  };
   return '<section class="quiz-passage" aria-label="Bài đọc"><div class="quiz-passage-title">Bài đọc</div>'
-    + paras.map(p => '<p>' + quizBlankHtml(p) + '</p>').join('') + '</section>';
+    + paras.map(p => '<p>' + paraHtml(p) + '</p>').join('') + '</section>';
 }
+function clozeUserText(q, sel) {
+  return q.clozeBlanks.map((b, bi) => '(' + (bi + 1) + ') ' + ((sel || [])[bi] || '—')).join(' · ');
+}
+function clozePoints(q, sel) {
+  return q.clozeBlanks.filter((b, bi) => norm((sel || [])[bi] || '') === norm(b.answer)).length;
+}
+window.clozePick = function (qi, bi, val) {
+  if (!quiz) return;
+  const q = quiz.questions[qi];
+  if (!q || !q.clozeBlanks) return;
+  const prev = quiz.picks[qi] || {};
+  const sel = (prev.clozeSel || []).slice();
+  sel[bi] = val;
+  const filled = q.clozeBlanks.every((_, j) => String(sel[j] || '').trim());
+  const points = clozePoints(q, sel);
+  quiz.picks[qi] = { q, correct: points === q.clozeBlanks.length, points, complete: filled,
+    userText: clozeUserText(q, sel), clozeSel: sel };
+  paintQuizMeta();
+  if (quiz.paper) paperSyncBar();
+};
+window.answerCloze = function () {
+  if (!quiz || quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  const sel = q.clozeBlanks.map((_, bi) => {
+    const el = document.getElementById('cloze-' + quiz.idx + '-' + bi);
+    return el ? el.value : ((quiz.picks[quiz.idx] || {}).clozeSel || [])[bi] || '';
+  });
+  const points = clozePoints(q, sel);
+  q.clozeBlanks.forEach((b, bi) => recordSkill(q.skill, norm(sel[bi] || '') === norm(b.answer)));
+  grade(points === q.clozeBlanks.length, clozeUserText(q, sel), points, true);
+};
 function quizOptionsHtml(q, pick, qi) {
   const opts = q.opts || [];
   const maxLen = Math.max.apply(null, opts.map(o => String(o).length).concat([0]));
@@ -7751,9 +7864,8 @@ function renderQuiz() {
     quiz.arrangeSel = quiz.arrangeSelIdx.map(ci => q.arrange[ci]);
   }
   let body = '';
-  if (q.kind) body += `<div style="margin-bottom:8px"><span class="pill blue">${esc(q.kind)}</span></div>`;
   if (q.visual) body += q.visual;
-  if (q.passage) body += quizPassageHtml(q.passage);
+  if (q.passage) body += quizPassageHtml(q.passage, q, quiz.idx, pick);
   if (q.audio) body += `<div class="audio-row">
     <button class="btn blue small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio, quiz.questions[quiz.idx].slowAudio || false)">${ICON_SPEAKER} Nghe</button>
     <button class="btn ghost small audio-btn" onclick="speak(quiz.questions[quiz.idx].audio,true)">${ICON_TURTLE} Nghe chậm</button>
@@ -7765,6 +7877,8 @@ function renderQuiz() {
   }
   if (q.speakText) {
     body += pronounceHtml(q, quiz.idx);
+  } else if (q.clozeBlanks) {
+    if (!quiz.deferGrade) body += '<div class="quiz-arrange-actions"><button class="btn blue" onclick="answerCloze()">Chấm điểm</button></div>';
   } else if (q.opts) {
     body += quizOptionsHtml(q, pick);
   } else if (q.labelParts) {
@@ -7788,7 +7902,7 @@ function renderQuiz() {
       <button class="btn ghost small" onclick="gotoQuestion(${quiz.idx - 1})" ${quiz.idx === 0 ? 'disabled' : ''}>← Câu trước</button>
       ${quiz.idx + 1 < quiz.questions.length ? `<button class="btn blue small" onclick="gotoQuestion(${quiz.idx + 1})">Câu tiếp theo →</button>` : '<button class="btn blue small" onclick="submitQuiz()">📨 Nộp bài</button>'}
     </div>
-    <div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}${i === quiz.idx ? ' cur' : ''}" onclick="gotoQuestion(${i})" aria-label="Câu ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
+    <div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${pickDone(quiz.picks[i]) ? ' done' : ''}${i === quiz.idx ? ' cur' : ''}" onclick="gotoQuestion(${i})" aria-label="Câu ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
   m.innerHTML = quizHeader() + `<div class="card quiz-card">${body}${deferNav}</div>`;
   paintCountdown();
   syncCountdownDock();
@@ -7815,7 +7929,7 @@ function paperQuestionHtml(q, qi) {
   const pick = quiz.picks[qi];
   let body = '';
   if (q.visual) body += q.visual;
-  if (q.passage) body += quizPassageHtml(q.passage);
+  if (q.passage) body += quizPassageHtml(q.passage, q, qi, pick);
   if (q.audio) body += `<div class="audio-row">
     <button class="btn blue small audio-btn" onclick="speak(quiz.questions[${qi}].audio, quiz.questions[${qi}].slowAudio || false)">${ICON_SPEAKER} Nghe</button>
     <button class="btn ghost small audio-btn" onclick="speak(quiz.questions[${qi}].audio,true)">${ICON_TURTLE} Nghe chậm</button>
@@ -7827,6 +7941,8 @@ function paperQuestionHtml(q, qi) {
   }
   if (q.speakText) {
     body += pronounceHtml(q, qi);
+  } else if (q.clozeBlanks) {
+    /* chon tu ngay trong doan van o tren */
   } else if (q.opts) {
     body += quizOptionsHtml(q, pick, qi);
   } else if (q.labelParts) {
@@ -7847,8 +7963,8 @@ function paperQuestionHtml(q, qi) {
       body += `<div class="typebox"><input id="typeAns-${qi}" placeholder="Gõ câu trả lời của bạn..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${pick ? esc(pick.userText || '') : ''}" oninput="paperType(${qi},this.value)"></div>`;
     }
   }
-  return `<section class="card quiz-card paper-q${pick ? ' done' : ''}" id="paperQ${qi}">
-    <div class="paper-q-head"><span class="paper-q-no">Câu ${qi + 1}</span>${q.type ? `<span class="pill blue">${esc(q.type)}</span>` : ''}<span class="paper-q-done" aria-hidden="true">✓</span></div>
+  return `<section class="card quiz-card paper-q${pickDone(pick) ? ' done' : ''}" id="paperQ${qi}">
+    <div class="paper-q-head"><span class="paper-q-no">Câu ${qi + 1}</span><span class="paper-q-done" aria-hidden="true">✓</span></div>
     ${body}</section>`;
 }
 function renderPaper() {
@@ -7867,7 +7983,7 @@ function renderPaper() {
     parts.push(paperQuestionHtml(q, qi));
   });
   m.innerHTML = quizHeader()
-    + `<div class="card paper-nav"><div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}" onclick="paperGoto(${i})" aria-label="Tới câu ${i + 1}">${i + 1}</button>`).join('')}</div></div>`
+    + `<div class="card paper-nav"><div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${pickDone(quiz.picks[i]) ? ' done' : ''}" onclick="paperGoto(${i})" aria-label="Tới câu ${i + 1}">${i + 1}</button>`).join('')}</div></div>`
     + parts.join('')
     + `<div class="card paper-submit"><div id="paperDone">${quizDoneCount()}/${total} câu</div><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>
        <div class="paper-bar"><span id="paperBarDone">${quizDoneCount()}/${total} câu</span><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>`;
@@ -8000,25 +8116,30 @@ function cleanWhy(t) {
     .replace(/Cách diễn đạt khác đúng ngữ pháp cũng có thể chấp nhận khi tự chấm\.\s*/g, '')
     .replace(/\s{2,}/g, ' ').trim();
 }
-function showFeedback(correct, userText) {
+function showFeedback(correct, userText, points) {
   const q = quiz.questions[quiz.idx];
   const correctText = q.opts ? q.opts[q.ans] : q.accept[0];
+  const head = q.clozeBlanks
+    ? (correct ? '✅ Đúng cả ' + q.clozeBlanks.length + ' chỗ trống!' : '📝 Đúng ' + (points || 0) + '/' + q.clozeBlanks.length + ' chỗ trống')
+    : (correct ? '✅ Đúng rồi! +1 điểm' : '❌ Chưa đúng · Loại lỗi: ' + esc(errorKind(q)));
   $('#feedback').innerHTML = `<div class="feedback ${correct ? 'ok' : 'bad'}">
-    <b class="t">${correct ? '✅ Đúng rồi! +1 điểm' : '❌ Chưa đúng · Loại lỗi: ' + esc(errorKind(q))}</b>
+    <b class="t">${head}</b>
     ${correct ? '' : `<div style="margin-top:6px">Bạn trả lời: <b>${esc(userText || '(bỏ trống)')}</b><br>Đáp án đúng: <b>${esc(correctText)}</b>${quiz.reinforceVocab && q.srcWordObj && (q.reinforceCount || 0) < 3 ? '<br>🔁 Từ này sẽ lặp lại sau vài câu để củng cố.' : ''}</div>`}
     <div class="why"><b>Giải thích:</b> ${esc(cleanWhy(q.why))}</div>
     <button class="btn ${correct ? 'blue' : ''} small" style="margin-top:14px" onclick="nextQuestion()">${quiz.idx + 1 >= quiz.questions.length ? 'Xem kết quả →' : 'Câu tiếp theo →'}</button>
   </div>`;
-  const qc = $('#quizCorrect'); if (qc) qc.textContent = 'Đúng ' + quiz.correct + ' câu';
+  const qc = $('#quizCorrect'); if (qc) qc.textContent = 'Đúng ' + quiz.correct + ' điểm';
   $('#feedback').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-function grade(correct, userText) {
+function grade(correct, userText, points, skillRecorded) {
   if (quiz.answered) return;
   quiz.answered = true;
   const q = quiz.questions[quiz.idx];
-  if (correct) quiz.correct++;
-  recordSkill(q.skill, correct); touch();
-  quiz.answers.push({ q, correct, userText });
+  const pts = points == null ? (correct ? 1 : 0) : points;
+  quiz.correct += pts;
+  if (!skillRecorded) recordSkill(q.skill, correct);
+  touch();
+  quiz.answers.push({ q, correct, userText, points: pts });
   if (!correct && quiz.reinforceVocab && q.srcWordObj && (q.reinforceCount || 0) < 3) {
     // Lap lai cung co tu sai sau vai cau, dang cau khac; toi da 3 lan/tu
     const rq = makeVocabReinforce(q.srcWordObj, quiz.reinforcePool || [q.srcWordObj], q.type, (q.reinforceCount || 0) + 1);
@@ -8032,7 +8153,7 @@ function grade(correct, userText) {
     if (wObj && wObj.key) { const r0 = S.srs[wObj.key] || {}; S.srs[wObj.key] = { due: Date.now(), step: Math.max(0, (r0.step || 0) - 2), ease: Math.max(1.3, (r0.ease || 2.5) - 0.1), iv: r0.iv || 0, reps: r0.reps || 0, lapses: (r0.lapses || 0) + 1, last: r0.last || 0 }; }
   }
   save();
-  showFeedback(correct, userText);
+  showFeedback(correct, userText, pts);
 }
 window.answerOpt = function (i) {
   const q = quiz.questions[quiz.idx];
@@ -8103,10 +8224,15 @@ function finishQuiz() {
   stopQuizTimer(); stopPronounce();
   if (quiz.deferGrade) {
     quiz.answers = quiz.questions.map((q, i) => quiz.picks[i]
-      ? { q, correct: !!quiz.picks[i].correct, userText: quiz.picks[i].userText }
-      : { q, correct: false, userText: '' });
-    quiz.correct = quiz.answers.filter(a => a.correct).length;
-    quiz.answers.forEach((a, i) => { if (quiz.picks[i]) recordSkill(a.q.skill, a.correct); });
+      ? { q, correct: !!quiz.picks[i].correct, userText: quiz.picks[i].userText,
+          points: quiz.picks[i].points == null ? (quiz.picks[i].correct ? (q.weight || 1) : 0) : quiz.picks[i].points }
+      : { q, correct: false, userText: '', points: 0 });
+    quiz.correct = quiz.answers.reduce((sum, a) => sum + (a.points || 0), 0);
+    quiz.answers.forEach((a, i) => {
+      if (!quiz.picks[i]) return;
+      if (a.q.clozeBlanks) a.q.clozeBlanks.forEach((b, bi) => recordSkill(a.q.skill, norm((quiz.picks[i].clozeSel || [])[bi] || '') === norm(b.answer)));
+      else recordSkill(a.q.skill, a.correct);
+    });
     if (quiz.reinforceVocab && quiz.reinforceWords) {
       quiz.answers.forEach(a => {
         if (a.correct || !a.q.srcWord) return;
@@ -8117,7 +8243,8 @@ function finishQuiz() {
     touch();
   }
   const total = quiz.questions.length;
-  const pct = total ? Math.round(quiz.correct / total * 100) : 0;
+  const totalPoints = quiz.questions.reduce((sum, q) => sum + (q.weight || 1), 0);
+  const pct = totalPoints ? Math.round(quiz.correct / totalPoints * 100) : 0;
   const wrongs = quiz.answers.filter(a => !a.correct);
   const weak = {};
   wrongs.forEach(a => { if (a.userText) weak[a.q.skill] = (weak[a.q.skill] || 0) + 1; });
@@ -8126,14 +8253,14 @@ function finishQuiz() {
   const cfg = quiz; quiz = null; lastQuizCfg = null;
   let verdict = '';
   if (cfg.onFinish) verdict = cfg.onFinish(pct, { correct: cfg.correct, total, secs, answers: cfg.answers.map(a => ({ q: a.q.q, user: a.userText || '', ans: a.q.opts ? a.q.opts[a.q.ans] : (a.q.accept || [''])[0], why: cleanWhy(a.q.why), correct: !!a.correct, passage: a.q.passage || '', audio: a.q.audio || '' })) }) || '';
-  const unanswered = cfg.deferGrade ? total - Object.keys(cfg.picks).length : total - cfg.answers.length;
+  const unanswered = cfg.deferGrade ? total - Object.values(cfg.picks).filter(pickDone).length : total - cfg.answers.length;
   if (cfg.timedOut) verdict = '<b class="t">⏰ Hết giờ — bài đã được tự động nộp.</b>' + (unanswered > 0 ? `<div class="why">Còn ${unanswered} câu chưa làm, tính là chưa đúng.</div>` : '') + verdict;
   else if (unanswered > 0) verdict = `<div class="why">Còn ${unanswered} câu chưa làm, tính là chưa đúng.</div>` + verdict;
   save(); renderNav();
   $('#main').innerHTML = `<div class="card quiz-result" style="text-align:center">
     <div class="mut">${esc(cfg.title)}</div>
     <div class="score-big" style="margin:14px 0">${pct}%</div>
-    <div>Đúng <b>${cfg.correct}/${total}</b> câu · thời gian ${Math.floor(secs / 60)} phút ${secs % 60} giây</div>
+    <div>Đúng <b>${cfg.correct}/${totalPoints}</b> điểm${totalPoints !== total ? ' (' + total + ' câu, câu điền nhiều chỗ trống tính điểm từng chỗ)' : ''} · thời gian ${Math.floor(secs / 60)} phút ${secs % 60} giây</div>
     ${verdict ? `<div class="feedback ${pct >= 80 ? 'ok' : 'bad'}" style="text-align:left">${verdict}</div>` : ''}
     ${weakList.length ? `<div style="text-align:left;margin-top:16px"><h3>📊 Phân tích phần yếu</h3>
       ${weakList.map(([sk, n]) => `<div class="skillbar" style="margin-top:8px"><span>${esc(sk)}</span><div class="progress"><i style="width:${Math.round(n / Math.max(1, wrongs.length) * 100)}%;background:linear-gradient(90deg,#ff8a00,#ffb703)"></i></div><span>${n} sai</span></div>`).join('')}
@@ -8143,7 +8270,7 @@ function finishQuiz() {
       <button class="btn blue" onclick="go('${cfg.backTo || 'home'}')">Tiếp tục học →</button>
     </div></div>
   ${cfg.deferGrade ? `<div class="card" style="margin-top:18px"><h2>📝 Bài đã sửa — xem lại toàn bộ (${total} câu)</h2>
-    <div class="mut" style="margin-bottom:10px">Đúng ${cfg.correct} · Sai ${wrongs.length - unanswered > 0 ? wrongs.length - unanswered : 0} · Chưa làm ${unanswered}.</div>
+    <div class="mut" style="margin-bottom:10px">Đúng ${cfg.correct}/${totalPoints} điểm · Sai ${wrongs.length - unanswered > 0 ? wrongs.length - unanswered : 0} câu · Chưa làm ${unanswered} câu.</div>
     ${cfg.answers.map((a, i) => `<div class="wrong-item review-item ${a.correct ? 'review-ok' : 'review-bad'}">
       <div><span class="pill ${a.correct ? 'green' : 'red'} review-badge">${a.correct ? '✅ Đúng' : (a.userText ? '❌ Sai' : '⬜ Chưa làm')}</span> <b>Câu ${i + 1}. ${esc(a.q.q)}</b></div>
       ${a.q.visual || ''}
@@ -8519,21 +8646,9 @@ function readingQuestions(lv, pos, seed) {
         why: 'Ba câu còn lại đều có trong bài đọc; câu được chọn không xuất hiện trong bài.',
         fix: 'Đối chiếu từng lựa chọn với từng câu trong bài đọc, loại câu có trong bài.' });
     }
-    const target = sentences[Math.abs(seed + 5) % sentences.length].trim();
-    const words = target.replace(/[.!?]$/, '').split(/\s+/);
-    const cand = words.map((t, ti) => [t.replace(/[^A-Za-z-]/g, ''), ti])
-      .filter(([t]) => /^[A-Za-z]{4,}$/.test(t) && !/^(that|with|from|this|they|their|there|which|when|what|were|have|been|will|would|could|should)$/i.test(t));
-    if (cand.length) {
-      const [kw, ki] = cand[Math.abs(seed + 7) % cand.length];
-      const blankPassage = item[0] + '\n' + item[1].replace(target,
-        words.map((t, ti) => ti === ki ? '_____' : t).join(' ') + (/\?$/.test(target) ? '?' : '.'));
-      const poolWords = [...new Set(item[1].match(/[A-Za-z]{4,}/g) || [])]
-        .filter(x => x.toLowerCase() !== kw.toLowerCase());
-      const o = mkOpts(kw, distractors(poolWords, kw, 3, seed + 6103), seed + 6104);
-      if (o.opts.length === 4) out.push({ type: 'Đọc — điền từ đoạn văn', skill: 'Đọc', passage: blankPassage,
-        q: 'Điền từ thích hợp vào chỗ trống trong bài đọc:', opts: o.opts, ans: o.ans,
-        why: `Câu đầy đủ: “${target}”`, fix: 'Đọc câu trước và sau chỗ trống để đoán nghĩa và từ loại cần điền.' });
-    }
+    const blankCount = { A1: 4, A2: 5, B1: 5, TOEIC: 5, B2: 6, IELTS: 6, C1: 6, C2: 6 }[lv] || 5;
+    const multi = makeMultiCloze(item[0], item[1], seed + 6100, blankCount, []);
+    if (multi) out.push(multi);
   }
   return out;
 }
@@ -8848,7 +8963,7 @@ window.startLevelTest = function (lv) {
     const u = unitByNo(n);
     if (!u) continue;
     const plan = BOOK_PLAN[n] || [0, 0, 0, 0];
-    const unitPool = plan[0] > 0 ? bookQuestions(u, 'bookAll', (seedBase % 10) + 1) : unitQuestions(u, 'mix', (seedBase % 10) + 1);
+    const unitPool = (plan[0] > 0 ? bookQuestions(u, 'bookAll', (seedBase % 10) + 1) : unitQuestions(u, 'mix', (seedBase % 10) + 1)).filter(q => !q.clozeBlanks);
     (() => { const byT = {}; shuffle(unitPool, seedBase + n * 71).forEach(q => { (byT[q.type || ''] = byT[q.type || ''] || []).push(q); }); const dv = []; for (let r = 0; dv.length < unitPool.length; r++) { let ad = false; for (const t of Object.keys(byT)) if (byT[t][r]) { dv.push(byT[t][r]); ad = true; } if (!ad) break; } return dv; })().slice(0, 3)
       .forEach(q => unitQs.push(Object.assign({}, q, { skill: q.skill || 'Ngữ pháp', unitNo: n })));
   }
