@@ -1086,7 +1086,10 @@ window.closeLevelPopup = function () {
 window.openLessonFromPopup = function (lv, pos) {
   const s = levelState(lv);
   if (s === 'locked') { toast('Cấp ' + lv + ' đang khóa. Học xong cấp trước và đậu bài test mở khóa nhé.'); return; }
-  if (lessonState(lv, pos) === 'locked') { toast('Bài này đang khóa — đậu bài làm tổng hợp bài trước (≥80%) để mở.'); return; }
+  if (lessonState(lv, pos) === 'locked') {
+    if (pos > 0 && lessonState(lv, pos - 1) === 'open') { closeLevelPopupDom(); startLessonTransferTest(lv, pos - 1, null, pos); return; }
+    toast('Bài này đang khóa — học các bài trước đã nhé.'); return;
+  }
   closeLevelPopupDom();
   openLesson(lv, pos);
 };
@@ -1119,7 +1122,7 @@ window.openLevel = function (lv) {
     const locked = st === 'locked' || s === 'locked';
     const num = st === 'done' ? '✓' : locked ? jjIcon('lock', 18) : (pos + 1);
     const sub = st === 'done' ? `Đã học · cao nhất ${rec.best}%`
-      : locked ? (s === 'locked' ? 'Khóa — đậu test mở khóa cấp trước' : 'Khóa — đậu bài trước (≥80%)')
+      : locked ? (s === 'locked' ? 'Khóa — đậu test mở khóa cấp trước' : (pos > 0 && lessonState(lv, pos - 1) === 'open' ? 'Bấm để làm kiểm tra chuyển bài (≥80%)' : 'Khóa — học các bài trước đã'))
       : 'Sẵn sàng học';
     return `<button class="lp-tile ${st === 'done' ? 'done' : ''} ${locked ? 'locked' : 'open'}" onclick="openLessonFromPopup('${lv}',${pos})">
       <span class="lp-top"><span class="lp-num">${num}</span><span class="lp-words">${lessonWordList(lv, pos).length} từ</span></span>
@@ -3707,21 +3710,65 @@ function levelReviewUnitNos(lv) {
 /* Cau hoi ngu phap lay tu chinh Unit lien quan (kho bai tap theo sach
    cua Unit), dua vao de Tong hop Lo trinh / test cap. */
 function lessonUnitQuestions(lv, pos, seed, count) {
-  const want = count || 8;
+  const want = count == null ? 8 : count;
+  if (!want) return [];
   const units = lessonReviewUnitNos(lv, pos);
   const per = Math.max(1, Math.ceil(want / Math.max(1, units.length)));
-  const out = [];
-  units.forEach(n => {
+  const pools = units.map(n => {
     const u = unitByNo(n);
-    if (!u) return;
-    const pool = bookQuestions(u, 'bookG', (Math.abs(seed || 1) % 10) + 1);
-    const cap = n === 1 ? Math.min(per, 4) : per;
-    shuffle(pool, (seed || 1) + n * 131).slice(0, cap).forEach(q => {
-      out.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: n }));
+    if (!u) return { n, pool: [] };
+    const setNo = (Math.abs(seed || 1) % 10) + 1;
+    const plan = BOOK_PLAN[n] || [0, 0, 0, 0];
+    const pool = plan[0] > 0 ? bookQuestions(u, 'bookG', setNo) : unitQuestions(u, 'mix', setNo);
+    return { n, pool: shuffle(pool, (seed || 1) + n * 131) };
+  });
+  const out = [];
+  const usedAt = pools.map(() => 0);
+  pools.forEach((p, pi) => {
+    const cap = p.n === 1 ? Math.min(per, 4) : per;
+    p.pool.slice(0, cap).forEach(q => {
+      out.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: p.n }));
+      usedAt[pi]++;
     });
   });
+  let guard = 0;
+  while (out.length < want && guard++ < want * 4) {
+    let added = false;
+    pools.forEach((p, pi) => {
+      if (out.length >= want || usedAt[pi] >= p.pool.length) return;
+      out.push(Object.assign({}, p.pool[usedAt[pi]++], { skill: 'Ngữ pháp', unitNo: p.n }));
+      added = true;
+    });
+    if (!added) break;
+  }
   return shuffle(out, (seed || 1) + 977).slice(0, want);
 }
+/* Bai tap Ngu phap trong phan Bai tap Lo trinh (31/12/2026): bai gioi
+   thieu Unit lay tron phan I. Grammar cua Unit do (Unit khong co phan
+   Grammar rieng thi lay bai tap ap dung cua Unit); bai khong gioi thieu
+   Unit moi lay 20 cau on tu cac Unit da gioi thieu gan nhat. Ten phan
+   chi ghi ten ngu phap, khong danh dau Unit. */
+function lessonGrammarQuestions(lv, pos, setNo) {
+  const intro = lessonUnitNos(lv, pos);
+  if (!intro.length) {
+    const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 104729 + 7) : freshSeed();
+    const qs = lessonUnitQuestions(lv, pos, seed, 20);
+    const order = lessonReviewUnitNos(lv, pos);
+    return order.flatMap(n => qs.filter(q => q.unitNo === n))
+      .concat(qs.filter(q => !order.includes(q.unitNo)))
+      .map(q => Object.assign({}, q, { section: (unitByNo(q.unitNo) || [])[1] || 'Ngữ pháp' }));
+  }
+  const out = [];
+  intro.forEach(n => {
+    const u = unitByNo(n);
+    if (!u) return;
+    const plan = BOOK_PLAN[n] || [0, 0, 0, 0];
+    const qs = plan[0] > 0 ? bookQuestions(u, 'bookG', setNo) : unitQuestions(u, 'mix', setNo);
+    qs.forEach(q => out.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: n, section: u[1] })));
+  });
+  return out;
+}
+window.__lessonGrammarQuestions = lessonGrammarQuestions;
 function creditLessonUnits(lv, pos, pct) {
   if (pct < 80) return;
   if (!S.units) S.units = {};
@@ -8161,7 +8208,10 @@ window.openLesson = function (lv, pos, keepPlace) {
   const s = levelState(lv);
   if (s === 'ready') return startLevelTest(D.levels[levelIndex(lv) - 1].id);
   if (s === 'locked') { toast('Cấp này đang khóa. Học xong cấp trước và đậu bài test mở khóa nhé.'); view = 'roadmap'; render(); openLevel(lv); return; }
-  if (lessonState(lv, pos) === 'locked') { toast('Bài này đang khóa — đậu bài làm tổng hợp bài trước (≥80%) để mở.'); return; }
+  if (lessonState(lv, pos) === 'locked') {
+    if (pos > 0 && lessonState(lv, pos - 1) === 'open') return startLessonTransferTest(lv, pos - 1, null, pos);
+    toast('Bài này đang khóa — học các bài trước đã nhé.'); return;
+  }
   view = 'roadmap'; renderNav();
   navPush('lesson/' + encodeURIComponent(lv) + '/' + pos);
   const key = lv + '/' + pos;
@@ -8234,9 +8284,9 @@ window.openLesson = function (lv, pos, keepPlace) {
   <div class="lesson-practice-grid">
     <div class="card lesson-panel lesson-practice-card"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2><span class="practice-no">1. </span>Từ vựng</h2></div>
       <button class="btn blue" onclick="startLessonPartQuiz('${lv}',${pos},'vocab')">▶ Bài tập Từ vựng</button></div>
-    <div class="card lesson-panel lesson-practice-card final"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2><span class="practice-no">2. </span>Tổng hợp</h2></div>
+    <div class="card lesson-panel lesson-practice-card"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('write', 36)}</span><h2><span class="practice-no">2. </span>Tổng hợp</h2></div>
       ${rec.best != null ? `<p><span class="mut">Điểm cao nhất: <b>${rec.best}%</b> · ${rec.attempts || 0} lần làm</span></p>` : ''}
-      <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Bài tập tổng hợp</button></div>
+      <button class="btn blue" onclick="startLessonQuiz('${lv}',${pos})">▶ Bài tập tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
 
   const panels = { vocab: vocabHtml, patterns: patternsHtml, grammar: grammarHtml, practice: practiceHtml };
@@ -8490,7 +8540,7 @@ function speakingQuestions(lv, pos, seed) {
   }
   return out;
 }
-function lessonSynthesisQuestions(lv, pos, count, seed) {
+function lessonSynthesisQuestions(lv, pos, count, seed, unitCount) {
   const audioWords = q => String(q.audio || '').trim().split(/\s+/).filter(Boolean).length;
   const listenStep = pos >= 14 ? 2 : pos >= 7 ? 1 : 0;
   const maxAudioWords = ({ A1: 5, A2: 7, B1: 10 }[lv] || 99) + (lv === 'A1' || lv === 'A2' || lv === 'B1' ? listenStep : 0);
@@ -8498,7 +8548,7 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
   const allowLongDictation = !(lv === 'A1' || (lv === 'A2' && pos < 7));
   const readingSet = readingQuestions(lv, pos, seed);
   const speakingSet = speakingQuestions(lv, pos, seed);
-  const unitSet = lessonUnitQuestions(lv, pos, seed, 8);
+  const unitSet = lessonUnitQuestions(lv, pos, seed, unitCount == null ? 8 : unitCount);
   const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 9999, seed), 400, seed)
     .filter(q => q.skill !== 'Đọc' && q.skill !== 'Nói')
     .filter(q => !q.audio || (allowLongDictation && q.type === 'Nghe chép đoạn dài') || audioWords(q) <= maxAudioWords)
@@ -8567,23 +8617,54 @@ function orderBySkillSections(qs) {
 window.startLessonQuiz = function (lv, pos, setNo) {
   const { l, i } = lessonsOf(lv)[pos];
   if (setNo == null) setNo = examSetChoice.lesson || 0;
-  const count = 52; // de thi hoan chinh: du dang cau hoi moi ky nang
   const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 7919 + 31) : freshSeed();
+  /* Bai tap tong hop chi de on luyen (31/12/2026): gom du ky nang cua bai
+     va cho luon bai tap ngu phap cua Unit vao trong de (tron phan Grammar
+     cua Unit gioi thieu, toi da 30 cau moi de; bai khong gioi thieu Unit
+     moi thi 20 cau on ngu phap cac Unit da hoc gan nhat). */
+  const grammarSet = shuffle(lessonGrammarQuestions(lv, pos, setNo), seed + 4242).slice(0, 30);
+  const questions = orderBySkillSections(lessonSynthesisQuestions(lv, pos, 44, seed, 0).concat(grammarSet));
+  const count = questions.length;
   startQuiz({
     title: `Bài tập Tổng hợp: ${l.t}`, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
-    questions: orderBySkillSections(lessonSynthesisQuestions(lv, pos, count, seed)),
+    questions,
     paper: true, deferGrade: true, timeLimit: count * 60,
     backTo: 'roadmap', retry: `startLessonQuiz('${lv}',${pos},${setNo})`,
     onFinish: pct => {
       const id = lessonId(lv, i); const rec = S.lessons[id] || { attempts: 0 };
       rec.attempts = (rec.attempts || 0) + 1;
       rec.best = Math.max(rec.best || 0, pct);
-      if (pct >= 80) { rec.done = true; addToSrs(lessonWordObjs(lv, pos)); }
+      S.lessons[id] = rec;
+      return pct >= 80
+        ? `<b class="t">🎉 Đạt ${pct}% phần ôn luyện tổng hợp.</b><div class="why">Bấm vào bài tiếp theo để làm bài kiểm tra chuyển bài mở khóa nhé.</div>`
+        : `<b class="t">Chưa đạt 80% (${pct}%).</b><div class="why">Xem các câu sai bên dưới, ôn lại từ vựng/mẫu câu/ngữ pháp của bài rồi làm lại. Bạn làm được!</div>`;
+    }
+  });
+};
+/* Kiem tra chuyen bai (31/12/2026): nhu bai test chuyen cap, de rieng
+   30 cau du ky nang gom ngu phap Unit, tinh diem rieng; dat >=80% moi
+   danh dau da hoc va mo khoa bai tiep theo. Bai tap tong hop chi on
+   luyen, khong mo khoa. Tien do cu da xong giu nguyen. */
+window.startLessonTransferTest = function (lv, pos, setNo, nextPos) {
+  const { l, i } = lessonsOf(lv)[pos];
+  if (setNo == null) setNo = examSetChoice.lesson || 0;
+  const count = 30;
+  const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 7919 + 555001) : freshSeed();
+  startQuiz({
+    title: `Kiểm tra chuyển bài: ${l.t}`, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
+    questions: orderBySkillSections(lessonSynthesisQuestions(lv, pos, count, seed, 5)),
+    paper: true, deferGrade: true, timeLimit: count * 60,
+    backTo: 'roadmap', retry: `startLessonTransferTest('${lv}',${pos},${setNo},${nextPos})`,
+    onFinish: pct => {
+      const id = lessonId(lv, i); const rec = S.lessons[id] || {};
+      rec.transferAttempts = (rec.transferAttempts || 0) + 1;
+      rec.transferBest = Math.max(rec.transferBest || 0, pct);
+      if (pct >= 80) { rec.transferPassed = true; rec.done = true; addToSrs(lessonWordObjs(lv, pos)); }
       S.lessons[id] = rec;
       creditLessonUnits(lv, pos, pct);
       return pct >= 80
-        ? `<b class="t">🎉 Đậu rồi! Bài đã được đánh dấu ĐÃ HỌC.</b><div class="why">Bài tiếp theo đã mở khóa. Từ vựng của bài đã đưa vào lịch ôn SRS.</div>`
-        : `<b class="t">Chưa đạt 80% — bài tiếp theo vẫn khóa.</b><div class="why">Xem các câu sai bên dưới, ôn lại từ vựng/mẫu câu/ngữ pháp của bài rồi làm lại. Bạn làm được!</div>`;
+        ? `<b class="t">🎉 Đậu kiểm tra chuyển bài (${pct}%)! Bài đã được đánh dấu ĐÃ HỌC.</b><div class="why">Bài tiếp theo đã mở khóa. Từ vựng của bài đã đưa vào lịch ôn SRS.</div>${nextPos != null ? `<button class="btn" style="margin-top:12px" onclick="openLesson('${lv}',${nextPos})">▶ Vào bài mới</button>` : ''}`
+        : `<b class="t">Chưa đạt 80% (${pct}%) — bài tiếp theo vẫn khóa.</b><div class="why">Ôn lại bằng Bài tập Từ vựng và Tổng hợp, rồi bấm vào bài tiếp theo để kiểm tra lại nhé.</div>`;
     }
   });
 };
@@ -8609,15 +8690,19 @@ window.startLessonPartQuiz = function (lv, pos, part, setNo) {
     extra = { reinforceVocab: true, reinforcePool: words.map(w => [w.word, w.ipa, w.pos, w.vi, w.ex]), reinforceWords: words };
   } else {
     title = `Bài tập Ngữ pháp: ${l.t}`;
-    const all = lessonQuestions(effectiveLesson(lv, pos, 40, seed), 90, seed);
-    questions = shuffle(all.filter(q => q.skill === 'Ngữ pháp'), seed + 5).slice(0, 12);
-    if (questions.length < 6) questions = all.slice(0, 12);
+    questions = lessonGrammarQuestions(lv, pos, setNo);
+    extra = { onFinish: pct => {
+      creditLessonUnits(lv, pos, pct);
+      return pct >= 80
+        ? `<b class="t">🎉 Đậu phần Ngữ pháp (${pct}%).</b><div class="why">Ôn tiếp Bài tập tổng hợp, rồi bấm vào bài tiếp theo để làm kiểm tra chuyển bài nhé.</div>`
+        : `<b class="t">Chưa đạt 80% (${pct}%).</b><div class="why">Xem lại mục Ngữ pháp của bài và các câu sai rồi làm lại nhé.</div>`;
+    } };
   }
   startQuiz(Object.assign({
     title, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
     questions: part === 'vocab'
       ? questions.map(q => Object.assign({}, q, { section: 'Từ vựng' }))
-      : orderBySkillSections(questions),
+      : questions,
     paper: true, deferGrade: true,
     timeLimit: Math.min(Math.max(questions.length * 45, 10 * 60), 90 * 60),
     backTo: 'roadmap',
@@ -8629,11 +8714,18 @@ window.startLessonPartQuiz = function (lv, pos, part, setNo) {
 window.startLevelTest = function (lv) {
   const items = lessonsOf(lv);
   if (!levelAllDone(lv)) { toast('Hãy học hết các bài của cấp ' + lv + ' trước khi làm bài test mở khóa.'); return; }
-  let qs = [];
   const per = Math.max(4, Math.ceil(40 / items.length));
   const seedBase = Date.now() % 100000;
-  items.forEach(({ l }, k) => { qs = qs.concat(lessonQuestions(effectiveLesson(lv, k, 30, seedBase + k * 31), per, seedBase + k * 31)); });
-  qs = shuffle(qs, Date.now() % 100000).slice(0, 24);
+  const pools = items.map(({ l }, k) => shuffle(lessonQuestions(effectiveLesson(lv, k, 30, seedBase + k * 31), per, seedBase + k * 31), seedBase + k * 17));
+  let qs = [];
+  for (let round = 0; qs.length < 24; round++) {
+    let added = false;
+    for (const pool of pools) {
+      if (qs.length >= 24) break;
+      if (pool[round]) { qs.push(pool[round]); added = true; }
+    }
+    if (!added) break;
+  }
   const unitQs = [];
   levelReviewUnitNos(lv).slice(0, 6).forEach((n, k) => {
     const u = unitByNo(n);
