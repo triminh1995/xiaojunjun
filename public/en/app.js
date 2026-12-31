@@ -1004,7 +1004,7 @@ function viewHome() {
   </div></div>
   <div class="grid g-main" style="margin-top:18px">
     <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
-      <div class="card"><h2>${st.total.toLocaleString('vi')} từ trong ngân hàng từ</h2>
+      <div class="card">
         <div class="stat4">
           <div class="stat s-new"><div class="n">${st.nw}</div><div><b>Mới</b><small>Chưa học</small></div></div>
           <div class="stat s-learn"><div class="n">${st.learning}</div><div><b>Đang học</b><small>Trong lịch ôn</small></div></div>
@@ -1058,7 +1058,6 @@ function viewRoadmap() {
       <div class="mut">${esc(lv.desc)}</div>
       <p style="margin:10px 0;font-size:14px">${esc(lv.goal)}</p>
       <div class="mut">${items.length} bài · ${words.toLocaleString('vi')} từ trong cả cấp (${lessonWordRange(lv.id)} từ/bài) · TOEIC ${esc(lv.toeic)} · IELTS ${esc(lv.ielts)}</div>
-      <div class="mut" style="margin-top:6px">${jjIcon('grammar', 15)} Ngữ pháp Unit ${levelUnitNos(lv.id).join(', ')}</div>
       <div class="progress" style="margin:12px 0"><i style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></i></div>
       <div class="mut" style="margin-bottom:14px">Đã học ${done}/${items.length} bài${test.best != null ? ` · test cấp cao nhất ${test.best}%` : ''}</div>
       <button class="btn ${s === 'ready' ? '' : 'blue'} small level-btn" onclick="openLevel('${lv.id}')">
@@ -1126,7 +1125,6 @@ window.openLevel = function (lv) {
       <span class="lp-top"><span class="lp-num">${num}</span><span class="lp-words">${lessonWordList(lv, pos).length} từ</span></span>
       <span class="lp-title">Bài ${pos + 1}: ${esc(l.t)}</span>
       <span class="lp-desc">${esc(l.d)}</span>
-      <span class="lp-unit">${jjIcon('grammar', 14)} ${esc(lessonUnitLabel(lv, pos))}</span>
       <span class="lp-sub">${st === 'done' ? '<span class="pill ok">ĐÃ HỌC</span>' : ''}${sub}</span>
     </button>`;
   }).join('');
@@ -3642,58 +3640,42 @@ function unitByNo(n) { return GRAMMAR_UNITS.find(u => u[0] === n) || null; }
 /* Tich hop Lo trinh + Unit ngu phap (31/12/2026): moi bai Lo trinh gan
    voi Unit ngu phap lien quan theo diem ngu phap cua bai; hoc va lam
    bai o Lo trinh bao gom ca ngu phap Unit do. Unit van giu de hoc sau. */
-const LESSON_UNIT_RULES = [
-  [/thành ngữ|idiom|hàm ý|chơi chữ|đa nghĩa/i, [30]],
-  [/giả định|subjunctive/i, [27]],
-  [/so sánh kép|the more/i, [26]],
-  [/so sánh|as \.\.\. as|ngang bằng/i, [25]],
-  [/mệnh đề quan hệ|relative|who\/which/i, [24]],
-  [/điều kiện|conditional|provided|unless|as long as/i, [23]],
-  [/bị động|passive/i, [22]],
-  [/tường thuật|reported|kể lại lời/i, [20, 21]],
-  [/modal|should|must|have to|\bcan\b|can't|would like|hedging|nói giảm/i, [19]],
-  [/liên từ|although|however|because|so \/ such|nhượng bộ|liên từ học thuật/i, [18]],
-  [/cấu tạo từ|danh từ hóa|nominalisation|từ loại/i, [17]],
-  [/v-ing|to v|gerund|danh động từ|nguyên mẫu|like playing|enjoy/i, [16]],
-  [/giới từ|preposition|at\/on\/in|phrasal/i, [15]],
-  [/trật tự.*tính từ|tính từ đuôi|tính từ trước danh từ/i, [14]],
-  [/hòa hợp|agreement/i, [13]],
-  [/going to|tương lai gần|kế hoạch.*cuối tuần/i, [12]],
-  [/tương lai đơn|\bwill\b|will và going/i, [11]],
-  [/quá khứ hoàn thành/i, [10]],
-  [/quá khứ tiếp diễn/i, [9]],
-  [/quá khứ đơn|used to/i, [8]],
-  [/hiện tại hoàn thành/i, [7]],
-  [/hiện tại tiếp diễn/i, [6]],
-  [/hiện tại đơn|trạng từ tần suất|to be \(am/i, [5]],
-  [/lượng từ|some\/any|some \/ any|much|many|few|little|both|either|neither|too \/ enough|too \/enough/i, [4]],
-  [/mạo từ|article|a\/an/i, [3]],
-  [/đại từ|danh từ|sở hữu|this\/that|have got|possessive/i, [2]],
-  [/cấu trúc câu|câu hỏi wh|mệnh lệnh|câu chẻ|đảo ngữ|fronting|lược bỏ|mệnh đề phân từ|cụm danh từ|tuyệt đối|phủ định|khoảng cách lịch sự|tương lai trong quá khứ|giọng kể/i, [1]],
-  [/giao tiếp|speaking|hỏi–đáp|hỏi đáp/i, [28, 29]]
-];
-const LESSON_UNIT_FALLBACK = {
-  A1: [1, 2, 3, 5, 28], A2: [5, 6, 8, 11, 25], B1: [7, 18, 22, 23, 24],
-  TOEIC: [17, 13, 15], B2: [19, 22, 23, 16, 18], IELTS: [28, 29, 18, 24],
-  C1: [27, 17, 18, 24], C2: [30, 26, 18]
+/* Anh xa ngu phap Lo trinh (31/12/2026): moi Unit chi gan vao dung
+   MOT bai gioi thieu dau tien dung chu diem cua Unit do; cac bai sau
+   lap lai diem ngu phap do chi hoc diem ngu phap rieng cua bai, khong
+   hien lai toan bo noi dung Unit. Khong hien thi ngu phap tren the
+   bai hoc / the cap do. Bai tap tong hop cua bai khong gioi thieu Unit
+   moi thi on cac Unit da gioi thieu gan nhat. */
+const LESSON_UNIT_INTRO = {
+  A1: { 0: [1], 1: [2], 5: [3, 4], 6: [5], 10: [6], 16: [15], 18: [12], 19: [18] },
+  A2: { 0: [8], 1: [11], 2: [25], 3: [19], 4: [7], 6: [23], 10: [9], 12: [13], 13: [24], 14: [22], 15: [20, 21] },
+  B1: { 14: [16], 19: [14] },
+  TOEIC: { 2: [17] },
+  B2: { 7: [10] },
+  IELTS: { 3: [28, 29] },
+  C1: { 3: [27] },
+  C2: { 0: [30], 10: [26] }
 };
 function lessonUnitNos(lv, pos) {
-  const item = lessonsOf(lv)[pos];
-  if (!item) return [];
-  const l = item.l;
-  const g = l.g || {};
-  const text = [g.t || '', l.t || ''].join(' ');
-  for (const [re, units] of LESSON_UNIT_RULES) {
-    if (re.test(text)) return units.slice();
-  }
-  const fb = LESSON_UNIT_FALLBACK[lv] || [1];
-  return [fb[pos % fb.length]];
+  const byPos = LESSON_UNIT_INTRO[lv] || {};
+  return (byPos[pos] || []).slice();
 }
-function lessonUnitLabel(lv, pos) {
-  return lessonUnitNos(lv, pos).map(n => {
-    const u = unitByNo(n);
-    return u ? 'Unit ' + n + '. ' + u[1] : 'Unit ' + n;
-  }).join(' · ');
+function lessonIntroducedUnitNos(lv, pos) {
+  const out = [];
+  for (const level of D.levels) {
+    const items = lessonsOf(level.id);
+    for (let p = 0; p < items.length; p++) {
+      lessonUnitNos(level.id, p).forEach(n => { if (!out.includes(n)) out.push(n); });
+      if (level.id === lv && p === pos) return out;
+    }
+    if (level.id === lv) return out;
+  }
+  return out;
+}
+function lessonReviewUnitNos(lv, pos) {
+  const intro = lessonUnitNos(lv, pos);
+  if (intro.length) return intro;
+  return lessonIntroducedUnitNos(lv, pos).slice(-3);
 }
 function unitLessonRefs(n) {
   const out = [];
@@ -3711,11 +3693,22 @@ function levelUnitNos(lv) {
   });
   return seen.sort((a, b) => a - b);
 }
+function levelReviewUnitNos(lv) {
+  const own = levelUnitNos(lv);
+  const earlier = [];
+  for (const level of D.levels) {
+    if (level.id === lv) break;
+    lessonsOf(level.id).forEach((_, pos) => {
+      lessonUnitNos(level.id, pos).forEach(n => { if (!earlier.includes(n)) earlier.push(n); });
+    });
+  }
+  return own.concat(earlier.reverse().filter(n => !own.includes(n)));
+}
 /* Cau hoi ngu phap lay tu chinh Unit lien quan (kho bai tap theo sach
    cua Unit), dua vao de Tong hop Lo trinh / test cap. */
 function lessonUnitQuestions(lv, pos, seed, count) {
   const want = count || 8;
-  const units = lessonUnitNos(lv, pos);
+  const units = lessonReviewUnitNos(lv, pos);
   const per = Math.max(1, Math.ceil(want / Math.max(1, units.length)));
   const out = [];
   units.forEach(n => {
@@ -3743,6 +3736,8 @@ function creditLessonUnits(lv, pos, pct) {
 }
 window.__lessonUnitNos = lessonUnitNos;
 window.__levelUnitNos = levelUnitNos;
+window.__lessonReviewUnitNos = lessonReviewUnitNos;
+window.__levelReviewUnitNos = levelReviewUnitNos;
 window.__unitLessonRefs = unitLessonRefs;
 /* Danh van theo ten lay vi du (29/12/2026): khi ten mau duoc doi thanh
    ten tai khoan, chuoi danh van gach noi cung doi theo ten moi, bo dau
@@ -8640,7 +8635,7 @@ window.startLevelTest = function (lv) {
   items.forEach(({ l }, k) => { qs = qs.concat(lessonQuestions(effectiveLesson(lv, k, 30, seedBase + k * 31), per, seedBase + k * 31)); });
   qs = shuffle(qs, Date.now() % 100000).slice(0, 24);
   const unitQs = [];
-  levelUnitNos(lv).slice(0, 6).forEach((n, k) => {
+  levelReviewUnitNos(lv).slice(0, 6).forEach((n, k) => {
     const u = unitByNo(n);
     if (u) shuffle(bookQuestions(u, 'bookG', (seedBase % 10) + 1), seedBase + n * 71).slice(0, 1)
       .forEach(q => unitQs.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: n })));
