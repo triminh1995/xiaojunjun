@@ -272,7 +272,7 @@ function renderAuth() {
   }
   const bar = $('#mobileBar');
   if (bar) {
-    bar.innerHTML = `<a class="mb-brand" href="/?choose=1" title="Trang chủ — về màn hình chọn ngôn ngữ" aria-label="Trang chủ — về màn hình chọn ngôn ngữ"><span class="mb-brand-tx"><span class="jj-wordmark jj-wordmark--en" role="img" aria-label="Jun Jun"><span class="jj-j jj-j1" style="color:#ffffff">J</span>un <span class="jj-j jj-j2" style="color:#ff7a00">J</span>un</span></span></a>` +
+    bar.innerHTML = `<a class="mb-brand" href="/en/" title="Trang chủ" aria-label="Trang chủ"><span class="mb-brand-tx"><span class="jj-wordmark jj-wordmark--en" role="img" aria-label="Jun Jun"><span class="jj-j jj-j1" style="color:#ffffff">J</span>un <span class="jj-j jj-j2" style="color:#ff7a00">J</span>un</span></span></a>` +
       (currentUser
         ? `<div class="mb-user"><button class="avatar-btn" onclick="go('stats')" title="Xem thống kê / dữ liệu đã học">${avatarHtml('sm')}</button>
            <span class="mb-name"><button class="account-name-btn" onclick="go('stats')" title="Xem thống kê tài khoản"><b>${esc(currentUser.displayName)}</b></button></span>
@@ -1006,14 +1006,20 @@ function viewHome() {
   const bars = skillTiles();
   const topicCards = D.topics.slice(0, 6).map(t => topicCard(t)).join('');
   return `
-  <div class="hero"><h2>Chào ${esc(displayName())}, hôm nay học ${S.settings.minutes} phút nhé 💪</h2>
-  <p>${cur ? `Bài tiếp theo: <b style="color:#fff">${esc(cur.lesson.t)}</b>` : readyLv ? `Bạn đã học hết cấp ${readyPrev}. Làm <b style="color:#fff">bài test tổng hợp 60 câu</b> để mở khóa cấp ${readyLv.id}.` : 'Bạn đã hoàn thành toàn bộ lộ trình. Tuyệt vời!'}</p>
-  <div class="hero-stats"><span>${icon('flame', 18)} ${streak()} ngày liên tục</span><span>${icon('check', 18)} ${doneLessons}/${D.lessons.length} bài đã học</span><span>${icon('clock', 18)} Mục tiêu ${S.settings.minutes} phút/ngày</span></div>
-  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1">
-    ${cur ? `<button class="btn" onclick="openLesson('${cur.lv}',${cur.pos})">▶ Học bài tiếp theo</button>` : readyLv ? `<button class="btn" onclick="startLevelTest('${readyPrev}')">📝 Làm test mở khóa ${readyLv.id}</button>` : ''}
-    <button class="btn ghost" onclick="go('vocab')">${icon('vocab', 22)} Từ vựng theo chủ đề</button>
-    ${due ? `<button class="btn ghost" onclick="go('review')">${icon('review', 22)} Ôn ${due} từ đến hạn</button>` : ''}
-  </div></div>
+  <div class="hero hero-clean">
+    <div class="hero-clean-main">
+      <div class="hero-kicker">${cur ? 'Bài tiếp theo' : readyLv ? 'Kiểm tra chuyển cấp' : 'Lộ trình'}</div>
+      <h2>${cur ? esc(cur.lesson.t) : readyLv ? `Mở khóa cấp ${readyLv.id}` : 'Hoàn thành toàn bộ lộ trình'}</h2>
+      ${readyLv && !cur ? `<p class="hero-clean-note">Làm bài test tổng hợp 100 câu của cấp ${readyPrev} để mở khóa cấp ${readyLv.id}.</p>` : ''}
+      <div class="hero-stats"><span>${icon('flame', 18)} ${streak()} ngày liên tục</span><span>${icon('check', 18)} ${doneLessons}/${D.lessons.length} bài đã học</span><span>${icon('clock', 18)} Mục tiêu ${S.settings.minutes} phút/ngày</span></div>
+      <div class="hero-clean-actions">
+        ${cur ? `<button class="btn" onclick="openLesson('${cur.lv}',${cur.pos})">▶ Học bài tiếp theo</button>` : readyLv ? `<button class="btn" onclick="startLevelTest('${readyPrev}')">📝 Làm test mở khóa ${readyLv.id}</button>` : ''}
+        <button class="btn ghost" onclick="go('vocab')">${icon('vocab', 22)} Từ vựng theo chủ đề</button>
+        ${due ? `<button class="btn ghost" onclick="go('review')">${icon('review', 22)} Ôn ${due} từ đến hạn</button>` : ''}
+      </div>
+    </div>
+    <div class="hero-ring" style="--p:${D.lessons.length ? Math.round(doneLessons / D.lessons.length * 100) : 0}"><div class="hero-ring-in"><b>${doneLessons}/${D.lessons.length}</b><small>BÀI ĐÃ HỌC</small></div></div>
+  </div>
   <div class="grid g-main" style="margin-top:18px">
     <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
       <div class="card">
@@ -1033,7 +1039,6 @@ function viewHome() {
       <div class="card"><h3>${due} từ cần ôn hôm nay</h3>
         <button class="btn block" style="margin-top:14px" onclick="go('review')" ${due ? '' : 'disabled'}>${icon('cap', 22)} Ôn ngay</button>
         <div class="mut" style="text-align:center;margin-top:10px"><a href="#" onclick="go('vocab');return false">Học từ mới theo chủ đề</a></div></div>
-      <div class="card"><h3>${icon('bell', 22)} Nhắc học hằng ngày</h3></div>
             <div class="card"><h3>Mục tiêu của bạn</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${goalPills()}</div>
       <button class="btn ghost small" style="margin-top:14px" onclick="go('settings')">Đổi cài đặt</button></div>
     </div>
@@ -1100,7 +1105,7 @@ async function promptLessonTransferTest(prevLv, prevPos, nextPos, onCancel) {
   const ok = await jjConfirm({
     title: 'Kiểm tra',
     icon: 'exam',
-    messageHtml: 'Làm bài kiểm tra của bài trước <b>“' + esc(prev.l.t) + '”</b> (60 câu · 60 phút). Đạt <b>≥80%</b> để mở khóa bài mới và học tiếp.',
+    messageHtml: 'Làm bài kiểm tra của bài trước <b>“' + esc(prev.l.t) + '”</b> (80 câu · 80 phút, đủ 7 kỹ năng). Đạt <b>≥80%</b> để mở khóa bài mới và học tiếp.',
     okLabel: 'Làm kiểm tra',
     cancelLabel: 'Để sau'
   });
@@ -1113,7 +1118,7 @@ async function promptLevelTest(prevLv, lv, onCancel) {
   const ok = await jjConfirm({
     title: 'Kiểm tra',
     icon: 'exam',
-    messageHtml: 'Làm bài kiểm tra tổng hợp của cấp trước <b>' + esc(prevLv) + '</b> (60 câu · 60 phút). Đạt <b>≥80%</b> để mở khóa cấp <b>' + esc(lv) + '</b> và học tiếp.',
+    messageHtml: 'Làm bài kiểm tra tổng hợp của cấp trước <b>' + esc(prevLv) + '</b> (100 câu · 90 phút, đủ 7 kỹ năng). Đạt <b>≥80%</b> để mở khóa cấp <b>' + esc(lv) + '</b> và học tiếp.',
     okLabel: 'Làm kiểm tra',
     cancelLabel: 'Để sau'
   });
@@ -3756,15 +3761,23 @@ function lessonUnitQuestions(lv, pos, seed, count) {
     if (!u) return { n, pool: [] };
     const setNo = (Math.abs(seed || 1) % 10) + 1;
     const plan = BOOK_PLAN[n] || [0, 0, 0, 0];
-    const pool = plan[0] > 0 ? bookQuestions(u, 'bookG', setNo) : unitQuestions(u, 'mix', setNo);
-    return { n, pool: shuffle(pool, (seed || 1) + n * 131) };
+    const pool = plan[0] > 0 ? bookQuestions(u, 'bookAll', setNo) : unitQuestions(u, 'mix', setNo);
+    const byT = {};
+    shuffle(pool, (seed || 1) + n * 131).forEach(q => { (byT[q.type || ''] = byT[q.type || ''] || []).push(q); });
+    const diverse = [];
+    for (let r = 0; diverse.length < pool.length; r++) {
+      let added = false;
+      for (const t of Object.keys(byT)) if (byT[t][r]) { diverse.push(byT[t][r]); added = true; }
+      if (!added) break;
+    }
+    return { n, pool: diverse };
   });
   const out = [];
   const usedAt = pools.map(() => 0);
   pools.forEach((p, pi) => {
     const cap = p.n === 1 ? Math.min(per, 4) : per;
     p.pool.slice(0, cap).forEach(q => {
-      out.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: p.n }));
+      out.push(Object.assign({}, q, { skill: q.skill || 'Ngữ pháp', unitNo: p.n }));
       usedAt[pi]++;
     });
   });
@@ -3773,7 +3786,9 @@ function lessonUnitQuestions(lv, pos, seed, count) {
     let added = false;
     pools.forEach((p, pi) => {
       if (out.length >= want || usedAt[pi] >= p.pool.length) return;
-      out.push(Object.assign({}, p.pool[usedAt[pi]++], { skill: 'Ngữ pháp', unitNo: p.n }));
+      const cand = p.pool[usedAt[pi]];
+      if (out.filter(x => x.type === cand.type).length >= 3 && p.pool.slice(usedAt[pi] + 1).some(x => out.filter(y => y.type === x.type).length < 3)) { usedAt[pi]++; added = true; return; }
+      out.push(Object.assign({}, p.pool[usedAt[pi]++], { skill: cand.skill || 'Ngữ pháp', unitNo: p.n }));
       added = true;
     });
     if (!added) break;
@@ -8588,8 +8603,18 @@ function lessonSynthesisQuestions(lv, pos, count, seed, unitCount) {
   const maxAudioWords = ({ A1: 5, A2: 7, B1: 10 }[lv] || 99) + (lv === 'A1' || lv === 'A2' || lv === 'B1' ? listenStep : 0);
   const slowRate = { A1: 0.55, A2: 0.65, B1: 0.75 }[lv] || 0;
   const allowLongDictation = !(lv === 'A1' || (lv === 'A2' && pos < 7));
-  const readingSet = readingQuestions(lv, pos, seed);
-  const speakingSet = speakingQuestions(lv, pos, seed);
+  const rich = count >= 80;
+  let readingSet = readingQuestions(lv, pos, seed);
+  if (rich) {
+    const second = readingQuestions(lv, pos, seed + 123457);
+    if (second.length && second[0].passage !== (readingSet[0] || {}).passage) readingSet = readingSet.concat(second);
+  }
+  let speakingSet = speakingQuestions(lv, pos, seed);
+  if (rich) {
+    const extra = dedupeQuestions(speakingQuestions(lv, pos, seed + 76543));
+    speakingSet = dedupeQuestions(speakingSet.filter(q => q.type !== 'Phát âm từ').concat(extra.filter(q => q.type !== 'Phát âm từ')).slice(0, 3)
+      .concat(speakingSet.filter(q => q.type === 'Phát âm từ')).slice(0, 6));
+  }
   const unitSet = lessonUnitQuestions(lv, pos, seed, unitCount == null ? 8 : unitCount);
   const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 9999, seed), 400, seed)
     .filter(q => q.skill !== 'Đọc' && q.skill !== 'Nói')
@@ -8612,6 +8637,7 @@ function lessonSynthesisQuestions(lv, pos, count, seed, unitCount) {
   const picked = []; const used = new Set(); const sourceCount = {};
   const take = (q, cap) => {
     if (picked.length >= count - readingSet.length - speakingSet.length - unitSet.length || used.has(q)) return false;
+    if (rich && cap !== 99 && picked.filter(x => x.type === q.type).length >= 3) return false;
     const src = sourceOf(q);
     if ((sourceCount[src] || 0) >= cap) return false;
     sourceCount[src] = (sourceCount[src] || 0) + 1;
@@ -8621,6 +8647,17 @@ function lessonSynthesisQuestions(lv, pos, count, seed, unitCount) {
   // cau nguon lam mat dang (vd hieu cau va sua loi sai cung trich ten
   // cau truc ngu phap cua bai).
   types.forEach(t => { const cand = byType[t].find(q => !used.has(q)); if (cand) take(cand, 99); });
+  if (rich) {
+    const quota = { 'Từ vựng': 12, 'Ngữ pháp': 8, 'Nghe': 12, 'Viết': 8, 'Dịch': 6 };
+    for (const sk of Object.keys(quota)) {
+      let guard = 0;
+      while (picked.filter(q => q.skill === sk).length < quota[sk] && guard++ < 40) {
+        const cand = shuffle(pool.filter(q => q.skill === sk && !used.has(q)), seed + guard * 37 + sk.length)
+          .sort((a, b) => picked.filter(q => q.type === a.type).length - picked.filter(q => q.type === b.type).length)[0];
+        if (!cand || !take(cand, 2)) break;
+      }
+    }
+  }
   for (const cap of [2, 99]) {
     let round = 0, added = true;
     while (picked.length < count - readingSet.length - speakingSet.length - unitSet.length && added) {
@@ -8717,11 +8754,11 @@ window.startLessonQuiz = function (lv, pos, setNo) {
 window.startLessonTransferTest = function (lv, pos, setNo, nextPos) {
   const { l, i } = lessonsOf(lv)[pos];
   if (setNo == null) setNo = examSetChoice.lesson || 0;
-  const count = 60;
+  const count = 80;
   const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 7919 + 555001) : freshSeed();
   startQuiz({
     title: `Kiểm tra chuyển bài: ${l.t}`, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
-    questions: orderBySkillSections(lessonSynthesisQuestions(lv, pos, count, seed, 10)),
+    questions: orderBySkillSections(lessonSynthesisQuestions(lv, pos, count, seed, 12)),
     paper: true, deferGrade: true, timeLimit: count * 60,
     backTo: 'roadmap', retry: `startLessonTransferTest('${lv}',${pos},${setNo},${nextPos})`,
     onFinish: pct => {
@@ -8783,36 +8820,53 @@ window.startLessonPartQuiz = function (lv, pos, part, setNo) {
 /* ---------- Bai test mo khoa cap do ---------- */
 window.startLevelTest = function (lv) {
   const items = lessonsOf(lv);
-  const per = Math.max(16, Math.ceil(160 / items.length));
+  const per = Math.max(24, Math.ceil(320 / items.length));
   const seedBase = Date.now() % 100000;
-  const pools = items.map(({ l }, k) => shuffle(lessonQuestions(effectiveLesson(lv, k, 30, seedBase + k * 31), per, seedBase + k * 31), seedBase + k * 17));
+  const pools = items.map(({ l }, k) => {
+    const raw = shuffle(lessonQuestions(effectiveLesson(lv, k, 30, seedBase + k * 31), per, seedBase + k * 31), seedBase + k * 17).filter(q => q.skill !== 'Nói' && q.skill !== 'Đọc');
+    const byT = {}; raw.forEach(q => { (byT[q.type || ''] = byT[q.type || ''] || []).push(q); });
+    const diverse = [];
+    for (let r = 0; diverse.length < raw.length; r++) {
+      let added = false;
+      for (const t of Object.keys(byT)) if (byT[t][r]) { diverse.push(byT[t][r]); added = true; }
+      if (!added) break;
+    }
+    return diverse;
+  });
   let qs = [];
-  for (let round = 0; qs.length < 40; round++) {
+  for (let round = 0; qs.length < 62; round++) {
     let added = false;
     for (const pool of pools) {
-      if (qs.length >= 40) break;
-      if (pool[round]) { qs.push(pool[round]); added = true; }
+      if (qs.length >= 62) break;
+      if (pool[round] && qs.filter(x => x.type === pool[round].type).length < 3) { qs.push(pool[round]); added = true; }
     }
     if (!added) break;
   }
   const unitQs = [];
   for (const n of levelReviewUnitNos(lv)) {
-    if (unitQs.length >= 12) break;
+    if (unitQs.length >= 16) break;
     const u = unitByNo(n);
     if (!u) continue;
     const plan = BOOK_PLAN[n] || [0, 0, 0, 0];
-    const unitPool = plan[0] > 0 ? bookQuestions(u, 'bookG', (seedBase % 10) + 1) : unitQuestions(u, 'mix', (seedBase % 10) + 1);
-    shuffle(unitPool, seedBase + n * 71).slice(0, 2)
-      .forEach(q => unitQs.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: n })));
+    const unitPool = plan[0] > 0 ? bookQuestions(u, 'bookAll', (seedBase % 10) + 1) : unitQuestions(u, 'mix', (seedBase % 10) + 1);
+    (() => { const byT = {}; shuffle(unitPool, seedBase + n * 71).forEach(q => { (byT[q.type || ''] = byT[q.type || ''] || []).push(q); }); const dv = []; for (let r = 0; dv.length < unitPool.length; r++) { let ad = false; for (const t of Object.keys(byT)) if (byT[t][r]) { dv.push(byT[t][r]); ad = true; } if (!ad) break; } return dv; })().slice(0, 3)
+      .forEach(q => unitQs.push(Object.assign({}, q, { skill: q.skill || 'Ngữ pháp', unitNo: n })));
   }
-  qs = dedupeQuestions(qs.concat(readingQuestions(lv, 0, seedBase).slice(0, 8)).concat(unitQs));
+  const speakAll = dedupeQuestions(items.flatMap((it, k) => speakingQuestions(lv, k, seedBase + k * 101)));
+  const speakQs = speakAll.filter(q => q.type !== 'Phát âm từ').slice(0, 3).concat(speakAll.filter(q => q.type === 'Phát âm từ').slice(0, 3));
+  const readQs = dedupeQuestions(readingQuestions(lv, 0, seedBase).concat(readingQuestions(lv, 1, seedBase + 123457)));
+  qs = dedupeQuestions(qs.concat(readQs).concat(speakQs).concat(unitQs.slice(0, 16)));
   const qsKeys = new Set(qs.map(questionKey));
-  for (const pool of pools) {
-    for (const q of pool) {
-      if (qs.length >= 60) break;
-      if (!qsKeys.has(questionKey(q))) { qs.push(q); qsKeys.add(questionKey(q)); }
+  for (const typeCap of [3, 99]) {
+    for (const pool of pools) {
+      for (const q of pool) {
+        if (qs.length >= 100) break;
+        if (qs.filter(x => x.type === q.type).length >= typeCap) continue;
+        if (!qsKeys.has(questionKey(q))) { qs.push(q); qsKeys.add(questionKey(q)); }
+      }
+      if (qs.length >= 100) break;
     }
-    if (qs.length >= 60) break;
+    if (qs.length >= 100) break;
   }
   for (const skill of ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Dịch']) {
     if (qs.some(q => q.skill === skill)) continue;
@@ -8828,11 +8882,11 @@ window.startLevelTest = function (lv) {
     qsKeys.delete(questionKey(qs[idx]));
     qs[idx] = cand; qsKeys.add(questionKey(cand));
   }
-  qs = qs.slice(0, 60);
+  qs = qs.slice(0, 100);
   const next = D.levels[levelIndex(lv) + 1];
   startQuiz({
     title: `Bài test tổng hợp cấp ${lv}`, subtitle: '',
-    questions: orderBySkillSections(qs), paper: true, timeLimit: 60 * 60, deferGrade: true, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
+    questions: orderBySkillSections(qs), paper: true, timeLimit: 90 * 60, deferGrade: true, backTo: 'roadmap', retry: `startLevelTest('${lv}')`,
     onFinish: pct => {
       const rec = S.levelTests[lv] || { attempts: 0 };
       rec.attempts = (rec.attempts || 0) + 1;
