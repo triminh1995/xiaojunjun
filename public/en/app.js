@@ -583,7 +583,7 @@ function dueWords() {
   return allWords().filter(w => S.srs[w.key] && S.srs[w.key].due <= now && !S.topicKnown[w.key]);
 }
 function addToSrs(words) {
-  words.forEach(w => { if (!S.srs[w.key]) S.srs[w.key] = { due: Date.now(), step: 0 }; });
+  words.forEach(w => { if (!S.srs[w.key]) S.srs[w.key] = { due: Date.now(), step: 0, ease: 2.5, iv: 0, reps: 0, lapses: 0 }; });
 }
 const SKILLS = ['Nghe', 'Nói', 'Đọc', 'Viết', 'Từ vựng', 'Ngữ pháp'];
 function recordSkill(skill, correct) {
@@ -973,7 +973,7 @@ window.addEventListener('popstate', () => {
   if (wordPopupKey) { wordPopupPushed = false; closeWordPopupDom(); }
 });
 window.toggleKnown = function (key) { if (S.topicKnown[key]) delete S.topicKnown[key]; else S.topicKnown[key] = true; save(); const y = window.scrollY; applyRoute(currentRoute); window.scrollTo(0, y); refreshWordPopup(); };
-window.addOneSrs = function (key) { if (!S.srs[key]) S.srs[key] = { due: Date.now(), step: 0 }; save(); renderNav(); refreshWordPopup(); };
+window.addOneSrs = function (key) { if (!S.srs[key]) S.srs[key] = { due: Date.now(), step: 0, ease: 2.5, iv: 0, reps: 0, lapses: 0 }; save(); renderNav(); refreshWordPopup(); };
 window.showWord = function (key) {
   const w = allWords().find(x => x.key === key); if (!w || !$('#searchResult')) return;
   $('#searchResult').innerHTML = `<div class="card" style="margin-bottom:18px"><div class="words">${wordCard(w)}</div></div>`;
@@ -1058,6 +1058,7 @@ function viewRoadmap() {
       <div class="mut">${esc(lv.desc)}</div>
       <p style="margin:10px 0;font-size:14px">${esc(lv.goal)}</p>
       <div class="mut">${items.length} bài · ${words.toLocaleString('vi')} từ trong cả cấp (${lessonWordRange(lv.id)} từ/bài) · TOEIC ${esc(lv.toeic)} · IELTS ${esc(lv.ielts)}</div>
+      <div class="mut" style="margin-top:6px">${jjIcon('grammar', 15)} Ngữ pháp Unit ${levelUnitNos(lv.id).join(', ')}</div>
       <div class="progress" style="margin:12px 0"><i style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></i></div>
       <div class="mut" style="margin-bottom:14px">Đã học ${done}/${items.length} bài${test.best != null ? ` · test cấp cao nhất ${test.best}%` : ''}</div>
       <button class="btn ${s === 'ready' ? '' : 'blue'} small level-btn" onclick="openLevel('${lv.id}')">
@@ -1125,6 +1126,7 @@ window.openLevel = function (lv) {
       <span class="lp-top"><span class="lp-num">${num}</span><span class="lp-words">${lessonWordList(lv, pos).length} từ</span></span>
       <span class="lp-title">Bài ${pos + 1}: ${esc(l.t)}</span>
       <span class="lp-desc">${esc(l.d)}</span>
+      <span class="lp-unit">${jjIcon('grammar', 14)} ${esc(lessonUnitLabel(lv, pos))}</span>
       <span class="lp-sub">${st === 'done' ? '<span class="pill ok">ĐÃ HỌC</span>' : ''}${sub}</span>
     </button>`;
   }).join('');
@@ -3637,6 +3639,111 @@ const UNIT_TABS = [
 let unitCur = null;
 let unitTab = 'grammar';
 function unitByNo(n) { return GRAMMAR_UNITS.find(u => u[0] === n) || null; }
+/* Tich hop Lo trinh + Unit ngu phap (31/12/2026): moi bai Lo trinh gan
+   voi Unit ngu phap lien quan theo diem ngu phap cua bai; hoc va lam
+   bai o Lo trinh bao gom ca ngu phap Unit do. Unit van giu de hoc sau. */
+const LESSON_UNIT_RULES = [
+  [/thành ngữ|idiom|hàm ý|chơi chữ|đa nghĩa/i, [30]],
+  [/giả định|subjunctive/i, [27]],
+  [/so sánh kép|the more/i, [26]],
+  [/so sánh|as \.\.\. as|ngang bằng/i, [25]],
+  [/mệnh đề quan hệ|relative|who\/which/i, [24]],
+  [/điều kiện|conditional|provided|unless|as long as/i, [23]],
+  [/bị động|passive/i, [22]],
+  [/tường thuật|reported|kể lại lời/i, [20, 21]],
+  [/modal|should|must|have to|\bcan\b|can't|would like|hedging|nói giảm/i, [19]],
+  [/liên từ|although|however|because|so \/ such|nhượng bộ|liên từ học thuật/i, [18]],
+  [/cấu tạo từ|danh từ hóa|nominalisation|từ loại/i, [17]],
+  [/v-ing|to v|gerund|danh động từ|nguyên mẫu|like playing|enjoy/i, [16]],
+  [/giới từ|preposition|at\/on\/in|phrasal/i, [15]],
+  [/trật tự.*tính từ|tính từ đuôi|tính từ trước danh từ/i, [14]],
+  [/hòa hợp|agreement/i, [13]],
+  [/going to|tương lai gần|kế hoạch.*cuối tuần/i, [12]],
+  [/tương lai đơn|\bwill\b|will và going/i, [11]],
+  [/quá khứ hoàn thành/i, [10]],
+  [/quá khứ tiếp diễn/i, [9]],
+  [/quá khứ đơn|used to/i, [8]],
+  [/hiện tại hoàn thành/i, [7]],
+  [/hiện tại tiếp diễn/i, [6]],
+  [/hiện tại đơn|trạng từ tần suất|to be \(am/i, [5]],
+  [/lượng từ|some\/any|some \/ any|much|many|few|little|both|either|neither|too \/ enough|too \/enough/i, [4]],
+  [/mạo từ|article|a\/an/i, [3]],
+  [/đại từ|danh từ|sở hữu|this\/that|have got|possessive/i, [2]],
+  [/cấu trúc câu|câu hỏi wh|mệnh lệnh|câu chẻ|đảo ngữ|fronting|lược bỏ|mệnh đề phân từ|cụm danh từ|tuyệt đối|phủ định|khoảng cách lịch sự|tương lai trong quá khứ|giọng kể/i, [1]],
+  [/giao tiếp|speaking|hỏi–đáp|hỏi đáp/i, [28, 29]]
+];
+const LESSON_UNIT_FALLBACK = {
+  A1: [1, 2, 3, 5, 28], A2: [5, 6, 8, 11, 25], B1: [7, 18, 22, 23, 24],
+  TOEIC: [17, 13, 15], B2: [19, 22, 23, 16, 18], IELTS: [28, 29, 18, 24],
+  C1: [27, 17, 18, 24], C2: [30, 26, 18]
+};
+function lessonUnitNos(lv, pos) {
+  const item = lessonsOf(lv)[pos];
+  if (!item) return [];
+  const l = item.l;
+  const g = l.g || {};
+  const text = [g.t || '', l.t || ''].join(' ');
+  for (const [re, units] of LESSON_UNIT_RULES) {
+    if (re.test(text)) return units.slice();
+  }
+  const fb = LESSON_UNIT_FALLBACK[lv] || [1];
+  return [fb[pos % fb.length]];
+}
+function lessonUnitLabel(lv, pos) {
+  return lessonUnitNos(lv, pos).map(n => {
+    const u = unitByNo(n);
+    return u ? 'Unit ' + n + '. ' + u[1] : 'Unit ' + n;
+  }).join(' · ');
+}
+function unitLessonRefs(n) {
+  const out = [];
+  D.levels.forEach(lv => {
+    lessonsOf(lv.id).forEach(({ l }, pos) => {
+      if (lessonUnitNos(lv.id, pos).includes(n)) out.push({ lv: lv.id, pos, title: l.t });
+    });
+  });
+  return out;
+}
+function levelUnitNos(lv) {
+  const seen = [];
+  lessonsOf(lv).forEach((_, pos) => {
+    lessonUnitNos(lv, pos).forEach(n => { if (!seen.includes(n)) seen.push(n); });
+  });
+  return seen.sort((a, b) => a - b);
+}
+/* Cau hoi ngu phap lay tu chinh Unit lien quan (kho bai tap theo sach
+   cua Unit), dua vao de Tong hop Lo trinh / test cap. */
+function lessonUnitQuestions(lv, pos, seed, count) {
+  const want = count || 8;
+  const units = lessonUnitNos(lv, pos);
+  const per = Math.max(1, Math.ceil(want / Math.max(1, units.length)));
+  const out = [];
+  units.forEach(n => {
+    const u = unitByNo(n);
+    if (!u) return;
+    const pool = bookQuestions(u, 'bookG', (Math.abs(seed || 1) % 10) + 1);
+    const cap = n === 1 ? Math.min(per, 4) : per;
+    shuffle(pool, (seed || 1) + n * 131).slice(0, cap).forEach(q => {
+      out.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: n }));
+    });
+  });
+  return shuffle(out, (seed || 1) + 977).slice(0, want);
+}
+function creditLessonUnits(lv, pos, pct) {
+  if (pct < 80) return;
+  if (!S.units) S.units = {};
+  lessonUnitNos(lv, pos).forEach(n => {
+    const rec = S.units[n] || { sections: {} };
+    rec.sections = rec.sections || {};
+    rec.sections.grammar = true;
+    rec.roadmapBest = Math.max(rec.roadmapBest || 0, pct);
+    if (['grammar', 'listen', 'read', 'write'].every(k => rec.sections[k])) rec.done = true;
+    S.units[n] = rec;
+  });
+}
+window.__lessonUnitNos = lessonUnitNos;
+window.__levelUnitNos = levelUnitNos;
+window.__unitLessonRefs = unitLessonRefs;
 /* Danh van theo ten lay vi du (29/12/2026): khi ten mau duoc doi thanh
    ten tai khoan, chuoi danh van gach noi cung doi theo ten moi, bo dau
    tieng Viet: Minh Tri -> M-I-N-H T-R-I. Truoc day ten doi nhung danh
@@ -5398,7 +5505,7 @@ function unitRichRowsHtml(t) {
       : '<td>' + unitRichCellHtml(c, r) + '</td>').join('') + '</tr>';
   }).join('');
 }
-function unitRichHtml(u) {
+function unitRichHtml(u, idSuffix) {
   const rich = UNIT_BOOK_RICH[u[0]];
   let tables = rich && rich.tables ? rich.tables.slice() : [];
   /* Bang cau-nghia cho tung Unit (29/12/2026): Unit 28 da co bang 87 cau
@@ -5422,7 +5529,7 @@ function unitRichHtml(u) {
     if (rows.length) tables.push({ h: 'Câu mẫu và nghĩa tiếng Việt — ' + u[1], cols: ['Câu mẫu', 'Nghĩa tiếng Việt', 'Nghe'], rows, listenCol: 2 });
   }
   if (!tables.length) return '';
-  return '<div class="unit-rich" id="unit-rich">'
+  return '<div class="unit-rich" id="unit-rich' + (idSuffix || '') + '">'
     + tables.map(t => '<h4 class="unit-rich-h">' + esc(t.h) + '</h4><div class="unit-table-wrap"><table class="unit-table unit-class-table"><thead><tr>'
       + t.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
       + unitRichRowsHtml(t)
@@ -5430,6 +5537,31 @@ function unitRichHtml(u) {
 }
 
 function unitDetail(u) { return UNIT_DETAIL[u[0]] || { intro: '', sections: [], table: null, mistakes: [], quiz: [], fill: [], arrange: [], tf: [] }; }
+/* Toan bo noi dung tab Chi tiet cua Unit (31/12/2026): dung chung mot nguon
+   cho tab Chi tiet o muc Unit ngu phap va tab Ngu phap trong bai Lo trinh,
+   de hoc o Lo trinh la du ca Tong quan lan Chi tiet, khong lech noi dung.
+   idPrefix phan biet neo muc khi nhung trong bai Lo trinh (co the 2 Unit). */
+function unitDetailBodyHtml(u, idPrefix, showSectionHeading) {
+  const det = unitDetail(u);
+  const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:22px">Lỗi thường gặp với ${esc(unitTopic(u))}</h3>
+      <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
+        <div class="um-wrong">✕ ${esc(unitText(m[0], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
+        <div class="um-right">✓ ${esc(unitText(m[1], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
+        <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
+  return `${unitDeepHtml(u, 'detail')}
+      ${showSectionHeading === false ? '' : `<h3 style="margin-top:24px">${esc(unitSectionHeading(u))}</h3>`}
+      ${det.sections.map((sec, si) => `<div class="unit-sec-block" id="${idPrefix}${si}">
+        <h3 class="unit-sec-title"><span class="unit-sec-no">${si + 1}</span> ${esc(sec[0].replace(/^\d+\.\s*/, ''))}</h3>
+        <p class="unit-intro">${esc(sec[1])}</p>
+        ${unitExamplesHtml(u, sec[2], si)}
+      </div>`).join('')}
+      ${unitRichHtml(u, idPrefix === 'unit-sec-' ? '' : '-' + idPrefix.replace(/-sec-$/, ''))}
+      ${mistakesHtml}`;
+}
+window.scrollToLessonUnitSec = function (n, si) {
+  const el = document.getElementById('lesson-unit-' + n + '-sec-' + si);
+  if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90));
+};
 function unitTabsHtml(u) {
   return `<div class="unit-tabs" id="unitTabs" role="tablist"><button type="button" class="tabs-mini-toggle" aria-label="Mở các tab" aria-expanded="false" onclick="toggleTabsMini(this)">☰</button>${UNIT_TABS.map(([id, ic, name]) =>
     `<button role="tab" class="${unitTab === id ? 'on' : ''}" onclick="openUnit(${u[0]},'${id}',false,true)">${jjIcon(ic, 18)} ${esc(name)}</button>`).join('')}</div>`;
@@ -5466,25 +5598,14 @@ window.openUnit = function (n, tab, fromRoute, keepPlace, anchorSec) {
       ${unitDeepHtml(u, 'overview')}
       <h3 style="margin-top:20px">${esc(unitSectionHeading(u))}</h3>
       <div class="unit-sec-list">${det.sections.map((sec, i) => `<button class="unit-sec-link" onclick="openUnit(${u[0]},'detail',false,false,${i})"><span class="unit-sec-no">${i + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
+      ${(() => { const refs = unitLessonRefs(u[0]); return refs.length ? `<h3 style="margin-top:20px">${jjIcon('roadmap', 20)} Bài Lộ trình học Unit này</h3>
+      <div class="unit-sec-list">${refs.slice(0, 8).map(r => `<button class="unit-sec-link" onclick="openLesson('${r.lv}',${r.pos})"><span class="unit-sec-no">${esc(r.lv)}</span><span>Bài ${r.pos + 1}: ${esc(r.title)}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>` : ''; })()}
       <div class="unit-actions"><button class="btn blue" onclick="openUnit(${u[0]},'detail')">▶ Bài học chi tiết</button></div>
     </div>`;
   } else if (unitTab === 'detail') {
-    const mistakesHtml = det.mistakes.length ? `<h3 style="margin-top:22px">Lỗi thường gặp với ${esc(unitTopic(u))}</h3>
-      <div class="unit-mistakes">${det.mistakes.map(m => `<div class="unit-mistake">
-        <div class="um-wrong">✕ ${esc(unitText(m[0], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
-        <div class="um-right">✓ ${esc(unitText(m[1], m[0] + ' ' + m[1] + ' ' + m[2]))}</div>
-        <div class="mut">${esc(m[2])}</div></div>`).join('')}</div>` : '';
     body = `<div class="card lesson-panel">
       <h2>${jjIcon('read', 26)} Bài học chi tiết</h2>
-      ${unitDeepHtml(u, 'detail')}
-      <h3 style="margin-top:24px">${esc(unitSectionHeading(u))}</h3>
-      ${det.sections.map((sec, si) => `<div class="unit-sec-block" id="unit-sec-${si}">
-        <h3 class="unit-sec-title"><span class="unit-sec-no">${si + 1}</span> ${esc(sec[0].replace(/^\d+\.\s*/, ''))}</h3>
-        <p class="unit-intro">${esc(sec[1])}</p>
-        ${unitExamplesHtml(u, sec[2], si)}
-      </div>`).join('')}
-      ${unitRichHtml(u)}
-      ${mistakesHtml}
+      ${unitDetailBodyHtml(u, 'unit-sec-')}
       <div class="unit-actions unit-end-actions">
         <button class="btn ghost" onclick="openUnit(${u[0]},'grammar')">← Tổng quan</button>
         <button class="btn blue" onclick="openUnit(${u[0]},'practice')">Bài tập →</button>
@@ -5728,7 +5849,7 @@ function bookGen(u, part, count, sharedSeen, seed) {
     },
     meaning(i) {
       const ex = exAt(i + 4);
-      return mcq('Hiểu nghĩa câu', 'Đọc', 'Câu “' + ex[0] + '” nghĩa là gì?', ex[1],
+      return mcq('Dịch nghĩa câu', 'Dịch', 'Câu “' + ex[0] + '” nghĩa là gì?', ex[1],
         otherExs(ex, i, 6).map(e => e[1]),
         whyEx(ex, ''), u[0] * 1500 + i);
     },
@@ -6665,13 +6786,31 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       o = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 10), seed + 11);
       qs.push({ type: 'Chọn nghĩa của từ', skill: 'Từ vựng', srcWord: w[0], q: `Từ “${w[0]}” (${w[2]}) có nghĩa là gì?`, opts: o.opts, ans: o.ans,
         why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` });
+      if (!vocabOnly) qs.push({ type: 'Phát âm từ', skill: 'Nói', srcWord: w[0], speakText: w[0], speakIpa: w[1], speakVi: w[3],
+        q: 'Phát âm từ sau:', accept: [w[0]],
+        why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}`,
+        fix: 'Nghe mẫu chậm, đọc từng âm rồi ghép cả từ, chú ý trọng âm.' });
+      if (!vocabOnly) {
+        let ov = mkOpts(w[3], distractors(viPool, w[3], 3, seed + 21), seed + 22);
+        qs.push({ type: 'Từ vựng trong ngữ cảnh', skill: 'Từ vựng', srcWord: w[0],
+          q: `Trong câu “${w[4]}”, từ “${w[0]}” nghĩa là gì?`, opts: ov.opts, ans: ov.ans,
+          why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Câu đúng: “${w[4]}”${dich(w[4])}` });
+        const posNames = { 'n.': 'Danh từ', 'v.': 'Động từ', 'adj.': 'Tính từ', 'adv.': 'Trạng từ', 'prep.': 'Giới từ', 'pron.': 'Đại từ', 'conj.': 'Liên từ', 'det.': 'Từ hạn định', 'phr.v.': 'Cụm động từ', 'num.': 'Số từ', 'interj.': 'Thán từ' };
+        if (posNames[w[2]]) {
+          const others = Object.values(posNames).filter(x => x !== posNames[w[2]]);
+          ov = mkOpts(posNames[w[2]], shuffle(others, seed + 23).slice(0, 3), seed + 24);
+          qs.push({ type: 'Chọn từ loại đúng', skill: 'Từ vựng', srcWord: w[0],
+            q: `Từ “${w[0]}” (${w[1]} — ${w[3]}) thuộc từ loại nào?`, opts: ov.opts, ans: ov.ans,
+            why: `“${w[0]}” là ${posNames[w[2]].toLowerCase()} (${w[2]}), nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}` });
+        }
+      }
     }
   });
   if (!vocabOnly) P.forEach((p, i) => {
     const seed = seedBase + 500 + i * 17;
     // 5 Trac nghiem nghia mau cau (doc hieu)
     let o = mkOpts(p[1], shuffle(P.filter(x => x[1] !== p[1]).map(x => x[1]), seed).slice(0, 3), seed + 1);
-    qs.push({ type: 'Đọc hiểu mẫu câu', skill: 'Đọc', q: `Câu “${p[0]}” nghĩa là gì?`, opts: o.opts, ans: o.ans,
+    qs.push({ type: 'Dịch nghĩa câu', skill: 'Dịch', q: `Câu “${p[0]}” nghĩa là gì?`, opts: o.opts, ans: o.ans,
       why: `“${p[0]}” dịch là “${p[1]}”.`, fix: 'Dịch từng cụm trong câu, đừng dịch từng từ rời.' });
     // 6 Nghe cau chon nghia (khong hien chu)
     qs.push({ type: 'Nghe câu chọn nghĩa', skill: 'Nghe', audio: p[0], q: 'Nghe câu và chọn nghĩa đúng:', opts: o.opts, ans: o.ans,
@@ -6689,28 +6828,67 @@ function lessonQuestions(lesson, count, seedBase, opts) {
       qs.push({ type: 'Sắp xếp câu', skill: 'Ngữ pháp', q: 'Sắp xếp các từ thành câu đúng:', arrange: shuffle(words, seed + 2), accept: [words.join(' ')],
         why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
     }
-    // 10 Hoi dap hoi thoai: chon cau tra loi hop ly (dung mau cau khac lam nhieu)
-    o = mkOpts(p[0], shuffle(P.filter(x => x[0] !== p[0]).map(x => x[0]), seed + 3).slice(0, 3), seed + 4);
-    qs.push({ type: 'Hội thoại hỏi–đáp', skill: 'Nói', q: `Người đối thoại nói: “${p[1]}” (tiếng Việt). Câu tiếng Anh tương ứng là:`, opts: o.opts, ans: o.ans,
-      why: `“${p[1]}” nói bằng tiếng Anh là “${p[0]}”.`, fix: 'Luyện nói to câu mẫu 3 lần với tốc độ tự nhiên.' });
+    // 10 Phan Noi: phat am cau cho san bang micro (30/12/2026)
+    qs.push({ type: 'Phát âm câu', skill: 'Nói', speakText: p[0], speakVi: p[1],
+      q: 'Phát âm câu sau:', accept: [p[0]],
+      why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”`,
+      fix: 'Nghe mẫu chậm, đọc từng cụm ngắn rồi ghép cả câu với tốc độ tự nhiên.' });
     // 10b True/False + 10c Yes/No: kiem tra hieu nghia cau that, xen ke
     // dung/sai theo seed; cau sai dung ban dich cua mau cau khac lam nhieu.
     const otherVi = shuffle(P.filter(x => x[1] !== p[1]).map(x => x[1]), seed + 5)[0];
     if (otherVi) {
       const tfTrue = (seed + i) % 2 === 0;
       const shownVi = tfTrue ? p[1] : otherVi;
-      qs.push({ type: 'True/False', skill: 'Đọc', q: `True or False: “${p[0]}” means “${shownVi}”.`,
+      qs.push({ type: 'True/False', skill: 'Dịch', q: `True or False: “${p[0]}” means “${shownVi}”.`,
         opts: ['True', 'False'], ans: tfTrue ? 0 : 1,
         why: `“${p[0]}” dịch là “${p[1]}”${tfTrue ? ', đúng với câu đã cho nên đáp án là True' : `, không phải “${shownVi}” nên đáp án là False`}.`,
         fix: 'Dịch câu tiếng Anh trước, rồi đối chiếu từng ý với nghĩa đã cho.' });
       const ynYes = (seed + i) % 2 !== 0;
       const shownVi2 = ynYes ? p[1] : otherVi;
-      qs.push({ type: 'Yes/No', skill: 'Đọc', q: `Does “${p[0]}” mean “${shownVi2}”?`,
+      qs.push({ type: 'Yes/No', skill: 'Dịch', q: `Does “${p[0]}” mean “${shownVi2}”?`,
         opts: ['Yes', 'No'], ans: ynYes ? 0 : 1,
         why: `“${p[0]}” dịch là “${p[1]}”${ynYes ? ', đúng với nghĩa đã cho nên đáp án là Yes' : `, không phải “${shownVi2}” nên đáp án là No`}.`,
         fix: 'Bắt từ khóa chính trong câu tiếng Anh rồi so với nghĩa tiếng Việt.' });
     }
-    // 10d Noi hai nua cau + viet lai cau nghia gan nhat (bam mau cau cua bai)
+    // 10d Dang chuan TOEIC/IELTS bam mau cau cua bai (30/12/2026)
+    {
+      let oo = mkOpts(p[0], shuffle(P.filter(x => x[0] !== p[0]).map(x => x[0]), seed + 31).slice(0, 3), seed + 32);
+      if (oo.opts.length === 4) qs.push({ type: 'Nghe — chọn câu đúng', skill: 'Nghe', audio: p[0],
+        q: 'Nghe và chọn câu bạn vừa nghe:', opts: oo.opts, ans: oo.ans,
+        why: `Câu bạn nghe là “${p[0]}” Dịch: “${p[1]}”`, fix: 'Nghe bắt từ khóa đầu câu và âm cuối của từng từ.' });
+      const pTok = p[0].replace(/[.!?]$/, '').split(/\s+/);
+      const contentIdx = pTok.map((t, ti) => [t, ti]).filter(([t]) => /^[A-Za-z]{3,}$/.test(t)
+        && !/^(the|and|are|you|your|with|from|this|that|have|will|what|where|when)$/i.test(t));
+      if (contentIdx.length) {
+        const [kw, ki] = contentIdx[Math.abs(seed) % contentIdx.length];
+        const blankSent = pTok.map((t, ti) => ti === ki ? '_____' : t).join(' ') + (/\?$/.test(p[0]) ? '?' : '.');
+        qs.push({ type: 'Nghe — điền biểu mẫu', skill: 'Nghe', audio: p[0],
+          q: `Nghe và điền từ còn thiếu: “${blankSent}”`, accept: [kw],
+          why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”`, fix: 'Nghe chậm, chú ý từ đứng ngay trước và sau chỗ trống.' });
+      }
+      const funcWords = ['is', 'are', 'was', 'were', 'the', 'a', 'an', 'to', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'of'];
+      const funcIdx = pTok.map((t, ti) => [t.toLowerCase(), ti]).filter(([t]) => funcWords.includes(t));
+      if (funcIdx.length) {
+        const [fw, fi] = funcIdx[Math.abs(seed + 3) % funcIdx.length];
+        const blankSent = pTok.map((t, ti) => ti === fi ? '_____' : t).join(' ') + (/\?$/.test(p[0]) ? '?' : '.');
+        oo = mkOpts(fw, distractors(funcWords, fw, 3, seed + 33), seed + 34);
+        qs.push({ type: 'Ngữ pháp — điền từ chức năng', skill: 'Ngữ pháp',
+          q: `Điền từ thích hợp: “${blankSent}”`, opts: oo.opts, ans: oo.ans,
+          why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
+      }
+      if (pTok.length >= 5) {
+        const cutAt = Math.max(2, Math.floor(pTok.length / 2));
+        const head = pTok.slice(0, cutAt).join(' ');
+        const tail = pTok.slice(cutAt).join(' ');
+        qs.push({ type: 'Viết — hoàn thành câu', skill: 'Viết',
+          q: `Hoàn thành câu (nghĩa: “${p[1]}”): “${head} …”`, accept: [tail, p[0]],
+          why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
+      }
+      qs.push({ type: 'Dịch Anh → Việt (gõ)', skill: 'Dịch',
+        q: `Dịch sang tiếng Việt: “${p[0]}”`, accept: [p[1], foldVi(p[1])],
+        why: `“${p[0]}” dịch là “${p[1]}”.` });
+    }
+    // 10e Noi hai nua cau + viet lai cau nghia gan nhat (bam mau cau cua bai)
     const pWords = p[0].replace(/[.!?]$/, '').split(/\s+/);
     if (pWords.length >= 5) {
       const cut = Math.max(2, Math.floor(pWords.length / 2));
@@ -6721,7 +6899,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
         return w2.slice(Math.max(2, Math.floor(w2.length / 2))).join(' ') + (/\?$/.test(x[0]) ? '?' : '.');
       });
       o = mkOpts(tail, shuffle(tails.filter(t => t !== tail), seed + 6).slice(0, 3), seed + 7);
-      if (o.opts.length === 4) qs.push({ type: 'Nối hai nửa câu', skill: 'Đọc', q: `Nối nửa câu sau cho hợp nghĩa: “${head} …”`, opts: o.opts, ans: o.ans,
+      if (o.opts.length === 4) qs.push({ type: 'Nối hai nửa câu', skill: 'Ngữ pháp', q: `Nối nửa câu sau cho hợp nghĩa: “${head} …”`, opts: o.opts, ans: o.ans,
         why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”` });
     }
     o = mkOpts(p[0], shuffle(P.filter(x => x[0] !== p[0]).map(x => x[0]), seed + 8).slice(0, 3), seed + 9);
@@ -6771,8 +6949,9 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   const passage = P.map(p => p[0]).join(' ');
   const pq = P[0];
   const o = mkOpts(pq[1], shuffle(P.filter(x => x[1] !== pq[1]).map(x => x[1]), seedBase + 7).slice(0, 3), seedBase + 8);
-  qs.push({ type: 'Đọc hiểu đoạn ngắn', skill: 'Đọc', passage, q: `Trong đoạn trên, câu đầu tiên nghĩa là gì?`, opts: o.opts, ans: o.ans,
-    why: `Câu đầu: “${pq[0]}” = “${pq[1]}”.`, fix: 'Đọc lướt cả đoạn lấy ý chính, rồi quay lại câu được hỏi.' });
+  const o2 = mkOpts(pq[0], shuffle(P.filter(x => x[0] !== pq[0]).map(x => x[0]), seedBase + 9).slice(0, 3), seedBase + 10);
+  qs.push({ type: 'Đọc hiểu đoạn ngắn', skill: 'Đọc', passage, q: 'Câu nào sau đây đúng với nội dung đoạn trên?', opts: o2.opts, ans: o2.ans,
+    why: `Đoạn trên có câu: “${pq[0]}” Dịch: “${pq[1]}”`, fix: 'Đọc cả đoạn, đối chiếu từng lựa chọn với câu trong bài.' });
   }
   // Dang bo sung: paraphrase / dien tu doan van / nghe chep doan dai (xoay vong theo bai);
   // bai tap Tu vung (vocabOnly) khong tron cac dang tong hop nay.
@@ -6795,7 +6974,7 @@ function lessonQuestions(lesson, count, seedBase, opts) {
   }
   const dictIdx = rot % DICTATION_BANK.length;
   const dict = DICTATION_BANK[dictIdx];
-  qs.push({ type: 'Nghe chép đoạn dài', skill: 'Nghe', audio: dict, q: 'Nghe và gõ lại cả đoạn tiếng Anh (2 câu):', accept: [dict],
+  if (lesson.lv !== 'A1') qs.push({ type: 'Nghe chép đoạn dài', skill: 'Nghe', audio: dict, q: 'Nghe và gõ lại cả đoạn tiếng Anh (2 câu):', accept: [dict],
     why: `Đoạn đúng: “${dict}” Dịch: “${DICTATION_VI[dictIdx]}”`, fix: 'Nghe từng câu, ghi từ khóa trước rồi ghép lại; chú ý âm cuối và mạo từ.' });
   }
   // Gan du lieu tu nguon de cau cung co khi tra loi sai
@@ -7010,7 +7189,7 @@ function personalizeQuestion(q) {
   const account = String(currentUser.displayName || '').trim();
   if (!account || account.length > 40 || account.includes('@')) return q;
   if (q.visual || /^(Part \d|Listening|Reading)/.test(q.type || '')) return q;
-  const fields = [q.q, q.passage, q.audio, q.why, q.fix]
+  const fields = [q.q, q.passage, q.audio, q.why, q.fix, q.speakText, q.speakVi]
     .concat(q.opts || []).concat(q.accept || []).concat(q.arrange || [])
     .concat((q.labelParts || []).map(x => x.text));
   if (fields.some(f => f && String(f).includes(account))) return q;
@@ -7028,7 +7207,7 @@ function personalizeQuestion(q) {
     return out;
   };
   const out = Object.assign({}, q);
-  ['q', 'passage', 'audio', 'why', 'fix'].forEach(k => { if (out[k]) out[k] = swap(out[k]); });
+  ['q', 'passage', 'audio', 'why', 'fix', 'speakText', 'speakVi'].forEach(k => { if (out[k]) out[k] = swap(out[k]); });
   if (out.opts) {
     const spelledOpts = out.opts.every(o =>
       /^[A-Z](-[A-Z])+( [A-Z](-[A-Z])+)*$/.test(String(o).trim()));
@@ -7099,7 +7278,7 @@ function quizDoneCount() { return quiz.deferGrade ? Object.keys(quiz.picks).leng
 function paintQuizMeta() {
   const done = quizDoneCount();
   const qc = document.getElementById('quizCorrect');
-  if (qc && quiz.deferGrade) qc.textContent = 'Đã làm ' + done + '/' + quiz.questions.length + ' câu';
+  if (qc && quiz.deferGrade) qc.textContent = done + '/' + quiz.questions.length + ' câu';
   const bar = document.querySelector('.quiz-progress i');
   if (bar && quiz.deferGrade) bar.style.width = Math.round(done / quiz.questions.length * 100) + '%';
   document.querySelectorAll('.qnav-btn').forEach((b, i) => {
@@ -7108,7 +7287,7 @@ function paintQuizMeta() {
   });
   if (quiz.paper) {
     const pd = document.getElementById('paperDone');
-    if (pd) pd.textContent = 'Đã làm ' + done + '/' + quiz.questions.length + ' câu';
+    if (pd) pd.textContent = done + '/' + quiz.questions.length + ' câu';
     quiz.questions.forEach((_, i) => {
       const card = document.getElementById('paperQ' + i);
       if (card) card.classList.toggle('done', !!quiz.picks[i]);
@@ -7124,12 +7303,13 @@ function quizHeader() {
     <div class="quiz-head-side">
       ${left != null ? `<div class="countdown" id="quizCountdown" role="timer" aria-label="Thời gian còn lại"><span class="cd-label" aria-hidden="true">⏱</span><span class="cd-time">${fmtClock(left)}</span></div>` : ''}
       ${quiz.paper ? '' : `<span class="pill blue quiz-count">Câu ${Math.min(quiz.idx + 1, quiz.questions.length)}/${quiz.questions.length}</span>`}
-      <span class="pill gold quiz-count" id="quizCorrect">${quiz.deferGrade ? 'Đã làm ' + quizDoneCount() + '/' + quiz.questions.length + ' câu' : 'Đúng ' + quiz.correct + ' câu'}</span>
+      <span class="pill gold quiz-count" id="quizCorrect">${quiz.deferGrade ? quizDoneCount() + '/' + quiz.questions.length + ' câu' : 'Đúng ' + quiz.correct + ' câu'}</span>
     </div></div>
     <div class="progress quiz-progress"><i style="width:${pct}%"></i></div></div>`;
 }
 function quizLayoutKind(q) {
   const type = String(q.type || ''), text = String(q.q || '');
+  if (q.speakText) return 'speaking';
   if (q.arrange) return 'arrange';
   if (q.passage) return 'reading';
   if (q.audio) return 'listening';
@@ -7292,6 +7472,169 @@ window.answerLabels = function () {
   const r = syncLabelPick();
   grade(q.labelParts.every((x, i) => quiz.labelSel[i] === x.label), r.userText);
 };
+
+/* Phan Noi dang kiem tra phat am (30/12/2026): nguoi lam bam micro doc
+   tu/cau cho san, may nhan dien giong noi va cham muc khop tung tu. */
+let pronounceRec = null;
+let pronounceQi = null;
+function pronounceTokens(text) {
+  const expand = {
+    "i'm": 'i am', "you're": 'you are', "he's": 'he is', "she's": 'she is',
+    "it's": 'it is', "we're": 'we are', "they're": 'they are',
+    "i've": 'i have', "we've": 'we have', "they've": 'they have',
+    "i'll": 'i will', "you'll": 'you will', "he'll": 'he will', "she'll": 'she will',
+    "we'll": 'we will', "they'll": 'they will', "i'd": 'i would',
+    "don't": 'do not', "doesn't": 'does not', "didn't": 'did not',
+    "can't": 'cannot', "cannot": 'cannot', "won't": 'will not',
+    "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not',
+    "haven't": 'have not', "hasn't": 'has not', "hadn't": 'had not',
+    "couldn't": 'could not', "shouldn't": 'should not', "wouldn't": 'would not',
+    "let's": 'let us', "that's": 'that is', "what's": 'what is', "there's": 'there is',
+    "here's": 'here is', "who's": 'who is'
+  };
+  return String(text || '').toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/[a-z]+(?:'[a-z]+)?/g, w => expand[w] || w.replace(/'/g, ''))
+    .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+}
+function pronounceScore(target, said) {
+  const t = pronounceTokens(target), s = pronounceTokens(said);
+  if (!t.length || !s.length) return { pct: 0, matched: t.map(() => false) };
+  const dp = Array.from({ length: t.length + 1 }, () => new Array(s.length + 1).fill(0));
+  for (let i = t.length - 1; i >= 0; i--) {
+    for (let j = s.length - 1; j >= 0; j--) {
+      dp[i][j] = t[i] === s[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const matched = t.map(() => false);
+  let i = 0, j = 0;
+  while (i < t.length && j < s.length) {
+    if (t[i] === s[j]) { matched[i] = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  const hit = matched.filter(Boolean).length;
+  const pct = Math.round((2 * hit) / (t.length + s.length) * 100);
+  return { pct, matched };
+}
+function pronounceResultHtml(q, pick) {
+  if (!pick || pick.speakPct == null) return '';
+  const ok = pick.correct;
+  const words = pronounceTokens(q.speakText);
+  const chips = words.map((w, i) =>
+    `<span class="pronounce-word ${pick.speakMatched && pick.speakMatched[i] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ');
+  return `<div class="feedback ${ok ? 'ok' : 'bad'} pronounce-feedback">
+    <b class="t">${ok ? '✅ Phát âm đạt' : '❌ Chưa đạt'} · Mức khớp ${pick.speakPct}%</b>
+    <div class="why">Máy nghe được: “${esc(pick.speakSaid || pick.userText || '')}”</div>
+    <div class="pronounce-words">${chips}</div>
+    ${ok ? '' : '<div class="fix">Nghe mẫu chậm, đọc lại từng cụm rồi bấm micro đọc lại.</div>'}
+  </div>`;
+}
+function pronounceHtml(q, qi) {
+  const pick = quiz && quiz.picks ? quiz.picks[qi] : null;
+  return `<div class="pronounce-box" id="pronounceBox-${qi}">
+    <div class="pronounce-target">${esc(q.speakText)}</div>
+    ${q.speakIpa || q.speakVi ? `<div class="pronounce-meta">${q.speakIpa ? `<span>${esc(q.speakIpa)}</span>` : ''}${q.speakVi ? `<span>${esc(q.speakVi)}</span>` : ''}</div>` : ''}
+    <div class="pronounce-actions">
+      <button type="button" class="btn blue small audio-btn" onclick="speak(quiz.questions[${qi}].speakText)">${ICON_SPEAKER} Nghe mẫu</button>
+      <button type="button" class="btn ghost small audio-btn" onclick="speak(quiz.questions[${qi}].speakText,true)">${ICON_TURTLE} Nghe chậm</button>
+      <button type="button" class="btn small pronounce-mic" id="pronounceMic-${qi}" onclick="recordPronounce(${qi})" aria-pressed="false">${jjIcon('speak', 18)} Đọc bằng micro</button>
+    </div>
+    <div class="pronounce-result" id="pronounceResult-${qi}" aria-live="polite">${pronounceResultHtml(q, pick)}</div>
+  </div>`;
+}
+function pronounceSave(qi, said, pct, matched) {
+  const q = quiz.questions[qi];
+  const correct = pct >= 80;
+  const userText = said + ' (mức khớp ' + pct + '%)';
+  if (quiz.deferGrade) {
+    quiz.picks[qi] = { q, correct, userText, speakSaid: said, speakPct: pct, speakMatched: matched };
+    const box = document.getElementById('pronounceResult-' + qi);
+    if (box) box.innerHTML = pronounceResultHtml(q, quiz.picks[qi]);
+    paintQuizMeta();
+    if (quiz.paper) paperSyncBar();
+  } else {
+    const box = document.getElementById('pronounceResult-' + qi);
+    if (box) box.innerHTML = pronounceResultHtml(q, { correct, userText: said, speakPct: pct, speakMatched: matched });
+    grade(correct, userText);
+  }
+}
+function pronounceFallback(qi, message) {
+  const box = document.getElementById('pronounceResult-' + qi);
+  if (!box) return;
+  box.innerHTML = `<div class="feedback bad pronounce-feedback"><b class="t">${esc(message)}</b>
+    <div class="why">Hãy nghe mẫu, đọc to theo, rồi tự chấm:</div>
+    <div class="pronounce-actions">
+      <button type="button" class="btn blue small" onclick="pronounceSelf(${qi},true)">Tôi đọc đạt</button>
+      <button type="button" class="btn ghost small" onclick="pronounceSelf(${qi},false)">Chưa đạt</button>
+    </div></div>`;
+}
+window.pronounceSelf = function (qi, ok) {
+  if (!quiz) return;
+  pronounceSave(qi, ok ? '(tự chấm: đọc đạt)' : '(tự chấm: chưa đạt)', ok ? 100 : 0, null);
+};
+window.recordPronounce = function (qi) {
+  if (!quiz) return;
+  if (pronounceRec) {
+    const wasSame = pronounceQi === qi;
+    try { pronounceRec.stop(); } catch (e) {}
+    if (wasSame) return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { pronounceFallback(qi, 'Trình duyệt chưa hỗ trợ nhận diện giọng nói.'); return; }
+  const q = quiz.questions[qi];
+  const rec = new SR();
+  pronounceRec = rec; pronounceQi = qi;
+  rec.lang = S.settings.voice === 'uk' ? 'en-GB' : 'en-US';
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+  rec.continuous = false;
+  const box = document.getElementById('pronounceResult-' + qi);
+  const mic = document.getElementById('pronounceMic-' + qi);
+  if (mic) { mic.classList.add('listening'); mic.setAttribute('aria-pressed', 'true'); mic.innerHTML = jjIcon('speak', 18) + ' Đang nghe… bấm để dừng'; }
+  if (box) box.innerHTML = '<div class="feedback ok pronounce-feedback">🎙️ Đang nghe… hãy đọc ' + (q.type === 'Phát âm từ' ? 'từ' : 'câu') + ' cho sẵn.</div>';
+  let settled = false;
+  rec.onresult = e => {
+    let best = null;
+    for (let r = 0; r < e.results.length; r++) {
+      for (let a = 0; a < e.results[r].length; a++) {
+        const said = e.results[r][a].transcript;
+        const scored = pronounceScore(q.speakText, said);
+        if (!best || scored.pct > best.pct) best = { said, pct: scored.pct, matched: scored.matched };
+      }
+    }
+    const isFinal = e.results[e.results.length - 1] && e.results[e.results.length - 1].isFinal;
+    if (best && box && !isFinal) {
+      box.innerHTML = '<div class="feedback ok pronounce-feedback">🎙️ Đang nghe… “' + esc(best.said) + '”</div>';
+    }
+    if (best && isFinal && !settled) {
+      settled = true;
+      pronounceSave(qi, best.said, best.pct, best.matched);
+    }
+  };
+  rec.onerror = e => {
+    if (settled) return;
+    settled = true;
+    const denied = e && (e.error === 'not-allowed' || e.error === 'service-not-allowed');
+    pronounceFallback(qi, denied ? 'Chưa cấp quyền micro cho trang.' : 'Máy chưa nghe rõ giọng đọc.');
+  };
+  rec.onend = () => {
+    if (pronounceRec === rec) { pronounceRec = null; pronounceQi = null; }
+    const m = document.getElementById('pronounceMic-' + qi);
+    if (m) { m.classList.remove('listening'); m.setAttribute('aria-pressed', 'false'); m.innerHTML = jjIcon('speak', 18) + ' Đọc bằng micro'; }
+    if (!settled) {
+      settled = true;
+      pronounceFallback(qi, 'Máy chưa nghe được giọng đọc.');
+    }
+  };
+  try { rec.start(); } catch (e) {
+    pronounceRec = null; pronounceQi = null;
+    pronounceFallback(qi, 'Không mở được micro.');
+  }
+};
+function stopPronounce() {
+  if (pronounceRec) { try { pronounceRec.abort(); } catch (e) {} pronounceRec = null; pronounceQi = null; }
+}
+
 function renderQuiz() {
   renderNav();
   const m = $('#main');
@@ -7325,7 +7668,9 @@ function renderQuiz() {
   } else {
     body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
   }
-  if (q.opts) {
+  if (q.speakText) {
+    body += pronounceHtml(q, quiz.idx);
+  } else if (q.opts) {
     body += quizOptionsHtml(q, pick);
   } else if (q.labelParts) {
     if (!quiz.deferGrade) body += '<div class="quiz-arrange-actions"><button class="btn blue" onclick="answerLabels()">Chấm điểm</button></div>';
@@ -7348,7 +7693,7 @@ function renderQuiz() {
       <button class="btn ghost small" onclick="gotoQuestion(${quiz.idx - 1})" ${quiz.idx === 0 ? 'disabled' : ''}>← Câu trước</button>
       ${quiz.idx + 1 < quiz.questions.length ? `<button class="btn blue small" onclick="gotoQuestion(${quiz.idx + 1})">Câu tiếp theo →</button>` : '<button class="btn blue small" onclick="submitQuiz()">📨 Nộp bài</button>'}
     </div>
-    <div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}${i === quiz.idx ? ' cur' : ''}" onclick="gotoQuestion(${i})" aria-label="Câu ${i + 1}${quiz.picks[i] ? ' đã làm' : ''}">${i + 1}</button>`).join('')}</div>` : '';
+    <div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}${i === quiz.idx ? ' cur' : ''}" onclick="gotoQuestion(${i})" aria-label="Câu ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
   m.innerHTML = quizHeader() + `<div class="card quiz-card">${body}${deferNav}</div>`;
   paintCountdown();
   syncCountdownDock();
@@ -7385,7 +7730,9 @@ function paperQuestionHtml(q, qi) {
   } else {
     body += `<div class="quiz-q quiz-q--${quizLayoutKind(q)}">${quizQuestionHtml(q.q, q)}</div>`;
   }
-  if (q.opts) {
+  if (q.speakText) {
+    body += pronounceHtml(q, qi);
+  } else if (q.opts) {
     body += quizOptionsHtml(q, pick, qi);
   } else if (q.labelParts) {
     /* dropdown gan nhan truc tiep trong cau */
@@ -7406,7 +7753,7 @@ function paperQuestionHtml(q, qi) {
     }
   }
   return `<section class="card quiz-card paper-q${pick ? ' done' : ''}" id="paperQ${qi}">
-    <div class="paper-q-head"><span class="paper-q-no">Câu ${qi + 1}</span>${q.type ? `<span class="pill blue">${esc(q.type)}</span>` : ''}<span class="paper-q-done" aria-hidden="true">✓ Đã làm</span></div>
+    <div class="paper-q-head"><span class="paper-q-no">Câu ${qi + 1}</span>${q.type ? `<span class="pill blue">${esc(q.type)}</span>` : ''}<span class="paper-q-done" aria-hidden="true">✓</span></div>
     ${body}</section>`;
 }
 function renderPaper() {
@@ -7427,8 +7774,8 @@ function renderPaper() {
   m.innerHTML = quizHeader()
     + `<div class="card paper-nav"><div class="qnav" aria-label="Danh sách câu hỏi">${quiz.questions.map((_, i) => `<button class="qnav-btn${quiz.picks[i] ? ' done' : ''}" onclick="paperGoto(${i})" aria-label="Tới câu ${i + 1}">${i + 1}</button>`).join('')}</div></div>`
     + parts.join('')
-    + `<div class="card paper-submit"><div id="paperDone">Đã làm ${quizDoneCount()}/${total} câu</div><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>
-       <div class="paper-bar"><span id="paperBarDone">Đã làm ${quizDoneCount()}/${total} câu</span><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>`;
+    + `<div class="card paper-submit"><div id="paperDone">${quizDoneCount()}/${total} câu</div><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>
+       <div class="paper-bar"><span id="paperBarDone">${quizDoneCount()}/${total} câu</span><button class="btn paper-submit-btn" onclick="submitQuiz()">📨 Nộp bài</button></div>`;
   paintCountdown();
   syncCountdownDock();
   paintQuizMeta();
@@ -7441,7 +7788,7 @@ window.paperGoto = function (i) {
 function paperSyncBar() {
   const done = quizDoneCount(), total = quiz.questions.length;
   const b = document.getElementById('paperBarDone');
-  if (b) b.textContent = 'Đã làm ' + done + '/' + total + ' câu';
+  if (b) b.textContent = done + '/' + total + ' câu';
 }
 window.paperAnswerOpt = function (qi, oi) {
   const q = quiz.questions[qi];
@@ -7526,13 +7873,13 @@ window.paperChooseLabel = function (event, qi, i, lb) {
   paintQuizMeta(); paperSyncBar();
 };
 
-window.quitQuiz = function () { stopQuizTimer(); try { speechSynthesis.cancel(); } catch (e) {} quiz = null; render(); };
+window.quitQuiz = function () { stopQuizTimer(); stopPronounce(); try { speechSynthesis.cancel(); } catch (e) {} quiz = null; render(); };
 function errorKind(q) {
   const map = {
     'Trắc nghiệm nghĩa': 'Nhầm nghĩa từ', 'Nghe chọn từ': 'Nghe hiểu', 'Gõ từ tiếng Anh': 'Chính tả / nhớ từ',
-    'Điền chỗ trống': 'Ngữ pháp / chọn từ', 'Đọc hiểu mẫu câu': 'Đọc hiểu', 'Nghe câu chọn nghĩa': 'Nghe hiểu',
+    'Điền chỗ trống': 'Ngữ pháp / chọn từ', 'Dịch nghĩa câu': 'Dịch nghĩa', 'Nghe câu chọn nghĩa': 'Nghe hiểu',
     'Nghe chép chính tả': 'Nghe hiểu / chính tả', 'Dịch Việt → Anh': 'Diễn đạt / cấu trúc câu',
-    'Sắp xếp câu': 'Trật tự từ', 'Hội thoại hỏi–đáp': 'Phản xạ hội thoại', 'Ngữ pháp: hiểu câu': 'Ngữ pháp',
+    'Sắp xếp câu': 'Trật tự từ', 'Phát âm từ': 'Phát âm', 'Phát âm câu': 'Phát âm', 'Ngữ pháp: hiểu câu': 'Ngữ pháp',
     'Sửa lỗi sai': 'Ngữ pháp', 'Chọn dạng đúng': 'Dạng từ / ngữ pháp', 'Viết câu': 'Viết / cấu trúc câu',
     'Đọc hiểu đoạn ngắn': 'Đọc hiểu'
   };
@@ -7578,7 +7925,7 @@ function grade(correct, userText) {
     }
     // Tu sai dua vao lich on SRS, den han ngay
     const wObj = (quiz.reinforceWords || []).find(x => x.word.toLowerCase() === String(q.srcWord || '').toLowerCase());
-    if (wObj && wObj.key) S.srs[wObj.key] = { due: Date.now(), step: 0 };
+    if (wObj && wObj.key) { const r0 = S.srs[wObj.key] || {}; S.srs[wObj.key] = { due: Date.now(), step: Math.max(0, (r0.step || 0) - 2), ease: Math.max(1.3, (r0.ease || 2.5) - 0.1), iv: r0.iv || 0, reps: r0.reps || 0, lapses: (r0.lapses || 0) + 1, last: r0.last || 0 }; }
   }
   save();
   showFeedback(correct, userText);
@@ -7648,7 +7995,7 @@ window.answerArrange = function () {
 };
 window.nextQuestion = function () { quiz.idx++; renderQuiz(); window.scrollTo(0, 0); };
 function finishQuiz() {
-  stopQuizTimer();
+  stopQuizTimer(); stopPronounce();
   if (quiz.deferGrade) {
     quiz.answers = quiz.questions.map((q, i) => quiz.picks[i]
       ? { q, correct: !!quiz.picks[i].correct, userText: quiz.picks[i].userText }
@@ -7659,7 +8006,7 @@ function finishQuiz() {
       quiz.answers.forEach(a => {
         if (a.correct || !a.q.srcWord) return;
         const wObj = quiz.reinforceWords.find(x => x.word.toLowerCase() === String(a.q.srcWord).toLowerCase());
-        if (wObj && wObj.key) S.srs[wObj.key] = { due: Date.now(), step: 0 };
+        if (wObj && wObj.key) { const r0 = S.srs[wObj.key] || {}; S.srs[wObj.key] = { due: Date.now(), step: Math.max(0, (r0.step || 0) - 2), ease: Math.max(1.3, (r0.ease || 2.5) - 0.1), iv: r0.iv || 0, reps: r0.reps || 0, lapses: (r0.lapses || 0) + 1, last: r0.last || 0 }; }
       });
     }
     touch();
@@ -7685,7 +8032,7 @@ function finishQuiz() {
     ${verdict ? `<div class="feedback ${pct >= 80 ? 'ok' : 'bad'}" style="text-align:left">${verdict}</div>` : ''}
     ${weakList.length ? `<div style="text-align:left;margin-top:16px"><h3>📊 Phân tích phần yếu</h3>
       ${weakList.map(([sk, n]) => `<div class="skillbar" style="margin-top:8px"><span>${esc(sk)}</span><div class="progress"><i style="width:${Math.round(n / Math.max(1, wrongs.length) * 100)}%;background:linear-gradient(90deg,#ff8a00,#ffb703)"></i></div><span>${n} sai</span></div>`).join('')}
-      <div class="mut" style="margin-top:8px">Ưu tiên ôn lại: <b>${esc(weakList[0][0])}</b>.</div></div>` : (unanswered > 0 ? '<p style="margin-top:14px">Bạn chưa làm câu nào trong bài này.</p>' : '<p style="margin-top:14px">🎉 Không sai câu nào. Xuất sắc!</p>')}
+      <div class="mut" style="margin-top:8px">Ưu tiên ôn lại: <b>${esc(weakList[0][0])}</b>.</div></div>` : (unanswered >= total ? '<p style="margin-top:14px">Bạn chưa làm câu nào trong bài này.</p>' : unanswered > 0 ? '<p style="margin-top:14px">Các câu đã làm đều đúng; còn ' + unanswered + ' câu chưa làm.</p>' : '<p style="margin-top:14px">🎉 Không sai câu nào. Xuất sắc!</p>')}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
       ${cfg.retry ? `<button class="btn" onclick="${cfg.retry}">↻ Làm lại</button>` : ''}
       <button class="btn blue" onclick="go('${cfg.backTo || 'home'}')">Tiếp tục học →</button>
@@ -7697,6 +8044,7 @@ function finishQuiz() {
       ${a.q.visual || ''}
       ${a.q.passage ? `<div class="mut" style="margin-top:6px;white-space:pre-line">${esc(a.q.passage)}</div>` : ''}
       ${a.q.audio ? `<div class="mut">Câu nghe: “${esc(a.q.audio)}” <button class="speak-btn" onclick="speak('${esc(a.q.audio).replace(/'/g, "\\'")}')">🔊 Nghe lại</button></div>` : ''}
+      ${a.q.speakText ? `<div class="mut">${a.q.type === 'Phát âm từ' ? 'Từ' : 'Câu'} cho sẵn: “${esc(a.q.speakText)}” <button class="speak-btn" onclick="speak('${esc(a.q.speakText).replace(/'/g, "\\'")}')">🔊 Nghe mẫu</button></div>` : ''}
       <div style="margin-top:6px">Đáp án của bạn: <b>${esc(a.userText || '(chưa làm)')}</b></div>
       <div>Đáp án đúng: <b>${esc(a.q.opts ? a.q.opts[a.q.ans] : a.q.accept[0])}</b></div>
       <div class="mut" style="margin-top:6px"><b>Giải thích:</b> ${esc(cleanWhy(a.q.why))}</div>
@@ -7719,7 +8067,7 @@ let lessonGroup = 0;
 let lessonKey = '';
 let lessonCur = null;
 const LESSON_TABS = [
-  ['vocab', 'Từ vựng'], ['patterns', 'Mẫu câu & Nghe'], ['practice', 'Bài tập']
+  ['vocab', 'Từ vựng'], ['patterns', 'Mẫu câu & Nghe'], ['grammar', 'Ngữ pháp'], ['practice', 'Bài tập']
 ];
 /* Cuon qua thanh tab bai hoc thi chuyen dang vien tron noi ben phai - ca may tinh lan dien thoai (29/12/2026) */
 function initTabsDock(tabsId, spacerId, bodyClass) {
@@ -7860,6 +8208,33 @@ window.openLesson = function (lv, pos, keepPlace) {
       <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(unitText(p[0], p[0] + ' ' + p[1])).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button>
       <button class="speak-btn" onclick="speak('${esc(unitText(p[0], p[0] + ' ' + p[1])).replace(/'/g, "\\'")}',true)">🐢 Chậm</button></div></div>`).join('')}</div>${navBtns}</div>`;
 
+  const grammarHtml = (() => {
+    const g = l.g || {};
+    const units = lessonUnitNos(lv, pos).map(unitByNo).filter(Boolean);
+    const gEx = (g.ex || []).map(ex => `<div class="lesson-pattern">
+      <div class="lp-text"><b>${esc(unitText(ex[0], ex[0] + ' ' + ex[1]))}</b><span class="mut">${esc(unitText(ex[1], ex[0] + ' ' + ex[1]))}</span></div>
+      <div class="lp-btns"><button class="speak-btn" onclick="speak('${esc(unitText(ex[0], ex[0] + ' ' + ex[1])).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe</button></div></div>`).join('');
+    const unitCards = units.map(u => {
+      const det = unitDetail(u);
+      const formulaParts = String(u[2]).split(';').map(p => p.trim()).filter(Boolean);
+      return `<div class="lesson-unit-card">
+        <h3>${jjIcon('grammar', 22)} ${esc(u[1])}</h3>
+        <div class="lesson-formula"><span class="lesson-formula-label">Công thức</span><div class="lesson-formula-parts">${formulaParts.map(p => `<span class="lesson-formula-part">${esc(p)}</span>`).join('')}</div></div>
+        ${unitDeepHtml(u, 'overview')}
+        <h3 style="margin-top:20px">${esc(unitSectionHeading(u))}</h3>
+        <div class="unit-sec-list">${det.sections.map((sec, si) => `<button class="unit-sec-link" onclick="scrollToLessonUnitSec(${u[0]},${si})"><span class="unit-sec-no">${si + 1}</span><span>${esc(sec[0].replace(/^\d+\.\s*/, ''))}</span><span class="unit-sec-arrow">→</span></button>`).join('')}</div>
+        ${unitDetailBodyHtml(u, 'lesson-unit-' + u[0] + '-sec-', false)}
+        <div class="unit-actions" style="flex-wrap:wrap">
+          <button class="btn blue" onclick="openUnit(${u[0]},'detail')">▶ Học chi tiết</button>
+          <button class="btn ghost" onclick="lessonGo('practice')">Bài tập tổng hợp →</button>
+        </div></div>`;
+    }).join('');
+    return `<div class="card lesson-panel"><h2>${jjIcon('grammar', 26)} ${esc(g.t || 'Ngữ pháp của bài')}</h2>
+      ${g.note ? `<p class="lesson-grammar-note">${esc(g.note)}</p>` : ''}
+      ${gEx ? `<div class="lesson-patterns">${gEx}</div>` : ''}
+      ${unitCards}${navBtns}</div>`;
+  })();
+
   const practiceHtml = `<div class="card lesson-panel" style="margin-bottom:14px">${examSetPickerHtml('lesson')}</div>
   <div class="lesson-practice-grid">
     <div class="card lesson-panel lesson-practice-card"><div class="lesson-practice-head"><span class="lt-ic big">${jjIcon('vocab', 36)}</span><h2><span class="practice-no">1. </span>Từ vựng</h2></div>
@@ -7869,7 +8244,7 @@ window.openLesson = function (lv, pos, keepPlace) {
       <button class="btn" onclick="startLessonQuiz('${lv}',${pos})">▶ Bài tập tổng hợp</button></div>
   </div><div class="card lesson-panel" style="margin-top:14px">${navBtns}</div>`;
 
-  const panels = { vocab: vocabHtml, patterns: patternsHtml, practice: practiceHtml };
+  const panels = { vocab: vocabHtml, patterns: patternsHtml, grammar: grammarHtml, practice: practiceHtml };
   $('#main').innerHTML = `
   <div class="hero lesson-hero"><h2 style="margin:0">${esc(l.t)}</h2></div>
   <div class="lesson-tabs" id="lessonTabs" role="tablist"><button type="button" class="tabs-mini-toggle" aria-label="Mở các tab" aria-expanded="false" onclick="toggleTabsMini(this)">☰</button>${LESSON_TABS.map(([id, name]) =>
@@ -7880,12 +8255,258 @@ window.openLesson = function (lv, pos, keepPlace) {
   else window.scrollTo(0, 0);
 };
 function lessonWordObjs(lv, pos) { return lessonWordList(lv, pos); }
+/* Phan Doc cua de Tong hop Lo trinh (30/12/2026): bai doc that roi tra loi
+   cau hoi noi dung bai do; do kho tang dan theo cap (A1 ngan/cau don,
+   C2 dai/cau phuc, tu hoc thuat), nhieu dang cau: y chinh, chi tiet,
+   suy luan, tu vung trong ngu canh, chi chieu, muc dich, TFNG, thu tu. */
+const READING_BANK = {
+A1: [
+["A Morning at School","David is a student. He gets up at six every morning. He eats bread and drinks milk at home. Then he walks to school with his friend Emma. At school, David studies English and maths. He likes English because his teacher is kind. At ten o'clock, the students play in the yard. David goes home at twelve and eats lunch with his family.",[
+["Đọc — chi tiết","What time does David get up?","At six",["At seven","At ten","At twelve"],"Bài đọc: “He gets up at six every morning.”"],
+["Đọc — chi tiết","How does David go to school?","He walks with Emma",["He takes a bus","He rides a bike alone","His father drives him"],"Bài đọc: “he walks to school with his friend Emma.”"],
+["Đọc — suy luận","Why does David like English?","Because his teacher is kind",["Because it is easy","Because Emma likes it","Because he is good at maths"],"Bài đọc: “He likes English because his teacher is kind.”"],
+["Đọc — thứ tự sự việc","What do the students do at ten o'clock?","They play in the yard",["They eat lunch","They study maths","They go home"],"Bài đọc: “At ten o'clock, the students play in the yard.”"],
+["Đọc — chọn tiêu đề","What is the best title for the passage?","David's School Morning",["David's Family Lunch","Emma's New School","A Busy Teacher"],"Cả đoạn kể buổi sáng đi học của David."],
+["Đọc — True/False/Not Given","David eats lunch at school. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Bài đọc nói David về nhà lúc mười hai giờ và ăn trưa với gia đình, nên câu này sai."]]],
+["The Small Market","Near Anna's house there is a small market. It opens at seven in the morning. Anna goes there every Sunday with her mother. They buy fish, eggs and green vegetables. The fish is fresh and cheap. Anna also buys flowers for her room. The people at the market are friendly. Anna likes the market because everything is near her home.",[
+["Đọc — chi tiết","When does Anna go to the market?","Every Sunday",["Every Saturday","Every morning","Every evening"],"Bài đọc: “Anna goes there every Sunday with her mother.”"],
+["Đọc — chi tiết","What does Anna buy for her room?","Flowers",["Eggs","Fish","Vegetables"],"Bài đọc: “Anna also buys flowers for her room.”"],
+["Đọc — từ vựng trong ngữ cảnh","The word “fresh” in the passage means the fish is _____.","new and good to eat",["old","expensive","big"],"“The fish is fresh and cheap” — cá tươi, mới và ngon."],
+["Đọc — suy luận","Why does Anna like the market?","Because it is near her home",["Because it is very big","Because her mother works there","Because it opens late"],"Bài đọc: “Anna likes the market because everything is near her home.”"],
+["Đọc — ý chính","What is the passage mainly about?","A small market near Anna's house",["Anna's mother","Cooking fish at home","Flowers in Anna's room"],"Cả đoạn giới thiệu khu chợ nhỏ gần nhà Anna."],
+["Đọc — True/False/Not Given","The market closes at seven in the evening. True, False or Not Given?","Not Given",["True","False","Both True and False"],"Bài đọc chỉ nói chợ mở lúc bảy giờ sáng, không nói giờ đóng cửa."]]],
+["Tom's Dog","Tom has a small brown dog. Its name is Lucky. Every afternoon, Tom takes Lucky to the park near his house. Lucky runs after a ball and plays with other dogs. Tom gives Lucky water when it is tired. At home, Lucky sleeps in a box near Tom's bed. Tom loves Lucky very much because it is friendly and happy.",[
+["Đọc — chi tiết","What colour is Tom's dog?","Brown",["Black","White","Grey"],"Bài đọc: “Tom has a small brown dog.”"],
+["Đọc — chi tiết","Where does Lucky sleep?","In a box near Tom's bed",["In the park","Under a tree","In the kitchen"],"Bài đọc: “Lucky sleeps in a box near Tom's bed.”"],
+["Đọc — chỉ chiếu","In “Tom gives Lucky water when it is tired”, “it” refers to _____.","Lucky",["Tom","the ball","the park"],"“it” chỉ Lucky, con chó mệt nên được cho uống nước."],
+["Đọc — suy luận","How does Tom feel about Lucky?","He loves it very much",["He is afraid of it","He wants a new dog","He is often angry with it"],"Bài đọc: “Tom loves Lucky very much.”"],
+["Đọc — ý chính","What is the passage mainly about?","Tom and his dog Lucky",["A park near Tom's house","How to train a dog","Tom's bedroom"],"Cả đoạn kể về Tom và chú chó Lucky."],
+["Đọc — True/False/Not Given","Lucky plays with other dogs in the park. True, False or Not Given?","True",["False","Not Given","Both True and False"],"Bài đọc: “plays with other dogs” — đúng."]]]],
+A2: [
+["A Trip to the Lake","Last Saturday, Emma and her cousins travelled to a lake outside the city. They left home early because the road was often busy at weekends. When they arrived, the sun was shining and the water looked calm. Emma rented a small boat while her cousins prepared sandwiches under a tree. In the afternoon, dark clouds appeared, so they returned to the shore quickly. Although the trip was short, everyone agreed that the fresh air and quiet view made the day special.",[
+["Đọc — chi tiết","Why did they leave home early?","Because the road was often busy at weekends",["Because the boat left at six","Because Emma had to work","Because it was raining"],"Bài đọc: “They left home early because the road was often busy at weekends.”"],
+["Đọc — chi tiết","What did Emma do at the lake?","She rented a small boat",["She cooked sandwiches","She swam across the lake","She took photos all day"],"Bài đọc: “Emma rented a small boat.”"],
+["Đọc — thứ tự sự việc","Why did they return to the shore in the afternoon?","Dark clouds appeared",["The boat broke","They were hungry","The park closed"],"Bài đọc: “dark clouds appeared, so they returned to the shore quickly.”"],
+["Đọc — suy luận","How did everyone feel about the trip?","They thought it was special",["They were disappointed","They wanted to stay longer","They were tired of the lake"],"Bài đọc: “everyone agreed that the fresh air and quiet view made the day special.”"],
+["Đọc — từ vựng trong ngữ cảnh","The word “calm” describing the water means _____.","quiet and still",["deep and cold","fast and noisy","clean and warm"],"Nước “calm” là lặng, yên ả."],
+["Đọc — True/False/Not Given","Emma's cousins prepared sandwiches under a tree. True, False or Not Given?","True",["False","Not Given","Both True and False"],"Bài đọc nói đúng như vậy."]]],
+["The New Library","The town library moved to a bigger building last month. It now has a bright reading room, computers for students, and a small café near the entrance. Visitors can borrow up to five books for three weeks. Children have their own corner with picture books and low tables. Mrs Green, the librarian, says more families visit at weekends because parents can read while their children join story time. She hopes the library will become the heart of the town.",[
+["Đọc — chi tiết","How many books can visitors borrow?","Up to five",["Up to three","Up to ten","Only one"],"Bài đọc: “borrow up to five books for three weeks.”"],
+["Đọc — chi tiết","What is near the entrance?","A small café",["A computer room","A children's corner","Mrs Green's office"],"Bài đọc: “a small café near the entrance.”"],
+["Đọc — suy luận","Why do more families visit at weekends?","Parents can read while children join story time",["Books are cheaper then","The café is free","The library opens all night"],"Bài đọc giải thích đúng lý do này."],
+["Đọc — chỉ chiếu","In “She hopes the library will become the heart of the town”, “She” refers to _____.","Mrs Green",["a visitor","a child","Emma"],"“She” chỉ Mrs Green, thủ thư."],
+["Đọc — ý chính","What is the passage mainly about?","The town's new, bigger library",["How to borrow books","Mrs Green's family","A café for students"],"Cả đoạn giới thiệu thư viện mới của thị trấn."],
+["Đọc — True/False/Not Given","The old library had a café. True, False or Not Given?","Not Given",["True","False","Both True and False"],"Bài đọc không nói thư viện cũ có quán cà phê hay không."]]],
+["Learning to Cook","When Jack moved into his own flat, he could only make instant noodles. His grandmother gave him a simple cookbook and told him to practise one dish every week. At first, he burned rice and put too much salt in soup. Slowly, he learned to check the time and taste the food while cooking. After three months, Jack invited his friends for dinner. They were surprised because the chicken and vegetables were delicious. Jack smiled and said that cooking was like learning a language: small steps every day.",[
+["Đọc — chi tiết","What could Jack cook at first?","Only instant noodles",["Rice and soup","Chicken and vegetables","Many dishes"],"Bài đọc: “he could only make instant noodles.”"],
+["Đọc — chi tiết","Who gave Jack a cookbook?","His grandmother",["His friend","His teacher","His mother"],"Bài đọc: “His grandmother gave him a simple cookbook.”"],
+["Đọc — thứ tự sự việc","What happened after three months?","Jack invited his friends for dinner",["Jack moved into a flat","Jack burned the rice","Jack bought a cookbook"],"Bài đọc: “After three months, Jack invited his friends for dinner.”"],
+["Đọc — suy luận","Why were Jack's friends surprised?","His cooking was delicious",["He cooked too much food","He invited many people","He cooked very quickly"],"Bài đọc: “the chicken and vegetables were delicious.”"],
+["Đọc — mục đích","What lesson does Jack's story teach?","Small daily practice brings progress",["Cooking is easier than languages","Grandmothers cook best","Friends should cook together"],"Jack nói nấu ăn như học ngôn ngữ: từng bước nhỏ mỗi ngày."],
+["Đọc — True/False/Not Given","Jack practised cooking every day. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Bà dặn luyện một món mỗi tuần, không phải mỗi ngày."]]]],
+B1: [
+["The Night Train","When the night train finally left the station, Linh was already regretting her decision to save money by choosing the cheapest seat. The carriage was crowded, the lights stayed on, and a baby cried every time the train slowed down. Yet, somewhere after midnight, an elderly woman beside her shared a thermos of hot tea and began telling stories about the town where she had grown up. By dawn, Linh realised she had not slept at all, but she had collected memories that a comfortable flight could never have given her. She stepped onto the platform tired, hungry, and strangely grateful.",[
+["Đọc — chi tiết","Why did Linh choose the cheapest seat?","To save money",["To sit near the window","Because other seats were full","Because she liked crowded trains"],"Bài đọc: “save money by choosing the cheapest seat.”"],
+["Đọc — chi tiết","What did the elderly woman share with Linh?","A thermos of hot tea",["A blanket","A sandwich","A book of stories"],"Bài đọc: “shared a thermos of hot tea.”"],
+["Đọc — suy luận","How did Linh feel at the end of the journey?","Tired but grateful",["Angry and disappointed","Proud of saving money","Ready to sleep on the train"],"Bài đọc: “tired, hungry, and strangely grateful.”"],
+["Đọc — ý chính","What is the main idea of the passage?","An uncomfortable journey became a memorable experience",["Night trains are always crowded","Saving money is never wise","Old people tell the best stories"],"Chuyến tàu khó chịu trở thành kỷ niệm nhờ người phụ nữ lớn tuổi."],
+["Đọc — từ vựng trong ngữ cảnh","“Regretting her decision” means Linh _____.","wished she had chosen differently",["was proud of her choice","forgot her decision","changed her seat"],"Regret là hối hận, ước đã chọn khác."],
+["Đọc — True/False/Not Given","Linh slept well during the journey. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Bài đọc: “she had not slept at all.”"]]],
+["A Garden on the Roof","Residents of a twelve-storey building in the city centre have turned their unused roof into a vegetable garden. Each family looks after one small plot, and they share tools, seeds and advice. The garden does more than provide fresh tomatoes and herbs: it cools the building in summer, because plants absorb heat that would otherwise enter the top-floor flats. It has also changed relationships among neighbours who previously only nodded to each other in the lift. Now they meet every Sunday morning, exchange recipes, and plan which crops to plant next season.",[
+["Đọc — chi tiết","What does each family look after?","One small plot",["The whole roof","The lift","A tool shop"],"Bài đọc: “Each family looks after one small plot.”"],
+["Đọc — chi tiết","How does the garden help in summer?","It cools the building",["It provides shade for cars","It saves water","It stops the rain"],"Bài đọc: “it cools the building in summer.”"],
+["Đọc — suy luận","How have relationships among neighbours changed?","They have become friendlier",["They argue about tools","They meet less often","They no longer use the lift"],"Trước chỉ gật đầu chào, nay gặp nhau mỗi Chủ nhật."],
+["Đọc — chỉ chiếu","In “plants absorb heat that would otherwise enter the top-floor flats”, “that” refers to _____.","heat",["plants","the roof","summer"],"“that” chỉ lượng nhiệt cây hấp thụ."],
+["Đọc — mục đích","The writer's main purpose is to _____.","describe the benefits of a rooftop garden",["sell vegetables","explain how lifts work","criticise city buildings"],"Đoạn văn nêu nhiều lợi ích của vườn trên mái."],
+["Đọc — True/False/Not Given","The residents meet every Saturday morning. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Họ gặp mỗi sáng Chủ nhật."]]],
+["The Museum at Night","Once a month, the city museum stays open until midnight, and the atmosphere is completely different from the daytime. Instead of school groups rushing past the paintings, visitors move slowly, whispering to each other as if they were in a library. Musicians play quietly in the main hall, and guides tell stories about the artists rather than listing dates. The director believes people remember art better when they experience it without hurry. Ticket sales suggest she is right: the night events sell out weeks in advance, especially among young couples and students.",[
+["Đọc — chi tiết","How often does the museum stay open until midnight?","Once a month",["Every week","Every night","Twice a year"],"Bài đọc: “Once a month, the city museum stays open until midnight.”"],
+["Đọc — chi tiết","What do guides do at night?","Tell stories about the artists",["List dates quickly","Play music","Sell tickets"],"Bài đọc: “guides tell stories about the artists rather than listing dates.”"],
+["Đọc — suy luận","Why are the night events popular?","People can enjoy art without hurry",["Tickets are free","School groups are absent","The museum is warmer at night"],"Giám đốc tin người ta nhớ nghệ thuật tốt hơn khi không vội, vé bán hết sớm."],
+["Đọc — từ vựng trong ngữ cảnh","“Sell out weeks in advance” means tickets _____.","are all sold weeks before the event",["are cheaper weeks before","are sold only at night","never sell completely"],"Sell out là bán hết sạch."],
+["Đọc — ý chính","What is the passage mainly about?","A museum's popular monthly night opening",["Musicians in a museum hall","School trips to museums","How to become a museum guide"],"Cả đoạn nói về đêm mở cửa hằng tháng của bảo tàng."],
+["Đọc — True/False/Not Given","Young couples and students especially like the night events. True, False or Not Given?","True",["False","Not Given","Both True and False"],"Bài đọc nói đúng như vậy."]]]],
+B2: [
+["The Four-Day Week","When a software company in Wellington reduced its working week to four days without cutting pay, sceptics predicted that deadlines would be missed. Instead, employees reported lower stress, took fewer sick days, and, surprisingly, completed the same amount of work. Managers attributed the change to shorter, better-planned meetings and fewer distractions, since staff protected their focused time more carefully. Critics warn, however, that the model suits office work better than hospitals or factories, where coverage must be continuous. The company's director accepts this limitation but argues that the real lesson is not the number of days; it is that trust and clear priorities matter more than hours spent at a desk.",[
+["Đọc — chi tiết","What happened to employees' pay under the four-day week?","It stayed the same",["It was cut by a fifth","It increased","It depended on deadlines"],"Bài đọc: “without cutting pay.”"],
+["Đọc — chi tiết","Why did staff complete the same amount of work?","Meetings were shorter and distractions fewer",["They worked longer days","They hired more staff","Deadlines were removed"],"Bài đọc giải thích nhờ họp ngắn hơn, ít xao nhãng hơn."],
+["Đọc — suy luận","What limitation do critics point out?","Some jobs need continuous coverage",["Office workers dislike trust","Sick days may increase","Meetings cannot be shortened"],"Bệnh viện, nhà máy cần trực liên tục."],
+["Đọc — mục đích","The director's main point is that _____.","trust and clear priorities matter more than desk hours",["every company should close on Fridays","pay should never change","meetings should be banned"],"Câu cuối nêu bài học chính."],
+["Đọc — từ vựng trong ngữ cảnh","“Sceptics” in the passage are people who _____.","doubted the idea would work",["supported the change","worked four days","managed the company"],"Sceptics là người hoài nghi."],
+["Đọc — True/False/Not Given","Employees took more sick days after the change. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Họ nghỉ ốm ít hơn."]]],
+["Rebuilding the Wetland","For decades, the marsh at the edge of the town was treated as useless land, drained for car parks and dumping. Five years ago, volunteers began blocking the drainage channels and planting native reeds. The water returned slowly, and with it came frogs, dragonflies and, eventually, nesting birds that older residents remembered from childhood. The project also reduced flooding in nearby streets, because the wetland now stores rainwater that once rushed into drains. Not everyone is pleased: some drivers complain about losing parking spaces. Yet even they admit that on summer evenings, the sound of frogs has replaced the noise of traffic.",[
+["Đọc — chi tiết","What did volunteers do first?","Blocked drainage channels and planted reeds",["Built car parks","Drained the marsh","Moved the birds"],"Bài đọc: “blocking the drainage channels and planting native reeds.”"],
+["Đọc — chi tiết","How did the wetland reduce flooding?","It stores rainwater",["It blocks the streets","It dries the drains","It moves rain to the river"],"Đất ngập nước trữ nước mưa."],
+["Đọc — thứ tự sự việc","Which returned last, according to the passage?","Nesting birds",["Water","Frogs","Dragonflies"],"Nước, ếch, chuồn chuồn rồi cuối cùng chim làm tổ."],
+["Đọc — suy luận","How do some drivers feel about the project?","Mixed: they miss parking but notice the quieter evenings",["Completely opposed","Completely delighted","Indifferent"],"Họ phàn nàn mất chỗ đỗ nhưng thừa nhận tiếng ếch thay tiếng xe."],
+["Đọc — ý chính","What is the passage mainly about?","Restoring a wetland brought wildlife and flood benefits",["Why car parks are needed","How frogs make noise","Childhood memories of a town"],"Cả đoạn về khôi phục đất ngập nước và lợi ích."],
+["Đọc — True/False/Not Given","The marsh was drained to build houses. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Nó bị tháo nước làm bãi đỗ xe và nơi đổ rác."]]],
+["The Price of Convenience","Food delivery apps promise dinner in thirty minutes, but the true cost is rarely shown on the screen. Restaurants pay commissions that can exceed a quarter of the order value, so many quietly raise menu prices for app customers. Riders, meanwhile, are paid per delivery, which encourages speed over safety in bad weather. Supporters argue that the platforms create flexible work and help small restaurants reach new customers. Both claims can be true at once. The question for consumers is not whether the apps are good or bad, but whether they understand who pays for the convenience they enjoy.",[
+["Đọc — chi tiết","How much commission can restaurants pay?","More than a quarter of the order value",["Exactly half","A fixed small fee","Nothing at all"],"Bài đọc: “exceed a quarter of the order value.”"],
+["Đọc — chi tiết","Why do many restaurants raise app menu prices?","To cover the commission",["To attract riders","Because food costs more at night","To reduce orders"],"Giá tăng để bù hoa hồng."],
+["Đọc — suy luận","Why might riders take risks in bad weather?","They are paid per delivery",["They enjoy speed","Apps require it","Customers demand it"],"Trả theo chuyến khuyến khích tốc độ hơn an toàn."],
+["Đọc — mục đích","The writer wants readers to _____.","think about who pays for convenience",["stop using delivery apps","support small restaurants only","become delivery riders"],"Câu cuối nêu câu hỏi cho người tiêu dùng."],
+["Đọc — chỉ chiếu","In “Both claims can be true at once”, “Both claims” refers to _____.","flexible work and reaching new customers",["high prices and low pay","speed and safety","good and bad apps"],"Hai luận điểm của người ủng hộ."],
+["Đọc — True/False/Not Given","The writer says delivery apps are simply bad. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Tác giả nói không phải tốt hay xấu đơn giản."]]]],
+C1: [
+["The Memory of Cities","Cities remember in ways that individuals cannot. A street name may preserve the trade once practised there long after the workshops have vanished; a crooked alley records the path of a stream buried centuries ago. Such traces are easily dismissed as decoration, yet they shape how residents imagine their past and, consequently, what futures they consider possible. When planners erase them in the name of efficiency, they do not merely alter a map. They weaken the shared narrative that allows strangers to feel they belong to the same place. Preservation, then, is not nostalgia. It is a form of civic literacy: the ability to read where one lives.",[
+["Đọc — ý chính","What is the writer's main argument?","Preserving urban traces sustains shared identity, not just nostalgia",["Old street names should be modernised","Efficiency matters more than history","Alleys should follow buried streams"],"Câu cuối: bảo tồn là năng lực đọc nơi mình sống, không phải hoài niệm."],
+["Đọc — chi tiết","What may a crooked alley record?","The path of a buried stream",["An old trade","A planner's mistake","A market boundary"],"Bài đọc: “records the path of a stream buried centuries ago.”"],
+["Đọc — suy luận","Why do traces shape possible futures?","They influence how residents imagine their past",["They limit building height","They attract tourists","They preserve workshops"],"Chúng định hình cách cư dân tưởng tượng quá khứ."],
+["Đọc — từ vựng trong ngữ cảnh","“Dismissed as decoration” means treated as _____.","unimportant ornament",["valuable evidence","dangerous clutter","official history"],"Dismiss là xem nhẹ, coi không quan trọng."],
+["Đọc — mục đích","The phrase “civic literacy” is used to _____.","reframe preservation as a public skill",["criticise education","describe reading street signs","praise planners"],"Tác giả định nghĩa lại bảo tồn như kỹ năng công dân."],
+["Đọc — True/False/Not Given","The writer believes planners should never change a city. True, False or Not Given?","Not Given",["True","False","Both True and False"],"Bài đọc không nói không bao giờ được thay đổi thành phố."]]],
+["Attention as a Commons","We tend to treat attention as a private possession, something each person spends or saves alone. Yet anyone who has tried to read beside a loud conversation knows that attention is also a shared environment. One person's notification, multiplied across a carriage, a classroom or an open-plan office, becomes another person's distraction. This is why debates about phones in schools cannot be settled by appeals to individual freedom alone. The relevant question is collective: what norms allow a group to think together? Societies once answered similar questions for clean air and quiet streets. Attention, increasingly, demands the same kind of agreement.",[
+["Đọc — ý chính","What is the central claim of the passage?","Attention is a shared environment needing collective norms",["Phones should be banned everywhere","Reading requires silence","Freedom matters most in schools"],"Sự chú ý là môi trường chung cần quy ước tập thể."],
+["Đọc — chi tiết","What example shows attention is shared?","Trying to read beside a loud conversation",["Saving money alone","A quiet street","Clean air rules"],"Ví dụ đọc sách cạnh cuộc trò chuyện ồn."],
+["Đọc — suy luận","Why can't phone debates rely only on individual freedom?","One person's use distracts others",["Phones are expensive","Students dislike rules","Classrooms are crowded"],"Thông báo của người này thành xao nhãng của người khác."],
+["Đọc — từ vựng trong ngữ cảnh","A “commons” in this context is _____.","a resource shared by a group",["a private possession","a school rule","a public building"],"Commons là tài nguyên chung."],
+["Đọc — mục đích","The comparison with clean air suggests attention _____.","may need public agreements like pollution did",["is a health problem only","belongs to governments","cannot be protected"],"Xã hội từng thỏa thuận về không khí sạch, yên tĩnh."],
+["Đọc — True/False/Not Given","The writer proposes a specific phone policy for schools. True, False or Not Given?","Not Given",["True","False","Both True and False"],"Bài đọc đặt câu hỏi tập thể, không đề xuất chính sách cụ thể."]]],
+["The Slow Return of the Night Sky","For most of human history, the night sky was a calendar, a compass and a storybook. Industrial lighting erased that inheritance within a few generations, particularly in cities where children may grow up seeing only a handful of stars. A growing movement of “dark sky” towns is now reversing the loss, not by abandoning light, but by directing it downward, dimming it after midnight, and choosing warmer colours that disturb wildlife less. Astronomers welcome the change, but so do doctors, who link excessive night light to disrupted sleep. The stars, it turns out, were never merely beautiful; they were part of the environment to which human bodies adapted.",[
+["Đọc — chi tiết","How do dark-sky towns reduce light pollution?","Directing light downward and dimming it after midnight",["Turning off all lights","Banning street lamps","Moving children to villages"],"Bài đọc liệt kê các biện pháp này."],
+["Đọc — chi tiết","Why do doctors welcome the change?","Excessive night light disrupts sleep",["Stars improve eyesight","Warm colours cure illness","Astronomers need darkness"],"Ánh sáng đêm quá mức làm rối giấc ngủ."],
+["Đọc — suy luận","What did the night sky provide historically?","Timekeeping, direction and stories",["Weather forecasts only","Entertainment for children","Light for streets"],"Lịch, la bàn và sách truyện."],
+["Đọc — ý chính","What is the passage mainly about?","Efforts to restore dark skies and their benefits",["The history of astronomy","How to build street lights","Children who cannot sleep"],"Cả đoạn về phong trào bầu trời tối."],
+["Đọc — từ vựng trong ngữ cảnh","“Inheritance” here refers to _____.","something passed down through generations",["money from parents","industrial lighting","a storybook"],"Di sản truyền qua nhiều thế hệ."],
+["Đọc — True/False/Not Given","Dark-sky towns abandon artificial light completely. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Họ không bỏ ánh sáng mà hướng/dịu nó."]]]],
+C2: [
+["On the Uses of Difficulty","Difficulty has acquired a bad reputation in education, largely because it is confused with obscurity. A text that withholds its meaning through needless jargon teaches only resentment; a problem that resists a first attempt, by contrast, can teach persistence, strategy and the pleasure of eventual clarity. The distinction lies not in how hard something feels, but in whether the struggle is productive: whether feedback arrives, whether partial progress is visible, and whether the learner believes the effort will be rewarded. Remove every obstacle and you remove the very occasions on which judgement is formed. The art of teaching is therefore not to eliminate difficulty, but to calibrate it.",[
+["Đọc — ý chính","What distinction does the writer draw?","Between unproductive obscurity and productive difficulty",["Between easy and hard subjects","Between teachers and learners","Between jargon and clarity"],"Khó hiểu vô ích khác khó khăn có ích."],
+["Đọc — chi tiết","When is struggle productive, according to the passage?","When feedback arrives and progress is visible",["When no help is given","When the text uses jargon","When success is guaranteed"],"Phản hồi và tiến bộ từng phần nhìn thấy được."],
+["Đọc — suy luận","What happens if every obstacle is removed?","Learners lose occasions to form judgement",["Learners persist longer","Teaching becomes an art","Clarity arrives sooner"],"Bỏ mọi trở ngại là bỏ cơ hội hình thành phán đoán."],
+["Đọc — mục đích","The final sentence presents teaching as _____.","calibrating difficulty rather than eliminating it",["removing all difficulty","making texts obscure","rewarding effort only"],"Nghệ thuật dạy là điều chỉnh độ khó."],
+["Đọc — từ vựng trong ngữ cảnh","“Calibrate” here means _____.","adjust carefully to the right level",["measure with an instrument","increase as much as possible","hide from learners"],"Calibrate là điều chỉnh cho đúng mức."],
+["Đọc — True/False/Not Given","The writer believes all difficulty is good for learners. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Tác giả phân biệt khó có ích và tối nghĩa vô ích."]]],
+["The Archive and the Flood","When floodwater entered the municipal archive, archivists faced a choice that no manual had prepared them for: save the oldest documents, which were irreplaceable, or the most recent, which residents needed to prove ownership of their homes. They chose, controversially, to rescue the recent files first, arguing that an archive exists not merely to preserve the past but to serve the living. Historians protested that centuries of memory were being sacrificed for paperwork. Yet the decision exposed a truth usually hidden by routine: every act of preservation is also an act of selection, and selection always reflects values. The flood did not create that dilemma; it merely made it impossible to ignore.",[
+["Đọc — chi tiết","What choice did the archivists face?","Save the oldest documents or the most recent files",["Save the building or the staff","Move the archive or close it","Copy documents or photograph them"],"Tài liệu cổ nhất hay hồ sơ gần nhất."],
+["Đọc — chi tiết","Why did they rescue recent files first?","Residents needed them to prove home ownership",["They were lighter","Historians asked them to","They were irreplaceable"],"Người dân cần chứng minh quyền sở hữu nhà."],
+["Đọc — suy luận","What truth did the decision expose?","Preservation always involves value-based selection",["Floods damage archives","Manuals are useless","Historians dislike paperwork"],"Bảo tồn luôn là lựa chọn phản ánh giá trị."],
+["Đọc — mục đích","The final sentence suggests the flood _____.","revealed an existing dilemma rather than creating it",["created a new archive","ended the controversy","proved historians right"],"Lũ làm lộ thế tiến thoái lưỡng nan sẵn có."],
+["Đọc — từ vựng trong ngữ cảnh","“Irreplaceable” means _____.","impossible to replace if lost",["very recent","easy to copy","needed by residents"],"Không thể thay thế nếu mất."],
+["Đọc — True/False/Not Given","Historians supported rescuing the recent files first. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Các nhà sử học phản đối."]]],
+["A Defence of Boredom","Boredom is usually treated as a failure of entertainment, a gap to be filled as quickly as possible. Yet psychologists suggest it may serve as a signal, much like hunger, indicating that current activity has ceased to be meaningful. Left unfilled, the gap can prompt daydreaming, and daydreaming, far from being idle, allows the mind to connect distant ideas and rehearse future conversations. The danger of the smartphone is not that it entertains, but that it abolishes the pause in which such connections form. A culture that cannot tolerate boredom may therefore be trading originality for stimulation, one scroll at a time.",[
+["Đọc — ý chính","How does the writer reinterpret boredom?","As a useful signal that can prompt creativity",["As a failure of entertainment","As a form of hunger","As a danger to avoid"],"Buồn chán là tín hiệu hữu ích thúc đẩy sáng tạo."],
+["Đọc — chi tiết","What can daydreaming allow the mind to do?","Connect distant ideas and rehearse conversations",["Forget meaningful activity","Avoid all stimulation","Scroll more quickly"],"Kết nối ý tưởng xa và diễn tập hội thoại."],
+["Đọc — suy luận","What is the real danger of smartphones, for the writer?","They abolish the pause where connections form",["They entertain too well","They cause hunger","They make people daydream"],"Chúng xóa khoảng lặng hình thành kết nối."],
+["Đọc — mục đích","The comparison with hunger presents boredom as _____.","a signal of an unmet need",["a physical illness","a gap in entertainment","a cultural failure"],"Như đói báo hiệu nhu cầu chưa đáp ứng."],
+["Đọc — từ vựng trong ngữ cảnh","“Trading originality for stimulation” means _____.","giving up creativity in exchange for excitement",["buying phones with ideas","scrolling to become original","preferring boredom to phones"],"Đánh đổi sáng tạo lấy kích thích."],
+["Đọc — True/False/Not Given","The writer claims daydreaming is idle and useless. True, False or Not Given?","False",["True","Not Given","Both True and False"],"Tác giả nói mơ mộng không hề vô ích."]]]]
+};
+const READING_LEVEL = { TOEIC: 'B1', IELTS: 'B2' };
+function readingQuestions(lv, pos, seed) {
+  const bank = READING_BANK[READING_LEVEL[lv] || lv] || READING_BANK.B1;
+  const itemIdx = Math.abs(seed + pos * 7) % bank.length;
+  const item = bank[itemIdx];
+  const passage = item[0] + '\n' + item[1];
+  const out = item[2].map((q, i) => {
+    const o = mkOpts(q[2], q[3], seed + 5000 + i * 31);
+    return { type: q[0], skill: 'Đọc', passage, q: q[1], opts: o.opts, ans: o.ans,
+      why: q[4], fix: 'Đọc lại bài đọc, tìm câu chứa thông tin được hỏi rồi đối chiếu từng lựa chọn.' };
+  });
+  const sentences = item[1].match(/[^.!?]+[.!?]/g) || [];
+  if (sentences.length >= 4) {
+    const other = bank[(itemIdx + 1) % bank.length];
+    const otherSents = (other[1].match(/[^.!?]+[.!?]/g) || []).map(x => x.trim());
+    const trueSents = shuffle(sentences.map(x => x.trim()), seed + 6101).slice(0, 3);
+    const falseSent = otherSents[Math.abs(seed) % Math.max(1, otherSents.length)];
+    if (falseSent && trueSents.length === 3) {
+      const o = mkOpts(falseSent, trueSents, seed + 6102);
+      out.push({ type: 'Đọc — câu không đúng', skill: 'Đọc', passage,
+        q: 'Câu nào sau đây KHÔNG đúng với nội dung bài đọc?', opts: o.opts, ans: o.ans,
+        why: 'Ba câu còn lại đều có trong bài đọc; câu được chọn không xuất hiện trong bài.',
+        fix: 'Đối chiếu từng lựa chọn với từng câu trong bài đọc, loại câu có trong bài.' });
+    }
+    const target = sentences[Math.abs(seed + 5) % sentences.length].trim();
+    const words = target.replace(/[.!?]$/, '').split(/\s+/);
+    const cand = words.map((t, ti) => [t.replace(/[^A-Za-z-]/g, ''), ti])
+      .filter(([t]) => /^[A-Za-z]{4,}$/.test(t) && !/^(that|with|from|this|they|their|there|which|when|what|were|have|been|will|would|could|should)$/i.test(t));
+    if (cand.length) {
+      const [kw, ki] = cand[Math.abs(seed + 7) % cand.length];
+      const blankPassage = item[0] + '\n' + item[1].replace(target,
+        words.map((t, ti) => ti === ki ? '_____' : t).join(' ') + (/\?$/.test(target) ? '?' : '.'));
+      const poolWords = [...new Set(item[1].match(/[A-Za-z]{4,}/g) || [])]
+        .filter(x => x.toLowerCase() !== kw.toLowerCase());
+      const o = mkOpts(kw, distractors(poolWords, kw, 3, seed + 6103), seed + 6104);
+      if (o.opts.length === 4) out.push({ type: 'Đọc — điền từ đoạn văn', skill: 'Đọc', passage: blankPassage,
+        q: 'Điền từ thích hợp vào chỗ trống trong bài đọc:', opts: o.opts, ans: o.ans,
+        why: `Câu đầy đủ: “${target}”`, fix: 'Đọc câu trước và sau chỗ trống để đoán nghĩa và từ loại cần điền.' });
+    }
+  }
+  return out;
+}
+
+/* Do kho phan Noi tang dan theo lo trinh (30/12/2026): cap thap doc tu
+   ngan va cau ngan don gian, cap cao tu dai va cau dai nhieu menh de;
+   trong cung mot cap, bai sau kho hon bai truoc mot bac nho. */
+function speakingQuestions(lv, pos, seed) {
+  const lesson = effectiveLesson(lv, pos, 9999, seed);
+  const band = {
+    A1: { word: [3, 6], sent: [3, 6] }, A2: { word: [4, 8], sent: [5, 8] },
+    B1: { word: [6, 10], sent: [7, 11] }, TOEIC: { word: [6, 10], sent: [7, 11] },
+    B2: { word: [7, 12], sent: [9, 14] }, IELTS: { word: [7, 12], sent: [9, 14] },
+    C1: { word: [8, 14], sent: [11, 16] }, C2: { word: [9, 16], sent: [13, 20] }
+  }[lv] || { word: [5, 10], sent: [6, 12] };
+  const step = pos >= 14 ? 2 : pos >= 7 ? 1 : 0;
+  const wordBand = [band.word[0] + step, band.word[1] + step];
+  const sentBand = [band.sent[0] + step, band.sent[1] + step];
+  const dist = (n, range) => n < range[0] ? range[0] - n : n > range[1] ? n - range[1] : 0;
+  const pickBy = (items, sizeOf, range, salt, exclude) => {
+    const pool = items.filter(x => !(exclude || []).includes(x));
+    if (!pool.length) return null;
+    const shuffled = shuffle(pool, seed + salt);
+    return shuffled.slice().sort((a, b) => dist(sizeOf(a), range) - dist(sizeOf(b), range))[0];
+  };
+  const dich = ex => { const t = exVi(ex); return t ? ` Dịch: “${t}”` : ''; };
+  const out = [];
+  const wordPool = lesson.w.filter(x => /^[A-Za-z][A-Za-z-]*$/.test(x[0]));
+  const usedWords = [];
+  for (let k = 0; k < 2; k++) {
+    const range = [wordBand[0] + k, wordBand[1] + k * 2];
+    const w = pickBy(wordPool, x => x[0].replace(/-/g, '').length, range, 7101 + k * 131, usedWords);
+    if (!w) break;
+    usedWords.push(w);
+    out.push({ type: 'Phát âm từ', skill: 'Nói', srcWord: w[0], speakText: w[0], speakIpa: w[1], speakVi: w[3],
+      q: 'Phát âm từ sau:', accept: [w[0]],
+      why: `“${w[0]}” ${w[1]} (${w[2]}) nghĩa là “${w[3]}”. Ví dụ: “${w[4]}”${dich(w[4])}`,
+      fix: 'Nghe mẫu chậm, đọc từng âm rồi ghép cả từ, chú ý trọng âm.' });
+  }
+  const usedSents = [];
+  for (let k = 0; k < 2; k++) {
+    const range = [sentBand[0] + k * 2, sentBand[1] + k * 2];
+    const p = pickBy(lesson.p, x => pronounceTokens(x[0]).length, range, 7201 + k * 137, usedSents);
+    if (!p) break;
+    usedSents.push(p);
+    if (k === 1 && ['B2', 'IELTS', 'C1', 'C2'].includes(lv)) {
+      const p2 = pickBy(lesson.p, x => pronounceTokens(x[0]).length, range, 7401, usedSents);
+      if (p2) {
+        usedSents.push(p2);
+        out.push({ type: 'Nói — đọc đoạn ngắn', skill: 'Nói', speakText: p[0] + ' ' + p2[0], speakVi: p[1] + ' ' + p2[1],
+          q: 'Đọc đoạn ngắn sau:', accept: [p[0] + ' ' + p2[0]],
+          why: `Đoạn đúng: “${p[0]} ${p2[0]}” Dịch: “${p[1]} ${p2[1]}”`,
+          fix: 'Nghe mẫu chậm, ngắt hơi ở dấu chấm, đọc từng câu rồi ghép cả đoạn.' });
+        continue;
+      }
+    }
+    out.push({ type: 'Phát âm câu', skill: 'Nói', speakText: p[0], speakVi: p[1],
+      q: 'Phát âm câu sau:', accept: [p[0]],
+      why: `Câu đúng: “${p[0]}” Dịch: “${p[1]}”`,
+      fix: 'Nghe mẫu chậm, đọc từng cụm ngắn rồi ghép cả câu với tốc độ tự nhiên.' });
+  }
+  return out;
+}
 function lessonSynthesisQuestions(lv, pos, count, seed) {
   const audioWords = q => String(q.audio || '').trim().split(/\s+/).filter(Boolean).length;
-  const maxAudioWords = { A1: 7, A2: 9, B1: 12 }[lv] || 99;
-  const slowRate = { A1: 0.68, A2: 0.74, B1: 0.82 }[lv] || 0;
+  const listenStep = pos >= 14 ? 2 : pos >= 7 ? 1 : 0;
+  const maxAudioWords = ({ A1: 5, A2: 7, B1: 10 }[lv] || 99) + (lv === 'A1' || lv === 'A2' || lv === 'B1' ? listenStep : 0);
+  const slowRate = { A1: 0.55, A2: 0.65, B1: 0.75 }[lv] || 0;
+  const allowLongDictation = !(lv === 'A1' || (lv === 'A2' && pos < 7));
+  const readingSet = readingQuestions(lv, pos, seed);
+  const speakingSet = speakingQuestions(lv, pos, seed);
+  const unitSet = lessonUnitQuestions(lv, pos, seed, 8);
   const pool = dedupeQuestions(lessonQuestions(effectiveLesson(lv, pos, 9999, seed), 400, seed)
-    .filter(q => !q.audio || q.type === 'Nghe chép đoạn dài' || audioWords(q) <= maxAudioWords)
+    .filter(q => q.skill !== 'Đọc' && q.skill !== 'Nói')
+    .filter(q => !q.audio || (allowLongDictation && q.type === 'Nghe chép đoạn dài') || audioWords(q) <= maxAudioWords)
     .map(q => (q.audio && slowRate) ? Object.assign({}, q, { slowAudio: slowRate }) : q));
   /* Da dang dang cau: boc vong tron theo type (trac nghiem, dien cho
      trong, go dap an, sap xep, noi, True/False, Yes/No, nghe, sua loi,
@@ -7903,7 +8524,7 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
   types.forEach((t, i) => { byType[t] = shuffle(byType[t], seed + 101 + i * 37); });
   const picked = []; const used = new Set(); const sourceCount = {};
   const take = (q, cap) => {
-    if (picked.length >= count || used.has(q)) return false;
+    if (picked.length >= count - readingSet.length - speakingSet.length - unitSet.length || used.has(q)) return false;
     const src = sourceOf(q);
     if ((sourceCount[src] || 0) >= cap) return false;
     sourceCount[src] = (sourceCount[src] || 0) + 1;
@@ -7915,7 +8536,7 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
   types.forEach(t => { const cand = byType[t].find(q => !used.has(q)); if (cand) take(cand, 99); });
   for (const cap of [2, 99]) {
     let round = 0, added = true;
-    while (picked.length < count && added) {
+    while (picked.length < count - readingSet.length - speakingSet.length - unitSet.length && added) {
       added = false;
       for (const t of types) {
         const cand = byType[t].find(q => !used.has(q) && (sourceCount[sourceOf(q)] || 0) < cap);
@@ -7938,10 +8559,10 @@ function lessonSynthesisQuestions(lv, pos, count, seed) {
       used.delete(picked[idx]); picked[idx] = aq; used.add(aq); audioPicked++;
     }
   }
-  return mixByType(picked.slice(0, count), seed + 55);
+  return mixByType(picked.slice(0, count - readingSet.length - speakingSet.length - unitSet.length).concat(unitSet).concat(speakingSet).concat(readingSet), seed + 55);
 }
 function orderBySkillSections(qs) {
-  const order = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết'];
+  const order = ['Từ vựng', 'Ngữ pháp', 'Nghe', 'Nói', 'Đọc', 'Viết', 'Dịch'];
   const present = order.filter(sk => qs.some(q => q.skill === sk));
   const extra = [...new Set(qs.map(q => q.skill).filter(sk => sk && !order.includes(sk)))];
   const all = present.concat(extra);
@@ -7951,7 +8572,7 @@ function orderBySkillSections(qs) {
 window.startLessonQuiz = function (lv, pos, setNo) {
   const { l, i } = lessonsOf(lv)[pos];
   if (setNo == null) setNo = examSetChoice.lesson || 0;
-  const count = 40; // de thi hoan chinh: du dang cau hoi moi ky nang
+  const count = 52; // de thi hoan chinh: du dang cau hoi moi ky nang
   const seed = setNo ? (levelIndex(lv) * 1000003 + pos * 10007 + setNo * 7919 + 31) : freshSeed();
   startQuiz({
     title: `Bài tập Tổng hợp: ${l.t}`, subtitle: setNo ? 'Đề ' + setNo : 'Đề ngẫu nhiên',
@@ -7964,6 +8585,7 @@ window.startLessonQuiz = function (lv, pos, setNo) {
       rec.best = Math.max(rec.best || 0, pct);
       if (pct >= 80) { rec.done = true; addToSrs(lessonWordObjs(lv, pos)); }
       S.lessons[id] = rec;
+      creditLessonUnits(lv, pos, pct);
       return pct >= 80
         ? `<b class="t">🎉 Đậu rồi! Bài đã được đánh dấu ĐÃ HỌC.</b><div class="why">Bài tiếp theo đã mở khóa. Từ vựng của bài đã đưa vào lịch ôn SRS.</div>`
         : `<b class="t">Chưa đạt 80% — bài tiếp theo vẫn khóa.</b><div class="why">Xem các câu sai bên dưới, ôn lại từ vựng/mẫu câu/ngữ pháp của bài rồi làm lại. Bạn làm được!</div>`;
@@ -8016,7 +8638,14 @@ window.startLevelTest = function (lv) {
   const per = Math.max(4, Math.ceil(40 / items.length));
   const seedBase = Date.now() % 100000;
   items.forEach(({ l }, k) => { qs = qs.concat(lessonQuestions(effectiveLesson(lv, k, 30, seedBase + k * 31), per, seedBase + k * 31)); });
-  qs = shuffle(qs, Date.now() % 100000).slice(0, 30);
+  qs = shuffle(qs, Date.now() % 100000).slice(0, 24);
+  const unitQs = [];
+  levelUnitNos(lv).slice(0, 6).forEach((n, k) => {
+    const u = unitByNo(n);
+    if (u) shuffle(bookQuestions(u, 'bookG', (seedBase % 10) + 1), seedBase + n * 71).slice(0, 1)
+      .forEach(q => unitQs.push(Object.assign({}, q, { skill: 'Ngữ pháp', unitNo: n })));
+  });
+  qs = qs.concat(unitQs).slice(0, 30);
   const next = D.levels[levelIndex(lv) + 1];
   startQuiz({
     title: `Bài test tổng hợp cấp ${lv}`, subtitle: '',
@@ -8765,7 +9394,6 @@ function viewVocab() {
     </button>`;
   }).join('');
   return topbar() + `<div class="card"><h2>${icon('vocab', 26)} Kho từ vựng đầy đủ</h2>
-    <button type="button" class="verb-entry" onclick="go('verbs')"><span class="verb-entry-ic">${jjIcon('grammar', 26)}</span><span class="verb-entry-tx"><b>Động từ bất quy tắc</b><small>${IRREGULAR_VERBS.length} động từ</small></span><span class="verb-entry-arrow" aria-hidden="true">→</span></button>
     <h3 style="margin-top:18px">Kho từ theo cấp độ</h3>
     <div class="topics" style="margin-top:12px">${bankCards}</div></div>
   <div class="card" style="margin-top:26px"><h3>Từ vựng theo chủ đề</h3></div>
@@ -8838,65 +9466,210 @@ window.startTopicQuiz = function (id) {
   });
 };
 
-/* ---------- The lat + on SRS ---------- */
+/* ---------- The lat + on SRS (v2: hang doi uu tien, 4 dang nho chu dong) ---------- */
 let flash = null;
+const SRS_LADDER = [1, 3, 7, 16, 35, 75, 150]; // ngay, theo bac nho
+function srsRec(key) {
+  const r = S.srs[key] || {};
+  return { due: r.due || 0, step: r.step || 0, ease: r.ease || 2.5, iv: r.iv || 0, reps: r.reps || 0, lapses: r.lapses || 0, last: r.last || 0 };
+}
+function srsPlan(rec, level) {
+  const ease = Math.min(2.8, Math.max(1.3, rec.ease + (level === 0 ? -0.2 : level === 1 ? -0.15 : level === 3 ? 0.15 : 0)));
+  if (level === 0) return { step: 0, ease, iv: 0, due: Date.now() + 10 * 60e3, label: '10 phút · gặp lại trong phiên' };
+  let step, days;
+  if (level === 1) { step = rec.step; days = rec.reps ? Math.max(1, Math.round((rec.iv || 1) * 1.2)) : 0.5; }
+  else {
+    step = Math.min(SRS_LADDER.length - 1, (rec.reps ? rec.step : -1) + (level === 3 ? 2 : 1));
+    days = Math.max(1, Math.round(SRS_LADDER[step] * (ease / 2.5) * (level === 3 ? 1.5 : 1)));
+  }
+  return { step, ease, iv: days, due: Date.now() + days * 24 * 3600e3, label: days < 1 ? Math.round(days * 24) + ' giờ' : days + ' ngày' };
+}
+function srsQueue(limit) {
+  const now = Date.now();
+  const seen = new Set(); const reviews = []; const fresh = [];
+  dueWords().forEach(w => {
+    const k = w.word.toLowerCase(); if (seen.has(k)) return; seen.add(k);
+    const r = srsRec(w.key);
+    if (r.reps || r.lapses || r.step) reviews.push({ w, score: r.lapses * 3 + Math.min(30, (now - r.due) / 86400e3) + (4 - Math.min(4, r.step)) });
+    else fresh.push(w);
+  });
+  reviews.sort((a, b) => b.score - a.score);
+  const mixed = reviews.map(x => x.w).concat(shuffle(fresh, Date.now() % 100000).slice(0, 15));
+  return mixed.slice(0, limit || 40);
+}
+function srsForecast() {
+  const now = Date.now(); let d1 = 0, d7 = 0, next = 0;
+  allWords().forEach(w => {
+    const r = S.srs[w.key]; if (!r || S.topicKnown[w.key] || r.due <= now) return;
+    if (!next || r.due < next) next = r.due;
+    if (r.due <= now + 24 * 3600e3) d1++;
+    if (r.due <= now + 7 * 24 * 3600e3) d7++;
+  });
+  return { d1, d7, next };
+}
 window.startFlashcards = function (topicId) {
   const t = D.topics.find(x => x.id === topicId);
-  flash = { words: shuffle(topicWords(t), Date.now() % 100000).slice(0, 40), idx: 0, title: 'Thẻ lật: ' + t.name, back: () => openTopic(topicId) };
+  flash = { words: shuffle(topicWords(t), Date.now() % 100000).slice(0, 40), idx: 0, done: 0, stats: [0, 0, 0, 0], forgot: [], title: 'Thẻ lật: ' + t.name, back: () => openTopic(topicId) };
   navPush('flash');
   renderFlash();
 };
-function startReview() {
-  const due = dueWords();
-  if (!due.length) {
+function startReview(ahead) {
+  let words = srsQueue(40);
+  if (!words.length && ahead) {
+    const now = Date.now(); const seen = new Set();
+    words = allWords().filter(w => S.srs[w.key] && S.srs[w.key].due > now && !S.topicKnown[w.key] && !seen.has(w.word.toLowerCase()) && seen.add(w.word.toLowerCase()))
+      .sort((a, b) => S.srs[a.key].due - S.srs[b.key].due).slice(0, 20);
+  }
+  if (!words.length) {
+    const f = srsForecast();
+    const nextTxt = f.next ? new Date(f.next).toLocaleString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     $('#main').innerHTML = `<div class="card" style="text-align:center"><h2>🔁 Ôn từ SRS</h2>
-      <p class="mut" style="margin:12px 0">Hiện không có từ nào đến hạn ôn.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="go('roadmap')">Học bài mới</button>
-      <button class="btn blue" onclick="go('vocab')">Từ vựng chủ đề</button></div></div>`;
+      <p class="mut" style="margin:12px 0">Hiện không có từ nào đến hạn ôn.${nextTxt ? '<br>Từ tiếp theo đến hạn: <b>' + esc(nextTxt) + '</b> · 24 giờ tới có ' + f.d1 + ' từ · 7 ngày tới có ' + f.d7 + ' từ.' : ''}</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      ${f.next ? '<button class="btn" onclick="startReviewAhead()">Ôn trước 20 từ sắp đến hạn</button>' : ''}
+      <button class="btn blue" onclick="go('roadmap')">Học bài mới</button>
+      <button class="btn ghost" onclick="go('vocab')">Từ vựng chủ đề</button></div></div>`;
     renderNav(); return;
   }
-  flash = { words: due.slice(0, 40), idx: 0, title: 'Ôn từ đến hạn (' + due.length + ')', srs: true, back: () => go('home') };
+  const totalDue = dueWords().length;
+  flash = { words, idx: 0, done: 0, stats: [0, 0, 0, 0], forgot: [], srs: true, ahead: !!ahead, totalDue, title: ahead ? 'Ôn trước từ sắp đến hạn' : 'Ôn từ đến hạn (' + totalDue + ')', back: () => go('home') };
   renderFlash();
+}
+window.startReviewAhead = function () { startReview(true); };
+function srsMode(w) {
+  if (!flash.srs) return 0;
+  const r = srsRec(w.key);
+  return (r.reps + r.lapses + flash.done) % 4;
+}
+function srsDistractors(w) {
+  const pool = allWords().filter(x => x.lv === w.lv && x.word.toLowerCase() !== w.word.toLowerCase() && x.vi !== w.vi);
+  return shuffle(pool, (Date.now() % 100000) + flash.done * 7).slice(0, 3);
 }
 function renderFlash() {
   renderNav();
+  if (!flash) return;
   if (flash.idx >= flash.words.length) {
-    $('#main').innerHTML = `<div class="card" style="text-align:center"><h2>🎉 Xong!</h2>
-      <p class="mut" style="margin:12px 0">Bạn đã ôn ${flash.words.length} từ.</p>
-      <button class="btn" onclick="flashBack()">Tiếp tục →</button></div>`;
+    document.onkeydown = null;
+    const st = flash.stats; const total = st[0] + st[1] + st[2] + st[3];
+    const remembered = total ? Math.round((st[2] + st[3]) / total * 100) : 100;
+    const remain = flash.srs && !flash.ahead ? dueWords().length : 0;
+    const f = srsForecast();
+    const forgotHtml = flash.forgot.length ? `<p class="mut" style="margin:8px 0">Từ đã quên trong phiên (sẽ gặp lại sau 10 phút): <b>${flash.forgot.map(esc).join(', ')}</b></p>` : '';
+    $('#main').innerHTML = `<div class="card" style="text-align:center"><h2>🎉 Xong phiên ôn!</h2>
+      <p class="mut" style="margin:12px 0">Đã ôn ${flash.done} thẻ · nhớ tốt ${remembered}% (Quên ${st[0]} · Khó ${st[1]} · Nhớ ${st[2]} · Dễ ${st[3]})<br>
+      24 giờ tới có ${f.d1} từ đến hạn · 7 ngày tới có ${f.d7} từ.</p>${forgotHtml}
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      ${remain ? `<button class="btn" onclick="startReviewNext()">Ôn tiếp ${Math.min(40, remain)}/${remain} từ còn đến hạn</button>` : ''}
+      <button class="btn blue" onclick="flashBack()">Tiếp tục →</button></div></div>`;
     save(); return;
   }
   const w = flash.words[flash.idx];
+  const mode = srsMode(w);
+  flash.mode = mode; flash.revealed = false; flash.answered = null;
+  const totalCards = flash.done + (flash.words.length - flash.idx);
+  const rec = srsRec(w.key);
+  const rateBtn = (level, label, color) => `<button style="background:${color}" onclick="rateWord(${level})">${label}<small>${esc(srsPlan(rec, level).label)}</small></button>`;
+  const rateHtml = `<div class="rate" id="srsRate" style="display:none">
+      ${rateBtn(0, 'Quên', '#e02424')}${rateBtn(1, 'Khó', '#ff8a00')}${rateBtn(2, 'Nhớ', '#1d6fe0')}${rateBtn(3, 'Dễ', '#0e9f6e')}
+    </div>`;
+  const backHtml = `<div class="big" style="color:var(--navy)">${mode === 1 || mode === 3 ? esc(w.word) + ' ' + esc(w.ipa) : esc(w.vi)}</div>
+    ${mode === 1 || mode === 3 ? '<div>' + esc(w.vi) + ' · ' + esc(w.pos) + '</div>' : '<div>' + esc(w.word) + ' ' + esc(w.ipa) + ' · ' + esc(w.pos) + '</div>'}
+    <div style="font-style:italic">“${esc(unitText(w.ex))}”</div>${exViHtml(w.ex)}
+    <button class="speak-btn" onclick="event.stopPropagation();speak('${esc(w.word).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe từ</button>`;
+  let body = '';
+  if (mode === 0 || mode === 1) {
+    const front = mode === 0
+      ? `<div class="flash-word"><span class="big">${esc(w.word)}</span><button class="word-speak flash-speak" onclick="event.stopPropagation();speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">🔊</button></div><div>${esc(w.ipa)} · ${esc(w.pos)} · ${esc(w.lv || '')}</div><div class="srs-tap">Chạm để lật thẻ</div>`
+      : `<div class="big">${esc(w.vi)}</div><div>${esc(w.pos)} · ${esc(w.lv || '')}</div><div class="srs-tap">Chạm để lật thẻ</div>`;
+    body = `<div class="flash" id="flashCard" onclick="revealFlash()"><div class="flash-in">
+      <div class="face front">${front}</div><div class="face back">${backHtml}</div></div></div>`;
+  } else if (mode === 2) {
+    const opts = shuffle([w].concat(srsDistractors(w)), (Date.now() % 100000) + flash.done * 13);
+    body = `<div class="srs-listen"><button class="btn" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}')">${jjIcon('volume', 20)} Nghe từ</button>
+      <button class="btn ghost" onclick="speak('${esc(w.word).replace(/'/g, "\\'")}', true)">Nghe chậm</button></div>
+      <div class="srs-opts">${opts.map(o => `<button class="opt" data-ok="${o.key === w.key ? 1 : 0}" onclick="answerSrsChoice(this)">${esc(o.vi)}</button>`).join('')}</div>
+      <div class="srs-answer" id="srsAnswer" style="display:none">${backHtml}</div>`;
+  } else {
+    const hint = w.word.replace(/[a-zA-Z]/g, (c, i) => i === 0 ? c : '_');
+    body = `<div class="srs-type"><div class="big" style="color:var(--navy);font-size:30px;font-weight:800">${esc(w.vi)}</div>
+      <div class="mut">${esc(w.pos)} · ${esc(w.lv || '')} · gợi ý: <b id="srsHint">${esc(hint)}</b></div>
+      <div class="typebox" style="justify-content:center"><input id="srsInput" autocomplete="off" autocapitalize="none" placeholder="Gõ từ tiếng Anh…" onkeydown="if(event.key==='Enter')answerSrsType()">
+      <button class="btn" onclick="answerSrsType()">Kiểm tra</button></div>
+      <button class="btn ghost" onclick="srsMoreHint()">Gợi ý thêm một chữ</button></div>
+      <div class="srs-answer" id="srsAnswer" style="display:none">${backHtml}</div>`;
+  }
   $('#main').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-    <h2>${esc(flash.title)}</h2><span class="pill blue">${flash.idx + 1}/${flash.words.length}</span></div>
-    <div class="progress" style="margin:12px 0"><i style="width:${Math.round(flash.idx / flash.words.length * 100)}%"></i></div>
-    <div class="flash" id="flashCard" onclick="this.classList.toggle('flipped')">
-      <div class="flash-in">
-        <div class="face front"><div class="flash-word"><span class="big">${esc(w.word)}</span><button class="word-speak flash-speak" onclick="event.stopPropagation();speak('${esc(w.word).replace(/'/g, "\\'")}')" title="Nghe phát âm" aria-label="Nghe phát âm ${esc(w.word)}">🔊</button></div><div>${esc(w.ipa)} · ${esc(w.pos)} · ${esc(w.lv || '')}</div>
-</div>
-        <div class="face back"><div class="big" style="color:var(--navy)">${esc(w.vi)}</div>
-          <div style="font-style:italic">“${esc(unitText(w.ex))}”</div>
-          ${exViHtml(w.ex)}
-          <button class="speak-btn" onclick="event.stopPropagation();speak('${esc(unitText(w.ex)).replace(/'/g, "\\'")}')">${jjIcon('volume', 18)} Nghe câu ví dụ</button></div>
-      </div></div>
-    <div class="rate">
-      <button style="background:#e02424" onclick="rateWord(0)">Quên</button>
-      <button style="background:#ff8a00" onclick="rateWord(1)">Khó</button>
-      <button style="background:#1d6fe0" onclick="rateWord(2)">Nhớ</button>
-      <button style="background:#0e9f6e" onclick="rateWord(3)">Dễ · Đã thuộc</button>
-    </div>
+    <h2>${esc(flash.title)}</h2><span class="pill blue">${flash.done + 1}/${totalCards}</span></div>
+    <div class="srs-head">
+    <span class="srs-counts">Quên ${flash.stats[0]} · Khó ${flash.stats[1]} · Nhớ ${flash.stats[2]} · Dễ ${flash.stats[3]}</span><button class="btn ghost srs-skip" style="padding:8px 14px;font-size:14px;transform:none;text-transform:none" onclick="skipFlash()">Từ khác →</button></div>
+    <div class="progress" style="margin:12px 0"><i style="width:${Math.round(flash.done / totalCards * 100)}%"></i></div>
+    ${body}${rateHtml}
   </div>`;
+  if (mode === 2) setTimeout(() => speak(w.word), 250);
+  if (mode === 3) { const inp = $('#srsInput'); if (inp && window.innerWidth > 820) inp.focus(); }
+  document.onkeydown = e => {
+    if (!flash || flash.idx >= flash.words.length) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space' && !flash.revealed && flash.mode <= 1) { e.preventDefault(); revealFlash(); }
+    else if (flash.revealed && ['1', '2', '3', '4'].includes(e.key)) rateWord(Number(e.key) - 1);
+    else if (e.key === 'ArrowRight') skipFlash();
+  };
 }
-window.flashBack = function () { const b = flash.back; flash = null; b(); };
+window.startReviewNext = function () { startReview(false); };
+window.skipFlash = function () {
+  if (!flash || flash.idx >= flash.words.length) return;
+  if (flash.words.length - flash.idx <= 1) return;
+  const skipped = flash.words.splice(flash.idx, 1)[0];
+  flash.words.push(skipped);
+  flash.hintShown = 1;
+  renderFlash();
+};
+window.revealFlash = function () {
+  const card = $('#flashCard'); if (card) card.classList.add('flipped');
+  flash.revealed = true;
+  const r = $('#srsRate'); if (r) r.style.display = '';
+};
+window.answerSrsChoice = function (btn) {
+  if (flash.revealed) return;
+  const ok = btn.dataset.ok === '1';
+  flash.answered = ok; flash.revealed = true;
+  document.querySelectorAll('.srs-opts .opt').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok === '1') b.classList.add('srs-ok');
+    else if (b === btn) b.classList.add('srs-bad');
+  });
+  const a = $('#srsAnswer'); if (a) a.style.display = '';
+  const r = $('#srsRate'); if (r) r.style.display = '';
+};
+window.srsMoreHint = function () {
+  const w = flash.words[flash.idx]; const el = $('#srsHint'); if (!el) return;
+  flash.hintShown = Math.min(w.word.length, (flash.hintShown || 1) + 1);
+  el.textContent = w.word.split('').map((c, i) => /[a-zA-Z]/.test(c) && i >= flash.hintShown ? '_' : c).join('');
+};
+window.answerSrsType = function () {
+  if (flash.revealed) return;
+  const w = flash.words[flash.idx]; const inp = $('#srsInput');
+  const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const ok = norm(inp && inp.value) === norm(w.word);
+  flash.answered = ok; flash.revealed = true;
+  if (inp) { inp.disabled = true; inp.style.borderColor = ok ? '#0e9f6e' : '#e02424'; }
+  const a = $('#srsAnswer'); if (a) a.style.display = '';
+  const r = $('#srsRate'); if (r) r.style.display = '';
+};
+window.flashBack = function () { document.onkeydown = null; const b = flash.back; flash = null; b(); };
 window.rateWord = function (level) {
   const w = flash.words[flash.idx];
-  const rec = S.srs[w.key] || { step: 0 };
-  const gaps = [10 * 60e3, 24 * 3600e3, 3 * 24 * 3600e3, 7 * 24 * 3600e3, 21 * 24 * 3600e3];
-  rec.step = level === 0 ? 0 : Math.min(4, (rec.step || 0) + (level === 3 ? 2 : 1));
-  rec.due = Date.now() + gaps[rec.step];
-  S.srs[w.key] = rec;
-  if (level === 3) S.topicKnown[w.key] = true;
+  const rec = srsRec(w.key);
+  const plan = srsPlan(rec, level);
+  S.srs[w.key] = { due: plan.due, step: plan.step, ease: plan.ease, iv: plan.iv, reps: rec.reps + 1, lapses: rec.lapses + (level === 0 ? 1 : 0), last: Date.now() };
   recordSkill('Từ vựng', level >= 2); touch(); save();
+  flash.stats[level]++; flash.done++;
+  if (level === 0) {
+    if (!flash.forgot.includes(w.word)) flash.forgot.push(w.word);
+    const at = Math.min(flash.words.length, flash.idx + 6);
+    flash.words.splice(at, 0, w);
+  }
+  flash.hintShown = 1;
   flash.idx++; renderFlash();
 };
 
